@@ -231,6 +231,36 @@ def test_a_failing_service_never_blocks_a_save_and_stores_nothing(db, client, mo
     assert db.query(CarePlanMedicationCheck).count() == 0
 
 
+def test_an_answer_that_arrives_after_the_plan_was_erased_or_changed_is_not_stored(db, client, monkeypatch):
+    from app.db.models.care_plan import CarePlan
+    from app.services.care_plans import wipe_plans_for_subject
+
+    monkeypatch.setattr(settings, "MEDICATION_AI_CHECK_ENABLED", True)
+    nurse, patient, _, plan = started_plan(client, db)
+    add_med(client, nurse, plan["id"])
+
+    class Erasing(FakeChecker):
+        async def check(self, medicines):
+            wipe_plans_for_subject(db, patient_id=patient.id)  # the client's account is erased while the call is in flight
+            db.commit()
+            return await super().check(medicines)
+
+    erased = Erasing([{"kind": "dose", "medications": ["A"], "text": "Late finding."}])
+    assert _run(medication_ai_check.check_plan(db, plan["id"], erased)) is None
+    assert db.query(CarePlanMedicationCheck).count() == 0
+
+    class Editing(FakeChecker):
+        async def check(self, medicines):
+            row = db.get(CarePlan, plan["id"])
+            row.status, row.archived_at = "active", None
+            row.version += 1  # a newer write queued its own check
+            db.commit()
+            return await super().check(medicines)
+
+    assert _run(medication_ai_check.check_plan(db, plan["id"], Editing([{"kind": "dose", "text": "Stale."}]))) is None
+    assert db.query(CarePlanMedicationCheck).count() == 0
+
+
 def test_findings_are_cleaned_and_capped():
     raw = [{"kind": "interaction", "medications": ["A"] + [str(i) for i in range(10)], "text": "x" * 900},
            {"kind": "unknown", "text": "dropped"}, "not a dict", {"kind": "dose", "text": 5},

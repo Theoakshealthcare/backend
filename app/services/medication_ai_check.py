@@ -103,11 +103,19 @@ async def check_plan(db: Session, plan_id: UUID, checker: Optional[MedicationChe
         plan = db.get(CarePlan, plan_id)
         if plan is None or plan.status == "archived":
             return None
+        version = plan.version
         medicines = outgoing(db, plan_id)
         if not medicines:
             return None
         checker = checker or PROVIDERS[settings.MEDICATION_AI_CHECK_PROVIDER]()
         findings = clean(await checker.check(medicines))
+        # The call can take seconds. Look again, with the row locked, before storing anything: if the plan was archived or
+        # erased meanwhile, or a newer write moved its version on (that write queued its own check), this answer is about
+        # data that no longer stands and must not be stored (erasure nulls findings; a late insert would undo that).
+        plan = db.query(CarePlan).filter(CarePlan.id == plan_id).populate_existing().with_for_update().one_or_none()
+        if plan is None or plan.status == "archived" or plan.version != version:
+            db.rollback()
+            return None
         row = CarePlanMedicationCheck(plan_id=plan_id, status="flagged" if findings else "clear", provider=checker.provider,
                                       medication_count=len(medicines), findings_encrypted=seal_json({"findings": findings}))
         db.add(row)

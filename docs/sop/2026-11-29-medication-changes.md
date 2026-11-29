@@ -19,6 +19,7 @@
 | **No-op edits write no revision**; a stop writes one; existing medicines get no back-filled revision. | The history starts at this migration. |
 | **AI check runs after the save commits, in a background task**, via a provider class chosen by `MEDICATION_AI_CHECK_PROVIDER` (`gemini` today). Findings are cleaned (kinds, length, count), stored sealed, and shown only in the admin console under the label "For clinician review". | A save can never wait on or fail because of an outside service. Model text is untrusted: it is only ever displayed, never parsed into an action. Rejected: showing findings to the caregiver or family in v1 (a lay reader may treat advisory text as an instruction, which the notice exists to prevent). |
 | **What leaves the server when the AI check is on:** for each active medicine, name, strength, dose amount, dose unit, route and frequency. **Never** the client's name or date of birth, diagnosis, the reason, the prescriber, the note, or any id. | Data minimisation. Still health-related data going to an outside service: the owner's decision (below). |
+| **A late answer is dropped:** after the AI call returns, the plan row is locked again and nothing is stored if the plan was archived or erased meanwhile, or its version moved on (the newer write queued its own check). Found by the automated security review; otherwise a check finishing after an erasure would store findings the erasure had just wiped. | A check is advisory, so dropping it is cheap; storing it would undo erasure. |
 | **Off by default; when off nothing is queued, called or written.** `schedule()` returns before queuing a task; a test proves the provider is not called. | Matches `FALLGUARD_AI_ADVICE_ENABLED`. |
 | **Permission: `careplans.read`** for the admin record (the Clinical Reviewer and Super Admin hold it). | "Closest one, add none." Opening the record is audited (`care_plan.medication_record_view`, field names only). |
 | **Notice wording:** "...Follow the prescriber's instructions. For a question about a medicine, call the family doctor or the designated doctor." | The pack approves the closing line "as annotated" and says "They can call their family doctor or their designated doctor". The exact sentence is mine: **confirm it with the clinical lead.** |
@@ -34,7 +35,7 @@
 | Admin read | `app/api/v1/endpoints/admin_care_plans.py` (`GET .../medication-record`), `app/services/care_plan_admin.py` (`medication_record`), `app/schemas/admin_care_plan.py` |
 | AI check | `app/services/medication_ai_check.py`, `GeminiService.check_medications` in `app/services/gemini.py` (raises on failure so "no findings" and "could not check" never look the same), settings in `app/core/config.py`, both `env.example` files |
 | Erasure | `wipe_plans_for_subject` nulls the revision snapshots and the check findings; the rows stay |
-| Tests | `test_medication_changes.py` (new, 17), `test_care_plan_medications.py` and `test_care_templates_docs_space.py` (updated to the new rules), `test_admin_rbac.py` (route matrix), `test_capture_medication_changes.py` (captures) |
+| Tests | `test_medication_changes.py` (new, 18), `test_care_plan_medications.py` and `test_care_templates_docs_space.py` (updated to the new rules), `test_admin_rbac.py` (route matrix), `test_capture_medication_changes.py` (captures) |
 
 ## Verification
 
