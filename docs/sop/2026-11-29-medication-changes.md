@@ -28,7 +28,7 @@
 
 | Area | Where |
 |---|---|
-| Model and migration | `app/db/models/care_plan.py` (`CarePlanMedicationRevision`, `CarePlanMedicationCheck`); `app/alembic/versions/0036_medication_history.py` (down_revision `0034_booking_reschedule`; **PR #88 holds `0035`; the lead re-points this at merge time**) |
+| Model and migration | `app/db/models/care_plan.py` (`CarePlanMedicationRevision`, `CarePlanMedicationCheck`); `app/alembic/versions/0036_medication_history.py` (down_revision `0035_care_alerts`) |
 | Writes, revision, liaison rule | `app/services/care_plan_medications.py` (`_liaison`, `_snapshot`, `_revise`, `SupervisorLiaisonRequired`) |
 | Capabilities | `app/services/care_plans.py` (`can_edit_medications` no longer needs the nurse skill; new `can_stop_medications`, `medication_supervisor_required`); `app/schemas/care_plan.py` (`supervisor_confirmed` on create and patch, notice text) |
 | Caregiver routes | `app/api/v1/endpoints/caregiver_care_plans.py` (add and edit no longer call `_nurse`; stop does) |
@@ -65,4 +65,3 @@ Ran locally, foreground, on a scratch Postgres (no full suite, no shard): `test_
 - Stop-a-medicine for caregivers, if the clinical lead wants it.
 - Admin console screens to add or edit a medicine (routes exist; the console only reads).
 - Revisions are not back-filled for medicines recorded before this change.
-- Re-point `down_revision` of `0036` after `0035` (care alerts, PR #88) merges.

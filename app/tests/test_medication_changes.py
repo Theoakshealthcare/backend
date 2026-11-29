@@ -30,9 +30,9 @@ def _revisions(db, plan_id):
 
 # --- migration -----------------------------------------------------------------------------------------------------------
 
-def test_the_migration_follows_0034_and_the_chain_has_one_head():
+def test_the_migration_follows_0035_and_the_chain_has_one_head():
     scripts = ScriptDirectory.from_config(Config("alembic.ini"))
-    assert scripts.get_revision("0036_medication_history").down_revision == "0034_booking_reschedule"
+    assert scripts.get_revision("0036_medication_history").down_revision == "0035_care_alerts"
     assert len(scripts.get_heads()) == 1
 
 

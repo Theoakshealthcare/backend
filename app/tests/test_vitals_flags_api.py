@@ -11,16 +11,17 @@ from app.db.models.patient_vital import PatientVital
 from app.services.vital_flags import patient_context, stored_reading_is_out_of_range
 from app.tests.care_plan_helpers import create_plan, make_nurse, self_visit
 from app.tests.factories import auth_headers, make_caregiver, make_patient
+from app.tests.vitals_helpers import caregiver_headers, visiting_caregiver
 
 URL = "/api/v1/vitals/"
 
 
 def post(client, patient, vital_type, value, unit, notes=None):
-    payload = {"patient_id": str(patient.id), "recorded_by_user_id": str(patient.user_id), "vital_type": vital_type,
-               "value": value, "unit": unit, "source": "manual"}
+    payload = {"patient_id": str(patient.id), "recorded_by_user_id": str(visiting_caregiver(patient).user_id),
+               "vital_type": vital_type, "value": value, "unit": unit, "source": "manual"}
     if notes is not None:
         payload["notes"] = notes
-    return client.post(URL, json=payload, headers=auth_headers(patient.user))
+    return client.post(URL, json=payload, headers=caregiver_headers(patient))
 
 
 def stored(db, patient, vital_type, value, unit, notes=None, minutes_ago=0):
@@ -84,7 +85,7 @@ def test_glucose_label_is_read_from_notes_and_changes_the_flag(db, client):
 def test_update_re_rates_the_edited_reading(db, client):
     patient = make_patient(db)
     created = post(client, patient, "heart_rate", "72", "bpm").json()
-    r = client.put(f"{URL}{created['id']}", json={"value": "130"}, headers=auth_headers(patient.user))
+    r = client.put(f"{URL}{created['id']}", json={"value": "130"}, headers=caregiver_headers(patient))
     assert r.status_code == 200, r.text
     assert r.json()["flag"]["status"] == "high"
 

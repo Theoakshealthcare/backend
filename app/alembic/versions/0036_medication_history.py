@@ -1,14 +1,14 @@
 """Medication history and the AI check: ``care_plan_medication_revisions`` and ``care_plan_medication_checks``.
 
 Revision ID: 0036_medication_history
-Revises: 0034_booking_reschedule
+Revises: 0035_care_alerts
 Create Date: 2026-11-29
 
 Clinician pack s2: caregivers may add and edit medications, so every write is kept as a before/after revision, and an
 optional background AI check stores advisory text for a clinician.
 
-Numbering: 0035 (care alerts, PR #88) is open and not merged; this migration is pointed at 0034, the single head on
-``develop`` when it was written. The lead re-points ``down_revision`` at merge time so ``alembic heads`` stays single.
+Follows 0035 (care alerts), the single head on ``develop`` when this was rebased; if another migration lands first,
+re-point ``down_revision`` so ``alembic heads`` stays single.
 
 * ``care_plan_medication_revisions``: append-only; ``before_encrypted`` / ``after_encrypted`` are Fernet-sealed JSON snapshots
   (health text), ``changed_fields`` holds field names only.
@@ -24,7 +24,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 revision: str = '0036_medication_history'
-down_revision: Union[str, None] = '0034_booking_reschedule'
+down_revision: Union[str, None] = '0035_care_alerts'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
