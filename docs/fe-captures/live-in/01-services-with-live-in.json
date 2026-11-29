@@ -1,0 +1,16 @@
+{
+  "status": 200,
+  "body": {
+    "services": [
+      {
+        "service_type": "nurse",
+        "display_name": "Nurse visit",
+        "mode": "home",
+        "min_minutes": 60,
+        "step_minutes": 30,
+        "max_minutes": 480,
+        "live_in_minutes": 1440
+      }
+    ]
+  }
+}

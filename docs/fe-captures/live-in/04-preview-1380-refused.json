@@ -1,0 +1,30 @@
+{
+  "status": 422,
+  "body": {
+    "detail": {
+      "code": "invalid_duration",
+      "message": "Choose a length between 60 and 480 minutes, in steps of 30 minutes.",
+      "min_minutes": 60,
+      "step_minutes": 30,
+      "max_minutes": 480,
+      "allowed_minutes": [
+        60,
+        90,
+        120,
+        150,
+        180,
+        210,
+        240,
+        270,
+        300,
+        330,
+        360,
+        390,
+        420,
+        450,
+        480,
+        1440
+      ]
+    }
+  }
+}

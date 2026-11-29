@@ -117,6 +117,7 @@ class Settings(BaseSettings):
     LOCATION_NUDGE_MIN_GAP_HOURS: int = 24  # at most one "update your location" push per caregiver in this window
     LOCATION_NUDGE_QUIET_START_HOUR: int = 21  # no nudge from this hour (HOME_TIMEZONE, 0-23) ...
     LOCATION_NUDGE_QUIET_END_HOUR: int = 7  # ... until this hour
+    LIVE_IN_MINUTES: int = 1440  # the length of the "Live-in" booking choice (0 turns it off); priced like any other length, accepted above a service's catalogue maximum
     CHAT_OPEN_HOURS_AFTER_VISIT: int = 24  # a booking chat can still be written in this long after the visit was completed
     # A payment that lands after the unpaid-expiry cancel reinstates the booking only if the visit is
     # at least this far ahead; otherwise it is flagged for a refund.

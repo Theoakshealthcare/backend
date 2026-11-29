@@ -1,0 +1,29 @@
+{
+  "status": 200,
+  "body": {
+    "service_type": "nurse",
+    "duration_minutes": 1440,
+    "duration_hours": 24,
+    "base_fee_per_hour": 10000.0,
+    "service_multiplier": 1.0,
+    "service_fee": 240000.0,
+    "platform_fee": 24000.0,
+    "platform_fee_percent": 10.0,
+    "total_amount": 264000.0,
+    "currency": "NGN",
+    "surge_pricing_active": false,
+    "surge_multiplier": null,
+    "discount_active": false,
+    "discount_percent": null,
+    "pricing_breakdown": {
+      "base_calculation": 240000.0,
+      "surge_adjustment": 0.0,
+      "discount_savings": 0.0,
+      "service_fee_final": 240000.0,
+      "platform_fee": 24000.0,
+      "total": 264000.0
+    },
+    "estimated_caregivers_available": null,
+    "peak_hours_warning": null
+  }
+}
