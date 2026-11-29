@@ -25,9 +25,15 @@ OUT = Path(__file__).resolve().parents[2] / "docs" / "fe-captures" / "live-in"
 API = "/api/v1/booking"
 
 
-def _save(name, response):
+def _save(name, response, body=None):
+    request = response.request
+    doc = {
+        "request": {"method": request.method, "path": request.url.path, "auth": "Bearer <PATIENT_ACCESS_TOKEN_JWT>" if request.headers.get("authorization") else None,
+                    "body": body},
+        "response": {"status_code": response.status_code, "body": response.json()},
+    }
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / f"{name}.json").write_text(json.dumps({"status": response.status_code, "body": response.json()}, indent=2) + "\n")
+    (OUT / f"{name}.json").write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
 
 
 def test_capture(db, client, fake_paystack):
@@ -37,10 +43,10 @@ def test_capture(db, client, fake_paystack):
     patient = make_patient(db)
     headers = auth_headers(patient.user)
     _save("01-services-with-live-in", client.get(f"{API}/services", headers=headers))
-    _save("02-preview-live-in-1440", client.post(f"{API}/preview", json={"service_type": "nurse", "duration_minutes": 1440}))
-    _save("03-preview-8h-480", client.post(f"{API}/preview", json={"service_type": "nurse", "duration_minutes": 480}))
-    _save("04-preview-1380-refused", client.post(f"{API}/preview", json={"service_type": "nurse", "duration_minutes": 1380}))
-    _save("05-create-live-in-1440", client.post(f"{API}/create", headers=headers, json=dict(
-        service_type="nurse", assistance_type="Personal care, Medication assistance", condition="Diabetes, Hypertension",
-        duration_minutes=1440, scheduled_date="2030-01-01T10:00:00", patient_address="1 Test Close", patient_latitude=6.4,
-        patient_longitude=3.4, patient_city="Lagos", patient_state="Lagos", booking_for="My Mother")))
+    for name, minutes in (("02-preview-live-in-1440", 1440), ("03-preview-8h-480", 480), ("04-preview-1380-refused", 1380)):
+        body = {"service_type": "nurse", "duration_minutes": minutes}
+        _save(name, client.post(f"{API}/preview", json=body), body)
+    body = dict(service_type="nurse", assistance_type="Personal care, Medication assistance", condition="Diabetes, Hypertension",
+                duration_minutes=1440, scheduled_date="2030-01-01T10:00:00", patient_address="1 Test Close", patient_latitude=6.4,
+                patient_longitude=3.4, patient_city="Lagos", patient_state="Lagos", booking_for="My Mother")
+    _save("05-create-live-in-1440", client.post(f"{API}/create", headers=headers, json=body), body)

@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/vitals/",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "patient_id": "<PATIENT_ID>",
+      "recorded_by_user_id": "<PATIENT_USER_ID>",
+      "vital_type": "heart_rate",
+      "value": "84",
+      "unit": "bpm",
+      "source": "manual"
+    }
+  },
+  "response": {
+    "status_code": 403,
+    "body": {
+      "detail": "Vitals are recorded by your caregiver during a visit."
+    }
+  },
+  "note": "A patient cannot add a reading: 403 with this sentence."
+}

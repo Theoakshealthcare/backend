@@ -1,5 +1,7 @@
 # FE integration guide: vitals flags (Normal / High / Low / Critical)
 
+> **Superseded in part (2026-11-29):** a **patient can no longer add, edit or delete a reading**: `POST/PUT/DELETE /vitals` answer 403 `Vitals are recorded by your caregiver during a visit.` for a patient. Only caregivers record. See [patients read vitals, caregivers record them](fe-integration-guide-patient-vitals-readonly.md). The patient examples below that save a reading as a patient show what the server answered **before** that change.
+
 | | |
 |---|---|
 | **Backend work package** | branch `feature/vitals-flags`, **no migration**; [SOP](sop/2026-11-25-vitals-flags.md) |
