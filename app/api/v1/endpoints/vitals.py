@@ -45,6 +45,19 @@ def can_access_vitals(current_user: User, patient_id: UUID, db: Session) -> bool
         return caregiver_can_access_vitals(db, caregiver.id, patient_id)
     return False
 
+# --- Write rule: patients read their vitals, caregivers record them ---
+PATIENT_CANNOT_WRITE = "Vitals are recorded by your caregiver during a visit."
+
+
+def refuse_patient_write(current_user: User) -> None:
+    """A patient sees their readings but never adds, edits or deletes one: a caregiver records them at a visit.
+
+    Checked before anything is looked up, so a patient learns nothing about other people's readings.
+    """
+    if current_user.user_type == "patient":
+        raise HTTPException(status_code=403, detail=PATIENT_CANNOT_WRITE)
+
+
 # --- Create Vital ---
 @router.post("/", response_model=PatientVitalResponse)
 def create_vital(
@@ -53,6 +66,7 @@ def create_vital(
     db: Session = Depends(get_db),
     service: PatientVitalService = Depends(get_vital_service),
 ):
+    refuse_patient_write(current_user)
     if not can_access_vitals(current_user, vital_data.patient_id, db):
         raise HTTPException(status_code=403, detail="Access denied")
     vital = service.create_vital(vital_data)
@@ -83,6 +97,7 @@ def update_vital(
     db: Session = Depends(get_db),
     service: PatientVitalService = Depends(get_vital_service),
 ):
+    refuse_patient_write(current_user)
     vital = service.get_vital(vital_id)
     if not vital:
         raise HTTPException(status_code=404, detail="Vital not found")
@@ -112,6 +127,7 @@ def delete_vital(
     db: Session = Depends(get_db),
     service: PatientVitalService = Depends(get_vital_service),
 ):
+    refuse_patient_write(current_user)
     vital = service.get_vital(vital_id)
     if not vital:
         raise HTTPException(status_code=404, detail="Vital not found")
