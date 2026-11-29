@@ -29,8 +29,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     VIRTUAL_ENV=/app/.venv \
     PATH="/app/.venv/bin:$PATH"
 
-# Runtime system dependencies (netcat is used by the boot script's DB wait loop)
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# Runtime system dependencies (netcat is used by the boot script's DB wait loop). `upgrade` pulls the Debian security fixes
+# published after the base image was built (the image scan fails the build on any HIGH/CRITICAL OS package with a fix).
+RUN apt-get update && apt-get -y --no-install-recommends upgrade && apt-get install -y --no-install-recommends \
     netcat-traditional \
     libpq5 \
     && apt-get clean \
