@@ -10,12 +10,12 @@ never deleted, and a stopped one is history: it cannot be edited, only a new one
 names, never health text.
 """
 
-from datetime import datetime
 from typing import Any, Dict, List, Tuple
 from uuid import UUID
 
 from sqlalchemy.orm import Session
 
+from app.core.clock import utcnow
 from app.db.models.care_plan import CarePlanMedication
 from app.schemas.care_plan import MAX_MEDICATIONS, MedicationCreate, MedicationPatch
 from app.services import care_plans as base
@@ -93,7 +93,7 @@ def update_medication(db: Session, actor: Actor, medication: CarePlanMedication,
             changed.append("times_of_day")
         _check_dates(medication.start_date, medication.end_date)
         if changed:
-            medication.updated_at = datetime.utcnow()
+            medication.updated_at = utcnow()
             actor_event(db, plan.id, actor, "med.update",
                          {"medication_id": str(medication.id), "fields": changed})
             base._touch(plan)
@@ -113,7 +113,7 @@ def stop_medication(db: Session, actor: Actor, medication: CarePlanMedication,
         plan = base._lock_editable(db, medication.plan_id, expected_version)
         medication = _locked(db, medication.id)
         if medication.status != "stopped":
-            now = datetime.utcnow()
+            now = utcnow()
             medication.status, medication.stopped_at, medication.updated_at = "stopped", now, now
             actor_event(db, plan.id, actor, "med.stop", {"medication_id": str(medication.id)})
             base._touch(plan)

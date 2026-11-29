@@ -6,20 +6,22 @@ import pytest
 
 from app.db.models.booking import BookingStatus
 from app.db.models.care_plan import CarePlan, CarePlanGoal, CarePlanObservation, CarePlanTask, CarePlanTaskCompletion
-from app.services.care_plans import local_today
 from app.tests.care_plan_helpers import (
     BASE, NOT_FOUND, daily_task, h, make_nurse, relative_visit, self_visit, started_plan, today_iso,
 )
+from app.tests.clock_helpers import PINNED_NOW, PINNED_TODAY, pin_clock
 from app.tests.factories import make_booking, make_caregiver, make_patient
 
-TODAY = local_today()
+NOW = PINNED_NOW
+TODAY = PINNED_TODAY
 
 
 @pytest.fixture(autouse=True)
-def _pin_today(monkeypatch):
-    """TODAY is read once at import, but the app reads the Lagos date per request. A run that crosses Lagos
-    midnight (CI starts near 23:00 UTC and runs about an hour) would otherwise disagree with itself."""
-    monkeypatch.setattr("app.services.care_plans.local_today", lambda: TODAY)
+def _pin_clock(monkeypatch):
+    """One pinned instant for the service, the model defaults and the factories (app.core.clock), so the test never depends on
+    the time of day it runs. Pinning only ``local_today`` left ``created_at`` and ``visit_days`` on the real clock, and a run
+    across Lagos midnight (23:00-24:00 UTC) then put a task's creation day after the plan's start day."""
+    pin_clock(monkeypatch)
 
 
 def _progress(client, caregiver, plan_id):
@@ -72,7 +74,7 @@ def test_only_days_with_a_visit_count_and_any_caregivers_visit_is_a_visit(db, cl
     _tick(db, first, day1, other, done_1)                                # day 1: 1 of 2
     _tick(db, first, day3, nurse, done_3)
     _tick(db, second, day3, nurse, done_3)                               # day 3: 2 of 2
-    booking.actual_start_time = datetime.utcnow()                        # today's visit is in progress: 0 of 2 so far
+    booking.actual_start_time = NOW                        # today's visit is in progress: 0 of 2 so far
     db.commit()
     body = _progress(client, nurse, plan["id"]).json()
     assert body["visit_days"] == 3 and body["scheduled"] == 6 and body["completed"] == 3 and body["overall_percent"] == 50
@@ -85,7 +87,7 @@ def test_only_days_with_a_visit_count_and_any_caregivers_visit_is_a_visit(db, cl
 def test_another_clients_visits_do_not_count(db, client):
     nurse, patient, booking, plan = started_plan(client, db)
     _backdate(db, plan, 4)
-    booking.actual_start_time = datetime.utcnow()
+    booking.actual_start_time = NOW
     _visit(db, make_patient(db), nurse, TODAY - timedelta(days=2))                     # a different client
     _visit(db, patient, nurse, TODAY - timedelta(days=3), booking_for="mother")        # this patient booking for someone else
     db.commit()
@@ -97,9 +99,9 @@ def test_a_relatives_plan_counts_visits_for_that_recipient_only(db, client):
     booker, recipient, booking = relative_visit(db, nurse)
     plan = client.post(f"{BASE}/bookings/{booking.id}/care-plan", headers=h(nurse), json={
         "diagnosis": "d", "risk_level": "low", "start_date": today_iso(), "duration_days": 30, "tasks": [daily_task()]}).json()
-    booking.actual_start_time = datetime.utcnow()
+    booking.actual_start_time = NOW
     make_booking(db, booker, nurse, status=BookingStatus.COMPLETED, booking_for="myself",   # the booker's own visit
-                 actual_start_time=datetime.utcnow())
+                 actual_start_time=NOW)
     db.commit()
     assert _progress(client, nurse, plan["id"]).json()["visit_days"] == 1
 
@@ -107,7 +109,7 @@ def test_a_relatives_plan_counts_visits_for_that_recipient_only(db, client):
 def test_visits_that_never_started_do_not_count(db, client):
     nurse, patient, booking, plan = started_plan(client, db)
     _backdate(db, plan, 5)
-    booking.actual_start_time = datetime.utcnow()
+    booking.actual_start_time = NOW
     for status in (BookingStatus.CANCELLED, BookingStatus.ACCEPTED, BookingStatus.EN_ROUTE, BookingStatus.PENDING):
         make_booking(db, patient, nurse, status=status, booking_for="myself",
                      actual_start_time=datetime.combine(TODAY - timedelta(days=2), time(10, 0)))
@@ -118,7 +120,7 @@ def test_visits_that_never_started_do_not_count(db, client):
 def test_the_visit_day_is_the_lagos_date_not_the_utc_date(db, client):
     nurse, patient, booking, plan = started_plan(client, db)
     start = _backdate(db, plan, 3)
-    booking.actual_start_time = datetime.utcnow()
+    booking.actual_start_time = NOW
     # 23:30 UTC on `start + 1` is 00:30 in Lagos on `start + 2`
     _visit(db, patient, nurse, start + timedelta(days=1), hour=23).actual_start_time = datetime.combine(
         start + timedelta(days=1), time(23, 30))
@@ -131,7 +133,7 @@ def test_visits_outside_the_plan_dates_do_not_count(db, client):
     nurse, patient, booking, plan = started_plan(client, db, duration_days=7)
     start = _backdate(db, plan, 10)                     # the plan ran from 10 days ago to 4 days ago
     db.get(CarePlan, plan["id"]).duration_days = 7
-    booking.actual_start_time = datetime.utcnow()       # today is after the plan's last day
+    booking.actual_start_time = NOW       # today is after the plan's last day
     _visit(db, patient, nurse, start - timedelta(days=1))   # before it started
     _visit(db, patient, nurse, start + timedelta(days=2))   # inside
     db.commit()
@@ -142,7 +144,7 @@ def test_visits_outside_the_plan_dates_do_not_count(db, client):
 def test_a_task_counts_from_the_day_it_was_added(db, client):
     nurse, patient, booking, plan = started_plan(client, db, tasks=[daily_task()])
     start = _backdate(db, plan, 5)
-    booking.actual_start_time = datetime.utcnow()
+    booking.actual_start_time = NOW
     for offset in (1, 4):
         _visit(db, patient, nurse, start + timedelta(days=offset))
     late = db.get(CarePlanTask, client.post(f"{BASE}/care-plans/{plan['id']}/tasks", headers=h(nurse),
@@ -158,7 +160,7 @@ def test_a_task_counts_from_the_day_it_was_added(db, client):
 def test_a_task_only_counts_on_its_weekdays(db, client):
     nurse, patient, booking, plan = started_plan(client, db, tasks=[daily_task(days=[1])])  # Mondays
     start = _backdate(db, plan, 13)
-    booking.actual_start_time = datetime.utcnow()
+    booking.actual_start_time = NOW
     for offset in range(0, 13):
         _visit(db, patient, nurse, start + timedelta(days=offset))
     db.commit()
@@ -173,7 +175,7 @@ def test_removed_tasks_leave_both_sides_of_the_fraction(db, client):
     start = _backdate(db, plan, 2)
     first, second = [t for t in db.query(CarePlanTask).filter_by(plan_id=plan["id"]).order_by(CarePlanTask.sort_order)]
     visit = _visit(db, patient, nurse, start + timedelta(days=1))
-    booking.actual_start_time = datetime.utcnow()
+    booking.actual_start_time = NOW
     _tick(db, first.id, start + timedelta(days=1), nurse, visit)
     _tick(db, second.id, start + timedelta(days=1), nurse, visit)
     second.is_active = False
@@ -186,7 +188,7 @@ def test_a_tick_on_a_day_the_task_is_not_due_cannot_push_the_percentage_over_a_h
     nurse, patient, booking, plan = started_plan(client, db, tasks=[daily_task(days=[1, 2, 3, 4, 5, 6, 7])])
     start = _backdate(db, plan, 2)
     visit = _visit(db, patient, nurse, start + timedelta(days=1))
-    booking.actual_start_time = datetime.utcnow()
+    booking.actual_start_time = NOW
     task = db.query(CarePlanTask).filter_by(plan_id=plan["id"]).one()
     _tick(db, task.id, start + timedelta(days=1), nurse, visit)
     task.days_of_week = [d for d in range(1, 8) if d != (start + timedelta(days=1)).isoweekday()]  # edited after the tick
@@ -197,7 +199,7 @@ def test_a_tick_on_a_day_the_task_is_not_due_cannot_push_the_percentage_over_a_h
 
 def test_a_plan_with_no_live_tasks_has_no_percentage_even_with_visits(db, client):
     nurse, patient, booking, plan = started_plan(client, db, tasks=[])
-    booking.actual_start_time = datetime.utcnow()
+    booking.actual_start_time = NOW
     db.commit()
     body = _progress(client, nurse, plan["id"]).json()
     assert body["visit_days"] == 1 and body["scheduled"] == 0 and body["overall_percent"] is None
@@ -206,7 +208,7 @@ def test_a_plan_with_no_live_tasks_has_no_percentage_even_with_visits(db, client
 def test_only_the_last_fourteen_visit_days_are_listed_oldest_first(db, client):
     nurse, patient, booking, plan = started_plan(client, db, tasks=[daily_task()], duration_days=60)
     start = _backdate(db, plan, 20)
-    booking.actual_start_time = datetime.utcnow()
+    booking.actual_start_time = NOW
     for offset in range(0, 20):
         _visit(db, patient, nurse, start + timedelta(days=offset))
     db.commit()
@@ -255,7 +257,7 @@ def test_the_response_is_a_closed_list(db, client):
 def test_a_visit_that_runs_past_midnight_makes_both_days_visit_days(db, client):
     nurse, patient, booking, plan = started_plan(client, db)
     start = _backdate(db, plan, 4)
-    booking.actual_start_time = datetime.utcnow()
+    booking.actual_start_time = NOW
     night = _visit(db, patient, nurse, start + timedelta(days=1), hour=21)       # 22:00 in Lagos
     night.actual_start_time = datetime.combine(start + timedelta(days=1), time(21, 0))
     night.actual_end_time = datetime.combine(start + timedelta(days=2), time(5, 0))  # 06:00 the next day
@@ -267,7 +269,7 @@ def test_a_visit_that_runs_past_midnight_makes_both_days_visit_days(db, client):
 def test_a_visit_never_closed_counts_for_at_most_a_day(db, client):
     nurse, patient, booking, plan = started_plan(client, db)
     start = _backdate(db, plan, 6)
-    booking.actual_start_time = datetime.utcnow()
+    booking.actual_start_time = NOW
     forgotten = _visit(db, patient, nurse, start + timedelta(days=1), status=BookingStatus.IN_PROGRESS, hour=9)
     forgotten.actual_start_time = datetime.combine(start + timedelta(days=1), time(9, 0))
     db.commit()
@@ -279,7 +281,7 @@ def test_a_visit_never_closed_counts_for_at_most_a_day(db, client):
 def test_a_finished_plan_stops_counting_the_day_it_was_closed(db, client):
     nurse, patient, booking, plan = started_plan(client, db)
     start = _backdate(db, plan, 6)
-    booking.actual_start_time = datetime.utcnow()
+    booking.actual_start_time = NOW
     _visit(db, patient, nurse, start + timedelta(days=1))
     _visit(db, patient, nurse, start + timedelta(days=4))
     db.get(CarePlan, plan["id"]).completed_at = datetime.combine(start + timedelta(days=2), time(12, 0))

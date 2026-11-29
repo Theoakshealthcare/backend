@@ -13,6 +13,7 @@ from uuid import UUID
 from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 
+from app.core.clock import utcnow
 from app.db.models.admin import AdminUser
 from app.db.models.care_plan import CarePlan, CarePlanObservation
 from app.db.models.caregiver import Caregiver
@@ -50,7 +51,7 @@ def require_note_window(db: Session, caregiver: Caregiver, booking_id: UUID, now
     """Re-read the booking under a share lock and refuse unless a note may be added now: the caller's visit is in progress, or
     (the nurse's grace) it was completed no more than ``VOICE_NOTE_POST_VISIT_GRACE_MINUTES`` ago and the caller is an approved
     nurse. A visit the caregiver clocked out of earlier than the grace, or anyone else's, is ``visit_not_in_progress``."""
-    now = now or datetime.utcnow()
+    now = now or utcnow()
     booking = db.query(Booking).filter(Booking.id == booking_id).populate_existing().with_for_update(read=True).first()
     if booking is None or booking.caregiver_id != caregiver.id:
         raise VisitNotInProgress()
