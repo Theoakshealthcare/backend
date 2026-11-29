@@ -17,10 +17,15 @@ from sqlalchemy.orm import Session
 from app.db.models.admin import AdminUser
 from app.db.models.care import CareRecipient
 from app.db.models.caregiver import Caregiver
-from app.db.models.care_plan import CarePlan, CarePlanGoal, CarePlanMedication, CarePlanTask, CarePlanTemplate
+from app.db.models.care_plan import (
+    CarePlan, CarePlanGoal, CarePlanMedication, CarePlanMedicationRevision, CarePlanTask, CarePlanTemplate,
+)
 from app.db.models.patient import Patient
 from app.schemas.admin_care_plan import AdminCarePlanCreate, TemplateReviewIn
+from app.core.config import settings
+from app.schemas.care_plan import MEDICATION_NOTICE
 from app.services import care_plans as base
+from app.services import medication_ai_check
 from app.services.audit import AuditService
 from app.services.account_erasure import ERASED_NAME
 from app.services.care_plan_access import Subject
@@ -96,6 +101,41 @@ def audit_unchanged_read(db: Session, actor: AdminActor, plan_id: UUID, via: str
     AuditService(db).record(admin_user_id=actor.admin.id, action="care_plan.view", entity_type="care_plan",
                             entity_id=plan_id, after={"fields": PLAN_FIELDS, "via": via}, request=actor.request)
     db.commit()
+
+
+def _actor_name(db: Session, actor_type: str, actor_id: Optional[UUID]) -> Optional[str]:
+    if actor_id is None:
+        return None
+    row = db.get(Caregiver if actor_type == "caregiver" else AdminUser, actor_id)
+    return row.full_name if row is not None else None
+
+
+def medication_record(db: Session, actor: AdminActor, plan_id: UUID) -> Dict[str, Any]:
+    """The notice, the change history and the latest AI check for one plan. Medicine text is health data, so the open is
+    audited (``care_plan.medication_record_view``) and committed before anything is returned."""
+    plan = get_plan(db, plan_id)
+    revisions = (db.query(CarePlanMedicationRevision).filter(CarePlanMedicationRevision.plan_id == plan.id)
+                 .order_by(CarePlanMedicationRevision.created_at.desc(), CarePlanMedicationRevision.id.desc()).all())
+    column = "care_plan_medication_revisions.snapshot"
+
+    def snapshot(sealed: Optional[str]) -> Optional[Dict[str, Any]]:
+        data = base.unseal_json(sealed, plan.id, column)
+        return data or None  # an erased plan's snapshots are null: the row stays, the text does not
+
+    history = [{
+        "id": r.id, "medication_id": r.medication_id, "action": r.action,
+        "actor": {"type": r.actor_type, "id": r.actor_id, "name": _actor_name(db, r.actor_type, r.actor_id)},
+        "supervisor_confirmed": r.supervisor_confirmed, "changed_fields": list(r.changed_fields or []),
+        "before": snapshot(r.before_encrypted), "after": snapshot(r.after_encrypted), "created_at": r.created_at,
+    } for r in revisions]
+    body = {"plan_id": plan.id, "notice": MEDICATION_NOTICE, "ai_check_enabled": medication_ai_check.enabled(),
+            "ai_check": medication_ai_check.latest(db, plan.id) if settings.MEDICATION_AI_CHECK_ENABLED else None,
+            "history": history}
+    AuditService(db).record(admin_user_id=actor.admin.id, action="care_plan.medication_record_view", entity_type="care_plan",
+                            entity_id=plan.id, after={"fields": ["medication_history", "medication_ai_check"]},
+                            request=actor.request)
+    db.commit()
+    return body
 
 
 def audit_notes_view(db: Session, actor: AdminActor, plan: CarePlan) -> None:

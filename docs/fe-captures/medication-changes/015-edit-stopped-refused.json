@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "PATCH",
+    "path": "/api/v1/caregiver/care-plan-medications/c8537e4b-bb66-4e54-bc5c-167a974d8c29",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "expected_version": 4,
+      "dose_amount": "3",
+      "supervisor_confirmed": true
+    }
+  },
+  "response": {
+    "status_code": 409,
+    "body": {
+      "detail": {
+        "code": "medication_stopped",
+        "message": "This medication was stopped. Record a new one instead of editing it."
+      }
+    }
+  }
+}

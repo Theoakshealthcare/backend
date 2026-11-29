@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/care-plans/e52697fe-f6dc-4107-b790-9a34845974ac/medication-record",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 403,
+    "body": {
+      "detail": "Access denied. Missing permission: careplans.read"
+    }
+  },
+  "note": "A role without `careplans.read`."
+}

@@ -224,17 +224,42 @@ def test_a_completed_plan_takes_no_medication_writes_but_still_shows_them(db, cl
     assert [m["name"] for m in done["medications"]] == [SECRET_MED]
 
 
-def test_only_a_nurse_writes_but_every_assigned_caregiver_reads(db, client):
+def test_a_caregiver_who_is_not_a_nurse_may_add_and_edit_but_not_stop(db, client):
+    nurse, patient, _, plan = started_plan(client, db)
+    added = add_med(client, nurse, plan["id"]).json()
+    helper = colleague(db, patient)
+    mid, v = added["medication"]["id"], added["plan_version"]
+    stop = client.post(_med_url(mid, "/stop"), headers=h(helper), json={"expected_version": v})
+    assert stop.status_code == 403 and stop.json()["detail"]["code"] == "not_a_nurse"
+    assert db.query(CarePlanMedication).one().status == "active"
+    # add and edit go through, with the supervisor liaison stated
+    new = add_med(client, helper, plan["id"], name="Placeholder second medicine", supervisor_confirmed=True)
+    assert new.status_code == 201, new.text
+    edit = client.patch(_med_url(mid), headers=h(helper),
+                        json={"expected_version": new.json()["plan_version"], "dose_amount": "2", "supervisor_confirmed": True})
+    assert edit.status_code == 200 and edit.json()["medication"]["dose_amount"] == "2"
+    caps = _plan(client, helper, plan["id"])["capabilities"]
+    assert caps["can_edit_medications"] is True and caps["can_stop_medications"] is False
+    assert caps["medication_supervisor_required"] is True
+
+
+def test_a_caregiver_who_is_not_a_nurse_must_state_the_supervisor_liaison(db, client):
     nurse, patient, _, plan = started_plan(client, db)
     added = add_med(client, nurse, plan["id"]).json()
     helper = colleague(db, patient)
     mid, v = added["medication"]["id"], added["plan_version"]
     for r in (add_med(client, helper, plan["id"]),
-              client.patch(_med_url(mid), headers=h(helper), json={"expected_version": v, "name": "x"}),
-              client.post(_med_url(mid, "/stop"), headers=h(helper), json={"expected_version": v})):
-        assert r.status_code == 403 and r.json()["detail"]["code"] == "not_a_nurse"
-    assert _plan(client, helper, plan["id"])["medications"][0]["name"] == SECRET_MED
-    assert db.query(CarePlanMedication).one().status == "active"
+              add_med(client, helper, plan["id"], supervisor_confirmed=False),
+              client.patch(_med_url(mid), headers=h(helper), json={"expected_version": v, "name": "x"})):
+        assert r.status_code == 422 and r.json()["detail"]["code"] == "supervisor_liaison_required", r.text
+    assert db.query(CarePlanMedication).count() == 1  # nothing was written
+
+
+def test_a_nurse_is_not_asked_for_the_supervisor_liaison(db, client):
+    nurse, _, _, plan = started_plan(client, db)
+    assert add_med(client, nurse, plan["id"]).status_code == 201
+    assert _plan(client, nurse, plan["id"])["capabilities"]["medication_supervisor_required"] is False
+    assert _plan(client, nurse, plan["id"])["capabilities"]["can_stop_medications"] is True
 
 
 def test_a_second_nurse_on_the_same_client_may_stop_it(db, client):
@@ -247,9 +272,10 @@ def test_a_second_nurse_on_the_same_client_may_stop_it(db, client):
 
 # --- record only, and the notice -------------------------------------------------------------------------------------------
 
-def test_the_notice_is_the_decision_d4_wording():
+def test_the_notice_is_the_decision_d4_wording_with_the_clinician_closing_line():
     assert MEDICATION_NOTICE == ("This is a record of what the prescriber ordered. Oakly does not check doses or interactions "
-                                 "and does not remind anyone to give medicines. Follow the prescriber's instructions.")
+                                 "and does not remind anyone to give medicines. Follow the prescriber's instructions. For a question "
+                                 "about a medicine, call the family doctor or the designated doctor.")
 
 
 def test_the_notice_is_in_the_openapi_description_of_all_three_routes_and_of_the_plan_field(client):

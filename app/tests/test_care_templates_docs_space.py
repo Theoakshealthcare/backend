@@ -90,7 +90,8 @@ def test_a_caregiver_who_is_not_a_nurse_may_start_a_plan_from_the_elderly_templa
                     json={"template_id": str(_elderly(db).id), "diagnosis": "Placeholder diagnosis"})
     assert r.status_code == 201, r.text
     plan = r.json()
-    assert plan["capabilities"]["can_edit_plan"] is True and plan["capabilities"]["can_edit_medications"] is False
+    assert plan["capabilities"]["can_edit_plan"] is True and plan["capabilities"]["can_edit_medications"] is True
+    assert plan["capabilities"]["can_stop_medications"] is False
     assert plan["template"]["name"] == "Elderly Daily Living and Dementia Support"
     assert plan["tasks"], "the template's tasks were copied"
 
@@ -124,7 +125,7 @@ def test_an_unknown_template_id_is_404_for_a_non_nurse(db, client):
     assert r.status_code == 404 and r.json()["detail"]["code"] == "template_not_found"
 
 
-def test_any_caregiver_may_edit_a_plan_made_from_the_elderly_template_but_not_its_medications(db, client):
+def test_any_caregiver_may_edit_a_plan_made_from_the_elderly_template_and_its_medications_with_the_supervisor_liaison(db, client):
     cg = make_caregiver(db)
     patient, booking = self_visit(db, cg)
     plan = client.post(f"{BASE}/bookings/{booking.id}/care-plan", headers=h(cg),
@@ -138,7 +139,11 @@ def test_any_caregiver_may_edit_a_plan_made_from_the_elderly_template_but_not_it
     assert added.status_code == 201, added.text
     meds = client.post(f"{BASE}/care-plans/{plan['id']}/medications", headers=h(other),
                        json={"name": "Placeholder med", "frequency": "once_daily", "start_date": "2026-11-25"})
-    assert meds.status_code == 403 and meds.json()["detail"]["code"] == "not_a_nurse"
+    assert meds.status_code == 422 and meds.json()["detail"]["code"] == "supervisor_liaison_required"
+    meds = client.post(f"{BASE}/care-plans/{plan['id']}/medications", headers=h(other),
+                       json={"name": "Placeholder med", "frequency": "once_daily", "start_date": "2026-11-25",
+                             "supervisor_confirmed": True})
+    assert meds.status_code == 201, meds.text
 
 
 def test_a_plan_from_a_nurse_only_template_stays_nurse_only_to_edit(db, client):
@@ -216,8 +221,9 @@ def test_in_the_grace_the_nurse_can_read_the_plan_and_notes_but_not_edit_or_tick
     got = client.get(f"{BASE}/care-plans/{plan['id']}", headers=h(nurse))
     assert got.status_code == 200, got.text
     body = got.json()
-    assert body["capabilities"] == {"can_edit_plan": False, "can_edit_medications": False, "can_tick_tasks": False,
-                                      "can_add_observation": True}
+    assert body["capabilities"] == {"can_edit_plan": False, "can_edit_medications": False,
+                                    "can_stop_medications": False, "medication_supervisor_required": False,
+                                    "can_tick_tasks": False, "can_add_observation": True}
     closes = datetime.fromisoformat(body["observations_close_at"])
     assert abs(closes - (booking.actual_end_time + GRACE)) < timedelta(seconds=1)
     listed = client.get(f"{BASE}/care-plans/{plan['id']}/observations", headers=h(nurse)).json()
