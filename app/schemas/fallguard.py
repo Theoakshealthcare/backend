@@ -84,3 +84,18 @@ class FallGuardAssessmentResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class FallGuardConsentDecision(BaseModel):
+    consent_type: str = Field(description="SERVICE, SHARING or RESEARCH_TRAINING")
+    granted: bool = Field(description="true to agree, false to decline or withdraw")
+
+
+class FallGuardConsentRecord(BaseModel):
+    """POST /fallguard/consents. One body can carry several decisions (screen S4 sends all three); they are recorded together."""
+    decisions: List[FallGuardConsentDecision]
+    text_version: Optional[str] = Field(
+        default=None, description="The text_version the person saw. Required when any decision is a grant; must be the current one.")
+    given_by_role: str = Field(default="CLIENT", description="Who is answering: CLIENT (me), FAMILY, CARER or NURSE")
+    proxy_attested: bool = Field(
+        default=False, description="true when the person ticked the proxy line; required unless given_by_role is CLIENT")

@@ -1,0 +1,32 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/consents",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "decisions": [
+        {
+          "consent_type": "SERVICE",
+          "granted": true
+        }
+      ],
+      "text_version": "consent-v0.0-old"
+    }
+  },
+  "response": {
+    "status_code": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "fallguard_consent_text_outdated",
+        "message": "The consent text has changed. Please read it again.",
+        "fields": {
+          "text_version": "consent-v0.1-draft"
+        }
+      }
+    }
+  },
+  "note": "A grant must name the CURRENT text version; a stale client is told to fetch the text again."
+}

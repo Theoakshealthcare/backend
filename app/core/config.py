@@ -249,6 +249,10 @@ class Settings(BaseSettings):
     # based and never come from a model, and the handover PDF has no step that sends answers to an outside AI service
     # (that is a legal question, E4). When on, the text is returned with ai_review_status PENDING_CLINICIAN_REVIEW.
     FALLGUARD_AI_ADVICE_ENABLED: bool = False
+    # FallGuard consent: how many years an assessment is kept. This is the handover PDF's ``retention.assessment_years``; the PDF
+    # leaves the value to legal (E4), so this number is a PLACEHOLDER. It is the only source of the years the consent text states
+    # ({retention_years}) and is stored on each SERVICE consent row. Change it only together with a new consent text version.
+    FALLGUARD_ASSESSMENT_RETENTION_YEARS: int = 7
 
     # AI voice notes (docs/plans/2026-11-07-ai-note-transcription.md section 10). Off until the owner switches it on: the
     # switch is the kill switch too. Every limit has a default so a missing line never stops the app booting.

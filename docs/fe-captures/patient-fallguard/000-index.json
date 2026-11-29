@@ -1,7 +1,7 @@
 {
   "generated_by": "scripts/capture_patient_fallguard.py",
-  "run_tag": "f48288",
-  "captured_at": "2026-11-25T21:23:32.145978Z",
+  "run_tag": "0eb798",
+  "captured_at": "2026-11-29T23:04:05.915986Z",
   "captures": [
     {
       "file": "001-p-questions.json",
@@ -29,137 +29,207 @@
       "status": 200
     },
     {
-      "file": "006-p-submit-appendix-a.json",
+      "file": "006-p-config-consent-and-gate-reasons.json",
+      "label": "p-config-consent-and-gate-reasons",
+      "status": 200
+    },
+    {
+      "file": "007-p-consents-initial.json",
+      "label": "p-consents-initial",
+      "status": 200
+    },
+    {
+      "file": "008-p-submit-without-consent.json",
+      "label": "p-submit-without-consent",
+      "status": 403
+    },
+    {
+      "file": "009-p-consents-proxy-without-line.json",
+      "label": "p-consents-proxy-without-line",
+      "status": 422
+    },
+    {
+      "file": "010-p-consents-stale-version.json",
+      "label": "p-consents-stale-version",
+      "status": 409
+    },
+    {
+      "file": "011-p-consents-invalid-type.json",
+      "label": "p-consents-invalid-type",
+      "status": 422
+    },
+    {
+      "file": "012-c-consents-as-caregiver.json",
+      "label": "c-consents-as-caregiver",
+      "status": 403
+    },
+    {
+      "file": "013-none-consents-no-token.json",
+      "label": "none-consents-no-token",
+      "status": 401
+    },
+    {
+      "file": "014-p-consents-decline-service.json",
+      "label": "p-consents-decline-service",
+      "status": 200
+    },
+    {
+      "file": "015-p-consents-grant-service-only.json",
+      "label": "p-consents-grant-service-only",
+      "status": 200
+    },
+    {
+      "file": "016-p-submit-appendix-a.json",
       "label": "p-submit-appendix-a",
       "status": 200
     },
     {
-      "file": "007-p-submit-low.json",
+      "file": "017-p-submit-low.json",
       "label": "p-submit-low",
       "status": 200
     },
     {
-      "file": "008-p-submit-gate-raises-tier.json",
+      "file": "018-p-submit-gate-raises-tier.json",
       "label": "p-submit-gate-raises-tier",
       "status": 200
     },
     {
-      "file": "009-p-submit-incomplete.json",
+      "file": "019-p-submit-incomplete.json",
       "label": "p-submit-incomplete",
       "status": 200
     },
     {
-      "file": "010-p-submit-under-60.json",
+      "file": "020-p-submit-under-60.json",
       "label": "p-submit-under-60",
       "status": 200
     },
     {
-      "file": "011-p-submit-urgent.json",
+      "file": "021-p-submit-urgent.json",
       "label": "p-submit-urgent",
       "status": 200
     },
     {
-      "file": "012-p-submit-r1-no-blood-thinner.json",
+      "file": "022-p-submit-r1-no-blood-thinner.json",
       "label": "p-submit-r1-no-blood-thinner",
       "status": 200
     },
     {
-      "file": "013-p-submit-r1-blood-thinner.json",
+      "file": "023-p-submit-r1-blood-thinner.json",
       "label": "p-submit-r1-blood-thinner",
       "status": 200
     },
     {
-      "file": "014-p-submit-ignored-score.json",
+      "file": "024-p-submit-ignored-score.json",
       "label": "p-submit-ignored-score",
       "status": 200
     },
     {
-      "file": "015-p-submit-empty.json",
+      "file": "025-p-submit-empty.json",
       "label": "p-submit-empty",
       "status": 422
     },
     {
-      "file": "016-p-submit-duplicate-question.json",
+      "file": "026-p-submit-duplicate-question.json",
       "label": "p-submit-duplicate-question",
       "status": 422
     },
     {
-      "file": "017-p-submit-unknown-question.json",
+      "file": "027-p-submit-unknown-question.json",
       "label": "p-submit-unknown-question",
       "status": 422
     },
     {
-      "file": "018-p-submit-invalid-option.json",
+      "file": "028-p-submit-invalid-option.json",
       "label": "p-submit-invalid-option",
       "status": 422
     },
     {
-      "file": "019-p-submit-missing-required.json",
+      "file": "029-p-submit-missing-required.json",
       "label": "p-submit-missing-required",
       "status": 422
     },
     {
-      "file": "020-p-submit-red-flag-not-boolean.json",
+      "file": "030-p-submit-red-flag-not-boolean.json",
       "label": "p-submit-red-flag-not-boolean",
       "status": 422
     },
     {
-      "file": "021-p-submit-part-c-invalid.json",
+      "file": "031-p-submit-part-c-invalid.json",
       "label": "p-submit-part-c-invalid",
       "status": 422
     },
     {
-      "file": "022-p-submit-no-date-of-birth.json",
+      "file": "032-p-submit-no-date-of-birth.json",
       "label": "p-submit-no-date-of-birth",
       "status": 422
     },
     {
-      "file": "023-p-submit-future-date-of-birth.json",
+      "file": "033-p-submit-future-date-of-birth.json",
       "label": "p-submit-future-date-of-birth",
       "status": 422
     },
     {
-      "file": "024-p-submit-bad-body.json",
+      "file": "034-p-submit-bad-body.json",
       "label": "p-submit-bad-body",
       "status": 422
     },
     {
-      "file": "025-c-submit-as-caregiver.json",
+      "file": "035-c-submit-as-caregiver.json",
       "label": "c-submit-as-caregiver",
       "status": 403
     },
     {
-      "file": "026-none-submit-no-token.json",
+      "file": "036-none-submit-no-token.json",
       "label": "none-submit-no-token",
       "status": 401
     },
     {
-      "file": "027-p-history.json",
+      "file": "037-p-history.json",
       "label": "p-history",
       "status": 200
     },
     {
-      "file": "028-p-submit-rate-limited.json",
+      "file": "038-p-submit-rate-limited.json",
       "label": "p-submit-rate-limited",
       "status": 429
     },
     {
-      "file": "029-a-admin-questions.json",
+      "file": "039-p-consents-grant-sharing-and-research.json",
+      "label": "p-consents-grant-sharing-and-research",
+      "status": 200
+    },
+    {
+      "file": "040-p-consents-withdraw-service.json",
+      "label": "p-consents-withdraw-service",
+      "status": 200
+    },
+    {
+      "file": "041-p-submit-after-withdrawal.json",
+      "label": "p-submit-after-withdrawal",
+      "status": 403
+    },
+    {
+      "file": "042-p-history-after-withdrawal.json",
+      "label": "p-history-after-withdrawal",
+      "status": 200
+    },
+    {
+      "file": "043-a-admin-questions.json",
       "label": "a-admin-questions",
       "status": 200
     },
     {
-      "file": "030-a-admin-create-question-retired.json",
+      "file": "044-a-admin-create-question-retired.json",
       "label": "a-admin-create-question-retired",
       "status": 410
     },
     {
-      "file": "031-a-admin-update-question-retired.json",
+      "file": "045-a-admin-update-question-retired.json",
       "label": "a-admin-update-question-retired",
       "status": 410
     },
     {
-      "file": "032-a-admin-delete-question-retired.json",
+      "file": "046-a-admin-delete-question-retired.json",
       "label": "a-admin-delete-question-retired",
       "status": 410
     }

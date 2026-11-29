@@ -101,6 +101,17 @@ def make_patient(db: Session, **overrides) -> Patient:
     return patient
 
 
+def grant_fallguard_consent(db: Session, patient: Patient, *types: str) -> None:
+    """Record an active FallGuard consent (default: SERVICE) at the current text version, as the screen would."""
+    from app.db.models.fallguard import FallGuardConsent
+    from app.services.fallguard_consent import TEXT_VERSION
+
+    for consent_type in types or ("SERVICE",):
+        db.add(FallGuardConsent(patient_id=patient.id, consent_type=consent_type, granted=True, text_version=TEXT_VERSION,
+                                given_by_role="CLIENT", recorded_by_user_id=patient.user_id))
+    db.commit()
+
+
 def make_caregiver(db: Session, approved: bool = True, **overrides) -> Caregiver:
     user = make_user(db, "caregiver")
     fields = dict(

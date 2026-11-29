@@ -12,12 +12,12 @@
     },
     "body": [
       {
-        "id": "22929f4e-4d12-4b7d-b367-35d6615ba8c3",
-        "patient_id": "c5470c8e-7b9e-4aed-b63b-b83a1beb1f68",
+        "id": "33961608-8803-4f81-8458-81b76f300e60",
+        "patient_id": "9ddec255-0122-4694-8e86-c5fb8b6846b1",
         "total_score": 1,
         "ai_summary": null,
         "ai_recommendations": null,
-        "created_at": "2026-11-25T21:23:32.086540",
+        "created_at": "2026-11-29T23:04:05.845762",
         "answers": [
           {
             "question_id": "A1",
@@ -215,12 +215,215 @@
         "ai_review_status": null
       },
       {
-        "id": "3b70e94d-6c31-4d4b-bcfd-7c8070553273",
-        "patient_id": "c5470c8e-7b9e-4aed-b63b-b83a1beb1f68",
+        "id": "ff917d44-02a4-4f67-8500-6a1a742429bf",
+        "patient_id": "9ddec255-0122-4694-8e86-c5fb8b6846b1",
         "total_score": 1,
         "ai_summary": null,
         "ai_recommendations": null,
-        "created_at": "2026-11-25T21:23:32.082423",
+        "created_at": "2026-11-29T23:04:05.762671",
+        "answers": [
+          {
+            "question_id": "A1",
+            "answer": "0",
+            "score": null,
+            "id": null
+          },
+          {
+            "question_id": "A4",
+            "answer": "0",
+            "score": null,
+            "id": null
+          },
+          {
+            "question_id": "A5",
+            "answer": "0",
+            "score": null,
+            "id": null
+          },
+          {
+            "question_id": "A6",
+            "answer": "0",
+            "score": null,
+            "id": null
+          },
+          {
+            "question_id": "B2",
+            "answer": "0",
+            "score": 0,
+            "id": null
+          },
+          {
+            "question_id": "B3",
+            "answer": "0",
+            "score": 0,
+            "id": null
+          },
+          {
+            "question_id": "B4",
+            "answer": "0",
+            "score": 0,
+            "id": null
+          },
+          {
+            "question_id": "B5",
+            "answer": "0",
+            "score": 0,
+            "id": null
+          },
+          {
+            "question_id": "B6",
+            "answer": "0",
+            "score": 0,
+            "id": null
+          },
+          {
+            "question_id": "B7",
+            "answer": "0",
+            "score": 0,
+            "id": null
+          },
+          {
+            "question_id": "B9",
+            "answer": "0",
+            "score": 0,
+            "id": null
+          },
+          {
+            "question_id": "B10",
+            "answer": "0",
+            "score": 0,
+            "id": null
+          },
+          {
+            "question_id": "B11",
+            "answer": "0",
+            "score": 0,
+            "id": null
+          },
+          {
+            "question_id": "B12",
+            "answer": "0",
+            "score": 0,
+            "id": null
+          },
+          {
+            "question_id": "B13",
+            "answer": "0",
+            "score": 0,
+            "id": null
+          },
+          {
+            "question_id": "B15",
+            "answer": "0",
+            "score": 0,
+            "id": null
+          },
+          {
+            "question_id": "B16",
+            "answer": "0",
+            "score": 0,
+            "id": null
+          },
+          {
+            "question_id": "B18",
+            "answer": "0",
+            "score": 0,
+            "id": null
+          },
+          {
+            "question_id": "B19",
+            "answer": "0",
+            "score": 0,
+            "id": null
+          },
+          {
+            "question_id": "B8",
+            "answer": "NONE",
+            "score": 0,
+            "id": null
+          },
+          {
+            "question_id": "B14",
+            "answer": "NONE",
+            "score": 0,
+            "id": null
+          },
+          {
+            "question_id": "B17",
+            "answer": "NONE",
+            "score": 0,
+            "id": null
+          }
+        ],
+        "questionnaire_version": "2.0.0",
+        "algorithm_version": "2.0.0",
+        "content_version": "2.0.0",
+        "result": {
+          "questionnaire_version": "2.0.0",
+          "algorithm_version": "2.0.0",
+          "age": 66,
+          "urgent": false,
+          "red_flags_triggered": [],
+          "eligible": true,
+          "gate_tier": "LOW",
+          "gate_reasons": [],
+          "score": 1,
+          "score_tier": "LOW",
+          "final_tier": "LOW",
+          "incomplete": false,
+          "provisional": false,
+          "unknown_items": [],
+          "part_b_points": {
+            "B1": 1,
+            "B2": 0,
+            "B3": 0,
+            "B4": 0,
+            "B5": 0,
+            "B6": 0,
+            "B7": 0,
+            "B8": 0,
+            "B9": 0,
+            "B10": 0,
+            "B11": 0,
+            "B12": 0,
+            "B13": 0,
+            "B14": 0,
+            "B15": 0,
+            "B16": 0,
+            "B17": 0,
+            "B18": 0,
+            "B19": 0
+          },
+          "top_factors": [],
+          "prompt_attention": false,
+          "consequence_flag": false,
+          "pharmacist_review_flag": false
+        },
+        "recommendations": {
+          "top": [
+            {
+              "id": "REC-LOW",
+              "priority": 3,
+              "text": "Your answers suggest a lower risk of falling right now. Falls can still happen, so keep active, keep your home clear and have your eyes and feet checked."
+            }
+          ],
+          "all": [
+            {
+              "id": "REC-LOW",
+              "priority": 3,
+              "text": "Your answers suggest a lower risk of falling right now. Falls can still happen, so keep active, keep your home clear and have your eyes and feet checked."
+            }
+          ]
+        },
+        "ai_review_status": null
+      },
+      {
+        "id": "5e06b9c0-481c-4a09-b7f1-39e33b18631d",
+        "patient_id": "9ddec255-0122-4694-8e86-c5fb8b6846b1",
+        "total_score": 1,
+        "ai_summary": null,
+        "ai_recommendations": null,
+        "created_at": "2026-11-29T23:04:05.755800",
         "answers": [
           {
             "question_id": "A1",
@@ -442,12 +645,12 @@
         "ai_review_status": null
       },
       {
-        "id": "e1b17910-b05a-461d-8777-3098516b33bc",
-        "patient_id": "c5470c8e-7b9e-4aed-b63b-b83a1beb1f68",
+        "id": "c8b3e29c-6223-43b9-b5c6-925c33454c84",
+        "patient_id": "9ddec255-0122-4694-8e86-c5fb8b6846b1",
         "total_score": 1,
         "ai_summary": null,
         "ai_recommendations": null,
-        "created_at": "2026-11-25T21:23:32.078374",
+        "created_at": "2026-11-29T23:04:05.748393",
         "answers": [
           {
             "question_id": "A1",
@@ -669,12 +872,12 @@
         "ai_review_status": null
       },
       {
-        "id": "d6bb08ee-c67a-4fc2-9f65-afda37dfb9b8",
-        "patient_id": "c5470c8e-7b9e-4aed-b63b-b83a1beb1f68",
+        "id": "06e26d09-3f8d-4c5d-b410-61af9940b30d",
+        "patient_id": "9ddec255-0122-4694-8e86-c5fb8b6846b1",
         "total_score": 1,
         "ai_summary": null,
         "ai_recommendations": null,
-        "created_at": "2026-11-25T21:23:32.074484",
+        "created_at": "2026-11-29T23:04:05.739166",
         "answers": [
           {
             "question_id": "A1",
@@ -880,12 +1083,12 @@
         "ai_review_status": null
       },
       {
-        "id": "81772f8b-ba0d-45e5-ac19-d30f6889859a",
-        "patient_id": "c5470c8e-7b9e-4aed-b63b-b83a1beb1f68",
+        "id": "11528470-55c8-4e9c-a41a-ada6c711eb98",
+        "patient_id": "9ddec255-0122-4694-8e86-c5fb8b6846b1",
         "total_score": null,
         "ai_summary": null,
         "ai_recommendations": null,
-        "created_at": "2026-11-25T21:23:32.070418",
+        "created_at": "2026-11-29T23:04:05.729992",
         "answers": [
           {
             "question_id": "A1",
@@ -1044,12 +1247,12 @@
         "ai_review_status": null
       },
       {
-        "id": "23828c96-8b3d-4dd8-9f14-d55a8fee7823",
-        "patient_id": "c5470c8e-7b9e-4aed-b63b-b83a1beb1f68",
+        "id": "eef74714-482d-452f-97d2-0b538c5648ca",
+        "patient_id": "9ddec255-0122-4694-8e86-c5fb8b6846b1",
         "total_score": 19,
         "ai_summary": null,
         "ai_recommendations": null,
-        "created_at": "2026-11-25T21:23:32.066508",
+        "created_at": "2026-11-29T23:04:05.720803",
         "answers": [
           {
             "question_id": "A1",
@@ -1247,12 +1450,12 @@
         "ai_review_status": null
       },
       {
-        "id": "b3c142f5-0df3-47b6-9ca0-66acf7420218",
-        "patient_id": "c5470c8e-7b9e-4aed-b63b-b83a1beb1f68",
+        "id": "dd15c9ce-e3a9-4602-b660-38014f8d3519",
+        "patient_id": "9ddec255-0122-4694-8e86-c5fb8b6846b1",
         "total_score": 1,
         "ai_summary": null,
         "ai_recommendations": null,
-        "created_at": "2026-11-25T21:23:32.062375",
+        "created_at": "2026-11-29T23:04:05.709472",
         "answers": [
           {
             "question_id": "A1",
@@ -1477,12 +1680,12 @@
         "ai_review_status": null
       },
       {
-        "id": "06c484ad-7d42-43c0-973f-fb7ab8cf123a",
-        "patient_id": "c5470c8e-7b9e-4aed-b63b-b83a1beb1f68",
+        "id": "a79af4b0-d94a-44e5-8777-7e44f66a26fe",
+        "patient_id": "9ddec255-0122-4694-8e86-c5fb8b6846b1",
         "total_score": 1,
         "ai_summary": null,
         "ai_recommendations": null,
-        "created_at": "2026-11-25T21:23:32.058343",
+        "created_at": "2026-11-29T23:04:05.699364",
         "answers": [
           {
             "question_id": "A1",
@@ -1680,12 +1883,12 @@
         "ai_review_status": null
       },
       {
-        "id": "97b5610b-2fa3-46ec-851b-f3642d474d33",
-        "patient_id": "c5470c8e-7b9e-4aed-b63b-b83a1beb1f68",
+        "id": "9d8f1f2c-c344-4692-aba8-191bab43fe13",
+        "patient_id": "9ddec255-0122-4694-8e86-c5fb8b6846b1",
         "total_score": 18,
         "ai_summary": null,
         "ai_recommendations": null,
-        "created_at": "2026-11-25T21:23:32.052429",
+        "created_at": "2026-11-29T23:04:05.686661",
         "answers": [
           {
             "question_id": "A1",
@@ -2014,5 +2217,5 @@
       }
     ]
   },
-  "note": "Newest first: only the accepted submissions are here."
+  "note": "The patient can still read their own history after withdrawing."
 }
