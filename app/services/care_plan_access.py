@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models.booking import Booking, BookingStatus
 from app.db.models.care import CareRecipient, CareRelationship
+from app.core.clock import utcnow
 from app.core.config import settings
 from app.db.models.care_plan import CarePlan, CarePlanGoal, CarePlanObservation, CarePlanTask, CarePlanTemplate
 from app.db.models.caregiver import Caregiver, CaregiverSkill
@@ -197,7 +198,7 @@ def resolve_grace_access_for_plan(db: Session, caregiver: Caregiver, plan: CareP
     a finished booking, so this is a separate path and only the note routes use it. Raises ``PlanNotAvailable`` otherwise."""
     if not _grace_allowed(db, caregiver):
         raise PlanNotAvailable()
-    query = _grace_query(db, caregiver, now or datetime.utcnow())
+    query = _grace_query(db, caregiver, now or utcnow())
     myself = func.lower(func.trim(Booking.booking_for)) == "myself"
     if plan.patient_id is not None:
         query = query.filter(Booking.patient_id == plan.patient_id, myself)
@@ -219,7 +220,7 @@ def resolve_grace_access_for_booking(db: Session, caregiver: Caregiver, booking_
     ``PlanNotAvailable`` unless it is the caller's completed booking, inside the grace, and the caller is an approved nurse."""
     if not _grace_allowed(db, caregiver):
         raise PlanNotAvailable()
-    row = _grace_query(db, caregiver, now or datetime.utcnow()).filter(Booking.id == booking_id).first()
+    row = _grace_query(db, caregiver, now or utcnow()).filter(Booking.id == booking_id).first()
     if row is None:
         raise PlanNotAvailable()
     booking, patient = row

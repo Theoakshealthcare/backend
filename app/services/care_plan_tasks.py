@@ -13,16 +13,15 @@ Ticks and notes never bump the plan's ``version``: they overwrite nothing, and b
 ``version_conflict`` for a nurse editing the same plan. Events carry ids and dates only, never health text.
 """
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta
 from typing import Any, Dict, List, Optional, Set, Tuple
 from uuid import UUID
-from zoneinfo import ZoneInfo
 
 from sqlalchemy import delete, func
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
+from app.core.clock import to_local_date, utcnow
 from app.db.models.booking import Booking, BookingStatus
 from app.db.models.care_plan import (
     CarePlan, CarePlanGoal, CarePlanObservation, CarePlanTask, CarePlanTaskCompletion,
@@ -44,7 +43,7 @@ RECENT_DAYS = 14
 
 def _local_date(moment: datetime) -> date:
     """A naive-UTC timestamp as a date in HOME_TIMEZONE."""
-    return moment.replace(tzinfo=timezone.utc).astimezone(ZoneInfo(settings.HOME_TIMEZONE)).date()
+    return to_local_date(moment)
 
 
 def plan_last_day(plan: CarePlan) -> date:
@@ -112,7 +111,7 @@ def update_task(db: Session, actor: Actor, task: CarePlanTask, payload: TaskPatc
             task.days_of_week = sorted(payload.days_of_week)
             changed.append("days_of_week")
         if changed:
-            task.updated_at = datetime.utcnow()
+            task.updated_at = utcnow()
             actor_event(db, plan.id, actor, "task.update", {"task_id": str(task.id), "fields": changed})
             base._touch(plan)
         version = plan.version
@@ -131,7 +130,7 @@ def remove_task(db: Session, actor: Actor, task: CarePlanTask, expected_version:
         task = _locked_task(db, task.id)
         if task.is_active:
             task.is_active = False
-            task.updated_at = datetime.utcnow()
+            task.updated_at = utcnow()
             actor_event(db, plan.id, actor, "task.remove", {"task_id": str(task.id)})
             base._touch(plan)
         version = plan.version
@@ -228,7 +227,7 @@ def set_completion(db: Session, caregiver: Caregiver, access: PlanAccess, task: 
         if done:
             db.execute(insert(CarePlanTaskCompletion).values(
                 task_id=task.id, for_date=day, completed_by_caregiver_id=caregiver.id, booking_id=booking.id,
-                completed_at=datetime.utcnow(),
+                completed_at=utcnow(),
             ).on_conflict_do_nothing(constraint="uq_care_plan_task_completions_task_date"))
         else:
             removed = db.execute(
@@ -265,7 +264,7 @@ def visit_days(db: Session, plan: CarePlan, first: date, last: date) -> List[dat
     days: Set[date] = set()
     for started, ended, status in query.all():
         stop = ended if status == BookingStatus.COMPLETED and ended is not None and ended >= started else (
-            datetime.utcnow() if status == BookingStatus.IN_PROGRESS else started)
+            utcnow() if status == BookingStatus.IN_PROGRESS else started)
         stop = min(max(stop, started), started + MAX_VISIT_SPAN)
         day = _local_date(started)
         while day <= _local_date(stop):
