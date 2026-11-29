@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/vitals/<VITAL_ID>",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "value": "60"
+    }
+  },
+  "response": {
+    "status_code": 403,
+    "body": {
+      "detail": "Vitals are recorded by your caregiver during a visit."
+    }
+  },
+  "note": "A patient cannot edit a caregiver's reading."
+}
