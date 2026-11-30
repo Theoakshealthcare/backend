@@ -84,8 +84,8 @@ def late_entry_allowed(caregiver: Caregiver, booking: Booking, client_created_at
         # A recurring booking: the booking mirrors only the CURRENT day, so a note written on an earlier day is judged against the
         # day rows (it may sync between two days, when the booking is `accepted`). The entry must fall inside a day this caregiver
         # worked, or inside the usual grace after it.
-        if caregiver.profile_status != "approved":
-            return False
+        if caregiver.profile_status != "approved" or booking.status in (BookingStatus.CANCELLED, BookingStatus.DECLINED):
+            return False  # as for any booking: a cancelled series takes no late entries
         from sqlalchemy.orm import object_session
         from app.services import visit_days  # local: visit_days imports the booking service
         return visit_days.written_during_a_day(object_session(booking), booking, caregiver.id, written, grace_ok=after_end_ok)

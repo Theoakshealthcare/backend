@@ -390,9 +390,15 @@ def written_during_a_day(db: Session, booking: Booking, caregiver_id: uuid.UUID,
     (``offline_entries.late_entry_allowed``), because a recurring booking's own columns only describe the current day."""
     grace = timedelta(minutes=settings.VOICE_NOTE_POST_VISIT_GRACE_MINUTES)
     for d in days_of(db, booking):
+        if d.status not in (DAY_IN_PROGRESS, DAY_COMPLETED):  # a cancelled or missed day is never a window
+            continue
         if d.caregiver_id != caregiver_id or d.actual_start_time is None or written < d.actual_start_time:
             continue
-        if d.actual_end_time is None or written <= d.actual_end_time:
+        if d.status == DAY_IN_PROGRESS:  # open: the visit is still going (the age bound of the caller still applies)
+            return True
+        if d.actual_end_time is None:
+            continue
+        if written <= d.actual_end_time:
             return True
         if grace_ok and written <= d.actual_end_time + grace:
             return True

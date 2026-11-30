@@ -567,3 +567,22 @@ def test_a_late_note_must_be_inside_a_day_this_caregiver_worked(db, client):
     just_after = datetime.utcnow() - timedelta(hours=5) + timedelta(minutes=119)
     assert visit_days.written_during_a_day(db, b, cg.id, just_after) is True  # inside the grace
     assert visit_days.written_during_a_day(db, b, cg.id, just_after, grace_ok=False) is False  # a non-nurse route has no grace
+
+
+def test_a_cancelled_series_or_day_takes_no_late_entry(db, client):
+    cg, booking = accepted_series(db, n=3)
+    _day_one_long_ago(db, booking, cg)
+    inside = datetime.utcnow() - timedelta(hours=7)
+    b = fresh(db, booking)
+    d1 = days(db, booking)[0]
+    d1.status = "cancelled"  # e.g. an admin cancelled the series while the day was open: a start stamp, no end
+    d1.actual_end_time = None
+    db.commit()
+    assert visit_days.written_during_a_day(db, fresh(db, booking), cg.id, inside) is False
+    d1 = days(db, booking)[0]
+    d1.status, d1.actual_end_time = "completed", datetime.utcnow() - timedelta(hours=5)
+    b = fresh(db, booking)
+    b.status = BookingStatus.CANCELLED
+    db.commit()
+    from app.services import offline_entries
+    assert offline_entries.late_entry_allowed(cg, fresh(db, booking), inside, datetime.utcnow()) is False
