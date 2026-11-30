@@ -1,0 +1,86 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/fallguard/consents",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "text_version": "consent-v0.1-draft",
+      "status": "DRAFT_PENDING_LEGAL_APPROVAL",
+      "language": "en",
+      "intro": "FallGuard asks about your falls, balance and health to estimate your risk of falling and to suggest what could help. It is a guide, not a diagnosis, and it does not replace a doctor or nurse. In an emergency, call 112.",
+      "retention_years": 7,
+      "items": [
+        {
+          "type": "SERVICE",
+          "required": true,
+          "text": "I agree that Oakly may collect my answers and my date of birth, work out my fall-risk result and show it to me. Oakly keeps this information safely, shows it only to me and to the people I allow, and keeps it for 7 years unless I ask for it to be deleted. I can withdraw this agreement at any time in Settings. If I do, I can no longer use FallGuard."
+        },
+        {
+          "type": "SHARING",
+          "required": false,
+          "text": "I agree that Oakly may share my FallGuard result with the carer, nurse or family member I choose, and may alert them if my result is urgent. I choose who, and I can stop sharing at any time."
+        },
+        {
+          "type": "RESEARCH_TRAINING",
+          "required": false,
+          "text": "I agree that Oakly may use my answers, with my name and contact details removed, to check that FallGuard works fairly and to help improve it. Saying no changes nothing about my result."
+        }
+      ],
+      "proxy_line": "I am answering for someone else. They have agreed, or they cannot answer for themselves.",
+      "answering": [
+        {
+          "code": "CLIENT",
+          "label": "Me"
+        },
+        {
+          "code": "FAMILY",
+          "label": "A family member"
+        },
+        {
+          "code": "CARER",
+          "label": "A carer"
+        },
+        {
+          "code": "NURSE",
+          "label": "A nurse"
+        }
+      ],
+      "consents": [
+        {
+          "type": "SERVICE",
+          "state": "NOT_ANSWERED",
+          "active": false,
+          "text_version": null,
+          "given_by_role": null,
+          "recorded_at": null
+        },
+        {
+          "type": "SHARING",
+          "state": "NOT_ANSWERED",
+          "active": false,
+          "text_version": null,
+          "given_by_role": null,
+          "recorded_at": null
+        },
+        {
+          "type": "RESEARCH_TRAINING",
+          "state": "NOT_ANSWERED",
+          "active": false,
+          "text_version": null,
+          "given_by_role": null,
+          "recorded_at": null
+        }
+      ],
+      "can_use_fallguard": false,
+      "needs_consent": true
+    }
+  },
+  "note": "The consent text (S4) and the state of each consent. Nothing is answered yet."
+}

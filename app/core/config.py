@@ -258,6 +258,10 @@ class Settings(BaseSettings):
     # based and never come from a model, and the handover PDF has no step that sends answers to an outside AI service
     # (that is a legal question, E4). When on, the text is returned with ai_review_status PENDING_CLINICIAN_REVIEW.
     FALLGUARD_AI_ADVICE_ENABLED: bool = False
+    # FallGuard consent: how many years an assessment is kept. This is the handover PDF's ``retention.assessment_years``; the PDF
+    # leaves the value to legal (E4), so this number is a PLACEHOLDER. It is the only source of the years the consent text states
+    # ({retention_years}) and is stored on each SERVICE consent row. Change it only together with a new consent text version.
+    FALLGUARD_ASSESSMENT_RETENTION_YEARS: int = 7
     # Medication background check (clinician pack s2): an AI scan of a plan's medicines for drug-drug interactions and dose
     # inconsistencies. OFF by default: switching it on sends medicine names, strengths, doses and frequencies (never the
     # patient's name, date of birth, diagnosis or notes) to an outside AI service, which is the owner's privacy decision. When

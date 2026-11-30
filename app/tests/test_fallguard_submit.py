@@ -19,7 +19,7 @@ from app.db.models.fallguard import FallGuardAssessment
 from app.services import fallguard as fallguard_service
 from app.services import fallguard_questionnaire as questionnaire
 from app.services import fallguard_scoring as scoring
-from app.tests.factories import auth_headers, make_admin, make_caregiver, make_patient
+from app.tests.factories import auth_headers, grant_fallguard_consent, make_admin, make_caregiver, make_patient
 
 API = "/api/v1/fallguard"
 TODAY = date(2026, 11, 10)
@@ -69,7 +69,9 @@ def gemini(monkeypatch):
 
 @pytest.fixture
 def patient(db):
-    return make_patient(db, date_of_birth=date(1946, 5, 20))
+    p = make_patient(db, date_of_birth=date(1946, 5, 20))
+    grant_fallguard_consent(db, p)  # SR-10: submitting needs an active SERVICE consent (test_fallguard_consent.py covers the refusal)
+    return p
 
 
 def submit(client, user, answers, **extra):
@@ -103,6 +105,7 @@ def test_appendix_a_answers_submitted_through_the_api_give_the_pdfs_result(clien
 
 def test_the_date_of_birth_in_the_body_beats_the_profile_and_is_used_when_the_profile_has_none(db, client):
     bare = make_patient(db)  # no date of birth on the profile
+    grant_fallguard_consent(db, bare)
     r = submit(client, bare.user, LOW_ANSWERS)
     assert r.status_code == 422 and code(r) == "fallguard_date_of_birth_required"
     r = submit(client, bare.user, LOW_ANSWERS, date_of_birth="1960-06-15")
@@ -169,6 +172,7 @@ def test_history_is_newest_first_and_carries_the_v2_result(client, patient):
 
 def test_history_is_only_the_patients_own(db, client, patient):
     other = make_patient(db, date_of_birth=date(1950, 1, 1))
+    grant_fallguard_consent(db, other)
     submit(client, other.user, LOW_ANSWERS)
     assert client.get(f"{API}/history", headers=auth_headers(patient.user)).json() == []
 

@@ -7,101 +7,119 @@
       "answers": [
         {
           "question_id": "A1",
-          "answer": 0
+          "answer": 0,
+          "score": 99
         },
         {
           "question_id": "A4",
-          "answer": 0
+          "answer": 0,
+          "score": 99
         },
         {
           "question_id": "A5",
-          "answer": 0
+          "answer": 0,
+          "score": 99
         },
         {
           "question_id": "A6",
-          "answer": 0
+          "answer": 0,
+          "score": 99
         },
         {
           "question_id": "B2",
-          "answer": 0
+          "answer": 0,
+          "score": 99
         },
         {
           "question_id": "B3",
-          "answer": 0
+          "answer": 0,
+          "score": 99
         },
         {
           "question_id": "B4",
-          "answer": 0
+          "answer": 0,
+          "score": 99
         },
         {
           "question_id": "B5",
-          "answer": 0
+          "answer": 0,
+          "score": 99
         },
         {
           "question_id": "B6",
-          "answer": 0
+          "answer": 0,
+          "score": 99
         },
         {
           "question_id": "B7",
-          "answer": 0
+          "answer": 0,
+          "score": 99
         },
         {
           "question_id": "B9",
-          "answer": 0
+          "answer": 0,
+          "score": 99
         },
         {
           "question_id": "B10",
-          "answer": 0
+          "answer": 0,
+          "score": 99
         },
         {
           "question_id": "B11",
-          "answer": 0
+          "answer": 0,
+          "score": 99
         },
         {
           "question_id": "B12",
-          "answer": 0
+          "answer": 0,
+          "score": 99
         },
         {
           "question_id": "B13",
-          "answer": 0
+          "answer": 0,
+          "score": 99
         },
         {
           "question_id": "B15",
-          "answer": 0
+          "answer": 0,
+          "score": 99
         },
         {
           "question_id": "B16",
-          "answer": 0
+          "answer": 0,
+          "score": 99
         },
         {
           "question_id": "B18",
-          "answer": 0
+          "answer": 0,
+          "score": 99
         },
         {
           "question_id": "B19",
-          "answer": 0
+          "answer": 0,
+          "score": 99
         },
         {
           "question_id": "B8",
           "answer": [
             "NONE"
-          ]
+          ],
+          "score": 99
         },
         {
           "question_id": "B14",
           "answer": [
             "NONE"
-          ]
+          ],
+          "score": 99
         },
         {
           "question_id": "B17",
           "answer": [
             "NONE"
-          ]
-        },
-        {
-          "question_id": "R3",
-          "answer": true
+          ],
+          "score": 99
         }
       ],
       "date_of_birth": "1960-06-15"
@@ -113,12 +131,12 @@
       "content-type": "application/json"
     },
     "body": {
-      "id": "d6bb08ee-c67a-4fc2-9f65-afda37dfb9b8",
-      "patient_id": "c5470c8e-7b9e-4aed-b63b-b83a1beb1f68",
+      "id": "ff917d44-02a4-4f67-8500-6a1a742429bf",
+      "patient_id": "9ddec255-0122-4694-8e86-c5fb8b6846b1",
       "total_score": 1,
       "ai_summary": null,
       "ai_recommendations": null,
-      "created_at": "2026-11-25T21:23:32.074484",
+      "created_at": "2026-11-29T23:04:05.762671",
       "answers": [
         {
           "question_id": "A1",
@@ -251,12 +269,6 @@
           "answer": "NONE",
           "score": 0,
           "id": null
-        },
-        {
-          "question_id": "R3",
-          "answer": "true",
-          "score": null,
-          "id": null
         }
       ],
       "questionnaire_version": "2.0.0",
@@ -266,10 +278,8 @@
         "questionnaire_version": "2.0.0",
         "algorithm_version": "2.0.0",
         "age": 66,
-        "urgent": true,
-        "red_flags_triggered": [
-          "R3"
-        ],
+        "urgent": false,
+        "red_flags_triggered": [],
         "eligible": true,
         "gate_tier": "LOW",
         "gate_reasons": [],
@@ -324,5 +334,5 @@
       "ai_review_status": null
     }
   },
-  "note": "Any of R2 to R7 answered yes: `urgent` true. The tier is unchanged."
+  "note": "`score` is accepted and ignored: this is the same result as p-submit-low."
 }
