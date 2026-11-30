@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models.booking_settings import BookingSettings
 from app.db.models.service_catalog import ServiceCatalog
+from app.core.config import settings as app_settings
 from app.services.audit import AuditService
 from app.services.pricing import is_priced
 
@@ -55,7 +56,9 @@ class InvalidDuration(Exception):
 
     @property
     def allowed_minutes(self) -> List[int]:
-        return allowed_minutes_for(self.min_minutes, self.step_minutes, self.max_minutes)
+        allowed = allowed_minutes_for(self.min_minutes, self.step_minutes, self.max_minutes)
+        live_in = live_in_minutes()
+        return allowed if live_in is None or live_in in allowed else allowed + [live_in]
 
     def detail(self) -> Dict[str, Any]:
         return {
@@ -67,13 +70,24 @@ class InvalidDuration(Exception):
         }
 
 
+def live_in_minutes() -> Optional[int]:
+    """The length of the "Live-in" choice (``LIVE_IN_MINUTES``, 1440 = 24 hours by default), or ``None`` when it is off (0).
+    It is one extra length that every bookable service accepts, even above its catalogue maximum; it is priced by the
+    ordinary rule (base fee x multiplier x minutes / 60), so it needs no price of its own."""
+    minutes = int(app_settings.LIVE_IN_MINUTES or 0)
+    return minutes if minutes > 0 else None
+
+
 def allowed_minutes_for(min_minutes: int, step_minutes: int, max_minutes: int) -> List[int]:
     return list(range(min_minutes, max_minutes + 1, step_minutes))
 
 
 def duration_allowed(row: "ServiceCatalog", minutes: int) -> bool:
-    return (isinstance(minutes, int) and not isinstance(minutes, bool) and row.min_minutes <= minutes <= row.max_minutes
-            and (minutes - row.min_minutes) % row.step_minutes == 0)
+    if not isinstance(minutes, int) or isinstance(minutes, bool):
+        return False
+    if minutes == live_in_minutes():
+        return True
+    return row.min_minutes <= minutes <= row.max_minutes and (minutes - row.min_minutes) % row.step_minutes == 0
 
 
 def check_duration(row: "ServiceCatalog", minutes: int) -> None:

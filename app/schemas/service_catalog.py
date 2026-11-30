@@ -19,6 +19,10 @@ class BookableServiceOut(BaseModel):
     min_minutes: int = Field(examples=[60])
     step_minutes: int = Field(examples=[60])
     max_minutes: int = Field(examples=[1440])
+    live_in_minutes: Optional[int] = Field(
+        None, examples=[1440],
+        description="The length of the 'Live-in' choice, accepted for this service even above `max_minutes` and priced like any "
+                    "other length (null when the server has it switched off).")
 
 
 class BookableServicesOut(BaseModel):
