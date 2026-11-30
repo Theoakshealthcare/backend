@@ -261,7 +261,7 @@ class WorkerSettings:
         # Offset from the others: it skips a booking another job has locked, and a job that started in the same second
         # (dispatch_tick locks every dispatching booking) would hide the same booking from it every minute.
         cron(dropout_tick_job, second=20),
-        cron(visit_day_sweep_job, minute={3, 13, 23, 33, 43, 53}, second=15),  # every 10 minutes; a day is only missed an hour after it ends
+        cron(visit_day_sweep_job, minute={4, 14, 24, 34, 44, 54}, second=35),  # every 10 minutes, off the other jobs' slots; a day is only missed an hour after it ends
         cron(earnings_release_job, minute={0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55}, second=40),  # every 5 minutes
         cron(payout_batch_job, hour=6, minute=0, second=10),  # 06:00:10 UTC every day; it acts only on a payout day
         cron(payout_dispatch_job, second=50),
