@@ -568,6 +568,21 @@ Owner decisions 2026-11-08: a service with no price stays hidden; every service 
 - [ ] Server enforcement of the caregiver name lock
 - [x] 2 h grace for care-plan observations (owner said yes 2026-11-25; assigned nurse only; built in 1a)
 
+## 20. Recurring visits (care-packages slice 4a-pre) — 🟡 backend built 2026-11-30, PR open, not merged; app screens in a separate PR
+([design addendum](../plans/2026-11-30-recurring-visits.md), [SOP](../sop/2026-11-30-recurring-visits.md), [FE guide](../fe-integration-guide-recurring-visits.md); migration `0041`, points at `0035`, the lead re-points)
+- [x] Design addendum: model, mirror rule, accept, missed day, drop-out, earnings, windows, refusals, what stays unchanged
+- [x] `bookings.recurrence` + `booking_visit_days` (migration `0041_recurring_visits`, round trip tested)
+- [x] Recipe: daily, selected weekdays, N a week, explicit dates; minutes per day; at most 93 days
+- [x] Internal creator `recurring_visits.create_recurring_booking` (no public route)
+- [x] Accept the whole series once (caregiver or admin assign); day-aware on-my-way, arrived, start (time-gated), complete; `visit_day` staleness guard
+- [x] Per-day completion hook `earnings.on_visit_day_completed` (no-op until the packages money slice); ONE earning at series close, held on short attendance or when the series changed hands
+- [x] Missed-day sweep (ARQ cron), drop-out reopens the remaining days, admin detail shows the days, admin cancel cancels open days
+- [x] Series reschedule and patient cancel refused with codes; `correct_status` refused for a series
+- [x] Existing booking, dispatch, arrival, reschedule, earnings, chat/notes and drop-out test files run unchanged and green
+- [ ] Caregiver app: today's visit card and day-aware actions (monorepo branch `feature/recurring-visits-app`)
+- [ ] Opus review of the money-adjacent parts (see the SOP) before merge
+- [ ] Not built: series reschedule, admin reinstate/override of a day, notifications for a missed day, per-person earning split, patient per-day schedule
+
 ## Backlog / upcoming
 - [ ] **Founder decisions** for WhatsApp (PRD §16, D1–D11) and the Admin Console (PRD §14, A1–A10), including caregiver payout share, city pricing and the refund approval limit
 - [x] Push notifications for caregiver job offers (Expo). 2026-10-05, C3, [SOP](../sop/2026-10-05-caregiver-mobile-support.md). Patient-side pushes for app bookers: built 2026-11-07 (P8-BE, see section 3).

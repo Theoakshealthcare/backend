@@ -1,6 +1,6 @@
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
-from typing import Annotated, Optional, List, Literal, Union, Dict
+from typing import Annotated, Any, Optional, List, Literal, Union, Dict
 from pydantic import AfterValidator, BaseModel, ConfigDict, validator, Field, field_validator, model_validator
 import uuid
 
@@ -344,6 +344,12 @@ class BookingResponse(BaseModel):
                     "en_route; null for everyone else and in every other response.",
         example="4821",
     )
+    recurrence: Optional[Dict[str, Any]] = Field(
+        None, description="A recurring booking's recipe: pattern, start_date, end_date, start_local, minutes_per_day, tz, visit_days. "
+                          "Null for an ordinary booking. scheduled_date / scheduled_end_date are then the CURRENT visit day's window.")
+    visit_day: Optional[Dict[str, Any]] = Field(
+        None, description="A recurring booking's current visit day (day_index, starts_at, ends_at, status, ...) with the counts "
+                          "days_total / days_completed / days_missed / days_cancelled / days_remaining. Null for an ordinary booking.")
     cancel_fee_tier: Optional[Literal["none", "standard", "late"]] = Field(
         None, description="Which cancellation fee applied when the booker cancelled (none = free). Null while the booking is "
                           "not cancelled by its booker, and always null for caregivers.")
@@ -511,6 +517,8 @@ class CaregiverActionBooking(BaseModel):
     visit_code: Optional[str] = None
     arrived_at: Optional[datetime] = None
     caregiver_earning: Optional[float] = None
+    recurrence: Optional[Dict[str, Any]] = None
+    visit_day: Optional[Dict[str, Any]] = None
     created_at: datetime
     updated_at: datetime
 
@@ -525,6 +533,9 @@ class BookingActionRequest(BaseModel):
     reason: Optional[str] = None
     # Required by `start`: the 4-digit code the patient reads out at the door.
     visit_code: Optional[str] = Field(None, pattern=r"^[0-9]{4}$")
+    # A recurring booking only: the 1-based day number the app is showing. A staleness guard, never a way to pick another day:
+    # if the series has moved on the server answers 409 ``visit_day_not_current``. Omitted: the current day.
+    visit_day: Optional[int] = Field(None, ge=1)
 
 
 # Chat Message

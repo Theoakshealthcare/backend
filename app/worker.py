@@ -31,6 +31,7 @@ from app.services.kyc_reconcile import reconcile as kyc_reconcile
 from app.services.location_nudge import nudge_stale_locations
 from app.services.payouts import create_scheduled_batch, dispatch_due as dispatch_payouts, reconcile as reconcile_payouts
 from app.services.refunds import dispatch_due as dispatch_refunds, reconcile as reconcile_refunds
+from app.services.visit_days import sweep_missed as sweep_missed_visit_days
 from app.services.voice_notes.audio_store import get_audio_store
 from app.services.voice_notes.processing import process_note, sweep as sweep_voice_notes
 from app.services.voice_notes.provider import get_transcription_provider
@@ -51,6 +52,14 @@ async def expire_unpaid_bookings_job(ctx: dict) -> int:
     if cancelled:
         logger.info("expire_unpaid_bookings: cancelled %d booking(s)", cancelled)
     return cancelled
+
+
+async def visit_day_sweep_job(ctx: dict) -> int:
+    """Mark a recurring booking's visit days that nobody started as missed (app/services/visit_days.py)."""
+    marked = await asyncio.to_thread(_run_with_session, sweep_missed_visit_days)
+    if marked:
+        logger.info("visit_day_sweep: marked %d visit day(s) missed", marked)
+    return marked
 
 
 async def dispatch_tick_job(ctx: dict) -> int:
@@ -243,7 +252,7 @@ class WorkerSettings:
                  func(kyc_process_event, keep_result=0),
                  kyc_reconcile_job,
                  func(transcribe_voice_note_job, timeout=200, max_tries=60, keep_result=0),
-                 voice_note_sweep_job, location_nudge_job, care_alert_sweep_job]
+                 voice_note_sweep_job, location_nudge_job, care_alert_sweep_job, visit_day_sweep_job]
     # Every minute, on the minute. A cron run is unique per scheduled minute across workers, and
     # the jobs are idempotent and lock-safe on top of that.
     cron_jobs = [
@@ -252,6 +261,7 @@ class WorkerSettings:
         # Offset from the others: it skips a booking another job has locked, and a job that started in the same second
         # (dispatch_tick locks every dispatching booking) would hide the same booking from it every minute.
         cron(dropout_tick_job, second=20),
+        cron(visit_day_sweep_job, minute={3, 13, 23, 33, 43, 53}, second=15),  # every 10 minutes; a day is only missed an hour after it ends
         cron(earnings_release_job, minute={0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55}, second=40),  # every 5 minutes
         cron(payout_batch_job, hour=6, minute=0, second=10),  # 06:00:10 UTC every day; it acts only on a payout day
         cron(payout_dispatch_job, second=50),

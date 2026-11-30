@@ -70,6 +70,9 @@ def can_start_note(caregiver: Caregiver, booking: Booking, now: datetime) -> boo
     if caregiver.profile_status != "approved":
         return False  # a suspended caregiver has no access outside a visit in progress
     grace = timedelta(minutes=settings.VOICE_NOTE_POST_VISIT_GRACE_MINUTES)
+    if booking.status == BookingStatus.ACCEPTED and booking.recurrence is not None and booking.actual_end_time is not None:
+        # A recurring booking between two days: ``actual_end_time`` is the end of the day that just finished.
+        return now <= booking.actual_end_time + grace
     return booking.status == BookingStatus.COMPLETED and now <= ended_at(booking) + grace
 
 

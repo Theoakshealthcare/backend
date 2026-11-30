@@ -32,7 +32,7 @@ from app.schemas.booking import (
 from app.services.booking import (
     BookingActionForbidden, BookingArrivalTooEarly, BookingService, BookingSettingsNotConfigured, BookingStateConflict, BookingVisitCodeError,
 )
-from app.services import booking_payment_link, booking_policy, booking_reschedule, earnings, patient_booking_cancel, visit_windows
+from app.services import booking_payment_link, booking_policy, booking_reschedule, earnings, patient_booking_cancel, visit_days, visit_windows
 from app.services import service_catalog
 from app.services.chat_push import push_new_message
 from app.services.voice_notes.errors import not_found as voice_not_found
@@ -149,6 +149,8 @@ def enrich_booking_with_details(
     booking_dict["reschedule_count"] = None  # the booker's own views add the three reschedule fields (booking_reschedule.attach_reschedule_info)
     booking_dict["can_reschedule"] = None
     booking_dict["reschedules_left"] = None
+    # A recurring booking only (a query for it alone): the current visit day and counts. ``recurrence`` is already a column.
+    booking_dict["visit_day"] = visit_days.summary(db, booking) if booking.recurrence is not None else None
     chat = visit_windows.chat_window(booking, datetime.utcnow())
     booking_dict["chat_open"] = chat.open
     booking_dict["chat_closes_at"] = chat.closes_at
@@ -810,7 +812,7 @@ _CODED_ACTION_ERRORS = {"arrived"}
 
 
 def _action_detail(action: str, message: str, code: Optional[str]):
-    if action in _CODED_ACTION_ERRORS and code:
+    if code and (action in _CODED_ACTION_ERRORS or code.startswith("visit_day_")):  # a recurring booking's errors are always coded
         return {"code": code, "message": message}
     return message
 

@@ -141,6 +141,11 @@ class Booking(Base):
     dispatch_state = Column(String, nullable=True)  # dispatching | matched | unmatched
     dispatch_started_at = Column(DateTime, nullable=True)
 
+    # A recurring booking (one caregiver, many scheduled visit days; docs/plans/2026-11-30-recurring-visits.md): the recipe
+    # ``{"pattern", "start_date", "end_date", "start_local", "minutes_per_day", "tz", ...}``. NULL for every ordinary booking, which
+    # then has no ``booking_visit_days`` rows. The booking's status / scheduled_* / visit-flow columns mirror the CURRENT day.
+    recurrence = Column(JSON, nullable=True)
+
     # How many free reschedules the booker has used (``app/services/booking_reschedule.py``); the limit is a policy setting.
     reschedule_count = Column(Integer, nullable=False, default=0, server_default="0")
 
