@@ -45,6 +45,11 @@ class HomeOffer(BaseModel):
     offered_at: datetime
 
 
+class HomeRole(BaseModel):
+    service_type: str
+    label: str
+
+
 class CaregiverHome(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -56,6 +61,10 @@ class CaregiverHome(BaseModel):
     upcoming_visits: List[HomeVisit]
     open_offers: List[HomeOffer]
     wallet_balance_naira: float = Field(description="Wallet balance in NAIRA (the /caregiver/wallet endpoint is kobo).")
+    roles: List[HomeRole] = Field(
+        default_factory=list,
+        description="The roles an admin has confirmed for this caregiver (e.g. Nurse, Physiotherapist), in the platform's "
+                    "order; empty until approved. Use it for the role label instead of assuming 'Nurse'.")
     can_author_care_plans: bool = Field(
         description="True for a caregiver with the admin-assigned nurse skill: show the Care plan entry points. The skill is "
                     "not visible anywhere else in the app.")

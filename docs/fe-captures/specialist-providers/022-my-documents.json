@@ -1,0 +1,44 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/caregiver/documents",
+    "query": null,
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "body": {
+      "documents": [
+        {
+          "id": "77bc717a-e26a-40c9-b4e4-cf6effb37a4a",
+          "document_type": "license",
+          "document_name": "licence.pdf",
+          "service_type": "physiotherapist",
+          "issuing_body": "Placeholder Council",
+          "reference_number": "PL-0000",
+          "verification_status": "pending",
+          "rejection_reason": null,
+          "uploaded_at": "2026-11-30T00:22:23.006671"
+        }
+      ],
+      "requirements": [
+        {
+          "service_type": "physiotherapist",
+          "label": "Physiotherapist",
+          "licence_required": true,
+          "licence_label": "Physiotherapy practising licence",
+          "status": "pending"
+        },
+        {
+          "service_type": "caregiver",
+          "label": "Caregiver",
+          "licence_required": false,
+          "licence_label": "Care certificate or reference (optional)",
+          "status": "not_required"
+        }
+      ]
+    }
+  },
+  "note": "The caregiver's own uploads and, per role they apply as, the licence asked for and where it stands."
+}

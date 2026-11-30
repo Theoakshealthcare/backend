@@ -4,6 +4,8 @@ This covers all three repos: `backend` (FastAPI), `patient` (Expo), and `caregiv
 
 **Remotes (2026-10-12):** `innocent98` GitHub Actions is billing-blocked, so backend PRs and CI now run on `Theoakshealthcare/backend` (remote `oakly`); `origin` is resynced after each work spree.
 
+**Update (2026-11-30, specialist providers; branch `feature/specialist-providers`, migration `0040` (on `0035`; the lead re-points the chain); [SOP](../sop/2026-11-30-specialist-providers.md) with the per-role audit; [FE guide](../fe-integration-guide-specialist-providers.md), live-captured):** doctors, physiotherapists, nutritionists / dietitians (one type, label "Nutritionist / Dietitian") and carers can join, be approved per role and be matched. A licence document is tied to a role (issuing body, number), the licence rule is per GRANTED role and owner-editable (`/admin/provider-roles`; a carer needs none by default, **owner to confirm**), the admin can filter by requested role / granted skill and sees a licence checklist and a per-specialty summary, the caregiver app can name its roles. The specialist catalogue rows (60-120 min, 30-minute steps, nutritionist from 30) have no price and are not offered; unpriced stays "not bookable on its own". **Open:** per-role specialization lists (G1), matching score noise (G3), ratings (G4), owner decisions on licence wording and prices; app and console are the monorepo PR; device check pending.
+
 **Update (2026-11-29, vitals are read-only for the patient; branch `feature/patient-vitals-readonly`, no migration; [SOP](../sop/2026-11-29-vitals-patient-read-only.md); [FE guide](../fe-integration-guide-patient-vitals-readonly.md), live-captured):** `POST/PUT/DELETE /vitals` answer 403 `Vitals are recorded by your caregiver during a visit.` for a patient (user feedback from the Android phone test); caregivers on an in-progress visit or with a grant still record exactly as before (caregiver app unchanged); reads stay open to the patient. Open as a PR, not merged. Same day, patient app (monorepo `feature/patient-vitals-readonly-gps`): Vitals tab read-only, and the booking location read reworked (last known first, Balanced then Low, plain errors, Open settings); **device check needed** on the owner's Android phone after the next build (steps in the monorepo SOP `2026-11-29-patient-booking-location-gps.md`).
 
 **Update (2026-11-25, care templates, caregiver own-documentation space, nurse 2 h note window; branch `feature/care-templates-docs-space`, migration `0031`; [SOP](../sop/2026-11-25-care-templates-docs-space.md); [FE guide](../fe-integration-guide-care-templates-docs-space.md)):** four templates carry the clinician-approved text (version 2), the Elderly template is usable by any caregiver (medicines stay nurse-only), a private `visit_documentation` space exists with an audited admin read (console: Clinical > Caregiver documentation), and the assigned nurse can add care-plan notes for 2 h after the visit. Open PRs, not merged; templates stay `pending` clinical review until signed off in the admin API.
@@ -567,6 +569,23 @@ Owner decisions 2026-11-08: a service with no price stays hidden; every service 
   - [ ] Caregiver module, admin console (version registry, flags, kill switch, go-live lock), monitors, analytics, hardening
 - [ ] Server enforcement of the caregiver name lock
 - [x] 2 h grace for care-plan observations (owner said yes 2026-11-25; assigned nurse only; built in 1a)
+
+## 20. Specialist providers (doctor, physiotherapist, nutritionist / dietitian, carer, nurse) — 🟡 backend built and PR open (`feature/specialist-providers`, migration `0040`); app and console PR open (monorepo `feature/specialist-providers-app`); nothing merged, no device check ([SOP](../sop/2026-11-30-specialist-providers.md))
+Owner decision 2026-11-30: specialists become real platform providers; care packages create their visits as child bookings.
+- [x] Audit of the whole path per role (SOP table); every gap listed
+- [x] Label: one type `nutritionist`, "Nutritionist / Dietitian" (no new DB value)
+- [x] Licence document tied to a role, with issuing body and number (`caregiver_documents`, `0040`)
+- [x] Licence rule per granted role; owner-editable per role (`provider_role_rules`, `GET`/`PUT /admin/provider-roles`); carer: none by default
+- [x] Granting a licensed role to an approved provider needs its verified licence
+- [x] Admin API: `requested_role` / `skill` filters, `licence_checklist` on the detail, `GET /admin/caregivers/specialties`
+- [x] Caregiver API: `roles` on home, `GET /caregiver/documents`, licence wording on `form-options`, upload fields
+- [x] Catalogue rows for doctor / physiotherapist / nutritionist (60-120 min, 30-minute steps, nutritionist from 30), unpriced and off; unpriced = "not bookable on its own" proven for all three
+- [x] Live captures and FE guide
+- [ ] Caregiver app: role-aware onboarding copy, per-role licence upload, documents screen, role labels (monorepo PR open)
+- [ ] Admin console: roles filter, licence checklist per role, approved providers per specialty, role rules page (monorepo PR open)
+- [ ] Owner decisions: licence wording per role, carer licence yes/no, standalone prices, visit lengths
+- [ ] G1 per-role specialization / service-area lists; G3 skill-based ranking; G5 per-role suspension; ratings (none exist)
+- [ ] Real-device pass: a specialist joins, is approved, is offered a package child booking and does a visit
 
 ## Backlog / upcoming
 - [ ] **Founder decisions** for WhatsApp (PRD §16, D1–D11) and the Admin Console (PRD §14, A1–A10), including caregiver payout share, city pricing and the refund approval limit

@@ -1,0 +1,24 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/admin/caregivers/documents/77bc717a-e26a-40c9-b4e4-cf6effb37a4a/decision",
+    "query": null,
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "decision": "verified"
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "body": {
+      "auto_suspended": false,
+      "affected_bookings": [],
+      "id": "77bc717a-e26a-40c9-b4e4-cf6effb37a4a",
+      "caregiver_id": "c087417c-fc4d-47bd-9a79-d259955f2007",
+      "verification_status": "verified",
+      "rejection_reason": null,
+      "expires_on": null,
+      "verified_at": "2026-11-30T00:22:23.273620"
+    }
+  }
+}

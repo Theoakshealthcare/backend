@@ -1,0 +1,120 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/caregivers/c087417c-fc4d-47bd-9a79-d259955f2007",
+    "query": null,
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "body": {
+      "profile": {
+        "id": "c087417c-fc4d-47bd-9a79-d259955f2007",
+        "user_id": "c40885d9-fb47-4eaa-955b-e1c6f120aa71",
+        "email": "caregiver-deacc8316e@example.com",
+        "full_name": "Placeholder Physio",
+        "phone_number": "+2348647991197",
+        "date_of_birth": null,
+        "gender": null,
+        "state": "Lagos",
+        "address": null,
+        "emergency_contact_phone": null,
+        "specialization": "nurse",
+        "years_of_experience": 5,
+        "preferred_work_hours": null,
+        "service_areas": null,
+        "applying_as": [
+          "physiotherapist",
+          "caregiver"
+        ],
+        "profile_completion_step": 3,
+        "identity_verification_status": "verified",
+        "background_check_status": "cleared",
+        "profile_status": "under_review",
+        "terms_accepted": true,
+        "privacy_policy_accepted": true,
+        "background_check_consent": true,
+        "created_at": "2026-11-30T00:22:22.982381",
+        "updated_at": "2026-11-30T00:22:23.072528"
+      },
+      "consents": {
+        "terms_accepted": true,
+        "privacy_policy_accepted": true,
+        "background_check_consent": true,
+        "consent_date": null
+      },
+      "documents": [
+        {
+          "id": "77bc717a-e26a-40c9-b4e4-cf6effb37a4a",
+          "document_type": "license",
+          "document_name": "licence.pdf",
+          "mime_type": "application/pdf",
+          "file_size": 20,
+          "verification_status": "pending",
+          "rejection_reason": null,
+          "expires_on": null,
+          "service_type": "physiotherapist",
+          "issuing_body": "Placeholder Council",
+          "reference_number": "PL-0000",
+          "uploaded_at": "2026-11-30T00:22:23.006671",
+          "verified_at": null,
+          "reviewed_by": null,
+          "download_url": "/api/v1/caregiver/documents/77bc717a-e26a-40c9-b4e4-cf6effb37a4a/file"
+        }
+      ],
+      "identity": {
+        "status": "verified",
+        "review_reason": null,
+        "attempts_used": 0,
+        "attempts_max": 3,
+        "can_reset": false,
+        "attempts": [],
+        "duplicate_of_caregiver_id": null
+      },
+      "background_check": {
+        "status": "cleared",
+        "evidence": null,
+        "decided_by": null,
+        "decided_at": null
+      },
+      "decision": {
+        "approved_by": null,
+        "approved_at": null,
+        "suspended_at": null,
+        "suspension_reason": null,
+        "rejection_reason": null,
+        "changes_requested": null
+      },
+      "skills": [],
+      "requested_skills": [
+        "physiotherapist",
+        "caregiver"
+      ],
+      "licence_checklist": [
+        {
+          "service_type": "physiotherapist",
+          "label": "Physiotherapist",
+          "granted": false,
+          "licence_required": true,
+          "licence_label": "Physiotherapy practising licence",
+          "status": "pending",
+          "document_ids": [
+            "77bc717a-e26a-40c9-b4e4-cf6effb37a4a"
+          ]
+        },
+        {
+          "service_type": "caregiver",
+          "label": "Caregiver",
+          "granted": false,
+          "licence_required": false,
+          "licence_label": "Care certificate or reference (optional)",
+          "status": "not_required",
+          "document_ids": []
+        }
+      ],
+      "audit_history": []
+    }
+  },
+  "note": "Trimmed in the guide to `requested_skills`, `skills`, `licence_checklist` and the new document fields."
+}

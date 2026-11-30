@@ -134,6 +134,7 @@ jobs:
           poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-post-visit-windows-location.md docs/fe-captures/post-visit-windows-location --check
           poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-care-alerts.md docs/fe-captures/care-alerts --check
           poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-care-templates-docs-space.md docs/fe-captures/care-templates-docs-space --check
+          poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-specialist-providers.md docs/fe-captures/specialist-providers --check
 
   test:
     name: Tests (shard ${{ matrix.group }}/4)

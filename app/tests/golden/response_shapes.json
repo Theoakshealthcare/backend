@@ -155,9 +155,12 @@
         "expires_on": "null",
         "file_size": "int",
         "id": "str",
+        "issuing_body": "null",
         "mime_type": "str",
+        "reference_number": "null",
         "rejection_reason": "null",
         "reviewed_by": "null",
+        "service_type": "null",
         "uploaded_at": "str",
         "verification_status": "str",
         "verified_at": "null"
@@ -172,6 +175,19 @@
       "review_reason": "null",
       "status": "str"
     },
+    "licence_checklist": [
+      {
+        "document_ids": [
+          "str"
+        ],
+        "granted": "bool",
+        "label": "str",
+        "licence_label": "str",
+        "licence_required": "bool",
+        "service_type": "str",
+        "status": "str"
+      }
+    ],
     "profile": {
       "address": "null",
       "applying_as": "null",
@@ -216,6 +232,8 @@
         "id": "str",
         "identity_verification_status": "str",
         "profile_status": "str",
+        "requested_skills": [],
+        "skills": [],
         "specialization": "str",
         "state": "str",
         "submitted_at": "str",
@@ -231,7 +249,11 @@
   "form_options": {
     "roles": [
       {
+        "issuing_body_label": "str",
         "label": "str",
+        "licence_label": "str",
+        "licence_required": "bool",
+        "reference_number_label": "str",
         "value": "str"
       }
     ],

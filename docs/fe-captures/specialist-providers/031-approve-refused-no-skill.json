@@ -1,0 +1,32 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/admin/caregivers/c087417c-fc4d-47bd-9a79-d259955f2007/approve",
+    "query": null,
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 409,
+    "body": {
+      "detail": {
+        "message": "Cannot approve: preconditions not met",
+        "unmet": [
+          {
+            "code": "LICENSE_NOT_VERIFIED",
+            "message": "Physiotherapy practising licence must be verified (for Physiotherapist)"
+          },
+          {
+            "code": "LICENSE_PENDING",
+            "message": "A licence document is still pending review"
+          },
+          {
+            "code": "NO_SKILLS",
+            "message": "At least one service skill must be set (the caregiver requested: Physiotherapist, Caregiver)"
+          }
+        ]
+      }
+    }
+  },
+  "note": "The licence is still pending; no skill has been granted."
+}

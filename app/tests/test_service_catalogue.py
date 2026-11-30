@@ -53,10 +53,12 @@ def test_seed_is_five_services_nurse_only_enabled_with_no_prices(db):
     assert [t for t, r in rows.items() if r.enabled] == ["nurse"]
     assert {t: r.display_name for t, r in rows.items()} == {
         "nurse": "Nurse visit", "doctor": "Doctor visit", "physiotherapist": "Physiotherapy visit",
-        "caregiver": "Caregiver visit", "nutritionist": "Nutrition consult"}
-    # migration 0027: 30-minute steps everywhere, and the nutritionist's shortest booking is 30 minutes
+        "caregiver": "Caregiver visit", "nutritionist": "Nutritionist / Dietitian visit"}
+    # migration 0027: 30-minute steps everywhere, and the nutritionist's shortest booking is 30 minutes;
+    # migration 0040: the three specialist services are 60-120-minute visits (nutritionist from 30)
     assert {t: (r.mode, r.min_minutes, r.step_minutes, r.max_minutes) for t, r in rows.items()} == {
-        t: ("home", 30 if t == "nutritionist" else 60, 30, 1440) for t in rows}
+        t: ("home", 30 if t == "nutritionist" else 60, 30, 120 if t in ("doctor", "physiotherapist", "nutritionist") else 1440)
+        for t in rows}
     assert not any("price" in c.name or "multiplier" in c.name or "fee" in c.name for c in ServiceCatalog.__table__.columns)
 
 
