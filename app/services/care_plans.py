@@ -13,7 +13,6 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from typing import Any, Dict, List, Optional, Tuple, Union
 from uuid import UUID
-from zoneinfo import ZoneInfo
 
 from cryptography.fernet import InvalidToken
 from fastapi import Request
@@ -21,7 +20,7 @@ from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
+from app.core.clock import local_today as _clock_local_today, utcnow
 from app.core.security import decrypt, encrypt
 from app.db.models.booking import BookingStatus
 from app.db.models.care_plan import (
@@ -138,7 +137,8 @@ def unseal_list(value: Optional[str], plan_id: UUID, column: str) -> List[str]:
 
 
 def local_today() -> date:
-    return datetime.now(ZoneInfo(settings.HOME_TIMEZONE)).date()
+    """Today in HOME_TIMEZONE, from the central clock (``app.core.clock``), so a test pins one instant for every consumer."""
+    return _clock_local_today()
 
 
 # --- building responses ---------------------------------------------------------------------------------------------
@@ -407,7 +407,7 @@ def _lock_editable(db: Session, plan_id: UUID, expected_version: Optional[int]) 
 
 def _touch(plan: CarePlan) -> None:
     plan.version += 1
-    plan.updated_at = datetime.utcnow()
+    plan.updated_at = utcnow()
 
 
 def _template_content(template: CarePlanTemplate, payload: CarePlanCreate) -> Tuple[List[dict], List[dict], List[str]]:
@@ -508,7 +508,7 @@ def update_plan(db: Session, actor: Actor, plan_id: UUID, payload: CarePlanPatch
         if changed:
             actor_event(db, plan.id, actor, "plan.update", {"fields": changed})
         if payload.status is not None:
-            now = datetime.utcnow()
+            now = utcnow()
             plan.status = payload.status
             if payload.status == "completed":
                 plan.completed_at = now
@@ -574,7 +574,7 @@ def update_goal(db: Session, actor: Actor, goal: CarePlanGoal, payload: GoalPatc
                 setattr(goal, name, getattr(payload, name))
                 changed.append(name)
         if changed:
-            goal.updated_at = datetime.utcnow()
+            goal.updated_at = utcnow()
             actor_event(db, plan.id, actor, "goal.update", {"goal_id": str(goal.id), "fields": changed})
             _touch(plan)
         version = plan.version
@@ -593,7 +593,7 @@ def remove_goal(db: Session, actor: Actor, goal: CarePlanGoal, expected_version:
         goal = db.query(CarePlanGoal).filter(CarePlanGoal.id == goal.id).populate_existing().with_for_update().one()
         if goal.status != "discontinued":
             goal.status = "discontinued"
-            goal.updated_at = datetime.utcnow()
+            goal.updated_at = utcnow()
             actor_event(db, plan.id, actor, "goal.remove", {"goal_id": str(goal.id)})
             _touch(plan)
         version = plan.version
@@ -615,7 +615,7 @@ def wipe_plans_for_subject(db: Session, *, patient_id: Optional[UUID] = None, re
                            now: Optional[datetime] = None) -> int:
     """Account erasure: archive the subject's plans and null every ciphertext (header, goals, tasks, medications, notes). Ids,
     dates, enums, the ticks and the event trail stay. Returns the number of plans wiped. Does not commit."""
-    now = now or datetime.utcnow()
+    now = now or utcnow()
     column = CarePlan.patient_id if patient_id is not None else CarePlan.care_recipient_id
     plans = db.query(CarePlan).filter(column == (patient_id or recipient_id)).all()
     for plan in plans:
