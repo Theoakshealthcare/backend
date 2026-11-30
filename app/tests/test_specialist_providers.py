@@ -44,9 +44,9 @@ def unmet(r):
 # --- migration and the catalogue ------------------------------------------------------------------------------------------
 
 
-def test_0040_follows_0036_and_the_history_has_one_head():
+def test_0040_follows_0039_and_the_history_has_one_head():
     scripts = ScriptDirectory.from_config(Config("alembic.ini"))
-    assert scripts.get_revision("0040_specialist_providers").down_revision == "0036_medication_history"
+    assert scripts.get_revision("0040_specialist_providers").down_revision == "0039_care_notes_append_only"
     assert len(scripts.get_heads()) == 1
 
 
@@ -266,3 +266,23 @@ def test_home_names_the_granted_roles(db, client):
     body = client.get("/api/v1/caregiver/home", headers=auth_headers(cg.user)).json()
     assert body["roles"] == [{"service_type": "physiotherapist", "label": "Physiotherapist"},
                              {"service_type": "nutritionist", "label": "Nutritionist / Dietitian"}]
+
+
+# --- a specialist's visit documentation under the append-only rule ---------------------------------------------------------
+
+
+def test_a_physiotherapist_documents_a_visit_append_only(db, client):
+    """Visit documentation is for any caregiver on the visit, whatever the role; an entry is final, a follow-up is a new entry."""
+    from app.tests.care_plan_helpers import BASE as CP, h, self_visit
+
+    cg = make_caregiver(db)
+    db.add(CaregiverSkill(caregiver_id=cg.id, service_type="physiotherapist"))
+    db.commit()
+    _, booking = self_visit(db, cg, service_type="physiotherapist")
+    url = f"{CP}/bookings/{booking.id}/documentation"
+    saved = client.post(url, json={"body": "Placeholder: gait exercises done"}, headers=h(cg))
+    assert saved.status_code == 201, saved.text
+    final = client.put(f"{url}/{saved.json()['id']}", json={"body": "changed"}, headers=h(cg))
+    assert final.status_code == 409 and final.json()["detail"]["code"] == "entry_is_final"
+    follow = client.post(url, json={"body": "Placeholder: follow-up", "addendum_to_id": saved.json()["id"]}, headers=h(cg))
+    assert follow.status_code == 201

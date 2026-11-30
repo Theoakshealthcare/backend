@@ -20,6 +20,7 @@ from app.schemas.fallguard import FallGuardAssessmentCreate
 from app.services import fallguard_questionnaire as questionnaire
 from app.services import fallguard_recommendations as recommendations
 from app.services import fallguard_scoring as scoring
+from app.services.fallguard_consent import ConsentError, FallGuardConsentService
 from app.services.fallguard_questionnaire import (  # noqa: F401  (used by the endpoints)
     config_view,
     questions_view,
@@ -147,6 +148,11 @@ class FallGuardService:
 
     async def submit_assessment(self, patient_id, data: FallGuardAssessmentCreate,
                                 profile_date_of_birth: Optional[date] = None) -> FallGuardAssessment:
+        # SR-10: consent is checked here, at the API layer, before anything is read or scored. The app's screen is not the control.
+        try:
+            FallGuardConsentService(self.db).require(patient_id, "SERVICE")
+        except ConsentError as exc:
+            raise FallGuardSubmissionError(exc.code, exc.message, fields=exc.fields, http_status=exc.http_status) from exc
         payload = self.build_payload(data, profile_date_of_birth)
         self._check_rate_limit(patient_id)
         try:

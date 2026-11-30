@@ -148,6 +148,12 @@ class ObservationIn(BaseModel):
     body: ObservationText
     category: ObservationCategory = Field("observation", description="`special_note` shows under Allergies and Special "
                                                                      "Instructions; `observation` under Notes.")
+    client_entry_id: Optional[UUID] = Field(None, description="The phone's idempotency key, minted once per Save. A retry with the "
+                                                              "same id returns the stored note (200) instead of a second one. "
+                                                              "The `Idempotency-Key` header is accepted as a synonym.")
+    client_created_at: Optional[datetime] = Field(None, description="The phone's clock when the note was written (audit). A closed "
+                                                                    "window still accepts a note written inside it, up to 72 h old.")
+    addendum_to_id: Optional[UUID] = Field(None, description="Make this a follow-up to an earlier note on this plan.")
 
 
 class GoalCreate(GoalIn):
@@ -426,7 +432,10 @@ class ObservationOut(BaseModel):
     category: ObservationCategory
     body: str
     author: AuthorOut
-    created_at: datetime
+    created_at: datetime = Field(description="When the server saved it: authoritative.")
+    client_created_at: Optional[datetime] = Field(None, description="When the phone says it was written; null for a note "
+                                                                    "sent without one.")
+    addendum_to_id: Optional[UUID] = Field(None, description="The earlier note this one continues; null for a first note.")
 
 
 class ObservationList(BaseModel):

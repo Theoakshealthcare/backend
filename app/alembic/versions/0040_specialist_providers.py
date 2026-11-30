@@ -1,7 +1,7 @@
 """Specialist providers: role-specific licence documents, owner-editable role rules, visit lengths for the specialist services.
 
 Revision ID: 0040_specialist_providers
-Revises: 0036_medication_history
+Revises: 0039_care_notes_append_only
 Create Date: 2026-11-30
 
 * ``caregiver_documents`` gains ``service_type`` (which role a licence is for; NULL = unspecified, a legacy upload that counts
@@ -26,7 +26,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 revision: str = '0040_specialist_providers'
-down_revision: Union[str, None] = '0036_medication_history'
+down_revision: Union[str, None] = '0039_care_notes_append_only'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

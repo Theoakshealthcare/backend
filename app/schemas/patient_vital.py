@@ -22,6 +22,9 @@ class PatientVitalBase(BaseModel):
 class PatientVitalCreate(PatientVitalBase):
     patient_id: UUID
     recorded_by_user_id: UUID
+    client_entry_id: Optional[UUID] = None  # the phone's idempotency key: a retry returns the stored reading (200)
+    client_created_at: Optional[datetime] = None  # the phone's clock when it was written (audit only)
+    corrects_vital_id: Optional[UUID] = None  # this reading CORRECTS that earlier one (a new row; the earlier one is never edited)
 
     @model_validator(mode="after")
     def _plausible_reading(self):
@@ -55,6 +58,10 @@ class PatientVitalResponse(PatientVitalBase):
     patient_id: UUID
     recorded_by_user_id: UUID
     recorded_at: datetime
+    created_at: datetime  # the server's clock when it was saved: authoritative
+    client_created_at: Optional[datetime] = None
+    corrects_vital_id: Optional[UUID] = None
+    superseded: bool = False  # true when a later reading corrects this one: show it struck through, it no longer counts as the latest
     # Additive. null for weight, sleep and any reading that cannot be rated (a value that is not a number).
     flag: Optional[VitalFlagOut] = None
     # Glucose only: random | fasting | after_meal, read from the label the app stored in `notes` (RBS / FBS / PP).

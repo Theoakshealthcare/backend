@@ -196,7 +196,7 @@ def test_07_save_before_ready_for_a_failed_note(db, client, voice):
     assert code_of(save(client, cg, note_id)) == "not_ready"
 
 
-def test_08_discard_and_delete(db, client, voice):
+def test_08_discard_unsaved_and_refuse_delete_of_saved(db, client, voice):
     cg, _, booking = visit(db)
     # each state
     awaiting = create(client, cg, booking).json()["id"]
@@ -205,17 +205,21 @@ def test_08_discard_and_delete(db, client, voice):
     ready = ready_note(client, voice, cg, booking, client_request_id="00000000-0000-4000-8000-000000000002")
     saved = ready_note(client, voice, cg, booking, client_request_id="00000000-0000-4000-8000-000000000003")
     save(client, cg, saved)
-    for note_id in (awaiting, processing, ready, saved):
+    for note_id in (awaiting, processing, ready):
         assert client.delete(f"{BASE}/voice-notes/{note_id}", headers=h(cg)).status_code == 204
         assert db.query(VisitVoiceNote).filter_by(id=note_id).count() == 0
         assert not voice.store.exists(note_id)
         second = client.delete(f"{BASE}/voice-notes/{note_id}", headers=h(cg))
         assert second.status_code == 404 and code_of(second) == "not_found"
     actions = [e.action for e in db.query(VoiceNoteEvent).order_by(VoiceNoteEvent.created_at)]
-    assert actions.count("discarded") == 3 and actions.count("deleted") == 1
+    assert actions.count("discarded") == 3 and actions.count("deleted") == 0
+    # a SAVED note is care documentation: final, never deletable by the caregiver (append-only)
+    refused = client.delete(f"{BASE}/voice-notes/{saved}", headers=h(cg))
+    assert refused.status_code == 409 and code_of(refused) == "entry_is_final"
+    assert db.query(VisitVoiceNote).filter_by(id=saved).count() == 1
 
 
-def test_08_a_saved_note_outside_the_edit_window_cannot_be_deleted(db, client, voice, monkeypatch):
+def test_08_a_saved_note_outside_the_edit_window_is_not_found_not_deletable(db, client, voice, monkeypatch):
     import app.api.v1.endpoints.caregiver_voice_notes as endpoint
 
     cg, _, booking = visit(db)
@@ -228,6 +232,16 @@ def test_08_a_saved_note_outside_the_edit_window_cannot_be_deleted(db, client, v
     r = client.delete(f"{BASE}/voice-notes/{note_id}", headers=h(cg))
     assert r.status_code == 404 and code_of(r) == "not_found"
     assert db.query(VisitVoiceNote).filter_by(id=note_id).count() == 1
+
+
+def test_08_authorization_wins_over_final_a_stranger_deleting_a_saved_note_gets_404(db, client, voice):
+    cg, _, booking = visit(db)
+    note_id = ready_note(client, voice, cg, booking)
+    save(client, cg, note_id)
+    stranger = make_caregiver(db)
+    r = client.delete(f"{BASE}/voice-notes/{note_id}", headers=h(stranger))
+    assert r.status_code == 404 and code_of(r) == "not_found"  # never "entry_is_final" to someone who may not see it
+    assert client.delete(f"{BASE}/voice-notes/{note_id}", headers=h(cg)).status_code == 409
 
 
 def test_09_poll_and_list_are_the_callers_own_newest_first(db, client, voice):

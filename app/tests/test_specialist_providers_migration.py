@@ -5,7 +5,7 @@ from sqlalchemy import inspect, text
 
 from app.tests.test_dropout_migration import _run, scratch  # noqa: F401  (scratch is a fixture)
 
-THIS, PREVIOUS = "0040_specialist_providers", "0036_medication_history"
+THIS, PREVIOUS = "0040_specialist_providers", "0039_care_notes_append_only"
 
 
 def _rows(eng):

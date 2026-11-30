@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from sqlalchemy import Column, String, Integer, DateTime, ForeignKey, Boolean, Text
+from sqlalchemy import CheckConstraint, Column, String, Integer, DateTime, ForeignKey, Boolean, Text, Index, event
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from app.db.base import Base
@@ -103,4 +103,49 @@ class FallGuardAnswer(Base):
 
     @answer.setter
     def answer(self, value):
-        self.answer_encrypted = encrypt(value) 
+        self.answer_encrypted = encrypt(value)
+
+
+FG_CONSENT_TYPES = ("SERVICE", "SHARING", "RESEARCH_TRAINING")
+FG_CONSENT_GIVEN_BY = ("CLIENT", "FAMILY", "CARER", "NURSE")
+
+
+class FallGuardConsent(Base):
+    """One FallGuard consent decision (handover PDF section 9, ``fg_consent``). Append-only: withdrawing is a new row with
+    ``granted = false``, never an edit, so the record of what the subject agreed to and when cannot be rewritten. The current
+    answer for a subject and type is the latest row; the ORM refuses UPDATE and DELETE below and migration 0037 adds a trigger
+    that refuses them for any client. This table is also the audit trail of consent changes (PDF section 14).
+
+    No health data lives here. ``text_version`` is the version of the consent wording the subject saw; a row only counts while it
+    matches the current version (a new version asks again). ``subject_id`` of the PDF is ``patient_id`` here, like every other
+    FallGuard table."""
+    __tablename__ = "fg_consent"
+    __table_args__ = (
+        CheckConstraint("consent_type IN ('SERVICE', 'SHARING', 'RESEARCH_TRAINING')", name="ck_fg_consent_type"),
+        CheckConstraint("given_by_role IN ('CLIENT', 'FAMILY', 'CARER', 'NURSE')", name="ck_fg_consent_given_by_role"),
+        Index("ix_fg_consent_patient_type_recorded", "patient_id", "consent_type", "recorded_at"),
+    )
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    patient_id = Column(UUID(as_uuid=True), ForeignKey("patients.id"), nullable=False)
+    consent_type = Column(String, nullable=False)
+    granted = Column(Boolean, nullable=False)
+    text_version = Column(String, nullable=False)
+    given_by_role = Column(String, nullable=False)
+    # True when someone other than the subject answered and ticked the proxy line ("I am answering for someone else").
+    proxy_attested = Column(Boolean, nullable=False, default=False, server_default="false")
+    # The signed-in account that sent the decision (the subject's own account today).
+    recorded_by_user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
+    # The retention period (years) the text showed, so the record says exactly what was agreed. NULL for SHARING and RESEARCH.
+    retention_years = Column(Integer, nullable=True)
+    recorded_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+@event.listens_for(FallGuardConsent, "before_update")
+def _refuse_consent_update(mapper, connection, target):
+    raise RuntimeError("fg_consent is append-only")
+
+
+@event.listens_for(FallGuardConsent, "before_delete")
+def _refuse_consent_delete(mapper, connection, target):
+    raise RuntimeError("fg_consent is append-only")

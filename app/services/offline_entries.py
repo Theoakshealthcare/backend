@@ -1,0 +1,95 @@
+"""Rules shared by every care entry a caregiver may write on the phone while offline (typed notes, visit notes, vitals).
+
+Three things, in one place so the endpoints cannot drift apart:
+
+* **Idempotency.** The phone mints ``client_entry_id`` once, when the caregiver taps Save, and sends it with every retry. The
+  header ``Idempotency-Key`` is accepted as a synonym for the body field (the body wins when both are sent). A replay returns the
+  stored entry (200) instead of a second row (201). The same id with a different text is ``409 client_entry_id_reused``.
+* **Append-only.** ``entry_is_final`` is the one refusal for an edit or a delete of a saved care entry (409).
+* **Late sync.** An entry created on the phone INSIDE the visit's note window is still accepted if it reaches the server after the
+  window closed: the window is judged by the phone's ``client_created_at``, not by the moment of arrival. Bounds: the entry may be
+  no older than ``NOTES_OFFLINE_MAX_AGE_HOURS`` (default 72 h) and no further ahead than ``NOTES_CLIENT_CLOCK_SKEW_MINUTES``
+  (default 10) of the server clock, so a wrong phone clock cannot write into a visit that is long over. The server's ``created_at``
+  stays the authoritative time; the phone's time is kept beside it for audit.
+"""
+
+from datetime import datetime, timedelta, timezone
+from typing import Optional
+from uuid import UUID
+
+from fastapi import HTTPException, status
+
+from app.core.config import settings
+from app.db.models.booking import Booking, BookingStatus
+from app.db.models.caregiver import Caregiver
+from app.services import visit_windows
+
+ENTRY_IS_FINAL = {"code": "entry_is_final",
+                  "message": "Saved care notes cannot be changed or deleted. Add a follow-up note instead."}
+ID_REUSED = {"code": "client_entry_id_reused",
+             "message": "This entry id was already used for a different note. Start a new note."}
+ADDENDUM_INVALID = {"code": "addendum_target_invalid",
+                    "message": "The note you are adding to was not found on this visit."}
+WINDOW_CLOSED = {"code": "visit_not_active", "message": visit_windows.NOTES_CLOSED_MESSAGE}
+
+
+def entry_is_final() -> HTTPException:
+    return HTTPException(status_code=status.HTTP_409_CONFLICT, detail=ENTRY_IS_FINAL, headers={"Cache-Control": "no-store"})
+
+
+def id_reused() -> HTTPException:
+    return HTTPException(status_code=status.HTTP_409_CONFLICT, detail=ID_REUSED, headers={"Cache-Control": "no-store"})
+
+
+def addendum_invalid() -> HTTPException:
+    return HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=ADDENDUM_INVALID,
+                         headers={"Cache-Control": "no-store"})
+
+
+def naive_utc(value: Optional[datetime]) -> Optional[datetime]:
+    """The schema stores naive UTC; a time with an offset is converted first."""
+    if value is None:
+        return None
+    if value.tzinfo is not None:
+        value = value.astimezone(timezone.utc).replace(tzinfo=None)
+    return value
+
+
+def resolve_entry_id(body_value: Optional[UUID], header_value: Optional[str]) -> Optional[UUID]:
+    """The body field wins; else a parseable ``Idempotency-Key`` header; else none (the entry is then not idempotent)."""
+    if body_value is not None:
+        return body_value
+    if header_value:
+        try:
+            return UUID(header_value.strip())
+        except ValueError:
+            return None
+    return None
+
+
+def late_entry_allowed(caregiver: Caregiver, booking: Booking, client_created_at: Optional[datetime], now: datetime, *,
+                       after_end_ok: bool = True) -> bool:
+    """May an entry written on the phone at ``client_created_at`` be accepted although the window is closed now?
+
+    ``after_end_ok`` False limits it to time during the visit itself (used by routes whose post-visit grace belongs to a nurse
+    only; the caller passes True when the author is entitled to the grace)."""
+    written = naive_utc(client_created_at)
+    if written is None:
+        return False
+    if written > now + timedelta(minutes=settings.NOTES_CLIENT_CLOCK_SKEW_MINUTES):
+        return False
+    if now - written > timedelta(hours=settings.NOTES_OFFLINE_MAX_AGE_HOURS):
+        return False
+    if booking.status not in (BookingStatus.IN_PROGRESS, BookingStatus.COMPLETED):
+        return False
+    if caregiver.profile_status != "approved":
+        return False  # a suspended caregiver keeps no access outside a visit in progress
+    if booking.actual_start_time is not None and written < booking.actual_start_time:
+        return False
+    if booking.status == BookingStatus.IN_PROGRESS:
+        return True
+    end = visit_windows.ended_at(booking)
+    if written <= end:
+        return True
+    grace = timedelta(minutes=settings.VOICE_NOTE_POST_VISIT_GRACE_MINUTES)
+    return after_end_ok and written <= end + grace

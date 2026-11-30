@@ -326,6 +326,11 @@ class ChatMessage(Base):
 
 class BookingNote(Base):
     __tablename__ = "booking_notes"
+    __table_args__ = (
+        # An offline retry carries the same client_entry_id: one note per (author, id), so a replay never duplicates it.
+        Index("uq_booking_notes_client_entry", "caregiver_id", "client_entry_id", unique=True,
+              postgresql_where=text("client_entry_id IS NOT NULL")),
+    )
     
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     booking_id = Column(UUID(as_uuid=True), ForeignKey("bookings.id"), nullable=False)
@@ -342,8 +347,12 @@ class BookingNote(Base):
     ai_keywords = Column(JSON, nullable=True)
     ai_recommendations = Column(Text, nullable=True)
     
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.utcnow)  # the server's clock: the authoritative time of the note
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    # Offline support: the phone's idempotency key and clock (audit), and the note a follow-up continues.
+    client_entry_id = Column(UUID(as_uuid=True), nullable=True)
+    client_created_at = Column(DateTime, nullable=True)
+    addendum_to_id = Column(UUID(as_uuid=True), ForeignKey("booking_notes.id"), nullable=True)
     
     # Relationships
     booking = relationship("Booking", back_populates="notes")

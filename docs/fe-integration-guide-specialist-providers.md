@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Backend work package** | branch `feature/specialist-providers`, migration `0040_specialist_providers` (on `0036_medication_history`; the lead re-points the chain at merge); [SOP](sop/2026-11-30-specialist-providers.md) |
+| **Backend work package** | branch `feature/specialist-providers`, migration `0040_specialist_providers` (on `0039_care_notes_append_only`; the lead re-points the chain at merge); [SOP](sop/2026-11-30-specialist-providers.md) |
 | **Audience** | `apps/caregiver` (sign-up, documents, home), `apps/admin` (approval screen, filters, role rules). The patient app has **no change**: the specialist services are not offered for hourly booking. |
 | **Base URL** | local test harness; every path starts with `/api/v1` |
 | **Source of truth** | Every body below is **rendered from a capture** in [`docs/fe-captures/specialist-providers/`](fe-captures/specialist-providers/) written by `app/tests/test_capture_specialist_providers.py` (the real app and a real Postgres). Regenerate with `poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-specialist-providers.md docs/fe-captures/specialist-providers`. All data is fake. |

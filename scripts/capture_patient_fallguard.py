@@ -85,6 +85,36 @@ def run(args) -> None:
     rec.call("p-history-empty", "GET", f"{api}/history", token=tp)
     assert len(questions) == 34
 
+    # --- consent (SR-10): the server refuses everything until an active SERVICE consent exists at the current text version ---
+    rec.call("p-config-consent-and-gate-reasons", "GET", f"{api}/config", token=tp, params={"lang": "en"},
+             note="Same call as p-config; look at `gate_reasons` (one DRAFT sentence per code), `gate_reasons_status`, "
+                  "`consent_text_version` and `consent_text_status`.")
+    consent_view = rec.call("p-consents-initial", "GET", f"{api}/consents", token=tp,
+                            note="The consent text (S4) and the state of each consent. Nothing is answered yet.").json()
+    version = consent_view["text_version"]
+    submit("p-submit-without-consent", PART_A_ZERO + ZERO_B, expect=403,
+           note="No SERVICE consent yet: 403 `fallguard_consent_required`. Nothing was scored or stored. The app shows S4.")
+    rec.call("p-consents-proxy-without-line", "POST", f"{api}/consents", token=tp, expect=422,
+             json_body={"decisions": [{"consent_type": "SERVICE", "granted": True}], "text_version": version,
+                        "given_by_role": "FAMILY"},
+             note="Someone answering for the patient must tick the proxy line (`proxy_attested`).")
+    rec.call("p-consents-stale-version", "POST", f"{api}/consents", token=tp, expect=409,
+             json_body={"decisions": [{"consent_type": "SERVICE", "granted": True}], "text_version": "consent-v0.0-old"},
+             note="A grant must name the CURRENT text version; a stale client is told to fetch the text again.")
+    rec.call("p-consents-invalid-type", "POST", f"{api}/consents", token=tp, expect=422,
+             json_body={"decisions": [{"consent_type": "MARKETING", "granted": True}], "text_version": version})
+    rec.call("c-consents-as-caregiver", "GET", f"{api}/consents", token=tc, expect=403)
+    rec.call("none-consents-no-token", "GET", f"{api}/consents", expect=401)
+    rec.call("p-consents-decline-service", "POST", f"{api}/consents", token=tp,
+             json_body={"decisions": [{"consent_type": "SERVICE", "granted": False}], "text_version": version},
+             note="Declining the required consent is recorded (state DECLINED) and the flow stays closed.")
+    rec.call("p-consents-grant-service-only", "POST", f"{api}/consents", token=tp,
+             json_body={"decisions": [{"consent_type": "SERVICE", "granted": True},
+                                      {"consent_type": "SHARING", "granted": False},
+                                      {"consent_type": "RESEARCH_TRAINING", "granted": False}],
+                        "text_version": version, "given_by_role": "CLIENT", "proxy_attested": False},
+             note="What S4 sends on Continue with only the required toggle on. The response is the same view as GET.")
+
     submit("p-submit-appendix-a", APPENDIX_A, dob="1946-05-20",
            note="The handover PDF's Appendix A example (born 1946-05-20). The date of birth is in the body; the response "
                 "`result` is the scoring output. The assessment date is the server's today, so `age` here depends on the "
@@ -137,6 +167,19 @@ def run(args) -> None:
     rec.quiet = False
     submit("p-submit-rate-limited", PART_A_ZERO + ZERO_B, expect=429,
            note="The 11th submission within an hour.")
+
+    # --- sharing, research and withdrawal ---
+    rec.call("p-consents-grant-sharing-and-research", "POST", f"{api}/consents", token=tp,
+             json_body={"decisions": [{"consent_type": "SHARING", "granted": True},
+                                      {"consent_type": "RESEARCH_TRAINING", "granted": True}], "text_version": version},
+             note="Sharing and research are optional and independent of each other.")
+    rec.call("p-consents-withdraw-service", "POST", f"{api}/consents", token=tp,
+             json_body={"decisions": [{"consent_type": "SERVICE", "granted": False}]},
+             note="Withdrawal needs no text_version and is never refused. State WITHDRAWN; `can_use_fallguard` false.")
+    submit("p-submit-after-withdrawal", PART_A_ZERO + ZERO_B, expect=403,
+           note="After withdrawal: 403 with `fields.reason` `withdrawn`. (The rate-limit capture above ran while consent was active.)")
+    rec.call("p-history-after-withdrawal", "GET", f"{api}/history", token=tp,
+             note="The patient can still read their own history after withdrawing.")
 
     rec.call("a-admin-questions", "GET", f"{api}/admin/questions", token=admin,
              note="The admin list is the same read-only v2.0 questionnaire. (The admin token is a real sign-in; the admin "

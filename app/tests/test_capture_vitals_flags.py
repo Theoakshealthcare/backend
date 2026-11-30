@@ -68,9 +68,7 @@ def test_capture(db, client):
           note="Same 135/78 would be Normal for a patient without diabetes or kidney disease.")
     _post(client, patient, "012-create-blood-pressure-same-value-plain-normal.json", "blood_pressure", "135/78", "mmHg")
 
-    created = _post(client, patient, "013-create-heart-rate-for-edit.json", "heart_rate", "72", "bpm")
-    r = client.put(f"/api/v1/vitals/{created['id']}", json={"value": "130"}, headers=headers)
-    _save("014-update-heart-rate-re-rated.json", r, "Editing the value re-rates the reading.", {"value": "130"})
+    _post(client, patient, "013-create-heart-rate-for-edit.json", "heart_rate", "72", "bpm")
 
     r = client.get(f"/api/v1/vitals/{patient.id}", headers=headers)
     _save("015-list-mixed.json", r, "Newest first; every row carries flag and glucose_context.")

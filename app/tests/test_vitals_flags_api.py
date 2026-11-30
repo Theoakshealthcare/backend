@@ -82,12 +82,22 @@ def test_glucose_label_is_read_from_notes_and_changes_the_flag(db, client):
     assert fasting["notes"] == "FBS"  # the stored label is unchanged
 
 
-def test_update_re_rates_the_edited_reading(db, client):
+def test_a_correction_is_a_new_reading_that_is_rated_on_its_own_and_supersedes_the_old_one(db, client):
+    """A saved reading cannot be edited (append-only). The way to correct one is a new reading that points at it: it is re-rated
+    from scratch, and the earlier reading stays on the record, marked superseded."""
     patient = make_patient(db)
     created = post(client, patient, "heart_rate", "72", "bpm").json()
-    r = client.put(f"{URL}{created['id']}", json={"value": "130"}, headers=caregiver_headers(patient))
+    assert client.put(f"{URL}{created['id']}", json={"value": "130"}, headers=caregiver_headers(patient)).status_code == 409
+    body = {"patient_id": str(patient.id), "recorded_by_user_id": str(visiting_caregiver(patient).user_id), "vital_type": "heart_rate", "value": "130",
+            "unit": "bpm", "corrects_vital_id": created["id"]}
+    r = client.post(URL, json=body, headers=caregiver_headers(patient))
     assert r.status_code == 200, r.text
-    assert r.json()["flag"]["status"] == "high"
+    assert r.json()["flag"]["status"] == "high" and r.json()["corrects_vital_id"] == created["id"] and r.json()["superseded"] is False
+    listed = {v["id"]: v for v in client.get(f"{URL}{patient.id}", headers=caregiver_headers(patient)).json()}
+    assert listed[created["id"]]["superseded"] is True and listed[created["id"]]["value"] == "72"  # unchanged, kept
+    assert listed[r.json()["id"]]["superseded"] is False
+    again = client.post(URL, json={**body, "value": "131"}, headers=caregiver_headers(patient))
+    assert again.status_code == 422 and again.json()["detail"]["code"] == "correction_target_invalid"  # already corrected
 
 
 def test_diabetes_in_the_profile_lowers_the_blood_pressure_line(db, client):
