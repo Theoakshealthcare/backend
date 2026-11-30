@@ -319,3 +319,36 @@ def test_no_dietitian_kind_exists_it_is_the_nutritionist_type(db):
         db.add(CarePackageAddon(code="x", display_name="x", visit_kind="dietitian", monthly_price_kobo=1, families=[]))
         db.commit()
     db.rollback()
+
+
+# --- the provider schedule is a configurable PLACEHOLDER (the PDF gives no hours) -----------------------------------------------------
+def test_each_provider_slot_carries_the_placeholder_schedule_and_it_is_flagged_unconfirmed(db, client):
+    body = client.get(f"{API}/catalogue", headers=_headers(db)).json()
+    assert body["schedule_confirmed"] is False
+    for family in body["families"]:
+        for plan in family["plans"]:
+            for provider in plan["providers"]:
+                assert (provider["visit_minutes"], provider["visit_days_per_month"]) == (240, 30)
+    combo = next(f for f in body["families"] if f["family"] == "combo")["plans"][0]["providers"]
+    assert [(p["kind"], p["count"]) for p in combo] == [("nurse", 2), ("carer", 2)]
+
+
+def test_the_quote_carries_the_same_schedule_and_flag(db, client):
+    body = quote(client, db, task_codes=["laundry"], tier="basic").json()
+    assert body["schedule_confirmed"] is False
+    assert body["selected"]["plan"]["providers"] == [{"kind": "carer", "count": 2, "visit_minutes": 240, "visit_days_per_month": 30}]
+
+
+def test_the_schedule_follows_config_and_a_plan_may_override_one_kind(db, client, monkeypatch):
+    monkeypatch.setattr(settings, "CARE_PACKAGE_SLOT_VISIT_MINUTES", 360)
+    monkeypatch.setattr(settings, "CARE_PACKAGE_SLOT_VISIT_DAYS", 26)
+    monkeypatch.setattr(settings, "CARE_PACKAGE_SLOT_SCHEDULE_CONFIRMED", True)
+    plan = db.query(CarePackagePlan).filter_by(family="combo", tier="basic").one()
+    plan.provider_slots = [{"kind": "nurse", "count": 2, "visit_minutes": 120, "visit_days": 12}, {"kind": "carer", "count": 2}]
+    db.commit()
+    body = client.get(f"{API}/catalogue", headers=_headers(db)).json()
+    assert body["schedule_confirmed"] is True
+    providers = {(f["family"], p["tier"]): p["providers"] for f in body["families"] for p in f["plans"]}
+    assert providers[("carer", "basic")] == [{"kind": "carer", "count": 2, "visit_minutes": 360, "visit_days_per_month": 26}]
+    assert providers[("combo", "basic")] == [{"kind": "nurse", "count": 2, "visit_minutes": 120, "visit_days_per_month": 12},
+                                             {"kind": "carer", "count": 2, "visit_minutes": 360, "visit_days_per_month": 26}]

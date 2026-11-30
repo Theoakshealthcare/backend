@@ -23,7 +23,9 @@
               "providers": [
                 {
                   "kind": "carer",
-                  "count": 2
+                  "count": 2,
+                  "visit_minutes": 240,
+                  "visit_days_per_month": 30
                 }
               ],
               "monthly_visits": [],
@@ -36,7 +38,9 @@
               "providers": [
                 {
                   "kind": "carer",
-                  "count": 2
+                  "count": 2,
+                  "visit_minutes": 240,
+                  "visit_days_per_month": 30
                 }
               ],
               "monthly_visits": [
@@ -58,7 +62,9 @@
               "providers": [
                 {
                   "kind": "carer",
-                  "count": 2
+                  "count": 2,
+                  "visit_minutes": 240,
+                  "visit_days_per_month": 30
                 }
               ],
               "monthly_visits": [
@@ -92,7 +98,9 @@
               "providers": [
                 {
                   "kind": "nurse",
-                  "count": 2
+                  "count": 2,
+                  "visit_minutes": 240,
+                  "visit_days_per_month": 30
                 }
               ],
               "monthly_visits": [],
@@ -105,7 +113,9 @@
               "providers": [
                 {
                   "kind": "nurse",
-                  "count": 2
+                  "count": 2,
+                  "visit_minutes": 240,
+                  "visit_days_per_month": 30
                 }
               ],
               "monthly_visits": [
@@ -127,7 +137,9 @@
               "providers": [
                 {
                   "kind": "nurse",
-                  "count": 2
+                  "count": 2,
+                  "visit_minutes": 240,
+                  "visit_days_per_month": 30
                 }
               ],
               "monthly_visits": [
@@ -161,11 +173,15 @@
               "providers": [
                 {
                   "kind": "nurse",
-                  "count": 2
+                  "count": 2,
+                  "visit_minutes": 240,
+                  "visit_days_per_month": 30
                 },
                 {
                   "kind": "carer",
-                  "count": 2
+                  "count": 2,
+                  "visit_minutes": 240,
+                  "visit_days_per_month": 30
                 }
               ],
               "monthly_visits": [],
@@ -178,11 +194,15 @@
               "providers": [
                 {
                   "kind": "nurse",
-                  "count": 2
+                  "count": 2,
+                  "visit_minutes": 240,
+                  "visit_days_per_month": 30
                 },
                 {
                   "kind": "carer",
-                  "count": 2
+                  "count": 2,
+                  "visit_minutes": 240,
+                  "visit_days_per_month": 30
                 }
               ],
               "monthly_visits": [
@@ -203,11 +223,15 @@
               "providers": [
                 {
                   "kind": "nurse",
-                  "count": 2
+                  "count": 2,
+                  "visit_minutes": 240,
+                  "visit_days_per_month": 30
                 },
                 {
                   "kind": "carer",
-                  "count": 2
+                  "count": 2,
+                  "visit_minutes": 240,
+                  "visit_days_per_month": 30
                 }
               ],
               "monthly_visits": [
@@ -501,6 +525,7 @@
           "discount_kobo": 1500000
         }
       ],
+      "schedule_confirmed": false,
       "visit_kinds": [
         {
           "kind": "nutritionist",

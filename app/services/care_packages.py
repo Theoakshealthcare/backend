@@ -71,10 +71,18 @@ def plan_summary(plan: CarePackagePlan) -> str:
     return f"{people} + {visits} a month" if visits else people
 
 
+def slot_out(slot: Dict[str, Any]) -> Dict[str, Any]:
+    """One provider slot with its schedule: the entry's own ``visit_minutes`` / ``visit_days`` when the plan sets them, else the
+    config placeholder (``CARE_PACKAGE_SLOT_VISIT_MINUTES`` / ``_DAYS``): one visit of that length on each of that many days a month."""
+    return {"kind": slot["kind"], "count": slot["count"],
+            "visit_minutes": int(slot.get("visit_minutes") or settings.CARE_PACKAGE_SLOT_VISIT_MINUTES),
+            "visit_days_per_month": int(slot.get("visit_days") or settings.CARE_PACKAGE_SLOT_VISIT_DAYS)}
+
+
 def plan_out(plan: CarePackagePlan) -> Dict[str, Any]:
     return {
         "tier": plan.tier, "display_name": plan.display_name, "monthly_price_kobo": plan.monthly_price_kobo,
-        "providers": [{"kind": s["kind"], "count": s["count"]} for s in plan.provider_slots],
+        "providers": [slot_out(s) for s in plan.provider_slots],
         "monthly_visits": [visit_out(v) for v in plan.monthly_visits],
         "summary": plan_summary(plan)}
 
@@ -104,6 +112,7 @@ def catalogue(db: Session) -> Dict[str, Any]:
         "addons": [{"code": a.code, "display_name": a.display_name, "monthly_price_kobo": a.monthly_price_kobo,
                     "families": list(a.families)} for a in _enabled(db, CarePackageAddon)],
         "term_discounts": [{"min_months": t.min_months, "discount_kobo": t.discount_kobo} for t in discount_tiers(db)],
+        "schedule_confirmed": settings.CARE_PACKAGE_SLOT_SCHEDULE_CONFIRMED,
         "visit_kinds": [{"kind": k, "label": label} for k, label in VISIT_LABELS.items()],
         "max_term_months": settings.CARE_PACKAGE_MAX_TERM_MONTHS,
         "vip": vip_block()}
@@ -167,4 +176,5 @@ def quote(db: Session, *, task_codes: Sequence[str], condition_codes: Sequence[s
         "selected": {"plan": selected["plan"], "price": selected["price"]} if selected else None,
         "choices_required": ([visit_out(v) for v in selected_plan.monthly_visits if len(v["kinds"]) > 1]
                              if selected_plan else []),
+        "schedule_confirmed": settings.CARE_PACKAGE_SLOT_SCHEDULE_CONFIRMED,
         "final_price_at_checkout": selection.family == FAMILY_COMBO}

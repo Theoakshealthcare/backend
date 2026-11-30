@@ -38,7 +38,9 @@ No request body. Response **200**, in parts (each part below is a top-level key 
         "providers": [
           {
             "kind": "carer",
-            "count": 2
+            "count": 2,
+            "visit_minutes": 240,
+            "visit_days_per_month": 30
           }
         ],
         "monthly_visits": [],
@@ -51,7 +53,9 @@ No request body. Response **200**, in parts (each part below is a top-level key 
         "providers": [
           {
             "kind": "carer",
-            "count": 2
+            "count": 2,
+            "visit_minutes": 240,
+            "visit_days_per_month": 30
           }
         ],
         "monthly_visits": [
@@ -73,7 +77,9 @@ No request body. Response **200**, in parts (each part below is a top-level key 
         "providers": [
           {
             "kind": "carer",
-            "count": 2
+            "count": 2,
+            "visit_minutes": 240,
+            "visit_days_per_month": 30
           }
         ],
         "monthly_visits": [
@@ -163,6 +169,11 @@ No request body. Response **200**, in parts (each part below is a top-level key 
 ]
 ```
 
+<!-- capture: 001-catalogue.json response.body path=schedule_confirmed -->
+```json
+false
+```
+
 <!-- capture: 001-catalogue.json response.body path=vip -->
 ```json
 {
@@ -204,6 +215,8 @@ The task and condition lists are trimmed to two items here; the real lists have 
 
 `tasks.nurse` has the same shape as `tasks.carer`; `max_term_months` is a top-level integer (`12`).
 
+**The daily hours are a PLACEHOLDER the owner has not confirmed.** The PDF does not say how many hours a carer or nurse works. Until the owner confirms, each provider in `providers` makes **one visit of `visit_minutes` (240, four hours) on each of `visit_days_per_month` (30) days a month**, and the top-level `schedule_confirmed` is `false` (it is also in every quote response). While it is `false`: show the hours as provisional ("about 4 hours a day, to be confirmed"), never as a promise, and take them from these fields, do not hard-code them: they are configurable and a plan can override them for one provider kind without an app release. When `schedule_confirmed` becomes `true` the numbers are final.
+
 Without a token: **401**.
 
 <!-- capture: 002-catalogue-no-token.json response.body -->
@@ -234,7 +247,7 @@ Request (no `tier`, so `selected` is `null` and every tier is in `options`):
 
 Response **200**, in two parts. The scalar fields:
 
-<!-- capture: 003-quote-carer-only.json response.body keys=family,family_display_name,selection_rule,selection_message,carer_task_codes,nurse_task_codes,trigger_conditions,term_months,addons,selected,choices_required,final_price_at_checkout -->
+<!-- capture: 003-quote-carer-only.json response.body keys=family,family_display_name,selection_rule,selection_message,carer_task_codes,nurse_task_codes,trigger_conditions,term_months,addons,selected,choices_required,schedule_confirmed,final_price_at_checkout -->
 ```json
 {
   "family": "carer",
@@ -252,6 +265,7 @@ Response **200**, in two parts. The scalar fields:
   "addons": [],
   "selected": null,
   "choices_required": [],
+  "schedule_confirmed": false,
   "final_price_at_checkout": false
 }
 ```
@@ -269,7 +283,9 @@ and `options` (trimmed to the first entry; there is one per enabled tier, in the
       "providers": [
         {
           "kind": "carer",
-          "count": 2
+          "count": 2,
+          "visit_minutes": 240,
+          "visit_days_per_month": 30
         }
       ],
       "monthly_visits": [],
@@ -317,7 +333,9 @@ and `options` (trimmed to the first entry; there is one per enabled tier, in the
       "providers": [
         {
           "kind": "nurse",
-          "count": 2
+          "count": 2,
+          "visit_minutes": 240,
+          "visit_days_per_month": 30
         }
       ],
       "monthly_visits": [
@@ -457,7 +475,9 @@ Carers Premium, six months, both add-ons:
       "providers": [
         {
           "kind": "carer",
-          "count": 2
+          "count": 2,
+          "visit_minutes": 240,
+          "visit_days_per_month": 30
         }
       ],
       "monthly_visits": [
@@ -629,11 +649,14 @@ There is no state to poll: both calls are pure reads. Re-call `quote` whenever t
 7. **Do not show the Custom VIP plan as buyable.** It is a contact: open `vip.whatsapp_url`.
 8. **Specialist visits are arranged by Oakly** (matched to a specialist on the platform and scheduled for you; nothing to book in this slice). Say "Oakly will arrange your specialist visit" rather than showing a calendar.
 
+9. **Daily hours are provisional while `schedule_confirmed` is `false`** (section 2): the price is a monthly package price, not an hourly one; do not show an hourly rate and do not promise the hours.
+
 ## 6. Verification
 
 | Behaviour | Status |
 |---|---|
 | Catalogue shape, prices, tasks, conditions, add-ons, discounts, visit kinds, VIP block | verified live (capture 001) |
+| The placeholder schedule (`visit_minutes` 240, `visit_days_per_month` 30, `schedule_confirmed` false) on the catalogue and the quote | verified live (captures 001, 003); the config overrides (per kind, and `schedule_confirmed: true`) are verified by tests only |
 | 401 without a token on both endpoints | verified live (captures 002, 021) |
 | Carer-only, nurse-only, both + condition, both without condition, non-trigger condition | verified live (captures 003 to 007) |
 | Term, add-on and discount arithmetic, boundaries 2 / 3 / 9 | verified live (captures 008 to 011) |

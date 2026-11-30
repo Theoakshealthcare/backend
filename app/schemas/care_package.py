@@ -8,6 +8,8 @@ from pydantic import BaseModel, ConfigDict, Field, StrictInt
 class ProviderSlotOut(BaseModel):
     kind: str = Field(examples=["carer"], description="'carer' or 'nurse': who is matched")
     count: int = Field(examples=[2])
+    visit_minutes: int = Field(examples=[240], description="PLACEHOLDER until `schedule_confirmed`: each provider makes one visit of this length each day")
+    visit_days_per_month: int = Field(examples=[30], description="PLACEHOLDER until `schedule_confirmed`: on this many days a month")
 
 
 class MonthlyVisitOut(BaseModel):
@@ -75,6 +77,7 @@ class CatalogueOut(BaseModel):
     conditions: List[ConditionOut]
     addons: List[AddonOut]
     term_discounts: List[TermDiscountOut]
+    schedule_confirmed: bool = Field(description="false while the daily hours in `providers` are a placeholder the owner has not confirmed")
     visit_kinds: List[VisitKindOut] = Field(description="display names for the `kinds` in `monthly_visits`")
     max_term_months: int
     vip: VipOut
@@ -126,4 +129,5 @@ class QuoteOut(BaseModel):
     selected: Optional[QuoteOptionOut] = Field(description="the option for the requested `tier`, null when no tier was sent")
     choices_required: List[MonthlyVisitOut] = Field(
         description="for the SELECTED tier: the either/or visits the patient must choose at checkout (empty when none)")
+    schedule_confirmed: bool = Field(description="false while the daily hours in each plan's `providers` are a placeholder")
     final_price_at_checkout: bool = Field(description="true for the Combo: the price is confirmed at checkout")

@@ -56,7 +56,7 @@ Nothing in slice 1 touches an existing table.
 
 ### 3.3 Slots (slice 4)
 
-`care_package_slots`: `id`, `order_id`, `month_index` (1..term), `provider_kind` (carer, nurse), `ordinal` (1..count), `booking_id` (the child booking, unique, nullable until created), `provider_pay_kobo` (this slot's share of the month's pool, section 8), `status`, `filled_at`. Unique (order, month, kind, ordinal).
+`care_package_slots`: `id`, `order_id`, `month_index` (1..term), `provider_kind` (carer, nurse), `ordinal` (1..count), `booking_id` (the child booking, unique, nullable until created), `provider_pay_kobo` (this slot's share of the month's pool, section 8), `visit_minutes` and `visit_days` (the schedule snapshotted at creation, section 7a), `status`, `filled_at`. Unique (order, month, kind, ordinal).
 
 Child bookings are ordinary rows in `bookings` plus one new nullable column `package_slot_id` (migration in slice 4). They carry `service_type` carer->`caregiver`, nurse->`nurse`; `channel='app'`; the order's address, task list as `assistance_type`, `booking_for`; `payment_status='paid'` from the start (the order paid for them); `service_fee_kobo = provider_pay_kobo` (section 8), `platform_fee_kobo = 0`; `earnings_terms` and `cancel_policy` snapshotted when the child is created, like any booking.
 
@@ -151,7 +151,7 @@ Worked examples (kobo):
 ## 7. Staffing and matching
 
 1. **On payment** (settlement, same transaction as the order going `active`): create the slots of month 1 and one child booking per slot, all `dispatching`; create all visit rows. Then `dispatch.start_dispatch` per child, exactly as for any paid booking (the booking route already marks `dispatching` in the settlement transaction and the tick retries a failed first wave).
-2. **Matching** is the existing wave dispatch per child: a caregiver is offered a *slot*, so the offer text says "Carer slot, month 1 of 6, 2 carers needed, from <date>". `find_candidates` already filters by service skill (carer -> `caregiver`, nurse -> `nurse`), distance and availability. **Two carers on the same order must be different people**: the candidate filter excludes any caregiver already holding a slot of the same order (new small rule in dispatch). The month-long window blocks the caregiver from overlapping bookings, which is the right conservative reading until the owner states the hours (open question 1).
+2. **Matching** is the existing wave dispatch per child: a caregiver is offered a *slot*, so the offer text says "Carer slot, month 1 of 6, 2 carers needed, from <date>". `find_candidates` already filters by service skill (carer -> `caregiver`, nurse -> `nurse`), distance and availability. **Two carers on the same order must be different people**: the candidate filter excludes any caregiver already holding a slot of the same order (new small rule in dispatch). How a month of daily visits fits one booking, and how matching treats the caregiver's free time, is section 7a.
 3. **Fully staffed** = every slot of the current month is `filled`. The order shows `staffing: full`; the patient app shows "Your care team" with the caregivers.
 4. **Unfilled**: dispatch ends `unmatched`, the child shows in the existing admin unmatched queue labelled with the order code; the admin assigns manually with the existing assign action (which fills the slot through the hook). The admin order page lists unfilled slots first.
 5. **Months 2 to N**: a cron creates month k+1 children about 7 days before month k ends. The previous month's caregiver is **pre-assigned** (child created `accepted`, caregiver set) if still approved and available, otherwise the child dispatches normally. The month-1 offer text states the whole term, so accepting is a commitment to it; the caregiver can still leave through the existing drop-out flow.
@@ -160,7 +160,23 @@ Worked examples (kobo):
 
 8. **Specialist visits use the same machinery.** When an admin sets a visit's date (or, later, the patient requests one), a child booking of the visit's service type is created for that date and dispatched exactly like a provider slot: `find_candidates` already filters by skill (`caregiver_skills`), distance and availability, so nothing in matching changes, and the offer text says "Physiotherapist visit for <package>, <date>". If nobody accepts, the visit becomes `unfilled` and the admin assigns manually from the existing unmatched queue. Skills decide who is offered a visit, not the role a caregiver holds in the order (a nurse who also holds the `nutritionist` skill is a valid candidate). Two requirements from the `specialists` session (section 16): the types must be approvable and matchable, and the service catalogue must carry their rows.
 
-**What a slot delivers per day is not in the PDF** (open question 1). Until the owner says, a slot is a month-long engagement with no daily attendance tracking; the caregiver documents care as notes on the month's booking. Daily shifts and check-ins are a later slice and need the owner's schedule.
+**What a slot delivers per day is not in the PDF: the design uses a configurable PLACEHOLDER the owner will confirm** (lead decision, 2026-11-30, the same approach as the 24-hour live-in placeholder). Each carer or nurse slot delivers **ONE visit of 4 hours (240 minutes) every day of the month (30 visit days)**. Both numbers are config (`CARE_PACKAGE_SLOT_VISIT_MINUTES` = 240, `CARE_PACKAGE_SLOT_VISIT_DAYS` = 30) and a plan can override either per provider kind with `visit_minutes` / `visit_days` in its `provider_slots` entry, so a tier or a kind can differ with no code change (an admin edit in slice 2). `CARE_PACKAGE_SLOT_SCHEDULE_CONFIRMED` (default false) is exposed as `schedule_confirmed` in the catalogue and quote responses so the apps show the hours as provisional until the owner confirms. **This is a placeholder, not a decision.** One consequence to put in front of the owner: Carers Basic pays each carer 6,800,000 kobo (N68,000) a month (section 8) for 30 x 4 = 120 hours, about N567 an hour.
+
+### 7a. Can one booking express "one visit a day for a month"? (analysis and proposal; not built)
+
+**No, not today.** Read from `app/db/models/booking.py`, `services/booking.py`, `earnings.py`, `visit_windows.py`: a booking has exactly one `scheduled_date` / `scheduled_end_date` window, one `duration_minutes`, one status lifecycle (accepted, en route, in progress, completed), one visit code (`visit_code_enc` with its failed-attempt lock), one `on_my_way_at` / `arrived_at` / `actual_start_time` / `actual_end_time`, earnings credited once at completion, the short-visit hold comparing actual minutes on site with `duration_minutes`, and the chat and note windows keyed off the completion time. There is no recurrence, series or per-day record anywhere. Squeezing the month into one window (09:00 on day 1 to 13:00 on day 30) would give one start and one finish for the month, no record of which days were worked, no daily arrival, GPS or visit code, a short-visit rule that is meaningless, and a caregiver shown as busy round the clock. Thirty separate bookings per slot would give 60 to 120 bookings per order, a different caregiver each day and 30 chat threads: rejected.
+
+**Proposed small extension (design only; to be built as its own slice before staffing, 4a-pre, size M to L):**
+
+1. **One child booking per slot per month stays.** `bookings.recurrence` (jsonb, null for every ordinary booking): `{"kind": "daily", "visit_minutes": 240, "days": 30, "start_local": "09:00", "tz": "Africa/Lagos"}`. `scheduled_date` is the first visit's start and `scheduled_end_date` the last visit's end. `duration_minutes` is ONE day's visit (240), so every rule that reads it still means a visit.
+2. **A per-day table**, `booking_visit_days`: `booking_id`, `day_index`, `starts_at`, `ends_at`, `status` (scheduled, en_route, in_progress, completed, missed, cancelled), `on_my_way_at`, `arrived_at`, `actual_start_time`, `actual_end_time`, the visit code (encrypted) with its attempts and lock. The 30 rows are generated when the child is created. The booking's own status stays `accepted` through the month and becomes `completed` when the last day is closed.
+3. **The caregiver's visit actions** (on my way, arrived, start, complete) take an optional `day_index` (default: today's row) and act on the day row when the booking has a `recurrence`, otherwise on the booking exactly as today. The visit code is per day. The caregiver app needs a "today's visit" card for a series.
+4. **Earnings stay one credit per child booking at the end of the month** (section 8). The existing short-visit hold generalises to attendance: if the completed days are under `short_visit_min_percent` of the scheduled days, the month's credit is held for Finance, using the same hold machinery.
+5. **Matching**: `smart_caregiver_matching` must treat a recurring booking as busy only inside its daily windows (a caregiver with another visit at 15:00 stays eligible for a 09:00 to 13:00 series). I have not read that function's conflict test; if it compares whole `[scheduled_date, scheduled_end_date)` intervals it needs this small change, if not, nothing.
+6. **Windows**: the chat window, notes window and voice-note window use the last day's end for a series.
+
+If the owner prefers to keep it cheap, the fallback is the earlier reading (a month-long engagement, no daily record), which needs none of this but cannot show attendance. The lead's instruction is one recurring booking per slot per month, so the proposal above is the default; it is **not built** and nothing in slice 1 depends on it.
+
 
 ## 8. Provider pay: one rule, a share of the package price (owner decision 2026-11-30)
 
@@ -247,6 +263,7 @@ Migrations: slice 1 is `0038_care_package_catalogue` (five tables, seeded, downg
 | 1 | Catalogue + selection + pricing + read endpoints | this PR | M (about 1,200 lines with tests) | prices only, no payment |
 | 2 | Admin catalogue edit | plans, add-ons, discounts, tasks, conditions: audited GET/PUT | S | yes (price edit), own PR |
 | 3 | Orders and payment | `POST /packages/orders`, pay-link, settlement, expiry, order reads; no staffing. Also **creates `care_package_pay_weights` (kind, weight, default 1.0 each, audited admin edit) and snapshots the cut and weights into the order (`pay_terms`) with each slot's and visit's `provider_pay_kobo` computed at creation** (section 8) | L | **yes**, own PR |
+| 4a-pre | Recurring child bookings (section 7a): `bookings.recurrence`, `booking_visit_days`, day-aware visit actions, attendance-based hold, matching by daily window | M to L | no (touches caregiver app visit flow) |
 | 4a | Staffing: children and dispatch | create month-1 slots and children on payment, offer text, same-order exclusion, slot sync hooks | L | no |
 | 4b | Staffing: admin and drop-out | admin unmatched labels, manual assign, drop-out guard, refund guard | M | touches refunds, own review |
 | 5 | Specialist visits | `care_package_visits`, child booking per visit via dispatch, admin sets the date and assigns manually, patient read. **Depends on the `specialists` session** (types enabled, catalogue rows) and the pay rule of section 8 (already decided) | M to L | credits earnings (existing machinery) |
@@ -257,7 +274,7 @@ Migrations: slice 1 is `0038_care_package_catalogue` (five tables, seeded, downg
 | B | Admin console | screens in section 9 | L | |
 | C | Caregiver app | slot offer card, package badge, term label | S | |
 
-Slices 1 and 2 do not depend on the open questions. Slice 3 depends on 1 and 5 on 3. **Slice 4 needs the owner's answer to question 1** (what a slot delivers per day) before its child-booking shape is final. Provider pay is decided (section 8). Slices 7 and 8 still need owner decisions (questions 5 and 10 to 14 in section 14).
+Slices 1 and 2 do not depend on the open questions. Slice 3 depends on 1 and 5 on 3. **Slice 4 proceeds on the placeholder schedule** (question 1) but needs the recurring-booking extension of section 7a first (new slice 4a-pre, M to L, touches the caregiver app's visit actions). Provider pay is decided (section 8). Slices 7 and 8 still need owner decisions (questions 5 and 10 to 14 in section 14).
 
 ## 13. How slice 1 is tested
 
@@ -267,7 +284,7 @@ Selection: every family outcome, every one of the twelve triggers, both mixed-no
 
 | # | Question | Default built or assumed | Who decides / when |
 |---|---|---|---|
-| 1 | **What does "2 carers" deliver in a month?** Hours per day, days per week, live-in? The PDF gives none | A slot is a month-long engagement matched once; no daily attendance tracking; care documented as notes. Hours per day are not stored | **Owner, before slice 4** (it sets the child booking shape and whether daily check-ins are needed) |
+| 1 | **What does "2 carers" deliver in a month?** The PDF gives no hours | **PLACEHOLDER (lead, 2026-11-30): one 4-hour visit a day, every day of the month (30 visit days) per carer or nurse slot**, config and per-plan/kind overridable, exposed as `schedule_confirmed: false`; one recurring child booking per slot per month needs the small extension in section 7a | **Owner confirms** (not a blocker: staffing proceeds on the placeholder) |
 | 2 | Mixed carer + nurse tasks with no special condition | Nurse family (rule `mixed_without_condition = nurse`, config) | Owner may flip to `combo` |
 | 3 | Is a special condition on a single-category selection enough for Combo? | No (PDF: Combo "must involve both") | Owner |
 | 4 | "2 visits" (Nurses Premium) and "2 visits each" (Combo Premium) | Nurses Premium: one nutritionist + one physiotherapist per month; Combo Premium literally two of each (4 visits per month) | Owner confirms |
@@ -290,7 +307,7 @@ Selection: every family outcome, every one of the twelve triggers, both mixed-no
 ## 15. What the owner must decide first
 
 1. **Review the default weights** (all 1.0): confirm an equal split across providers and specialist visits is what they want (section 8). Pay itself is decided.
-2. **What a slot delivers** (question 1): hours per day and days per week. Needed before slice 4.
+2. **Confirm what a slot delivers** (question 1): the placeholder is one 4-hour visit a day for 30 days (about N567 an hour for a Carers Basic carer). Not blocking.
 3. Confirm the readings in questions 2, 4 and 9 (they change prices shown).
 
 

@@ -41,7 +41,9 @@
             "providers": [
               {
                 "kind": "nurse",
-                "count": 2
+                "count": 2,
+                "visit_minutes": 240,
+                "visit_days_per_month": 30
               }
             ],
             "monthly_visits": [],
@@ -65,7 +67,9 @@
             "providers": [
               {
                 "kind": "nurse",
-                "count": 2
+                "count": 2,
+                "visit_minutes": 240,
+                "visit_days_per_month": 30
               }
             ],
             "monthly_visits": [
@@ -98,7 +102,9 @@
             "providers": [
               {
                 "kind": "nurse",
-                "count": 2
+                "count": 2,
+                "visit_minutes": 240,
+                "visit_days_per_month": 30
               }
             ],
             "monthly_visits": [
@@ -132,6 +138,7 @@
       ],
       "selected": null,
       "choices_required": [],
+      "schedule_confirmed": false,
       "final_price_at_checkout": false
     }
   },
