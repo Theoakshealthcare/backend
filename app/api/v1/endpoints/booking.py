@@ -440,12 +440,15 @@ def list_bookable_services(
 ) -> Any:
     """The services a person may book now, in display order: enabled in the catalogue AND priced. A service with no
     price is simply absent. The response carries no prices (use ``/booking/preview`` for those). ``min_minutes``,
-    ``step_minutes`` and ``max_minutes`` describe the allowed visit lengths."""
+    ``step_minutes`` and ``max_minutes`` describe the allowed visit lengths; ``live_in_minutes`` is one more allowed
+    length (the 24-hour "Live-in" choice), valid even above ``max_minutes``."""
     rows = service_catalog.bookable_services(db)
+    live_in = service_catalog.live_in_minutes()
     return BookableServicesOut(services=[
         BookableServiceOut(
             service_type=row.service_type, display_name=row.display_name, mode=row.mode,
-            min_minutes=row.min_minutes, step_minutes=row.step_minutes, max_minutes=row.max_minutes)
+            min_minutes=row.min_minutes, step_minutes=row.step_minutes, max_minutes=row.max_minutes,
+            live_in_minutes=live_in)
         for row in rows])
 
 
