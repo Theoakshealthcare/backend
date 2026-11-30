@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Backend work package** | branch `feature/fallguard-v2-scoring` (migration `0033_fallguard_v2_results`) |
+| **Backend work package** | branch `feature/fallguard-v2-scoring` (migration `0033_fallguard_v2_results`); consent and gate-reason sentences: branch `feature/fallguard-consent` (migration `0037_fallguard_consent`) |
 | **Audience** | `apps/patient` (FallGuard questionnaire, result, history). The caregiver module, red-flag events endpoint, PDF, check-ins and the admin console of the handover are **not built yet**. |
 | **Base URL** | `http://127.0.0.1:8000` for the local run; every path below starts with `/api/v1` |
 | **Source of truth** | Every request and response body, status code and error string below was **copied from a real response** captured by `scripts/capture_patient_fallguard.py` against the running API (patient and caregiver accounts registered through the endpoints, a throwaway Postgres migrated to head). The files are in [`docs/fe-captures/patient-fallguard/`](fe-captures/patient-fallguard/); each example names its file. Anything not exercised live is marked **[not live]**. |
@@ -31,11 +31,11 @@ The rules that shape every screen:
 | Topic | What is true | Evidence |
 |---|---|---|
 | Auth | `Authorization: Bearer <access_token>` of a **patient** account. | all |
-| No token | `401` `{"detail": "Not authenticated"}` | 004, 024 |
-| A caregiver token | `403` `{"detail": "Access denied. Patient account required."}`: `detail` is a **string**. | 003, 023 |
-| Error shape of `submit` for a refused submission | `422`/`429` `{"detail": {"code": "...", "message": "...", "question_id": "...", "fields": {...}}}`: **an object**. `code` is stable: switch on it. `question_id` and `fields` are present only when they apply. | 015 to 021, 026 |
-| Malformed body | `422` with `detail` as a **list** (FastAPI's own format). Same status, different shape: check `Array.isArray(detail)`. | 022 |
-| Timestamps | ISO 8601 UTC without `Z`, e.g. `2026-11-25T17:27:56.256322`. | 006 |
+| No token | `401` `{"detail": "Not authenticated"}` | 004, 034 |
+| A caregiver token | `403` `{"detail": "Access denied. Patient account required."}`: `detail` is a **string**. | 003, 033 |
+| Error shape of `submit` for a refused submission | `422`/`429` `{"detail": {"code": "...", "message": "...", "question_id": "...", "fields": {...}}}`: **an object**. `code` is stable: switch on it. `question_id` and `fields` are present only when they apply. | 025 to 031, 036 |
+| Malformed body | `422` with `detail` as a **list** (FastAPI's own format). Same status, different shape: check `Array.isArray(detail)`. | 032 |
+| Timestamps | ISO 8601 UTC without `Z`, e.g. `2026-11-25T17:27:56.256322`. | 016 |
 
 ### 2.1 Field-nesting traps
 
@@ -208,25 +208,113 @@ Everything needed to render the flow: versions, items, the seven red-flag items,
 }
 ```
 
-### 2.4 What is still not final (do not ship until it is)
+#### 2.3.1 Gate-reason sentences and the consent version in the config
 
-- **Every string is unsigned.** Appendix E of the PDF (the clinical lead's sign-off of the gate rules, red-flag items and wording, the Part B scale and cut-offs, the recommendation wording, the service targets and the welcome text) is blank. `wording_status` is `PENDING_CLINICAL_SIGN_OFF` on every item and in the config.
-- **There is no sentence for a gate reason.** `result.gate_reasons` holds codes (`GATE_I_ONE_FALL`, `GATE_H_FAINTING`, ...). The package supplies "explain" strings for Part B items only, so the app needs a sentence per gate code from the clinical lead. Treat the code as an opaque key and never show it.
-- **There is no per-state emergency number list yet:** `emergency_number` is the default `112` everywhere.
-- The Appendix A example in the PDF lists `C9` (completer role, language, mode) as an "auto" item; the supplied questionnaire has no C9, so the API has none. The app records who answered and the mode itself when the assessment record exists (a later slice).
+The result screen (S11) shows `result.gate_reasons` **in words, before the top factors**. Look each code up in `config.gate_reasons`. A code the map does not hold shows nothing (never the raw code).
 
-## 3. Submit: `POST /api/v1/fallguard/submit`
+<!-- capture: 006-p-config-consent-and-gate-reasons.json response.body keys=gate_reasons,gate_reasons_status,consent_text_version,consent_text_status -->
+```json
+{
+  "gate_reasons": {
+    "GATE_H_FALLS_2PLUS": "You told us you have fallen two or more times in the last 12 months.",
+    "GATE_H_INJURY": "You told us a fall caused an injury that needed medical care.",
+    "GATE_H_COULD_NOT_GET_UP": "You told us you could not get up after a fall without help, or lay on the floor for a long time.",
+    "GATE_H_FAINTING": "You told us you have fainted, blacked out, or nearly done so in the last 12 months.",
+    "GATE_H_FALL_PLUS_OFTEN_UNSTEADY": "You told us you have fallen and often feel unsteady when standing or walking.",
+    "GATE_I_ONE_FALL": "You told us you have fallen once in the last 12 months.",
+    "GATE_I_UNSTEADY": "You told us you sometimes or often feel unsteady when standing or walking.",
+    "GATE_I_WORRY": "You told us you worry a lot about falling."
+  },
+  "gate_reasons_status": "PENDING_CLINICIAN_REVIEW",
+  "consent_text_version": "consent-v0.1-draft",
+  "consent_text_status": "DRAFT_PENDING_LEGAL_APPROVAL"
+}
+```json
+```
 
-Body: `{"answers": [{"question_id": "A1", "answer": 1}, ...], "date_of_birth": "1946-05-20"}`.
+`POST /consents` records decisions. One body can carry all three (S4 sends them together); they are recorded together or not at all. A grant must send the `text_version` it showed; a withdrawal (`granted: false`) needs none and is never refused. `given_by_role` is `CLIENT` (me, the default), `FAMILY`, `CARER` or `NURSE`; anything but `CLIENT` also needs `proxy_attested: true` (the person ticked 'I am answering for someone else'). The response is the same view as `GET`.
 
-- `answer` is a number for single items, a list of strings for multi items and C7, the string `"UNKNOWN"` for an unknown Part B item, and `true`/`false` for a red-flag item (R1 to R7: send only the ones that were shown; a red-flag item left out counts as not yes). A red-flag answer must be a real JSON boolean: `"yes"` or `1` is a `422` (020), because the scoring library only counts `true`.
-- `date_of_birth` (ISO date) is used for the age. If it is left out the date of birth on the patient's profile is used; if neither exists the answer is `422` `fallguard_date_of_birth_required` (022). **Age is worked out on the day of the submission in Africa/Lagos, by the server.**
-- `score` on an answer is accepted and ignored (014).
-- Send the whole assessment at once. There is no server-side draft in this release: **keep the draft on the device** and submit at the end.
+<!-- capture: 015-p-consents-grant-service-only.json request.body -->
+```json
+{
+  "decisions": [
+    {
+      "consent_type": "SERVICE",
+      "granted": true
+    },
+    {
+      "consent_type": "SHARING",
+      "granted": false
+    },
+    {
+      "consent_type": "RESEARCH_TRAINING",
+      "granted": false
+    }
+  ],
+  "text_version": "consent-v0.1-draft",
+  "given_by_role": "CLIENT",
+  "proxy_attested": false
+}
+```json
+```
 
-### 3.1 A normal result (the PDF's own example, Appendix A)
+Errors (`detail` is an object: switch on `code`):
 
-<!-- capture: 006-p-submit-appendix-a.json request.body path=answers first=3 -->
+| Status and `code` | When | Evidence |
+|---|---|---|
+| `403` `fallguard_consent_required` (on `POST /submit`) | no active SERVICE consent; `fields.reason` is `missing`, `withdrawn` or `outdated` | 008, 041 |
+| `409` `fallguard_consent_text_outdated` | a grant named an old `text_version`; `fields.text_version` is the current one: fetch `GET /consents`, show the new text, ask again | 010 |
+| `422` `fallguard_proxy_confirmation_required` | `given_by_role` is not `CLIENT` and `proxy_attested` is not true | 009 |
+| `422` `fallguard_invalid_consent` | empty list, an unknown type, or a type sent twice | 011 |
+| `422` `fallguard_invalid_role` | `given_by_role` is not one of the four **[not live]** (unit test `test_malformed_consent_bodies...`; the live run sends a bad type instead) | none |
+| `403` `{"detail": "Access denied. Patient account required."}` | a caregiver token (a **string** `detail`) | 012 |
+| `401` `{"detail": "Not authenticated"}` | no token | 013 |
+
+<!-- capture: 008-p-submit-without-consent.json response.body -->
+```json
+{
+  "detail": {
+    "code": "fallguard_consent_required",
+    "message": "This needs your agreement first.",
+    "fields": {
+      "consent_type": "SERVICE",
+      "reason": "missing",
+      "text_version": "consent-v0.1-draft"
+    }
+  }
+}
+```json
+```
+
+<!-- capture: 009-p-consents-proxy-without-line.json response.body -->
+```json
+{
+  "detail": {
+    "code": "fallguard_proxy_confirmation_required",
+    "message": "Confirm that you are answering for someone else.",
+    "fields": {
+      "proxy_attested": "required"
+    }
+  }
+}
+```json
+```
+
+and the next submit is refused with `fields.reason` `withdrawn`:
+
+<!-- capture: 041-p-submit-after-withdrawal.json response.body -->
+```json
+{
+  "detail": {
+    "code": "fallguard_consent_required",
+    "message": "This needs your agreement first.",
+    "fields": {
+      "consent_type": "SERVICE",
+      "reason": "withdrawn",
+      "text_version": "consent-v0.1-draft"
+    }
+  }
+}
 ```json
 [
   {
@@ -244,15 +332,15 @@ Body: `{"answers": [{"question_id": "A1", "answer": 1}, ...], "date_of_birth": "
 ]
 ```
 
-<!-- capture: 006-p-submit-appendix-a.json response.body keys=id,patient_id,total_score,ai_summary,ai_recommendations,created_at,questionnaire_version,algorithm_version,content_version,result -->
+<!-- capture: 016-p-submit-appendix-a.json response.body keys=id,patient_id,total_score,ai_summary,ai_recommendations,created_at,questionnaire_version,algorithm_version,content_version,result -->
 ```json
 {
-  "id": "97b5610b-2fa3-46ec-851b-f3642d474d33",
-  "patient_id": "c5470c8e-7b9e-4aed-b63b-b83a1beb1f68",
+  "id": "9d8f1f2c-c344-4692-aba8-191bab43fe13",
+  "patient_id": "9ddec255-0122-4694-8e86-c5fb8b6846b1",
   "total_score": 18,
   "ai_summary": null,
   "ai_recommendations": null,
-  "created_at": "2026-11-25T21:23:32.052429",
+  "created_at": "2026-11-29T23:04:05.686661",
   "questionnaire_version": "2.0.0",
   "algorithm_version": "2.0.0",
   "content_version": "2.0.0",
@@ -328,7 +416,7 @@ What the fields mean for the screen:
 
 ### 3.2 The recommendations
 
-<!-- capture: 006-p-submit-appendix-a.json response.body path=recommendations.top -->
+<!-- capture: 016-p-submit-appendix-a.json response.body path=recommendations.top -->
 ```json
 [
   {
@@ -355,7 +443,7 @@ The list is rule based (the PDF's catalogue). **It is not AI text.** Show every 
 
 A fainting answer raises the tier by itself (gate HIGH, score LOW, final HIGH) and sets `prompt_attention`:
 
-<!-- capture: 008-p-submit-gate-raises-tier.json response.body path=result keys=gate_tier,gate_reasons,score,score_tier,final_tier,top_factors,prompt_attention -->
+<!-- capture: 018-p-submit-gate-raises-tier.json response.body path=result keys=gate_tier,gate_reasons,score,score_tier,final_tier,top_factors,prompt_attention -->
 ```json
 {
   "gate_tier": "HIGH",
@@ -372,7 +460,7 @@ A fainting answer raises the tier by itself (gate HIGH, score LOW, final HIGH) a
 
 Part A only (every Part B item unknown): provisional, and the unknown items score 1 so the score is not low:
 
-<!-- capture: 009-p-submit-incomplete.json response.body path=result keys=gate_tier,score,score_tier,final_tier,incomplete,provisional,unknown_items,top_factors -->
+<!-- capture: 019-p-submit-incomplete.json response.body path=result keys=gate_tier,score,score_tier,final_tier,incomplete,provisional,unknown_items,top_factors -->
 ```json
 {
   "gate_tier": "LOW",
@@ -411,7 +499,7 @@ Part A only (every Part B item unknown): provisional, and the unknown items scor
 
 Under 60 (no score, no tier, no recommendations; note the shorter `result`: see 2.1):
 
-<!-- capture: 010-p-submit-under-60.json response.body keys=total_score,result,recommendations -->
+<!-- capture: 020-p-submit-under-60.json response.body keys=total_score,result,recommendations -->
 ```json
 {
   "total_score": null,
@@ -442,19 +530,20 @@ Show `messages["referral.under60"]` and the help button. Do not show a tier.
 
 | Status and `code` | When | Evidence |
 |---|---|---|
-| `422` `fallguard_no_answers` | empty list | 015 |
-| `422` `fallguard_duplicate_question` | the same item twice | 016 |
-| `422` `fallguard_unknown_question` | an item id that is not in the questionnaire (a v1 UUID lands here), B1 (derived), or a red-flag id other than R1 to R7 | 017 |
-| `422` `INVALID_ANSWER` | an answer that is not one of the item's codes; a wrong type (the library's own code); a red-flag answer that is not a boolean; a Part C or multi-select answer of the wrong shape | 018, 020, 021 |
+| `403` `fallguard_consent_required` | no active SERVICE consent at the current text version: **show S4, then submit again** (checked before anything else, so an empty list from a person who has not consented is this 403, not a 422) | 008, 041 |
+| `422` `fallguard_no_answers` | empty list | 025 |
+| `422` `fallguard_duplicate_question` | the same item twice | 026 |
+| `422` `fallguard_unknown_question` | an item id that is not in the questionnaire (a v1 UUID lands here), B1 (derived), or a red-flag id other than R1 to R7 | 027 |
+| `422` `INVALID_ANSWER` | an answer that is not one of the item's codes; a wrong type (the library's own code); a red-flag answer that is not a boolean; a Part C or multi-select answer of the wrong shape | 028, 030, 031 |
 | `422` `EXCLUSIVE_ANSWER` | `NONE` or `NOT_SURE` combined with another code in a multi list **[not live]** (library code; asserted in `app/tests/test_fallguard_rules.py`) | none |
-| `422` `MISSING_REQUIRED` | a required Part A item is missing; **only the first missing item** is named, in `question_id` and `fields` | 019 |
-| `422` `fallguard_date_of_birth_required` | no date of birth in the body or the profile | 022 |
-| `422` `fallguard_invalid_date_of_birth` | a date of birth in the future | 023 |
+| `422` `MISSING_REQUIRED` | a required Part A item is missing; **only the first missing item** is named, in `question_id` and `fields` | 029 |
+| `422` `fallguard_date_of_birth_required` | no date of birth in the body or the profile | 032 |
+| `422` `fallguard_invalid_date_of_birth` | a date of birth in the future | 033 |
 | `422` `INVALID_DATE` | a date of birth that is not a calendar date **[not live]** (library code) | none |
-| `429` `fallguard_rate_limited` | the 11th submission within an hour | 028 |
+| `429` `fallguard_rate_limited` | the 11th submission within an hour | 038 |
 | `503` `SCORING_UNAVAILABLE` | scoring or storing failed: **no tier was stored or returned.** **[not live]** (a fault cannot be triggered in the running app; shape asserted in `app/tests/test_fallguard_submit.py`) | none |
 
-<!-- capture: 019-p-submit-missing-required.json response.body -->
+<!-- capture: 029-p-submit-missing-required.json response.body -->
 ```json
 {
   "detail": {
@@ -468,7 +557,7 @@ Show `messages["referral.under60"]` and the help button. Do not show a tier.
 }
 ```
 
-<!-- capture: 018-p-submit-invalid-option.json response.body -->
+<!-- capture: 028-p-submit-invalid-option.json response.body -->
 ```json
 {
   "detail": {
@@ -482,18 +571,18 @@ Show `messages["referral.under60"]` and the help button. Do not show a tier.
 }
 ```
 
-<!-- capture: 017-p-submit-unknown-question.json response.body -->
+<!-- capture: 027-p-submit-unknown-question.json response.body -->
 ```json
 {
   "detail": {
     "code": "fallguard_unknown_question",
     "message": "One of the questions is not part of the assessment.",
-    "question_id": "fa1b5563-41d4-43cd-a784-690cc9a9d622"
+    "question_id": "27668179-b99e-42bf-87a6-a07793fa1f91"
   }
 }
 ```
 
-<!-- capture: 016-p-submit-duplicate-question.json response.body -->
+<!-- capture: 026-p-submit-duplicate-question.json response.body -->
 ```json
 {
   "detail": {
@@ -504,7 +593,7 @@ Show `messages["referral.under60"]` and the help button. Do not show a tier.
 }
 ```
 
-<!-- capture: 015-p-submit-empty.json response.body -->
+<!-- capture: 025-p-submit-empty.json response.body -->
 ```json
 {
   "detail": {
@@ -514,7 +603,7 @@ Show `messages["referral.under60"]` and the help button. Do not show a tier.
 }
 ```
 
-<!-- capture: 022-p-submit-no-date-of-birth.json response.body -->
+<!-- capture: 032-p-submit-no-date-of-birth.json response.body -->
 ```json
 {
   "detail": {
@@ -527,7 +616,7 @@ Show `messages["referral.under60"]` and the help button. Do not show a tier.
 }
 ```
 
-<!-- capture: 023-p-submit-future-date-of-birth.json response.body -->
+<!-- capture: 033-p-submit-future-date-of-birth.json response.body -->
 ```json
 {
   "detail": {
@@ -540,7 +629,7 @@ Show `messages["referral.under60"]` and the help button. Do not show a tier.
 }
 ```
 
-<!-- capture: 028-p-submit-rate-limited.json response.body -->
+<!-- capture: 038-p-submit-rate-limited.json response.body -->
 ```json
 {
   "detail": {
@@ -550,7 +639,7 @@ Show `messages["referral.under60"]` and the help button. Do not show a tier.
 }
 ```
 
-<!-- capture: 024-p-submit-bad-body.json response.body -->
+<!-- capture: 034-p-submit-bad-body.json response.body -->
 ```json
 {
   "detail": [
@@ -575,14 +664,14 @@ Show `messages["referral.under60"]` and the help button. Do not show a tier.
 
 Not logged in, or a caregiver token:
 
-<!-- capture: 025-c-submit-as-caregiver.json response.body -->
+<!-- capture: 035-c-submit-as-caregiver.json response.body -->
 ```json
 {
   "detail": "Access denied. Patient account required."
 }
 ```
 
-<!-- capture: 026-none-submit-no-token.json response.body -->
+<!-- capture: 036-none-submit-no-token.json response.body -->
 ```json
 {
   "detail": "Not authenticated"
@@ -598,13 +687,13 @@ The patient's own assessments, newest first, in the same shape as a submit respo
 []
 ```
 
-<!-- capture: 027-p-history.json response.body path=0 keys=id,patient_id,total_score,created_at,questionnaire_version,algorithm_version,content_version -->
+<!-- capture: 037-p-history.json response.body path=0 keys=id,patient_id,total_score,created_at,questionnaire_version,algorithm_version,content_version -->
 ```json
 {
-  "id": "22929f4e-4d12-4b7d-b367-35d6615ba8c3",
-  "patient_id": "c5470c8e-7b9e-4aed-b63b-b83a1beb1f68",
+  "id": "ff917d44-02a4-4f67-8500-6a1a742429bf",
+  "patient_id": "9ddec255-0122-4694-8e86-c5fb8b6846b1",
   "total_score": 1,
-  "created_at": "2026-11-25T21:23:32.086540",
+  "created_at": "2026-11-29T23:04:05.762671",
   "questionnaire_version": "2.0.0",
   "algorithm_version": "2.0.0",
   "content_version": "2.0.0"
@@ -621,7 +710,7 @@ The red-flag items R1 to R7 are sent in the same `answers` list as `true` or `fa
 
 `result.red_flags_triggered` lists **every** red-flag item answered yes, urgent or not: in the third case it is `["R1"]` while `urgent` is false. **Decide the Urgent screen from `urgent`, never from the list being non-empty.**
 
-<!-- capture: 011-p-submit-urgent.json response.body path=result keys=urgent,red_flags_triggered,final_tier,score -->
+<!-- capture: 021-p-submit-urgent.json response.body path=result keys=urgent,red_flags_triggered,final_tier,score -->
 ```json
 {
   "urgent": true,
@@ -633,7 +722,7 @@ The red-flag items R1 to R7 are sent in the same `answers` list as `true` or `fa
 }
 ```
 
-<!-- capture: 012-p-submit-r1-no-blood-thinner.json response.body path=result keys=urgent,red_flags_triggered,prompt_attention,final_tier -->
+<!-- capture: 022-p-submit-r1-no-blood-thinner.json response.body path=result keys=urgent,red_flags_triggered,prompt_attention,final_tier -->
 ```json
 {
   "urgent": false,
@@ -645,7 +734,7 @@ The red-flag items R1 to R7 are sent in the same `answers` list as `true` or `fa
 }
 ```
 
-<!-- capture: 013-p-submit-r1-blood-thinner.json response.body path=result keys=urgent,red_flags_triggered,prompt_attention,final_tier -->
+<!-- capture: 023-p-submit-r1-blood-thinner.json response.body path=result keys=urgent,red_flags_triggered,prompt_attention,final_tier -->
 ```json
 {
   "urgent": true,
@@ -663,7 +752,7 @@ The red-flag items R1 to R7 are sent in the same `answers` list as `true` or `fa
 
 `GET /api/v1/fallguard/admin/questions` returns the same 34 items. The old admin editor is retired: creating, editing or deleting a question is `410` `fallguard_questionnaire_is_versioned`, because the questionnaire changes only with a release (the PDF forbids hot edits). The admin console must remove its question editor.
 
-<!-- capture: 030-a-admin-create-question-retired.json response.body -->
+<!-- capture: 044-a-admin-create-question-retired.json response.body -->
 ```json
 {
   "detail": {
@@ -683,11 +772,15 @@ The red-flag items R1 to R7 are sent in the same `answers` list as `true` or `fa
 6. **The recommendation text is clinical wording awaiting sign-off.** Do not edit it; it changes only through the clinical lead.
 7. **A 429 means wait, not retry now.** The limit is 10 submissions per hour per patient.
 8. **A double tap on Submit creates two assessments** (the PDF's `Idempotency-Key` header is not implemented yet); disable the button while the request is in flight.
-9. **The AI summary is off.** `ai_summary` is `null` and `ai_recommendations` is `null`. If the owner switches it on later, it comes with `ai_review_status: "PENDING_CLINICIAN_REVIEW"`: show it only after a clinician has reviewed the wording. **[not live]**
+9. **Never let a person into the questionnaire before SERVICE consent is active, and never rely on that alone.** Read `GET /consents`: when `can_use_fallguard` is false show S4. If `submit` still answers `403 fallguard_consent_required` (the text changed, or consent was withdrawn on another device), send the person to S4 and keep the answers on the device so nothing is lost.
+10. **Only SERVICE is required.** SHARING and RESEARCH_TRAINING default to off and must stay optional: the person can continue with them off, and saying no to research changes nothing about the result. Do not describe research as needed.
+11. **Show the consent text exactly as the server sends it** (the years of retention are already in it) with a link to read it again, and tell the person that withdrawing is possible any time in the FallGuard settings and that it ends their use of FallGuard.
+12. **The gate sentences and the consent text are DRAFTS** awaiting the clinical lead and legal. They come from the server so they can change without an app release.
+13. **The AI summary is off.** `ai_summary` is `null` and `ai_recommendations` is `null`. If the owner switches it on later, it comes with `ai_review_status: "PENDING_CLINICIAN_REVIEW"`: show it only after a clinician has reviewed the wording. **[not live]**
 
 ## 8. Not ready to launch: what is missing from the PDF
 
-The clinical lead's sign-off (Appendix E is blank), a sentence for each gate-reason code, and the per-state emergency numbers are still missing; the wording, R1 to R7 and the explain strings were supplied with the handover package but are unsigned. The full list is in the SOP, under "Open questions for the clinician" (`docs/sop/2026-11-25-fallguard-v2-backend.md`). The app screens should be built against the shapes above, with those strings coming from the server so they can change without an app release.
+The clinical lead's sign-off (Appendix E is blank), the clinical review of the DRAFT gate-reason sentences, legal's approval of the DRAFT consent text, the retention period (a placeholder) and the per-state emergency numbers are still missing; the wording, R1 to R7 and the explain strings were supplied with the handover package but are unsigned. The full list is in the SOP, under "Open questions for the clinician" (`docs/sop/2026-11-25-fallguard-v2-backend.md`). The app screens should be built against the shapes above, with those strings coming from the server so they can change without an app release.
 
 ## 9. Verification table
 
@@ -695,15 +788,25 @@ The clinical lead's sign-off (Appendix E is blank), a sentence for each gate-rea
 |---|---|---|
 | Questions: 34 items in order (the supplied wording); 403 for a caregiver; 401 without a token | **Yes** | 001, 003, 004 |
 | Config: versions, real red-flag items R1 to R7, messages, emergency number | **Yes** | 002 |
-| Appendix A example gives the PDF's tier, score 18, gate reasons, top factors | **Yes** (age depends on the day) | 006 |
-| LOW result; gate raises the tier; provisional; under 60 | **Yes** | 007 to 010 |
-| Urgent; R1 with and without blood thinners | **Yes** | 011 to 013 |
-| `score` ignored | **Yes** | 014 |
-| 422 for empty, duplicate, unknown, invalid, missing required, red flag not boolean, bad Part C, no date of birth, future date of birth; malformed body | **Yes** | 015 to 024 |
-| 403 and 401 on submit | **Yes** | 025, 026 |
-| History empty, then newest first | **Yes** | 005, 027 |
-| 429 on the 11th submission in an hour | **Yes** | 028 |
-| Admin list readable; admin create, update and delete are 410 | **Yes** | 029 to 032 |
+| Appendix A example gives the PDF's tier, score 18, gate reasons, top factors | **Yes** (age depends on the day) | 016 |
+| LOW result; gate raises the tier; provisional; under 60 | **Yes** | 017 to 020 |
+| Urgent; R1 with and without blood thinners | **Yes** | 021 to 023 |
+| `score` ignored | **Yes** | 024 |
+| 422 for empty, duplicate, unknown, invalid, missing required, red flag not boolean, bad Part C, no date of birth, future date of birth; malformed body | **Yes** | 025 to 034 |
+| 403 and 401 on submit | **Yes** | 035, 036 |
+| History empty, then newest first | **Yes** | 005, 037 |
+| 429 on the 11th submission in an hour | **Yes** | 038 |
+| Admin list readable; admin create, update and delete are 410 | **Yes** | 043 to 046 |
+| Config serves the 8 DRAFT gate sentences, their status and the consent text version | **Yes** | 006 |
+| Consent text and the state of the three consents (all `NOT_ANSWERED` at first) | **Yes** | 007 |
+| Submit without consent is `403 fallguard_consent_required`, nothing stored | **Yes** | 008 |
+| Proxy line required for FAMILY, stale `text_version` is 409, bad type is 422, caregiver 403, no token 401 | **Yes** | 009 to 013 |
+| Decline SERVICE, then grant SERVICE with SHARING and RESEARCH off; submit then works | **Yes** | 014, 015, 016 |
+| Grant SHARING and RESEARCH; withdraw SERVICE; submit then `403` `withdrawn`; history still readable | **Yes** | 039 to 042 |
+| `403` with `reason` `outdated` after the text version changes | **Not live** | needs a changed consent file; unit test `test_a_new_text_version_asks_again...` |
+| The SHARING guard (any share or alert needs it) | **Not live** | no sharing route exists yet; the guard is unit tested (`test_the_sharing_guard_refuses...`) |
+| `fallguard_invalid_role` | **Not live** | unit test only |
+| The consent table is append-only (ORM and database trigger) | **Not live over HTTP** | `test_the_consent_table_is_append_only...` and the migration test |
 | `503 SCORING_UNAVAILABLE`: nothing stored, no tier returned | **Not live** | unit test (`app/tests/test_fallguard_submit.py`); a fault cannot be triggered in the running app |
 | `EXCLUSIVE_ANSWER`, `INVALID_DATE` | **Not live** | `app/tests/test_fallguard_rules.py` |
 | Immutability (a stored result cannot be updated) | **Not live over HTTP** | database trigger tested in `app/tests/test_fallguard_submit.py` and the migration test |

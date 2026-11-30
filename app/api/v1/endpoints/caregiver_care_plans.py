@@ -10,7 +10,7 @@ from datetime import date, datetime, timezone
 from typing import Any, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import BackgroundTasks, APIRouter, Depends, HTTPException, Query, Response, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
 from sqlalchemy.orm import Session
@@ -26,6 +26,7 @@ from app.schemas.care_plan import (
     TaskWriteResult, TemplateDetail, TemplateList, VisitCarePlan,
 )
 from app.services import care_plan_medications as meds
+from app.services import medication_ai_check
 from app.services import care_plan_observations as notes
 from app.services import care_plan_tasks as tasks
 from app.services import care_plans as svc
@@ -36,7 +37,8 @@ from app.services.care_plan_access import (
 
 NOT_FOUND = "Care plan not found"
 NOT_A_NURSE = {"code": "not_a_nurse", "message": "Only nurses can create or change a care plan."}
-# Any caregiver may start and edit a plan from a template flagged `caregiver_can_use` (Elderly); medications stay nurse-only.
+# Any caregiver may start and edit a plan from a template flagged `caregiver_can_use` (Elderly). Medicines: any caregiver with a
+# live visit may add and edit (a non-nurse must confirm the supervisor liaison); only a nurse may stop one.
 
 
 
@@ -115,6 +117,7 @@ def _refuse(exc: svc.CarePlanError, **extra: Any) -> HTTPException:
         svc.TemplateNotFound: status.HTTP_404_NOT_FOUND, svc.InvalidPlan: status.HTTP_422_UNPROCESSABLE_ENTITY,
         svc.VisitNotInProgress: status.HTTP_409_CONFLICT, svc.TaskDateNotToday: status.HTTP_422_UNPROCESSABLE_ENTITY,
         svc.TaskNotScheduled: status.HTTP_422_UNPROCESSABLE_ENTITY, meds.MedicationStopped: status.HTTP_409_CONFLICT,
+        meds.SupervisorLiaisonRequired: status.HTTP_422_UNPROCESSABLE_ENTITY,
     }
     return HTTPException(status_code=codes[type(exc)], detail={"code": exc.code, "message": exc.message, **extra})
 
@@ -474,17 +477,22 @@ def _medication_doc(summary: str) -> str:
 
 
 @router.post("/care-plans/{plan_id}/medications", response_model=MedicationWriteResult, status_code=status.HTTP_201_CREATED,
-             description=_medication_doc("Record a medicine the prescriber ordered (nurses only). `expected_version` is optional "
-                                         "here: adding never overwrites anything. At most 40 active medications per plan."),
-             responses={**NO_ACCESS, **NURSE_ONLY, 409: {"description": "`plan_not_editable` (completed or archived plan)."},
-                        422: {"description": "Validation, or `invalid_care_plan` (end before start, too many medications)."}})
-def add_medication(plan_id: UUID, body: MedicationCreate, current_user: User = Depends(get_current_caregiver),
-                   db: Session = Depends(get_db)) -> Any:
+             description=_medication_doc("Record a medicine the prescriber ordered. Any caregiver with a live visit for this "
+                                         "client may; one who is not a nurse must send `supervisor_confirmed: true` (they "
+                                         "liaised with the Clinical/Nursing Supervisor). `expected_version` is optional "
+                                         "here: adding never overwrites anything. At most 40 active medications per plan. "
+                                         "Every write is kept as a before/after revision."),
+             responses={**NO_ACCESS, 409: {"description": "`plan_not_editable` (completed or archived plan)."},
+                        422: {"description": "Validation, `supervisor_liaison_required` or `invalid_care_plan` (end before "
+                                             "start, too many medications)."}})
+def add_medication(plan_id: UUID, body: MedicationCreate, background_tasks: BackgroundTasks,
+                   current_user: User = Depends(get_current_caregiver), db: Session = Depends(get_db)) -> Any:
     caregiver = _caregiver(db, current_user)
     _plan_access(db, caregiver, plan_id)
-    _nurse(db, caregiver)
     try:
-        return _medication_result(*meds.add_medication(db, caregiver, plan_id, body))
+        result = _medication_result(*meds.add_medication(db, caregiver, plan_id, body))
+        medication_ai_check.schedule(background_tasks, plan_id)
+        return result
     except svc.VersionConflict as exc:
         raise _conflict(db, caregiver, plan_id, exc)
     except svc.CarePlanError as exc:
@@ -492,21 +500,25 @@ def add_medication(plan_id: UUID, body: MedicationCreate, current_user: User = D
 
 
 @router.patch("/care-plan-medications/{medication_id}", response_model=MedicationWriteResult,
-              description=_medication_doc("Edit a medication (nurses only). Only the fields sent change; optional fields accept "
-                                          "null to clear. Needs the plan's `expected_version`. A stopped medication cannot be "
-                                          "edited."),
-              responses={**NO_ACCESS, **NURSE_ONLY,
+              description=_medication_doc("Edit a medication. Any caregiver with a live visit for this client may; one who is "
+                                          "not a nurse must send `supervisor_confirmed: true`. Only the fields sent change; "
+                                          "optional fields accept null to clear. Needs the plan's `expected_version`. A "
+                                          "stopped medication cannot be edited. The change is kept as a before/after "
+                                          "revision."),
+              responses={**NO_ACCESS,
                          409: {"description": "`version_conflict` (body has the current `plan`), `plan_not_editable` or "
                                               "`medication_stopped`."},
-                         422: {"description": "Validation, or `invalid_care_plan` (end before start)."}})
-def update_medication(medication_id: UUID, body: MedicationPatch, current_user: User = Depends(get_current_caregiver),
-                      db: Session = Depends(get_db)) -> Any:
+                         422: {"description": "Validation, `supervisor_liaison_required` or `invalid_care_plan` (end before "
+                                              "start)."}})
+def update_medication(medication_id: UUID, body: MedicationPatch, background_tasks: BackgroundTasks,
+                      current_user: User = Depends(get_current_caregiver), db: Session = Depends(get_db)) -> Any:
     caregiver = _caregiver(db, current_user)
     medication = _medication_access(db, caregiver, medication_id)
-    _nurse(db, caregiver)
     plan_id = medication.plan_id
     try:
-        return _medication_result(*meds.update_medication(db, caregiver, medication, body))
+        result = _medication_result(*meds.update_medication(db, caregiver, medication, body))
+        medication_ai_check.schedule(background_tasks, plan_id)
+        return result
     except svc.VersionConflict as exc:
         raise _conflict(db, caregiver, plan_id, exc)
     except svc.CarePlanError as exc:
@@ -519,14 +531,16 @@ def update_medication(medication_id: UUID, body: MedicationPatch, current_user: 
                                          "`expected_version`. Stopping a stopped medication changes nothing."),
              responses={**NO_ACCESS, **NURSE_ONLY,
                         409: {"description": "`version_conflict` (body has the current `plan`) or `plan_not_editable`."}})
-def stop_medication(medication_id: UUID, body: MedicationStop, current_user: User = Depends(get_current_caregiver),
-                    db: Session = Depends(get_db)) -> Any:
+def stop_medication(medication_id: UUID, body: MedicationStop, background_tasks: BackgroundTasks,
+                    current_user: User = Depends(get_current_caregiver), db: Session = Depends(get_db)) -> Any:
     caregiver = _caregiver(db, current_user)
     medication = _medication_access(db, caregiver, medication_id)
     _nurse(db, caregiver)
     plan_id = medication.plan_id
     try:
-        return _medication_result(*meds.stop_medication(db, caregiver, medication, body.expected_version))
+        result = _medication_result(*meds.stop_medication(db, caregiver, medication, body.expected_version))
+        medication_ai_check.schedule(background_tasks, plan_id)
+        return result
     except svc.VersionConflict as exc:
         raise _conflict(db, caregiver, plan_id, exc)
     except svc.CarePlanError as exc:
