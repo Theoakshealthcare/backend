@@ -45,6 +45,9 @@ COLUMNS = [
     EncryptedColumn("care_plan_tasks", "title_encrypted", plaintext_fallback=False),
     EncryptedColumn("care_plan_medications", "detail_encrypted", plaintext_fallback=False),
     EncryptedColumn("care_plan_observations", "body_encrypted", plaintext_fallback=False),
+    EncryptedColumn("care_plan_medication_revisions", "before_encrypted", plaintext_fallback=False),
+    EncryptedColumn("care_plan_medication_revisions", "after_encrypted", plaintext_fallback=False),
+    EncryptedColumn("care_plan_medication_checks", "findings_encrypted", plaintext_fallback=False),
     EncryptedColumn("visit_voice_notes", "transcript_encrypted", plaintext_fallback=False),
     EncryptedColumn("visit_voice_notes", "summary_encrypted", plaintext_fallback=False),
 ]

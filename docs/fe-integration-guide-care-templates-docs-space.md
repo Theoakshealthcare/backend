@@ -1,5 +1,8 @@
 # FE integration guide: care templates, the caregiver's own documentation, the nurse's 2-hour note window
 
+> **Superseded in part (2026-11-29): medicines.** Everything below that says medicines are nurse-only is out of date. Any caregiver with a live visit may now add and edit a medicine (a non-nurse must send `supervisor_confirmed: true`); only a nurse may stop one; `capabilities` gained `can_stop_medications` and `medication_supervisor_required`; the notice gained a closing sentence. The captured 014 body below (the old 403) is no longer what the server answers. Read `fe-integration-guide-medication-changes.md` for the current contract. The rest of this guide is unchanged.
+
+
 | | |
 |---|---|
 | **Backend work package** | branch `feature/care-templates-docs-space`, migration `0031_care_templates_docs_space`; [SOP](sop/2026-11-25-care-templates-docs-space.md) |

@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from typing import Any, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, require_permission
@@ -20,7 +20,8 @@ from app.api.v1.endpoints.caregiver_care_plans import ScrubbedValidationRoute
 from app.db.models.admin import AdminUser
 from app.db.models.care_plan import CarePlan, CarePlanGoal, CarePlanMedication, CarePlanTask
 from app.schemas.admin_care_plan import (
-    AdminCarePlanCreate, AdminCarePlanList, AdminCarePlanOut, AdminTemplate, AdminTemplateList, PlanStatus, TemplateReviewIn,
+    AdminCarePlanCreate, AdminCarePlanList, AdminCarePlanOut, AdminTemplate, AdminTemplateList, MedicationRecordOut,
+    PlanStatus, TemplateReviewIn,
 )
 from app.schemas.care_plan import (
     CarePlanPatch, GoalCreate, GoalPatch, GoalWriteResult, MEDICATION_NOTICE, MedicationCreate, MedicationPatch,
@@ -29,6 +30,7 @@ from app.schemas.care_plan import (
 )
 from app.services import care_plan_admin as admin_svc
 from app.services import care_plan_medications as meds
+from app.services import medication_ai_check
 from app.services import care_plan_observations as notes
 from app.services import care_plan_tasks as tasks
 from app.services import care_plans as svc
@@ -292,14 +294,30 @@ def _medication_doc(summary: str) -> str:
     return f"{summary}\n\n**Not clinical advice.** {MEDICATION_NOTICE}"
 
 
+@router.get("/care-plans/{plan_id}/medication-record", response_model=MedicationRecordOut,
+            description=_medication_doc("The medication notice, the full change history (who, when, before and after; newest "
+                                        "first) and, only when `MEDICATION_AI_CHECK_ENABLED` is on, the latest AI check, "
+                                        "labelled for clinician review. **Opening it is audited** "
+                                        "(`care_plan.medication_record_view`)."),
+            responses={404: {"description": "`plan_not_found`."}})
+def get_medication_record(plan_id: UUID, request: Request, db: Session = Depends(get_db),
+                          admin: AdminUser = Depends(READ)) -> Any:
+    try:
+        return admin_svc.medication_record(db, _actor(admin, request), plan_id)
+    except svc.CarePlanError as exc:
+        raise _refuse(exc)
+
+
 @router.post("/care-plans/{plan_id}/medications", response_model=MedicationWriteResult, status_code=status.HTTP_201_CREATED,
              description=_medication_doc("Record a medicine the prescriber ordered. `expected_version` is optional here. At "
                                          "most 40 active medications per plan. Audited."),
              responses=WRITE_ERRORS)
-def add_medication(plan_id: UUID, body: MedicationCreate, request: Request, db: Session = Depends(get_db),
-                   admin: AdminUser = Depends(WRITE)) -> Any:
+def add_medication(plan_id: UUID, body: MedicationCreate, request: Request, background_tasks: BackgroundTasks,
+                   db: Session = Depends(get_db), admin: AdminUser = Depends(WRITE)) -> Any:
     _plan(db, plan_id)
-    return _medication_result(*_write(db, plan_id, _actor(admin, request), lambda a: meds.add_medication(db, a, plan_id, body)))
+    result = _medication_result(*_write(db, plan_id, _actor(admin, request), lambda a: meds.add_medication(db, a, plan_id, body)))
+    medication_ai_check.schedule(background_tasks, plan_id)
+    return result
 
 
 @router.patch("/care-plan-medications/{medication_id}", response_model=MedicationWriteResult,
@@ -307,10 +325,13 @@ def add_medication(plan_id: UUID, body: MedicationCreate, request: Request, db: 
                                           "clear. Needs the plan's `expected_version`. A stopped medication cannot be "
                                           "edited. Audited."),
               responses=WRITE_ERRORS)
-def update_medication(medication_id: UUID, body: MedicationPatch, request: Request, db: Session = Depends(get_db),
-                      admin: AdminUser = Depends(WRITE)) -> Any:
+def update_medication(medication_id: UUID, body: MedicationPatch, request: Request, background_tasks: BackgroundTasks,
+                      db: Session = Depends(get_db), admin: AdminUser = Depends(WRITE)) -> Any:
     medication = _medication(db, medication_id)
-    return _medication_result(*_write(db, medication.plan_id, _actor(admin, request), lambda a: meds.update_medication(db, a, medication, body)))
+    plan_id = medication.plan_id
+    result = _medication_result(*_write(db, plan_id, _actor(admin, request), lambda a: meds.update_medication(db, a, medication, body)))
+    medication_ai_check.schedule(background_tasks, plan_id)
+    return result
 
 
 @router.post("/care-plan-medications/{medication_id}/stop", response_model=MedicationWriteResult,
@@ -318,12 +339,14 @@ def update_medication(medication_id: UUID, body: MedicationPatch, request: Reque
                                          "the plan as history and is never deleted. Needs the plan's `expected_version`. "
                                          "Stopping a stopped medication changes nothing. Audited."),
              responses=WRITE_ERRORS)
-def stop_medication(medication_id: UUID, body: MedicationStop, request: Request, db: Session = Depends(get_db),
-                    admin: AdminUser = Depends(WRITE)) -> Any:
+def stop_medication(medication_id: UUID, body: MedicationStop, request: Request, background_tasks: BackgroundTasks,
+                    db: Session = Depends(get_db), admin: AdminUser = Depends(WRITE)) -> Any:
     medication = _medication(db, medication_id)
-    return _medication_result(*_write(
-        db, medication.plan_id, _actor(admin, request),
-        lambda a: meds.stop_medication(db, a, medication, body.expected_version)))
+    plan_id = medication.plan_id
+    result = _medication_result(*_write(
+        db, plan_id, _actor(admin, request), lambda a: meds.stop_medication(db, a, medication, body.expected_version)))
+    medication_ai_check.schedule(background_tasks, plan_id)
+    return result
 
 
 # --- templates --------------------------------------------------------------------------------------------------------
