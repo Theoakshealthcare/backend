@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/booking/notes/73ffea59-5a53-4bbc-a8c6-86d379332fba/81cbb0f4-e219-4a85-9b88-8c9f420aa147",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "title": "x",
+      "content": "y"
+    }
+  },
+  "response": {
+    "status_code": 409,
+    "body": {
+      "detail": {
+        "code": "entry_is_final",
+        "message": "Saved care notes cannot be changed or deleted. Add a follow-up note instead."
+      }
+    }
+  }
+}

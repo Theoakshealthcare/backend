@@ -1,0 +1,37 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/caregiver/bookings/73ffea59-5a53-4bbc-a8c6-86d379332fba/documentation",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "body": {
+      "items": [
+        {
+          "id": "79f56863-54d5-4354-8fd9-045dc076b608",
+          "booking_id": "73ffea59-5a53-4bbc-a8c6-86d379332fba",
+          "plan_id": null,
+          "body": "Placeholder: and later drank a glass of water.",
+          "created_at": "2026-11-30T00:27:41.801662",
+          "client_created_at": null,
+          "addendum_to_id": "e97b589f-070e-40a2-a9ee-b09e15d29de1"
+        },
+        {
+          "id": "e97b589f-070e-40a2-a9ee-b09e15d29de1",
+          "booking_id": "73ffea59-5a53-4bbc-a8c6-86d379332fba",
+          "plan_id": null,
+          "body": "Placeholder: client ate a full breakfast.",
+          "created_at": "2026-11-30T00:27:41.745126",
+          "client_created_at": "2026-11-30T00:23:41",
+          "addendum_to_id": null
+        }
+      ],
+      "can_add": true,
+      "closes_at": null,
+      "readable_until": null
+    }
+  },
+  "note": "Newest first. Every entry carries `created_at`, `client_created_at` and `addendum_to_id`."
+}

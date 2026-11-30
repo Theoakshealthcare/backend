@@ -24,7 +24,7 @@ def test_a_nurse_adds_a_note_during_the_visit(db, client):
     nurse, _, booking, plan = started_plan(client, db)
     r = _add(client, nurse, plan["id"])
     assert r.status_code == 201, r.text
-    assert set(r.json()) == {"id", "category", "body", "author", "created_at"}
+    assert set(r.json()) == {"id", "category", "body", "author", "created_at", "client_created_at", "addendum_to_id"}
     assert r.json()["category"] == "observation" and r.json()["body"] == SECRET_NOTE
     assert r.json()["author"] == {"name": nurse.full_name, "kind": "caregiver"}
     row = db.get(CarePlanObservation, r.json()["id"])
@@ -143,14 +143,17 @@ def test_limit_is_bounded(db, client, limit):
 
 
 def test_notes_cannot_be_edited_or_deleted(db, client):
-    """Append-only: a correction is a new note. No route accepts another method on a note."""
+    """Append-only: a correction is a new note. The only routes on an observation id answer `409 entry_is_final`; every other
+    path or method is a 404 / 405 (see test_care_notes_append_only.py for the per-endpoint cases)."""
     nurse, _, _, plan = started_plan(client, db)
     note = _add(client, nurse, plan["id"]).json()
     for method in ("PATCH", "PUT", "DELETE"):
-        for path in (_url(plan["id"]), f"{BASE}/care-plan-observations/{note['id']}", f"{_url(plan['id'])}/{note['id']}"):
+        refused = client.request(method, f"{_url(plan['id'])}/{note['id']}", json={"body": "changed"}, headers=h(nurse))
+        assert refused.status_code == 409 and refused.json()["detail"]["code"] == "entry_is_final", method
+        for path in (_url(plan["id"]), f"{BASE}/care-plan-observations/{note['id']}"):
             assert client.request(method, path, json={"body": "changed"}, headers=h(nurse)).status_code in (404, 405), (method, path)
     paths = {(m, r.path) for r in fastapi_app.routes if hasattr(r, "methods") and "observation" in r.path for m in r.methods}
-    assert {m for m, _ in paths} <= {"GET", "POST"}
+    assert {m for m, p in paths if not p.endswith("{observation_id}")} <= {"GET", "POST"}
     assert decrypt(db.get(CarePlanObservation, note["id"]).body_encrypted) == SECRET_NOTE
 
 

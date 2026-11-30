@@ -274,6 +274,11 @@ class Settings(BaseSettings):
     VOICE_NOTE_RETENTION_DAYS: int = 365  # proposed; the owner and counsel decide
     VOICE_NOTE_POST_VISIT_GRACE_MINUTES: int = 120  # a caregiver may still start a note this long after completing the visit
     VOICE_NOTE_EDIT_WINDOW_HOURS: int = 24  # and may still read, save or delete their notes this long after the visit ended
+    # Offline care notes: an entry written on the phone inside its window is still accepted when it syncs late, up to this age (judged by
+    # the phone's ``client_created_at``) so a wrong phone clock cannot be used to write into a closed visit; and the phone's clock may
+    # run this far ahead of the server before the time is not believed.
+    NOTES_OFFLINE_MAX_AGE_HOURS: int = 72
+    NOTES_CLIENT_CLOCK_SKEW_MINUTES: int = 10
     VOICE_NOTE_PROVIDER_TIMEOUT_SECONDS: int = 90
     
 

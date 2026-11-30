@@ -313,9 +313,12 @@ def save_note(db: Session, caregiver: Caregiver, note_id: UUID, *, transcript: s
 
 
 def delete_note(db: Session, caregiver: Caregiver, note_id: UUID, store: AudioStore, now: datetime) -> None:
-    """Discard (an unsaved note) or delete (a saved one, inside the caregiver's window): the text, the parked audio, the row."""
+    """Discard an UNSAVED note: the text, the parked audio, the row. A saved note is care documentation and is final:
+    ``409 entry_is_final`` (the caregiver records a follow-up note instead)."""
     note = access.note_for_caregiver(db, caregiver, note_id, now, lock=True)
-    action = "deleted" if note.status == STATUS_SAVED else "discarded"
+    if note.status == STATUS_SAVED:
+        raise refuse(409, "entry_is_final")
+    action = "discarded"
     add_event(db, voice_note_id=note.id, booking_id=note.booking_id, actor_type="caregiver", actor_id=caregiver.user_id, action=action,
               detail={"status": note.status}, now=now)
     key = str(note.id)

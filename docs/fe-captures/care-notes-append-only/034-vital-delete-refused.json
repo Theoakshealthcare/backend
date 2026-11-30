@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "DELETE",
+    "path": "/api/v1/vitals/b61c0410-61da-4415-a05f-29ef84e19f77",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 409,
+    "body": {
+      "detail": {
+        "code": "entry_is_final",
+        "message": "Saved care notes cannot be changed or deleted. Add a follow-up note instead."
+      }
+    }
+  }
+}

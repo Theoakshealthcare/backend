@@ -1,0 +1,41 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/vitals/",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "patient_id": "1f88c6ca-6e38-44ad-b56a-68a1b0ff1210",
+      "recorded_by_user_id": "<CAREGIVER_USER_ID>",
+      "vital_type": "heart_rate",
+      "value": "72",
+      "unit": "bpm",
+      "client_entry_id": "ffffffff-0000-4000-8000-00000000000f",
+      "client_created_at": "2026-11-30T00:24:43Z"
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "body": {
+      "vital_type": "heart_rate",
+      "value": "72",
+      "unit": "bpm",
+      "source": "manual",
+      "recorded_at": "2026-11-30T00:27:43.106032",
+      "notes": null,
+      "id": "b61c0410-61da-4415-a05f-29ef84e19f77",
+      "patient_id": "1f88c6ca-6e38-44ad-b56a-68a1b0ff1210",
+      "recorded_by_user_id": "107ff3a4-f657-4c01-b0a2-8812198efb30",
+      "created_at": "2026-11-30T00:27:43.106047",
+      "client_created_at": "2026-11-30T00:24:43",
+      "flag": {
+        "status": "normal",
+        "label": "Normal",
+        "reason": null,
+        "emergency": false,
+        "message": null
+      },
+      "glucose_context": null
+    }
+  },
+  "note": "A retry with the same `client_entry_id`: 200 and the same id."
+}

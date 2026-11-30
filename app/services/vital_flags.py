@@ -277,5 +277,5 @@ def vital_response(vital, context: PatientVitalContext) -> dict:
         "id": vital.id, "patient_id": vital.patient_id, "recorded_by_user_id": vital.recorded_by_user_id,
         "source": vital.source.value if hasattr(vital.source, "value") else vital.source,
         "vital_type": vital.vital_type, "value": vital.value, "unit": vital.unit, "recorded_at": vital.recorded_at,
-        "notes": vital.notes, "glucose_context": glucose, "flag": None if flag is None else asdict(flag),
+        "created_at": vital.created_at, "client_created_at": vital.client_created_at, "notes": vital.notes, "glucose_context": glucose, "flag": None if flag is None else asdict(flag),
     }

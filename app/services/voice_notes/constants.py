@@ -30,6 +30,7 @@ REQUEST_ERRORS: Dict[str, str] = {
     "invalid_state": "This note changed. Please refresh.",
     "not_ready": "The note isn't ready to save yet.",
     "already_saved": "This note is already saved.",
+    "entry_is_final": "A saved note cannot be changed or deleted. Record a follow-up note instead.",
     "audio_expired": "The recording is no longer stored. Please send it again.",
     "audio_too_large": "That recording is too long. Keep notes under 10 minutes.",
     "unsupported_audio_type": "This recording format isn't supported.",

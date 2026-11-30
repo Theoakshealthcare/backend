@@ -275,7 +275,7 @@ def test_a_caregiver_who_is_not_a_nurse_documents_a_visit_privately(db, client):
     r = client.post(_doc_url(booking), json={"body": SECRET_DOC}, headers=h(cg))
     assert r.status_code == 201, r.text
     body = r.json()
-    assert set(body) == {"id", "booking_id", "plan_id", "body", "created_at"}
+    assert set(body) == {"id", "booking_id", "plan_id", "body", "created_at", "client_created_at", "addendum_to_id"}
     assert body["body"] == SECRET_DOC and body["booking_id"] == str(booking.id) and body["plan_id"] is None
     raw = db.execute(text("SELECT body_encrypted FROM visit_documentation WHERE id = :i"), {"i": body["id"]}).scalar_one()
     assert SECRET_DOC not in raw and decrypt(raw) == SECRET_DOC

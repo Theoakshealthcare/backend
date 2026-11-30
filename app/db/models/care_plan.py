@@ -194,6 +194,9 @@ class CarePlanObservation(Base):
         CheckConstraint("num_nonnulls(author_caregiver_id, author_admin_id) = 1", name="ck_care_plan_observations_one_author"),
         CheckConstraint(_in("category", OBSERVATION_CATEGORIES), name="ck_care_plan_observations_category"),
         Index("ix_care_plan_observations_plan_created", "plan_id", text("created_at DESC")),
+        # An offline retry carries the same client_entry_id: one row per (author, id), so a replay can never duplicate a note.
+        Index("uq_care_plan_observations_client_entry", "author_caregiver_id", "client_entry_id", unique=True,
+              postgresql_where=text("client_entry_id IS NOT NULL")),
     )
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -204,7 +207,12 @@ class CarePlanObservation(Base):
     category = Column(String, nullable=False, default="observation", server_default=text("'observation'"))
     body_encrypted = Column(Text, nullable=True)  # required on write; null only after erasure
     family_visible = Column(Boolean, nullable=False, default=False, server_default=text("false"))
-    created_at = Column(DateTime, nullable=False, default=utcnow)
+    created_at = Column(DateTime, nullable=False, default=utcnow)  # the server's clock: the authoritative time of the entry
+    # Offline support (care notes append-only + offline slice): the phone's idempotency key and the phone's clock at the moment
+    # the note was written, kept for audit. ``addendum_to_id`` links a follow-up to the note it continues.
+    client_entry_id = Column(UUID(as_uuid=True), nullable=True)
+    client_created_at = Column(DateTime, nullable=True)
+    addendum_to_id = Column(UUID(as_uuid=True), ForeignKey("care_plan_observations.id"), nullable=True)
 
 
 class CarePlanMedication(Base):
@@ -245,6 +253,8 @@ class VisitDocumentation(Base):
     __table_args__ = (
         Index("ix_visit_documentation_booking_created", "booking_id", "created_at"),
         Index("ix_visit_documentation_caregiver_created", "caregiver_id", text("created_at DESC")),
+        Index("uq_visit_documentation_client_entry", "caregiver_id", "client_entry_id", unique=True,
+              postgresql_where=text("client_entry_id IS NOT NULL")),
     )
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -252,4 +262,7 @@ class VisitDocumentation(Base):
     booking_id = Column(UUID(as_uuid=True), ForeignKey("bookings.id"), nullable=False)
     plan_id = Column(UUID(as_uuid=True), ForeignKey("care_plans.id"), nullable=True)
     body_encrypted = Column(Text, nullable=True)
-    created_at = Column(DateTime, nullable=False, default=utcnow)
+    created_at = Column(DateTime, nullable=False, default=utcnow)  # the server's clock: the authoritative time of the entry
+    client_entry_id = Column(UUID(as_uuid=True), nullable=True)  # the phone's idempotency key (offline retries)
+    client_created_at = Column(DateTime, nullable=True)  # the phone's clock when the entry was written (audit only)
+    addendum_to_id = Column(UUID(as_uuid=True), ForeignKey("visit_documentation.id"), nullable=True)

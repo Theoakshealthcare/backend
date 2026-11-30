@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/caregiver/bookings/73ffea59-5a53-4bbc-a8c6-86d379332fba/documentation",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "body": "Placeholder: written after the window.",
+      "client_created_at": "2026-11-29T21:27:41Z"
+    }
+  },
+  "response": {
+    "status_code": 409,
+    "body": {
+      "detail": {
+        "code": "visit_not_active",
+        "message": "Notes can be added during a visit and for a short time after it ends."
+      }
+    }
+  },
+  "note": "The phone says it wrote this 3 hours after the visit ended: refused, the same 409."
+}

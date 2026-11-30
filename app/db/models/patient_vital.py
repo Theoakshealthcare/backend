@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from sqlalchemy import Column, DateTime, String, Float, ForeignKey, Enum
+from sqlalchemy import Column, DateTime, String, Float, ForeignKey, Enum, Index, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from app.db.base import Base
@@ -13,6 +13,11 @@ class VitalSource(enum.Enum):
 
 class PatientVital(Base):
     __tablename__ = "patient_vitals"
+    __table_args__ = (
+        # An offline retry carries the same client_entry_id: one reading per (recorder, id), so a replay never duplicates it.
+        Index("uq_patient_vitals_client_entry", "recorded_by_user_id", "client_entry_id", unique=True,
+              postgresql_where=text("client_entry_id IS NOT NULL")),
+    )
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     patient_id = Column(UUID(as_uuid=True), ForeignKey("patients.id"), nullable=False)
@@ -23,6 +28,10 @@ class PatientVital(Base):
     unit = Column(String, nullable=True)
     recorded_at = Column(DateTime, default=datetime.utcnow)
     _notes = Column("notes", String, nullable=True)
+    # The server's clock when the row was saved: authoritative, and the one a late offline sync cannot move.
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow, server_default=text("(now() at time zone 'utc')"))
+    client_entry_id = Column(UUID(as_uuid=True), nullable=True)  # the phone's idempotency key (offline retries)
+    client_created_at = Column(DateTime, nullable=True)  # the phone's clock when the reading was written (audit only)
 
     patient = relationship("Patient", backref="vitals")
     recorder = relationship("User")

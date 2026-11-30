@@ -118,7 +118,7 @@ def test_the_access_rules_still_come_first_for_a_valid_reading(db, client):
     assert r.status_code == 403 and r.json() == {"detail": "Access denied"}
 
 
-def test_rows_saved_before_the_rules_still_list_download_and_delete(db, client):
+def test_rows_saved_before_the_rules_still_list_and_download(db, client):
     patient = make_patient(db)
     legacy = []
     for vital_type, value, unit in (("banana", "not a number", "kg"), ("blood_pressure", "300/20", "mmHg")):
@@ -132,30 +132,5 @@ def test_rows_saved_before_the_rules_still_list_download_and_delete(db, client):
     assert listed.status_code == 200
     assert {v["value"] for v in listed.json()} == {"not a number", "300/20"}
     assert client.get(f"{URL}{patient.id}/download", headers=headers).status_code == 200
-    assert client.delete(f"{URL}{legacy[0].id}", headers=caregiver_headers(patient)).status_code == 200
-
-
-def test_an_edit_is_judged_on_the_whole_reading(db, client):
-    patient = make_patient(db)
-    created = post(client, patient, "temperature", "36.8", "°C").json()
-    headers = caregiver_headers(patient)
-    put = lambda changes: client.put(f"{URL}{created['id']}", json=changes, headers=headers)  # noqa: E731
-
-    assert put({"value": "37.2"}).status_code == 200
-    r = put({"value": "300"})
-    assert r.status_code == 422 and "at most 45" in r.json()["detail"][0]["msg"]
-    assert put({"value": "98.6"}).status_code == 422  # still °C
-    assert put({"value": "98.6", "unit": "°F"}).status_code == 200
-    assert put({"vital_type": "banana"}).status_code == 422
-    assert put({"vital_type": "heart_rate"}).status_code == 422  # 98.6 °F is not a heart rate
-    assert put({"notes": "after a walk"}).json()["notes"] == "after a walk"
-
-
-def test_editing_only_the_notes_of_a_legacy_row_is_allowed(db, client):
-    patient = make_patient(db)
-    row = PatientVital(patient_id=patient.id, recorded_by_user_id=patient.user_id, vital_type="blood_pressure", unit="mmHg")
-    row.value = "300/20"
-    db.add(row)
-    db.commit()
-    r = client.put(f"{URL}{row.id}", json={"notes": "recheck"}, headers=caregiver_headers(patient))
-    assert r.status_code == 200 and r.json()["notes"] == "recheck"
+    refused = client.delete(f"{URL}{legacy[0].id}", headers=caregiver_headers(patient))  # a saved reading is final, legacy or not
+    assert refused.status_code == 409 and refused.json()["detail"]["code"] == "entry_is_final"

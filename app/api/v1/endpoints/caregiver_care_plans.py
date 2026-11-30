@@ -10,7 +10,7 @@ from datetime import date, datetime, timezone
 from typing import Any, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
 from sqlalchemy.orm import Session
@@ -26,12 +26,14 @@ from app.schemas.care_plan import (
     TaskWriteResult, TemplateDetail, TemplateList, VisitCarePlan,
 )
 from app.services import care_plan_medications as meds
+from app.services import offline_entries as offline
 from app.services import care_plan_observations as notes
 from app.services import care_plan_tasks as tasks
 from app.services import care_plans as svc
 from app.services.care_plan_access import (
     NotANurse, PlanAccess, PlanNotAvailable, is_care_plan_author, require_author, resolve_grace_access_for_plan,
-    resolve_grace_access_for_booking, resolve_plan_access, resolve_plan_access_for_plan,
+    resolve_grace_access_for_booking, resolve_late_access_for_plan, resolve_plan_access,
+    resolve_plan_access_for_plan,
 )
 
 NOT_FOUND = "Care plan not found"
@@ -431,19 +433,51 @@ def list_observations(
 
 
 @router.post("/care-plans/{plan_id}/observations", response_model=ObservationOut, status_code=status.HTTP_201_CREATED,
-             responses={**NO_ACCESS, 409: {"description": "`visit_not_in_progress` or `plan_not_editable`."}})
-def add_observation(plan_id: UUID, body: ObservationIn, current_user: User = Depends(get_current_caregiver),
-                    db: Session = Depends(get_db)) -> Any:
+             responses={**NO_ACCESS, 200: {"description": "This `client_entry_id` was already saved: the stored note, nothing new."},
+                        409: {"description": "`visit_not_in_progress`, `plan_not_editable` or `client_entry_id_reused`."},
+                        422: {"description": "`addendum_target_invalid`, or the text limits."}})
+def add_observation(plan_id: UUID, body: ObservationIn, response: Response,
+                    idempotency_key: Optional[str] = Header(None, alias="Idempotency-Key"),
+                    current_user: User = Depends(get_current_caregiver), db: Session = Depends(get_db)) -> Any:
     """Add a note during a visit of yours that is in progress. Any caregiver on the client may, not only a nurse. The assigned
     **nurse** may also add one for 2 hours after the visit was completed (`VOICE_NOTE_POST_VISIT_GRACE_MINUTES`, the typed- and
-    voice-note window); later it is the same 404 as any lost access. Notes cannot be edited or deleted: a correction is a new
-    note."""
+    voice-note window); later it is the same 404 as any lost access. A note the phone wrote inside that window is also accepted
+    when it syncs late (offline, judged by `client_created_at`, up to 72 h old). Notes cannot be edited or deleted: a
+    correction or a continuation is a new note (`addendum_to_id`)."""
     caregiver = _caregiver(db, current_user)
-    plan, access = _plan_access(db, caregiver, plan_id, note_grace=True)
+    entry_id = offline.resolve_entry_id(body.client_entry_id, idempotency_key)
     try:
-        return notes.add_observation(db, caregiver, access, plan, body)
+        plan, access = _plan_access(db, caregiver, plan_id, note_grace=True)
+    except HTTPException:
+        # No live visit and no grace any more. A retry of a note already saved still answers with it; a note the phone wrote
+        # inside a closed visit's window is accepted late; anything else is the same 404 as any lost access.
+        plan = db.get(CarePlan, plan_id)
+        if plan is None:
+            raise
+        replay = notes.existing_note(db, caregiver, plan, body, entry_id)
+        if replay is not None:
+            response.status_code = status.HTTP_200_OK
+            return replay
+        if body.client_created_at is None:
+            raise
+        try:
+            access = resolve_late_access_for_plan(db, caregiver, plan, body.client_created_at)
+        except PlanNotAvailable:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=NOT_FOUND)
+    try:
+        note, created = notes.add_observation(db, caregiver, access, plan, body, client_entry_id=entry_id)
     except svc.CarePlanError as exc:
         raise _refuse(exc)
+    if not created:
+        response.status_code = status.HTTP_200_OK
+    return note
+
+
+@router.api_route("/care-plans/{plan_id}/observations/{observation_id}", methods=["PUT", "PATCH", "DELETE"],
+                  include_in_schema=False)
+def refuse_observation_change(plan_id: UUID, observation_id: UUID, current_user: User = Depends(get_current_caregiver)) -> Any:
+    """Saved visit notes are final: any edit or delete answers `409 entry_is_final` (nothing is looked up)."""
+    raise offline.entry_is_final()
 
 
 @router.get("/care-plans/{plan_id}/progress", response_model=Progress, responses=NO_ACCESS)

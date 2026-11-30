@@ -4,16 +4,17 @@ from typing import Any, List, Optional, Union
 from uuid import UUID
 
 from cryptography.fernet import InvalidToken
-from fastapi import APIRouter, BackgroundTasks, Body, Depends, HTTPException, Query, status, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, BackgroundTasks, Body, Depends, Header, HTTPException, Query, Response, status, WebSocket, WebSocketDisconnect
 from starlette.websockets import WebSocketDisconnected
 from sqlalchemy import and_
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_db, get_current_caregiver, get_current_patient, get_user_or_admin, is_admin, require_permission, authenticate_websocket
 from app.core.money import kobo_to_naira
 from app.core.security import decrypt
 from app.db.models.admin import AdminUser
-from app.db.models.booking import Booking, BookingStatus, PaymentStatus, CaregiverLocation
+from app.db.models.booking import Booking, BookingNote, BookingStatus, PaymentStatus, CaregiverLocation
 from app.db.models.caregiver import Caregiver
 from app.db.models.patient import Patient
 from app.db.models.user import User
@@ -32,7 +33,7 @@ from app.schemas.booking import (
 from app.services.booking import (
     BookingActionForbidden, BookingArrivalTooEarly, BookingService, BookingSettingsNotConfigured, BookingStateConflict, BookingVisitCodeError,
 )
-from app.services import booking_payment_link, booking_policy, booking_reschedule, earnings, patient_booking_cancel, visit_windows
+from app.services import booking_payment_link, booking_policy, booking_reschedule, earnings, offline_entries, patient_booking_cancel, visit_windows
 from app.services import service_catalog
 from app.services.chat_push import push_new_message
 from app.services.voice_notes.errors import not_found as voice_not_found
@@ -1616,6 +1617,8 @@ def get_chat_messages(
 async def create_booking_note(
     booking_id: UUID,
     note_data: BookingNoteCreate,
+    response: Response,
+    idempotency_key: Optional[str] = Header(None, alias="Idempotency-Key"),
     current_user: User = Depends(get_current_caregiver),
     booking_service: BookingService = Depends(get_booking_service),
 ) -> Any:
@@ -1631,6 +1634,11 @@ async def create_booking_note(
     after it was completed (`VOICE_NOTE_POST_VISIT_GRACE_MINUTES`, the same window as voice notes). Otherwise **409**
     `{"detail": {"code": "visit_not_active", "message": "..."}}`. The caregiver's booking payloads carry `notes_open`,
     `notes_closes_at` and `notes_readable_until`.
+
+    **Offline:** `client_entry_id` (or the `Idempotency-Key` header) makes a retry return the stored note (200) instead of a
+    second one; a note the phone wrote inside the window (`client_created_at`, no older than 72 h) is accepted when it
+    syncs after the window closed. **A saved note is final**: it cannot be edited or deleted (`409 entry_is_final`); a
+    follow-up is a new note with `addendum_to_id`.
     
     **Authentication:** Requires caregiver authentication token.
     """
@@ -1655,23 +1663,63 @@ async def create_booking_note(
             detail="Booking not found or access denied"
         )
 
+    entry_id = offline_entries.resolve_entry_id(note_data.client_entry_id, idempotency_key)
+    if entry_id is not None:
+        existing = booking_service.db.query(BookingNote).filter(
+            BookingNote.caregiver_id == caregiver.id, BookingNote.client_entry_id == entry_id).first()
+        if existing is not None:
+            same = (existing.booking_id == booking.id and existing.title == note_data.title
+                    and (existing.content or None) == (note_data.content or None)
+                    and existing.addendum_to_id == note_data.addendum_to_id)
+            if not same:
+                raise offline_entries.id_reused()
+            response.status_code = status.HTTP_200_OK  # a retry: the stored note, nothing new written
+            return existing
+
     # The voice-note window (app/services/visit_windows.py): while the visit is in progress and for
     # VOICE_NOTE_POST_VISIT_GRACE_MINUTES after it was completed. A caregiver who is no longer approved keeps only a visit in progress.
-    if not visit_windows.can_start_note(caregiver, booking, datetime.utcnow()):
+    # A note the phone wrote inside that window is also accepted when it syncs late (offline_entries.late_entry_allowed).
+    now = datetime.utcnow()
+    if not visit_windows.can_start_note(caregiver, booking, now):
         if booking.status != BookingStatus.IN_PROGRESS and caregiver.profile_status != "approved":
             raise voice_not_found()
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT,
-                            detail={"code": "visit_not_active", "message": visit_windows.NOTES_CLOSED_MESSAGE})
-    
-    note = await booking_service.create_booking_note(
-        booking_id,
-        caregiver.id,
-        note_data.title,
-        note_data.content,
-        note_data.audio_transcript
-    )
-    
+        if not offline_entries.late_entry_allowed(caregiver, booking, note_data.client_created_at, now):
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT,
+                                detail={"code": "visit_not_active", "message": visit_windows.NOTES_CLOSED_MESSAGE})
+
+    if note_data.addendum_to_id is not None:
+        target = booking_service.db.get(BookingNote, note_data.addendum_to_id)
+        if target is None or target.caregiver_id != caregiver.id or target.booking_id != booking.id:
+            raise offline_entries.addendum_invalid()
+
+    try:
+        note = await booking_service.create_booking_note(
+            booking_id,
+            caregiver.id,
+            note_data.title,
+            note_data.content,
+            note_data.audio_transcript,
+            client_entry_id=entry_id,
+            client_created_at=offline_entries.naive_utc(note_data.client_created_at),
+            addendum_to_id=note_data.addendum_to_id,
+        )
+    except IntegrityError:
+        # Two requests with the same client_entry_id raced: the unique index let one in. The loser returns the winner's note.
+        booking_service.db.rollback()
+        winner = booking_service.db.query(BookingNote).filter(
+            BookingNote.caregiver_id == caregiver.id, BookingNote.client_entry_id == entry_id).first() if entry_id else None
+        if winner is None:
+            raise
+        response.status_code = status.HTTP_200_OK
+        return winner
+
     return note
+
+
+@router.api_route("/notes/{booking_id}/{note_id}", methods=["PUT", "PATCH", "DELETE"], include_in_schema=False)
+def refuse_booking_note_change(booking_id: UUID, note_id: UUID, current_user: User = Depends(get_current_caregiver)) -> Any:
+    """A saved note is final: any edit or delete answers `409 entry_is_final` (nothing is looked up)."""
+    raise offline_entries.entry_is_final()
 
 
 @router.get(

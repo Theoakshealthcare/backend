@@ -7,7 +7,7 @@ Private to the author and the admin console; no patient or family route returns 
 from typing import Any, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_caregiver, get_db, require_permission
@@ -16,6 +16,7 @@ from app.db.models.admin import AdminUser
 from app.db.models.caregiver import Caregiver
 from app.db.models.user import User
 from app.schemas.visit_documentation import AdminDocumentList, DocumentIn, DocumentList, DocumentOut
+from app.services import offline_entries as offline
 from app.services import visit_documentation as svc
 from app.services.audit import AuditService
 
@@ -26,7 +27,9 @@ READ = require_permission("careplans.read")
 
 ERRORS = {
     404: {"description": "`not_found`: not your visit, or the 24-hour reading window is over."},
-    409: {"description": "`visit_not_active`: the visit is not in progress and the 2-hour window after it has closed."},
+    409: {"description": "`visit_not_active`: the visit is not in progress and the 2-hour window after it has closed (and the "
+                         "entry was not written inside it); `client_entry_id_reused`; `entry_is_final`."},
+    422: {"description": "`addendum_target_invalid`, or the text limits."},
 }
 
 
@@ -46,13 +49,28 @@ def list_documentation(booking_id: UUID, current_user: User = Depends(get_curren
 
 
 @router.post("/bookings/{booking_id}/documentation", response_model=DocumentOut, status_code=status.HTTP_201_CREATED,
-             responses=ERRORS)
-def add_documentation(booking_id: UUID, body: DocumentIn, current_user: User = Depends(get_current_caregiver),
-                      db: Session = Depends(get_db)) -> Any:
+             responses={200: {"description": "This `client_entry_id` was already saved: the stored entry, nothing new written."},
+                        **ERRORS})
+def add_documentation(booking_id: UUID, body: DocumentIn, response: Response,
+                      idempotency_key: Optional[str] = Header(None, alias="Idempotency-Key"),
+                      current_user: User = Depends(get_current_caregiver), db: Session = Depends(get_db)) -> Any:
     """Add an entry to my own documentation for this visit. Any caregiver on the visit may, not only a nurse. While the visit
-    is in progress and for 2 hours after it was completed. Entries cannot be edited or deleted: a correction is a new entry.
-    **Private**: not shown to the patient or the family."""
-    return svc.add_document(db, _caregiver(db, current_user), booking_id, body.body)
+    is in progress and for 2 hours after it was completed; an entry the phone wrote inside that window is also accepted late
+    (offline sync, judged by `client_created_at`, up to 72 h old). Entries cannot be edited or deleted: a correction or a
+    continuation is a new entry (`addendum_to_id`). **Private**: not shown to the patient or the family."""
+    entry, created = svc.add_document(
+        db, _caregiver(db, current_user), booking_id, body.body, client_entry_id=offline.resolve_entry_id(body.client_entry_id, idempotency_key),
+        client_created_at=body.client_created_at, addendum_to_id=body.addendum_to_id)
+    if not created:
+        response.status_code = status.HTTP_200_OK
+    return entry
+
+
+@router.api_route("/bookings/{booking_id}/documentation/{entry_id}", methods=["PUT", "PATCH", "DELETE"],
+                  include_in_schema=False)
+def refuse_documentation_change(booking_id: UUID, entry_id: UUID, current_user: User = Depends(get_current_caregiver)) -> Any:
+    """Saved documentation is final: any edit or delete answers `409 entry_is_final` (never looked up, so it reveals nothing)."""
+    raise offline.entry_is_final()
 
 
 @admin_router.get("/visit-documentation", response_model=AdminDocumentList)
