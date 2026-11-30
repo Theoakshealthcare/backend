@@ -54,5 +54,5 @@ The owner replaced "pick a provider category and hours" with monthly packages (C
 
 ## Follow-ups
 * Slice 2: admin catalogue edit. Slice 3: orders and payment. Then staffing, visits, rollover and caregiver pay, renewal, cancel/refund (design section 12).
-* **Owner decisions** (design section 15): what a package slot delivers per day (before staffing), caregiver pay per slot (before rollover and pay), and confirm the readings behind open questions 2, 4 and 9.
+* **Owner decisions** (design section 15): what a package slot delivers per day (before staffing), and confirm the readings behind open questions 2, 4 and 9 and the default pay weights. **Provider pay is decided (2026-11-30): a share of the package price, pool = price x (1 - the existing platform cut), per-kind weights default 1.0, floor each share, remainder to the platform, add-on visits paid the add-on price x (1 - cut) in full ([design section 8](../plans/2026-11-30-care-packages.md)); built in the orders slice, not here.**
 * `package_unavailable` is covered by tests only (needs an admin edit to capture live).

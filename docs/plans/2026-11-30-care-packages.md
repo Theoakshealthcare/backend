@@ -2,7 +2,7 @@
 
 Source of truth: `Care-Services-Document.pdf` (3 pages, from the owner) plus the owner's verbal answers of 2026-11-30 (prices are **per month**; add-ons are a monthly doctor visit at N50,000 and a monthly nurse visit at N30,000; build exactly what the PDF says). Money is **integer kobo** everywhere (N170,000 = 17,000,000 kobo).
 
-**Revision 2026-11-30 (owner decision, relayed by the lead): specialists are PLATFORM PROVIDERS, not admin-typed free text.** Every specialist or add-on visit is a child booking of a platform service type, matched by the existing dispatch to approved caregivers who hold that skill; `care_package_visits` is the monthly schedule of those child bookings. The PDF's "dietitian" and "nutritionist" are ONE type, `nutritionist` (label "Nutritionist / Dietitian"). Sections 2, 3.1, 3.4, 4, 7, 8, 9, 11, 12, 14 and the new section 16 changed; slice 1 (catalogue, selection, pricing, quote) is unchanged in logic and only its seed lost the separate `dietitian` kind.
+**Revision 2026-11-30 (owner decision, relayed by the lead): specialists are PLATFORM PROVIDERS, not admin-typed free text.** Every specialist or add-on visit is a child booking of a platform service type, matched by the existing dispatch to approved caregivers who hold that skill; `care_package_visits` is the monthly schedule of those child bookings. The PDF's "dietitian" and "nutritionist" are ONE type, `nutritionist` (label "Nutritionist / Dietitian"). Sections 2, 3.1, 3.4, 4, 7, 9, 11, 12, 14 and the new section 16 changed. **Second revision, same day (owner: "use a share of the package price"): section 8 is one pay rule, a share of the package price split by per-kind weights, replacing the earlier slot/visit pay proposals (questions 8 and 17 are decided);** slice 1 (catalogue, selection, pricing, quote) is unchanged in logic and only its seed lost the separate `dietitian` kind.
 
 Status: design for review. **Slice 1 (catalogue, selection, pricing, read endpoints) is built with this document; nothing else is.** Slices are listed in section 12 with sizes. The booking, dispatch, payment and earnings code it builds on is described as it is today (read 2026-11-30 on `oakly/develop`, migration head `0035`).
 
@@ -52,13 +52,13 @@ Nothing in slice 1 touches an existing table.
 
 ### 3.2 Orders (slice 3)
 
-`care_package_orders`: `id`, `order_code` (`PKG-` + 8 chars, unique), `patient_id`, `plan_id` (RESTRICT), `family`, `tier` (copied, so a later plan edit changes nothing), `term_months`, `starts_on` date, `ends_on` date, **price snapshot** (`monthly_package_kobo`, `addons` jsonb `[{code, visit_kind, monthly_price_kobo}]`, `monthly_addons_kobo`, `subtotal_kobo`, `discount_kobo`, `total_kobo`), **selection snapshot** (`task_codes`, `condition_codes_encrypted`: conditions are health data, stored with the same Fernet helper as `bookings.condition_encrypted`), `specialist_choices` jsonb (the picks for either/or visits), the care address block copied from the booking create payload (`patient_address`, latitude, longitude, city, state) and `booking_for`, `status`, Paystack fields named like the booking's (`paystack_reference`, `paystack_authorization_url`, `paystack_access_code`), `payment_status`, `paid_at`, `paid_kobo`, `payment_expires_at`, `renews_order_id` (self FK), `cancelled_at`, `cancel_reason`, `refund_kobo`. Checks: `term_months BETWEEN 1 AND 12`, `total_kobo = subtotal_kobo - discount_kobo`, `discount_kobo <= subtotal_kobo`.
+`care_package_orders`: `id`, `order_code` (`PKG-` + 8 chars, unique), `patient_id`, `plan_id` (RESTRICT), `family`, `tier` (copied, so a later plan edit changes nothing), `term_months`, `starts_on` date, `ends_on` date, **price snapshot** (`monthly_package_kobo`, `addons` jsonb `[{code, visit_kind, monthly_price_kobo}]`, `monthly_addons_kobo`, `subtotal_kobo`, `discount_kobo`, `total_kobo`), **selection snapshot** (`task_codes`, `condition_codes_encrypted`: conditions are health data, stored with the same Fernet helper as `bookings.condition_encrypted`), `specialist_choices` jsonb (the picks for either/or visits), the care address block copied from the booking create payload (`patient_address`, latitude, longitude, city, state) and `booking_for`, `status`, Paystack fields named like the booking's (`paystack_reference`, `paystack_authorization_url`, `paystack_access_code`), `payment_status`, `paid_at`, `paid_kobo`, `payment_expires_at`, `renews_order_id` (self FK), `pay_terms` jsonb (the platform cut percent and the per-kind weights at creation, section 8), `cancelled_at`, `cancel_reason`, `refund_kobo`. Checks: `term_months BETWEEN 1 AND 12`, `total_kobo = subtotal_kobo - discount_kobo`, `discount_kobo <= subtotal_kobo`.
 
 ### 3.3 Slots (slice 4)
 
-`care_package_slots`: `id`, `order_id`, `month_index` (1..term), `provider_kind` (carer, nurse), `ordinal` (1..count), `booking_id` (the child booking, unique, nullable until created), `pay_basis_kobo` (the monthly pay pool share, section 8), `status`, `filled_at`. Unique (order, month, kind, ordinal).
+`care_package_slots`: `id`, `order_id`, `month_index` (1..term), `provider_kind` (carer, nurse), `ordinal` (1..count), `booking_id` (the child booking, unique, nullable until created), `provider_pay_kobo` (this slot's share of the month's pool, section 8), `status`, `filled_at`. Unique (order, month, kind, ordinal).
 
-Child bookings are ordinary rows in `bookings` plus one new nullable column `package_slot_id` (migration in slice 4). They carry `service_type` carer->`caregiver`, nurse->`nurse`; `channel='app'`; the order's address, task list as `assistance_type`, `booking_for`; `payment_status='paid'` from the start (the order paid for them); `service_fee_kobo = slot pay basis`, `platform_fee_kobo = 0`; `earnings_terms` and `cancel_policy` snapshotted when the child is created, like any booking.
+Child bookings are ordinary rows in `bookings` plus one new nullable column `package_slot_id` (migration in slice 4). They carry `service_type` carer->`caregiver`, nurse->`nurse`; `channel='app'`; the order's address, task list as `assistance_type`, `booking_for`; `payment_status='paid'` from the start (the order paid for them); `service_fee_kobo = provider_pay_kobo` (section 8), `platform_fee_kobo = 0`; `earnings_terms` and `cancel_policy` snapshotted when the child is created, like any booking.
 
 **Why one child per slot per MONTH, not one per slot for the whole term.** The earning is credited when a booking completes. A 9-month booking would pay the caregiver after nine months. Monthly children pay each month, bound a drop-out replacement to the current month, make a mid-term cancel clean (future months are simply never created or are voided), and match the monthly price. Month 1 children are created on payment; month k+1 children are created by a cron about 7 days before month k ends (section 7).
 
@@ -66,7 +66,7 @@ Child bookings are ordinary rows in `bookings` plus one new nullable column `pac
 
 `care_package_visits`: the monthly **schedule of specialist child bookings**. `id`, `order_id`, `month_index`, `kind` (nutritionist, physiotherapist, doctor, nurse = the service type), `source` (plan, addon), `ordinal`, `status` (pending_schedule, dispatching, scheduled, done, skipped, lapsed, unfilled), `scheduled_for` timestamp (the date the child booking is created for), `booking_id` (the child booking once created, unique, nullable), `skipped_reason`, `recorded_by_admin_id` (set only for a manual skip or manual completion). Created when the order is paid: for every month, one row per plan entitlement (the patient's choice resolves an either/or entry) and per add-on. Unique (order, month, kind, source, ordinal). **There is no free-text provider name: the provider is `bookings.caregiver_id` of the child booking.**
 
-A visit child booking is an ordinary `bookings` row (same `package_slot_id`-style link, a sibling column `package_visit_id`, added with the visits slice): `service_type` = the visit kind, one catalogue-default visit of the kind (60 minutes unless the `specialists` session sets otherwise), `channel='app'`, the order's address and `booking_for`, `payment_status='paid'` (the order paid), `service_fee_kobo` = the visit pay basis (section 8), `platform_fee_kobo = 0`, earnings and cancel terms snapshotted at creation. Everything a booking has works unchanged: dispatch waves, offer push, accept, chat, visit start/arrive/complete, notes, earnings, reschedule, drop-out replacement.
+A visit child booking is an ordinary `bookings` row (same `package_slot_id`-style link, a sibling column `package_visit_id`, added with the visits slice): `service_type` = the visit kind, one catalogue-default visit of the kind (60 minutes unless the `specialists` session sets otherwise), `channel='app'`, the order's address and `booking_for`, `payment_status='paid'` (the order paid), `service_fee_kobo` = the visit's `provider_pay_kobo` (a share of the package price, or the net add-on price; section 8) with `earnings_terms.visit_share_percent = 100`, `platform_fee_kobo = 0`, earnings and cancel terms snapshotted at creation. Everything a booking has works unchanged: dispatch waves, offer push, accept, chat, visit start/arrive/complete, notes, earnings, reschedule, drop-out replacement.
 
 ## 4. State machines
 
@@ -162,21 +162,48 @@ Worked examples (kobo):
 
 **What a slot delivers per day is not in the PDF** (open question 1). Until the owner says, a slot is a month-long engagement with no daily attendance tracking; the caregiver documents care as notes on the month's booking. Daily shifts and check-ins are a later slice and need the owner's schedule.
 
-## 8. Caregiver pay per slot (OWNER MUST DECIDE)
+## 8. Provider pay: one rule, a share of the package price (owner decision 2026-11-30)
 
-Allocation, behind config the owner can change (`CARE_PACKAGE_SLOT_PAY_BASIS`, plus a per-slot `pay_weight` in `provider_slots`, default 1):
+Owner's words, relayed by the lead: "use a share of the package price". This replaces the earlier proposals (Basic-tier pool, per-visit derived basis). It is **one rule** for every provider of a package month, carer, nurse and specialist alike.
 
-* **Pool** (default `basic_tier_price`): the monthly price of the **Basic tier of the same family** (carers 170,000; nurses 270,000; combo 395,000). The uplift of Gold and Premium over Basic pays for the specialist visits (each a child booking whose own pay basis comes from that uplift, see "Specialist visit pay" below), so a caregiver is paid the same whichever tier the patient bought. Alternative `package_price`: the whole tier price is split across slots (specialist cost then comes out of Oakly's margin).
-* **Per slot per month**: `pool x weight / sum(weights)`. Equal by default as the lead specified: Carers 170,000 / 2 = 85,000 each; Combo 395,000 / 4 = 98,750 each (nurses and carers get the same; a `pay_weight` of, say, 1.5 for nurses changes that without a migration).
-* **Caregiver earning** = slot pay x the existing `caregiver_visit_share_percent` (80% today, snapshotted into `earnings_terms` when the child is created): Carers Basic 85,000 x 80% = **68,000** per carer per month. Credited when the month's child booking completes, held for the existing clearance window, released by the existing job. No new earning code: the child's `service_fee_kobo` is the slot pay.
-* **Not affecting caregiver pay**: the term discount (Oakly bears it), add-on prices (they fund the add-on visits' own pay basis, below).
-* Rounding: integer kobo; the remainder of an uneven split goes to the lowest ordinal.
+**The rule** (per package month of an order):
 
-Worked: Nurses Gold, 6 months. Patient pays 29,000,000 x 6 - 1,000,000 = 173,000,000 kobo. Pool 27,000,000/month; slot 13,500,000; caregiver earning 13,500,000 x 80% = 10,800,000 kobo (N108,000) per nurse per month. Oakly keeps 173,000,000 - (2 slots x 6 months x 10,800,000 = 129,600,000) = 43,400,000 kobo (N434,000), out of which specialist visits are paid.
+```
+cut_percent  = 100 - caregiver_visit_share_percent          # the existing platform cut, 20% today. OWNER MAY CHANGE
+pool         = floor(monthly_package_price_kobo x (100 - cut_percent) / 100)
+units        = every provider slot + every plan specialist visit of that month   (add-on visits are NOT units)
+share(unit)  = floor(pool x weight(kind of unit) / sum of weights of all units)
+platform     = monthly_package_price_kobo - sum of all shares                    # the cut plus every rounding remainder
+add-on visit = floor(addon_monthly_price_kobo x (100 - cut_percent) / 100), paid in full to that visit's provider
+```
 
-**Specialist visit pay** (a second pool, same mechanism): each visit child booking's `service_fee_kobo` is a **visit pay basis**, and the caregiver earns that x the existing visit share (80% today), credited when the visit booking completes. Default basis, derived from data we already have so no new price is invented: for an **add-on** visit, the add-on's own monthly price (doctor 5,000,000 kobo, nurse 3,000,000 kobo); for a **plan** visit, `(tier price - Basic price of the family) / number of visits in a month`: Carers Gold 5,000,000 (one visit), Carers Premium 5,000,000 each (two), Nurses Gold 2,000,000, Nurses Premium 5,300,000 each, Combo Gold 3,500,000, Combo Premium 2,250,000 each (four). The slot pool (Basic price) and the visit pool (the uplift) then add up to exactly the tier price, and Oakly's margin is everything the share percentages leave. The uneven numbers (a Combo Premium nutritionist visit pays 22,500 and a Nurses Gold one 20,000 while a doctor add-on pays 50,000) are a consequence of the PDF's prices; the owner may prefer **one flat rate per kind** (`care_package_visit_rates`: kind -> kobo, which the specialists session's earning rates would feed). This is open question 17 and, like slot pay, a real money decision that must be settled before the visits slice ships.
+* **Price used**: the plan's list monthly price (`monthly_price_kobo`), before the term discount. The discount is Oakly's cost; it never reduces a provider's pay. Add-ons are separate from the package pool (below).
+* **Weights per kind** (`carer`, `nurse`, `nutritionist`, `physiotherapist`, `doctor`): **default 1.0 for every kind, so the default is an equal split** across all units of the month. OWNER MAY CHANGE any weight without a code change: they live in a table (`care_package_pay_weights`: kind, weight > 0, audited admin edit), created and seeded at 1.0 in the orders slice (slice 3). An example with a heavier nurse weight is below.
+* **The cut** is the existing policy value, not a new setting: `booking_policies.caregiver_visit_share_percent` (80, so a 20% cut), editable today through the admin booking-policy PATCH. Not `booking_settings.platform_fee_percent`, which is the fee added on top of an ordinary booking and has no role in a package (the package price is all-in).
+* **Snapshot**: when an order is created the cut and the weights are copied into the order (`pay_terms`), and each slot and visit row stores its computed `provider_pay_kobo`. A later change to the weights or the cut affects only NEW orders, never one already sold (same principle as `earnings_terms` on a booking).
+* **Rounding**: floor every share to whole kobo; all remainders stay with the platform, so providers are never paid more than the pool and `sum(shares) <= pool <= price`.
+* **Units per month**: provider slots from `provider_slots`, plus the plan's `monthly_visits` after the patient's either/or choice. A visit that is not in the plan (an add-on) is paid from the add-on, never from the pool. Months are independent: the same split applies to every month of the term.
 
-Flag for the owner: this is a real money decision. If they want the caregivers paid out of the full package price, or nurses paid more than carers in the combo, it is one config value and one weight, but it must be set before slice 6 ships.
+**How it is credited, with the existing earnings machinery (no new earnings path).** `earnings.py` pays `service_fee_kobo x visit_share_percent` where the percent comes from the booking's own `earnings_terms` snapshot. For a package child booking (slot or visit) we set `service_fee_kobo = provider_pay_kobo` (already net of the cut) and snapshot `visit_share_percent = 100` in the child's `earnings_terms`, so the credit equals the share exactly. The hold window, clearance, admin hold/void and payout are all unchanged. Credited when the child booking completes: a visit at its completion, a slot at the end of its month. `platform_fee_kobo = 0` on children. Slice 4/5 audit items that follow: the short-visit rule (`short_visit_min_percent`, a month-long slot must not be held as "short") and any code that assumes `service_fee_kobo` is a price.
+
+**Worked examples** (cut 20%, all weights 1.0, whole kobo; N1 = 100 kobo):
+
+| Package month | Price | Pool (80%) | Units | Each share (floor) | Providers get | Platform keeps |
+|---|---|---|---|---|---|---|
+| Carers Basic | 17,000,000 | 13,600,000 | 2 carers | 6,800,000 | 13,600,000 | 3,400,000 |
+| Carers Gold | 22,000,000 | 17,600,000 | 2 carers + 1 visit = 3 | 5,866,666 (17,600,000 / 3 = 5,866,666.67) | 17,599,998 | 4,400,002 |
+| Nurses Premium | 37,600,000 | 30,080,000 | 2 nurses + nutritionist + physiotherapist = 4 | 7,520,000 | 30,080,000 | 7,520,000 |
+| Combo Premium, **2** specialist visits (one nutritionist, one physiotherapist) | 48,500,000 | 38,800,000 | 4 + 2 = 6 | 6,466,666 | 38,799,996 | 9,700,004 |
+| Combo Premium, **3** specialist visits (two nutritionist, one physiotherapist; shown to illustrate the rule) | 48,500,000 | 38,800,000 | 4 + 3 = 7 | 5,542,857 | 38,799,999 | 9,700,001 |
+| Combo Premium as seeded, **4** specialist visits (2 + 2, the PDF's "2 visits each") | 48,500,000 | 38,800,000 | 4 + 4 = 8 | 4,850,000 | 38,800,000 | 9,700,000 |
+
+A heavier weight, owner changes the nurse weight to 1.5 (Combo Premium as seeded, 4 visits): sum of weights = 2 x 1.5 + 6 x 1 = 9; a carer, nutritionist or physiotherapist unit gets floor(38,800,000 / 9) = 4,311,111 each (6 units); a nurse unit gets floor(38,800,000 x 1.5 / 9) = 6,466,666 each (2 units); providers get 38,799,998; platform keeps 9,700,002.
+
+**Add-on visits** (bought on top, per month, paid in full to that visit's provider after the cut): a doctor visit add-on of 5,000,000 kobo pays the doctor floor(5,000,000 x 0.8) = **4,000,000**, the platform keeps 1,000,000; a nurse visit add-on of 3,000,000 kobo pays the nurse **2,400,000**, the platform keeps 600,000. Carers Gold with a doctor add-on in one month: the package month splits as above, and the doctor visit is a fourth child booking worth 4,000,000 to the doctor.
+
+**Over a term**: Nurses Gold, 6 months, patient pays 29,000,000 x 6 - 1,000,000 = 173,000,000 kobo. Each month: pool floor(29,000,000 x 0.8) = 23,200,000 over 3 units (2 nurses + 1 specialist) = 7,733,333 each (3 x 7,733,333 = 23,199,999), platform keeps 5,800,001 of that month's price. Over six months providers get 139,199,994 and Oakly keeps 173,000,000 - 139,199,994 = 33,800,006 (the discount and the rounding included). The patient's discount comes out of Oakly's side only.
+
+**Owner may change** (both are data, not code): the **cut** (booking policy `caregiver_visit_share_percent`) and the **weights** (`care_package_pay_weights`). Everything else in this section is the rule. The one visible consequence for providers: with the equal default, a specialist visit on a Gold tier pays the same as a month of a carer's work, so an owner who wants a specialist visit weighted differently (it is a single visit, a carer slot is a whole month) should set that weight; it is the first thing to review before slice 5 ships.
 
 ## 9. Admin screens needed (console, separate slices)
 
@@ -192,7 +219,7 @@ Slice 1 (built): `GET /packages/catalogue`, `POST /packages/quote` (a POST becau
 
 Planned: patient `POST /packages/orders`, `GET /packages/orders`, `GET /packages/orders/{id}`, `POST /packages/orders/{id}/payment-link`, `POST /packages/orders/{id}/renewal`, `POST /packages/orders/{id}/cancel`; admin `GET|PUT /admin/packages/plans/{id}`, `/addons/{code}`, `/discounts`, `GET /admin/packages/orders[/{id}]`, `POST /admin/packages/orders/{id}/slots/{slot_id}/assign`, `PUT /admin/packages/visits/{id}`, `POST /admin/packages/orders/{id}/cancel`; caregiver: child booking payloads gain `package: {order_code, month_index, months_total, provider_kind, term_start}`.
 
-Config (Settings, env): `CARE_PACKAGE_VIP_WHATSAPP` (slice 1), `CARE_PACKAGE_MAX_TERM_MONTHS` = 12 (slice 1), `CARE_PACKAGE_MIXED_NO_CONDITION_FAMILY` = `nurse` (slice 1); later `CARE_PACKAGE_SLOT_PAY_BASIS`, `CARE_PACKAGE_RENEWAL_LEAD_DAYS` = 7, `CARE_PACKAGE_PAYMENT_WINDOW_HOURS`, `CARE_PACKAGE_STAFFING_GRACE_DAYS`.
+Config (Settings, env): `CARE_PACKAGE_VIP_WHATSAPP` (slice 1), `CARE_PACKAGE_MAX_TERM_MONTHS` = 12 (slice 1), `CARE_PACKAGE_MIXED_NO_CONDITION_FAMILY` = `nurse` (slice 1); later `CARE_PACKAGE_RENEWAL_LEAD_DAYS` = 7, `CARE_PACKAGE_PAYMENT_WINDOW_HOURS`, `CARE_PACKAGE_STAFFING_GRACE_DAYS`.
 
 ## 11. Failure modes
 
@@ -219,18 +246,18 @@ Migrations: slice 1 is `0038_care_package_catalogue` (five tables, seeded, downg
 |---|---|---|---|---|
 | 1 | Catalogue + selection + pricing + read endpoints | this PR | M (about 1,200 lines with tests) | prices only, no payment |
 | 2 | Admin catalogue edit | plans, add-ons, discounts, tasks, conditions: audited GET/PUT | S | yes (price edit), own PR |
-| 3 | Orders and payment | `POST /packages/orders`, pay-link, settlement, expiry, order reads; no staffing | L | **yes**, own PR |
+| 3 | Orders and payment | `POST /packages/orders`, pay-link, settlement, expiry, order reads; no staffing. Also **creates `care_package_pay_weights` (kind, weight, default 1.0 each, audited admin edit) and snapshots the cut and weights into the order (`pay_terms`) with each slot's and visit's `provider_pay_kobo` computed at creation** (section 8) | L | **yes**, own PR |
 | 4a | Staffing: children and dispatch | create month-1 slots and children on payment, offer text, same-order exclusion, slot sync hooks | L | no |
 | 4b | Staffing: admin and drop-out | admin unmatched labels, manual assign, drop-out guard, refund guard | M | touches refunds, own review |
-| 5 | Specialist visits | `care_package_visits`, child booking per visit via dispatch, admin sets the date and assigns manually, patient read. **Depends on the `specialists` session** (types enabled, catalogue rows, earning rate) and the visit pay decision (question 17) | M to L | pay basis is money |
-| 6 | Monthly rollover and caregiver pay | month k+1 children, pre-assignment, slot pay allocation, config | M | **yes** |
+| 5 | Specialist visits | `care_package_visits`, child booking per visit via dispatch, admin sets the date and assigns manually, patient read. **Depends on the `specialists` session** (types enabled, catalogue rows) and the pay rule of section 8 (already decided) | M to L | credits earnings (existing machinery) |
+| 6 | Monthly rollover and provider pay | month k+1 children, pre-assignment, crediting each child's `provider_pay_kobo` through the existing earnings code (`visit_share_percent = 100` snapshot), short-visit rule exemption for month-long children | M | **yes** |
 | 7 | Renewal | renewal order and pay-link, reminders, expiry | M | **yes** |
 | 8 | Cancel and refund | patient/admin cancel, pro-rated refund, void children | M | **yes** |
 | A | Patient app | questionnaire (tasks, conditions, no provider category), tiers, term/add-ons, checkout, My package | L (monorepo, several PRs) | |
 | B | Admin console | screens in section 9 | L | |
 | C | Caregiver app | slot offer card, package badge, term label | S | |
 
-Slices 1 and 2 do not depend on the open questions. Slice 3 depends on 1 and 5 on 3. **Slice 4 needs the owner's answer to question 1** (what a slot delivers per day) before its child-booking shape is final. 6, 7, 8 each need a named owner decision (section 14).
+Slices 1 and 2 do not depend on the open questions. Slice 3 depends on 1 and 5 on 3. **Slice 4 needs the owner's answer to question 1** (what a slot delivers per day) before its child-booking shape is final. Provider pay is decided (section 8). Slices 7 and 8 still need owner decisions (questions 5 and 10 to 14 in section 14).
 
 ## 13. How slice 1 is tested
 
@@ -247,7 +274,7 @@ Selection: every family outcome, every one of the twelve triggers, both mixed-no
 | 5 | Mid-term cancellation | Consumed months are not refunded; the upfront discount is clawed back from unused months (section 11) | Owner, before slice 8 |
 | 6 | A slot unfilled after the term starts | Extend the end date; refund pro-rata after 14 days | Owner, before slice 4b |
 | 7 | Replacement mid-month | The month's earning goes to whoever completes the child booking; no pro-ration | Owner, before slice 6 |
-| 8 | **Caregiver pay per slot** | Basic-tier price of the family, split equally across slots, x the 80% visit share; discount and add-ons do not touch it (section 8) | **Owner, before slice 6: real money** |
+| 8 | Caregiver pay per slot | **Decided 2026-11-30: a share of the package price**, pool = price x (1 - platform cut), split by per-kind weights (default 1.0 each), floor each share, remainder to the platform (section 8). The cut and the weights are the owner's to change | decided |
 | 9 | Discount: flat per order or per month? | Flat once per order, includes add-ons | Owner |
 | 10 | "Real price determined at checkout" for Combo | Same catalogue price, re-priced and snapshotted by the server at order creation; the quote flags it | Owner (if the price is meant to depend on something else, say what) |
 | 11 | Dietitian vs nutritionist | **Decided 2026-11-30: one provider type, `nutritionist`, label "Nutritionist / Dietitian"** | decided |
@@ -256,16 +283,15 @@ Selection: every family outcome, every one of the twelve triggers, both mixed-no
 | 14 | Terms | 1 to 12 months, any integer; the app suggests 1, 3, 6, 9, 12 (`CARE_PACKAGE_MAX_TERM_MONTHS`) | Owner |
 | 15 | "Medication reminder" is a listed carer task | Kept as a label; no reminders are built (owner, 2026-11-30) | decided |
 | 16 | VIP subscription | A contact block only, no plan, no order | decided |
-| 17 | **Pay per specialist visit** | Derived from the add-on price or the tier uplift (section 8); alternative: one flat rate per kind from the `specialists` session | **Owner, before slice 5: real money** |
+| 17 | Pay per specialist visit | **Decided 2026-11-30: same rule as slots** (a unit of the month's pool by weight); add-on visits are paid the add-on price x (1 - cut) in full (section 8) | decided |
 | 18 | Who sets a specialist visit's date, and when in the month | An admin sets it after speaking to the patient; dispatch starts only once a date exists. Patient date requests come later with the app | Owner / lead |
 | 19 | A specialist visit nobody accepted | Admin assigns manually; `lapsed` at month end with an alert; no automatic credit | Owner, before slice 5 |
 
 ## 15. What the owner must decide first
 
-1. **Caregiver pay per slot** (question 8): the basis (Basic-tier price vs the full package price), equal vs weighted slots, and whether the 80% share applies. Needed before slice 6; it changes what a caregiver sees in the offer.
+1. **Review the default weights** (all 1.0): confirm an equal split across providers and specialist visits is what they want (section 8). Pay itself is decided.
 2. **What a slot delivers** (question 1): hours per day and days per week. Needed before slice 4.
 3. Confirm the readings in questions 2, 4 and 9 (they change prices shown).
-4. **Pay per specialist visit** (question 17): derived, or a flat rate per kind. Before slice 5.
 
 
 ## 16. What this design needs from the `specialists` session
@@ -276,7 +302,7 @@ This design depends on that session and does not duplicate it. What slices 4 to 
 |---|---|---|
 | The four provider types approvable and matchable end to end | `nurse`, `doctor`, `physiotherapist`, `nutritionist` (one type for dietitian and nutritionist) with onboarding documents per role, approval, and `find_candidates` offering visits to approved caregivers holding the skill | slice 5 |
 | **Service catalogue rows, enabled and priced** | `doctor`, `physiotherapist`, `nutritionist` and `nurse`, each `enabled` with a usable multiplier, default visit **60 minutes** (`min_minutes = step_minutes = 60` is fine; package visits are created by the service, not through the booking API, so the catalogue's validation is not applied, but the **display name and duration** are read for the offer text and the child booking's `duration_minutes`) | slice 5 |
-| **Earning rate per specialist visit** | Package visits do not use the booking price (the order paid for them): the child's `service_fee_kobo` is a visit pay basis (section 8) and the existing `caregiver_visit_share_percent` (80%) applies. If the specialists session wants a different share or a flat rate for specialist types, it must land as policy data this design can read (a per-kind rate table), not as a change to `earnings.py`'s base | slice 5 (pay) |
+| **Earning rate per specialist visit** | **Not needed from that session any more.** Pay follows section 8: a child booking's `service_fee_kobo` is its share of the package price and its `earnings_terms` snapshot says `visit_share_percent = 100`, so the existing earnings code pays it. That session must not add a specialist-specific rate that the earnings code would apply to package visits | slice 5 |
 | Caregiver app: a specialist sees only the visits of their type, with an offer card that can say it belongs to a package | small, the offer text comes from this design (`package_visit_id` on the booking payload) | slice 5 / app C |
 | Admin: assign-by-hand works for these types | the existing assign action must accept a caregiver whose skill matches the booking's service type | slice 4b/5 |
 
