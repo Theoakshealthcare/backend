@@ -125,6 +125,7 @@ class Settings(BaseSettings):
     CARE_ALERT_VITAL_MAX_AGE_MINUTES: int = 360
     CARE_ALERT_SWEEP_LOOKBACK_HOURS: int = 6  # the missed-task sweep looks at visits that ended this recently
     CARE_ALERT_MIN_SLOT_OVERLAP_MINUTES: int = 30  # a visit must overlap a task's time slot by this much for the task to be due in it
+    LIVE_IN_MINUTES: int = 1440  # the length of the "Live-in" booking choice (0 turns it off); priced like any other length, accepted above a service's catalogue maximum
     CHAT_OPEN_HOURS_AFTER_VISIT: int = 24  # a booking chat can still be written in this long after the visit was completed
     # A payment that lands after the unpaid-expiry cancel reinstates the booking only if the visit is
     # at least this far ahead; otherwise it is flagged for a refund.
