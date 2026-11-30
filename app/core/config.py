@@ -210,12 +210,15 @@ class Settings(BaseSettings):
     # Selection rule for a patient who picked BOTH carer and nurse tasks but no special condition: the PDF offers the
     # Combo only with a condition, so the default is the nurse family (a nurse can do personal care too).
     CARE_PACKAGE_MIXED_NO_CONDITION_FAMILY: Literal["nurse", "combo"] = "nurse"
-    # PLACEHOLDER the owner has not confirmed (the PDF gives no hours): each carer or nurse slot of a package delivers ONE visit of
-    # this many minutes every day for this many days a month. A plan may override either for one provider kind with
-    # ``visit_minutes`` / ``visit_days`` in its ``provider_slots`` entry (data, no code change). Flip
-    # CARE_PACKAGE_SLOT_SCHEDULE_CONFIRMED once the owner confirms, so the apps stop calling it provisional.
+    # The default monthly schedule of ONE carer or nurse slot (the owner's, 2026-11-30; the PDF gives no hours): one visit of
+    # this many minutes on each day the pattern selects, over a term of this many days. ``weekdays`` is Monday to Friday
+    # (about 22 visit days in 30), ``daily`` is every day. The patterns are the ones ``app.services.visit_days`` expands. A plan
+    # may override the minutes or the day count for one provider kind with ``visit_minutes`` / ``visit_days`` in its
+    # ``provider_slots`` entry (data, no code change). Flip CARE_PACKAGE_SLOT_SCHEDULE_CONFIRMED once the owner calls the
+    # figure final, so the apps stop calling it provisional.
     CARE_PACKAGE_SLOT_VISIT_MINUTES: int = 240
     CARE_PACKAGE_SLOT_VISIT_DAYS: int = 30
+    CARE_PACKAGE_SLOT_PATTERN: Literal["weekdays", "daily"] = "weekdays"
     CARE_PACKAGE_SLOT_SCHEDULE_CONFIRMED: bool = False
     # WhatsApp patient channel (Meta Cloud API). See docs/sop/2026-10-06-whatsapp-foundations.md.
     # An empty app secret or verify token makes the webhook refuse every request (fail closed).

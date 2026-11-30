@@ -43,7 +43,8 @@
                 "kind": "nurse",
                 "count": 2,
                 "visit_minutes": 240,
-                "visit_days_per_month": 30
+                "visit_pattern": "weekdays",
+                "visit_days_per_month": 22
               }
             ],
             "monthly_visits": [],
@@ -69,7 +70,8 @@
                 "kind": "nurse",
                 "count": 2,
                 "visit_minutes": 240,
-                "visit_days_per_month": 30
+                "visit_pattern": "weekdays",
+                "visit_days_per_month": 22
               }
             ],
             "monthly_visits": [
@@ -104,7 +106,8 @@
                 "kind": "nurse",
                 "count": 2,
                 "visit_minutes": 240,
-                "visit_days_per_month": 30
+                "visit_pattern": "weekdays",
+                "visit_days_per_month": 22
               }
             ],
             "monthly_visits": [
