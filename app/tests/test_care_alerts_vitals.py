@@ -15,6 +15,7 @@ from app.tests.care_alert_helpers import (  # noqa: F401  (outbox is a fixture)
 )
 from app.tests.factories import make_admin, make_patient
 from app.tests.fakes import expo  # noqa: F401
+from app.tests.vitals_helpers import caregiver_headers
 
 
 def alerts(db):
@@ -70,8 +71,7 @@ def test_a_backfilled_old_reading_raises_nothing(db, client, outbox):
 def test_editing_a_reading_into_range_raises_and_a_note_edit_does_not(db, client, outbox):
     patient = make_patient(db)
     vital_id = post_reading(client, patient, "heart_rate", "72", "bpm").json()["id"]
-    from app.tests.factories import auth_headers
-    headers = auth_headers(patient.user)
+    headers = caregiver_headers(patient)
     assert client.put(f"/api/v1/vitals/{vital_id}", json={"notes": "after a walk"}, headers=headers).status_code == 200
     assert alerts(db) == []
     assert client.put(f"/api/v1/vitals/{vital_id}", json={"value": "120"}, headers=headers).status_code == 200
