@@ -278,3 +278,17 @@ def test_a_recurring_booking_note_is_judged_by_its_day_row_not_the_current_days_
     # a follow-up to the caregiver's own day-1 note still hides nothing
     follow = client.post(url, headers=h(cg), json=body(client_created_at=iso(inside + timedelta(minutes=5)), addendum_to_id=ok.json()["id"]))
     assert follow.status_code == 200 and follow.json()["addendum_to_id"] == ok.json()["id"]
+
+
+def test_a_recurring_day_in_progress_drops_a_phone_time_before_that_days_start(db, client):
+    from app.tests.test_recurring_visits import API, accepted_series
+
+    cg, booking = accepted_series(db)
+    start = datetime.utcnow() - timedelta(hours=1)
+    booking.status, booking.actual_start_time = BookingStatus.IN_PROGRESS, start
+    db.commit()
+    url = f"{API}/notes/{booking.id}/create"
+    early = client.post(url, headers=h(cg), json={"title": "Placeholder", "content": "x", "client_created_at": iso(start - timedelta(hours=2))})
+    assert early.status_code == 200 and early.json()["client_created_at"] is None
+    fine = client.post(url, headers=h(cg), json={"title": "Placeholder", "content": "y", "client_created_at": iso(start + timedelta(minutes=5))})
+    assert fine.json()["client_created_at"] is not None

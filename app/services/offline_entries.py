@@ -84,9 +84,10 @@ def plausible_client_time(booking: Optional[Booking], client_created_at: Optiona
         return None
     if now - written > timedelta(hours=settings.NOTES_OFFLINE_MAX_AGE_HOURS):
         return None
-    # A recurring booking's own start describes only the CURRENT day; the day rows judge an earlier day's entry
-    # (``visit_days.written_during_a_day``, which also refuses a time before that day's start), so no booking-level start here.
-    if booking is not None and booking.recurrence is None:
+    # A recurring booking's own start describes only the CURRENT day. While that day is in progress (an open window) it is the
+    # right lower bound, so it applies; otherwise (a late sync between days) the day rows judge the entry
+    # (``visit_days.written_during_a_day``, which also refuses a time before that day's start).
+    if booking is not None and (booking.recurrence is None or booking.status == BookingStatus.IN_PROGRESS):
         start = booking.actual_start_time
         if start is None and require_start:
             return None
