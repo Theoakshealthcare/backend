@@ -19,6 +19,7 @@ from app.tests.care_plan_helpers import (
     BASE, EVERY_DAY, NOT_FOUND, SECRET_TASK, SECRET_TEXTS, colleague, create_plan, daily_task, h, make_nurse, self_visit,
     started_plan, tick, today_iso,
 )
+from app.tests.clock_helpers import pin_clock
 from app.tests.factories import auth_headers, make_booking, make_caregiver
 
 
@@ -386,14 +387,6 @@ def test_a_tick_body_needs_a_real_date_and_a_boolean(db, client):
 
 # --- "today" is the Africa/Lagos date, not the server's or the client's ---------------------------------------------------
 
-class _FrozenDatetime(datetime):
-    frozen = None
-
-    @classmethod
-    def now(cls, tz=None):
-        return cls.frozen.astimezone(tz) if tz else cls.frozen
-
-
 @pytest.mark.parametrize("utc, lagos_date", [
     (datetime(2026, 10, 27, 22, 59, 59, tzinfo=timezone.utc), "2026-10-27"),   # 23:59:59 in Lagos
     (datetime(2026, 10, 27, 23, 0, 0, tzinfo=timezone.utc), "2026-10-28"),     # midnight in Lagos
@@ -401,8 +394,7 @@ class _FrozenDatetime(datetime):
     (datetime(2026, 12, 31, 23, 59, 59, tzinfo=timezone.utc), "2027-01-01"),   # year end
 ])
 def test_today_is_the_lagos_date_around_midnight(monkeypatch, utc, lagos_date):
-    monkeypatch.setattr(care_plans, "datetime", _FrozenDatetime)
-    _FrozenDatetime.frozen = utc
+    pin_clock(monkeypatch, utc.replace(tzinfo=None))
     assert care_plans.local_today().isoformat() == lagos_date
 
 

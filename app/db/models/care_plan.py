@@ -8,7 +8,6 @@ nullable only so that account erasure can wipe them; the service refuses to writ
 """
 
 import uuid
-from datetime import datetime
 
 from sqlalchemy import (
     Boolean, CheckConstraint, Column, Date, DateTime, ForeignKey, Index, Integer, SmallInteger, String, Text, Time,
@@ -16,6 +15,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSON, JSONB, UUID
 
+from app.core.clock import utcnow
 from app.db.base import Base
 
 RISK_LEVELS = ("low", "medium", "high")
@@ -62,8 +62,8 @@ class CarePlanTemplate(Base):
     caregiver_can_use = Column(Boolean, nullable=False, default=False, server_default=text("false"))
     reviewed_by_admin_id = Column(UUID(as_uuid=True), ForeignKey("admin_users.id"), nullable=True)
     reviewed_at = Column(DateTime, nullable=True)
-    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
-    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
 
 
 class CarePlan(Base):
@@ -106,8 +106,8 @@ class CarePlan(Base):
     version = Column(Integer, nullable=False, default=1, server_default=text("1"))
     completed_at = Column(DateTime, nullable=True)
     archived_at = Column(DateTime, nullable=True)
-    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
-    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
 
 
 class CarePlanGoal(Base):
@@ -127,8 +127,8 @@ class CarePlanGoal(Base):
     sort_order = Column(Integer, nullable=False, default=0, server_default=text("0"))
     # Family-view groundwork: nothing in v1 sets or reads this, and it defaults to private.
     family_visible = Column(Boolean, nullable=False, default=False, server_default=text("false"))
-    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
-    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
 
 
 class CarePlanTask(Base):
@@ -150,8 +150,8 @@ class CarePlanTask(Base):
     is_active = Column(Boolean, nullable=False, default=True, server_default=text("true"))
     sort_order = Column(Integer, nullable=False, default=0, server_default=text("0"))
     family_visible = Column(Boolean, nullable=False, default=False, server_default=text("false"))
-    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
-    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
 
 
 class CarePlanEvent(Base):
@@ -168,7 +168,7 @@ class CarePlanEvent(Base):
     actor_id = Column(UUID(as_uuid=True), nullable=True)  # null for the system (erasure)
     action = Column(String, nullable=False)
     detail = Column(JSON, nullable=False, default=dict)
-    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
 
 
 class CarePlanTaskCompletion(Base):
@@ -185,7 +185,7 @@ class CarePlanTaskCompletion(Base):
     for_date = Column(Date, nullable=False)  # the day in HOME_TIMEZONE; only today can be ticked
     completed_by_caregiver_id = Column(UUID(as_uuid=True), ForeignKey("caregivers.id"), nullable=False)
     booking_id = Column(UUID(as_uuid=True), ForeignKey("bookings.id"), nullable=False)
-    completed_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    completed_at = Column(DateTime, nullable=False, default=utcnow)
 
 
 class CarePlanObservation(Base):
@@ -206,7 +206,7 @@ class CarePlanObservation(Base):
     category = Column(String, nullable=False, default="observation", server_default=text("'observation'"))
     body_encrypted = Column(Text, nullable=True)  # required on write; null only after erasure
     family_visible = Column(Boolean, nullable=False, default=False, server_default=text("false"))
-    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
 
 
 class CarePlanMedication(Base):
@@ -234,8 +234,8 @@ class CarePlanMedication(Base):
     end_date = Column(Date, nullable=True)
     status = Column(String, nullable=False, default="active", server_default=text("'active'"))
     stopped_at = Column(DateTime, nullable=True)
-    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
-    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
 
 
 class CarePlanMedicationRevision(Base):
@@ -262,7 +262,7 @@ class CarePlanMedicationRevision(Base):
     changed_fields = Column(ARRAY(String), nullable=False, default=list, server_default=text("'{}'"))  # names only
     before_encrypted = Column(Text, nullable=True)
     after_encrypted = Column(Text, nullable=True)
-    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
 
 
 class CarePlanMedicationCheck(Base):
@@ -282,7 +282,7 @@ class CarePlanMedicationCheck(Base):
     provider = Column(String, nullable=False)
     medication_count = Column(Integer, nullable=False)
     findings_encrypted = Column(Text, nullable=True)
-    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
 
 
 class VisitDocumentation(Base):
@@ -301,4 +301,4 @@ class VisitDocumentation(Base):
     booking_id = Column(UUID(as_uuid=True), ForeignKey("bookings.id"), nullable=False)
     plan_id = Column(UUID(as_uuid=True), ForeignKey("care_plans.id"), nullable=True)
     body_encrypted = Column(Text, nullable=True)
-    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    created_at = Column(DateTime, nullable=False, default=utcnow)

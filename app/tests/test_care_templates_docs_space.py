@@ -13,6 +13,7 @@ from app.db.models.booking import BookingStatus
 from app.db.models.care_plan import CarePlan, CarePlanObservation, CarePlanTemplate, VisitDocumentation
 from app.tests.care_plan_helpers import (
     BASE, SECRET_NOTE, a_template, colleague, create_plan, h, make_nurse, plan_body, self_visit, started_plan,
+    today_iso,
 )
 from app.tests.factories import auth_headers, make_admin, make_booking, make_caregiver, make_patient
 
@@ -233,7 +234,7 @@ def test_in_the_grace_the_nurse_can_read_the_plan_and_notes_but_not_edit_or_tick
     assert edit.status_code == 404  # edits still need a live visit
     task_id = body["tasks"][0]["id"]
     tick = client.put(f"{BASE}/care-plan-tasks/{task_id}/completion", headers=h(nurse),
-                      json={"date": datetime.utcnow().date().isoformat(), "done": True})
+                      json={"date": today_iso(), "done": True})
     assert tick.status_code == 404
 
 

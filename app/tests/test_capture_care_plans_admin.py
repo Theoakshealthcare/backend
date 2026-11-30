@@ -18,6 +18,7 @@ import pytest
 from app.db.models.booking import BookingStatus
 from app.db.models.care import CareRecipient
 from app.db.models.care_plan import CarePlanTemplate
+from app.services.care_plans import local_today
 from app.tests.care_plan_helpers import BASE, make_nurse
 from app.tests.factories import auth_headers, make_admin, make_booking, make_patient
 
@@ -44,7 +45,7 @@ def _save(name, r, note=None, auth="Bearer <ADMIN_ACCESS_TOKEN_JWT>"):
 
 
 def test_capture_admin_care_plans(db, client):
-    today = date.today()
+    today = local_today()  # the Lagos date the service uses, not the machine's
     reviewer = make_admin(db, ["clinical_reviewer"], password=None, full_name="Placeholder Reviewer")
     support = make_admin(db, ["support"], password=None, full_name="Placeholder Support")
     finance = make_admin(db, ["finance"], password=None, full_name="Placeholder Finance")

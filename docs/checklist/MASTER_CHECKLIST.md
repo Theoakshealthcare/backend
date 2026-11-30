@@ -561,7 +561,8 @@ Owner decisions 2026-11-08: a service with no price stays hidden; every service 
 - [x] Medications: caregiver add and edit with a supervisor statement, before/after history, admin read and console page, AI interaction check built but OFF by default (2026-11-29, `feature/medication-changes`, migration `0036_medication_history`, [SOP](../sop/2026-11-29-medication-changes.md); open: owner decides whether to switch the AI check on, notice wording review, caregiver stop, real supervisor approval)
 - [ ] FallGuard v2.0 (replaces the 24-question screener):
   - [x] Backend scoring and config, branch `feature/fallguard-v2-scoring`, PR open, not merged (2026-11-25): questionnaire JSON, pure scoring library, recommendation catalogue, immutable versioned results (`0033`), `/questions`, `/config`, `/submit`, `/history`, 10 per hour limit, 503 `SCORING_UNAVAILABLE`, old seed script and admin editor retired ([SOP](../sop/2026-11-25-fallguard-v2-backend.md), [FE guide](../fe-integration-guide-patient-fallguard.md))
-  - [ ] Clinician: Appendix E sign-off, a sentence per gate-reason code, state emergency numbers, content version, AI service decision (SOP: 9 open questions; wording and R1-R7 came with the package, unsigned)
+  - [x] Appendix E sign-off: the owner signed off FallGuard v2.0 on 2026-11-29 and said it can launch (the PDF names the clinical lead as signer; [SOP](../sop/2026-11-25-fallguard-v2-backend.md), open question 1)
+  - [ ] Still open: a sentence per gate-reason code, per-state emergency numbers, content version number, the outside AI service stays OFF (SOP open questions 2, 3, 6, 7)
   - [ ] Patient app screens (after the backend is reviewed)
   - [ ] Red-flag events endpoint, consent, access grants, override, Part D clinical tests, care plans, recommendation flags
   - [ ] Check-ins, reassessment reminders, PDF export
@@ -575,6 +576,7 @@ Owner decisions 2026-11-08: a service with no price stays hidden; every service 
 - [ ] Medical records and family members endpoints (tables exist, no API)
 
 ## Deferred follow-ups
+- [x] (Test determinism) Care-plan progress tests failed when CI ran across Lagos midnight (23:00-24:00 UTC; PRs #88 and #89 on 2026-11-25): fixed 2026-11-29 with one care-plan clock, `app/core/clock.py`, pinned by `app/tests/clock_helpers.py`; reproduced 10 of 20 failures on the old code with a simulated clock and 0 on the new ([SOP](../sop/2026-11-29-test-time-determinism.md)). Other services (`fallguard.py`, `caregiver_home.py`, `dispatch.py`, `location_nudge.py`) still read the real clock; move them onto the seam when a test needs to pin them
 - [ ] (Staging kit) Admin console on staging; off-server backups and a backup-failure alert; Trivy and Semgrep (now in CI, results pending); pin `requires-python` below 3.14; (unused settings removed 2026-11-21, `Settings` ignores unknown keys); `/docs` is public on staging ([SOP](../sop/2026-11-08-staging-deploy-kit.md))
 - [x] (Patient notifications, bookings, password reset, fallguard) their FE guides are in CI's `render_fe_guide --check` (2026-11-07, `feature/caregiver-arrived-earning`).
 - [ ] (Patient notifications) ~~Add the guide to CI's `render_fe_guide --check`~~ done; feed retention period; `refund_needs_bank_details` wording changes once the app has a bank-details flow ([SOP](../sop/2026-11-07-patient-notifications.md))

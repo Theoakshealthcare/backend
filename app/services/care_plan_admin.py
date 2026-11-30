@@ -7,13 +7,13 @@ across clients, and review templates. Every admin write is recorded by ``care_pl
 is), written and committed before the response leaves. The audit rows carry field names and ids, never plan text.
 """
 
-from datetime import datetime
 from typing import Any, Dict, List, Optional
 from uuid import UUID
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from app.core.clock import utcnow
 from app.db.models.admin import AdminUser
 from app.db.models.care import CareRecipient
 from app.db.models.caregiver import Caregiver
@@ -235,7 +235,7 @@ def review_template(db: Session, actor: AdminActor, template_id: UUID, payload: 
         before = template.clinical_review_status
         template.clinical_review_status = payload.status
         template.reviewed_by_admin_id = actor.admin.id
-        template.reviewed_at = datetime.utcnow()
+        template.reviewed_at = utcnow()
         template.updated_at = template.reviewed_at
         AuditService(db).record(
             admin_user_id=actor.admin.id, action="care_plan_template.review", entity_type="care_plan_template",

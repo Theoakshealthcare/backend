@@ -65,7 +65,7 @@ The files answered the first group; the second group is what is still open.
 
 **Still open:**
 
-1. **Appendix E sign-off is blank.** The clinical lead has confirmed none of: the gate rules and tier floor, R1-R7 and the Urgent logic, Part B items and cut-offs, the recommendation and message wording, the service targets, the state emergency numbers, the welcome text. Every string is `PENDING_CLINICAL_SIGN_OFF`. Not launchable until signed (go-live lock is not built either).
+1. **Appendix E sign-off: given by the owner on 2026-11-29.** The owner signed off FallGuard v2.0 (Appendix E) and said it can launch (the PDF names the clinical lead as the signer). What the sign-off covers: the gate rules and tier floor, R1-R7 and the Urgent logic, Part B items and cut-offs, the recommendation and message wording, the service targets, the welcome text. Still open after it: the per-state emergency numbers (item 2), the sentence per gate-reason code (item 3), and the outside AI service, which stays OFF (item 7). The strings in the content files still carry the `PENDING_CLINICAL_SIGN_OFF` marker until a content release replaces it, and the go-live lock is not built.
 2. **No state emergency-number list** ("to be supplied by operations"): only the default `112` is configured.
 3. **No sentence for each gate-reason code** and no "explain" for the gate reasons: the package gives `explain` for Part B items only, yet the PDF's result screen says gate reasons are shown "in words". The app needs a sentence per code.
 4. **The PDF table lists `C9` (completer role, language, mode, "auto")**, the supplied JSON has no C9. We follow the JSON (34 items); the assessment record that would carry it is a later slice.

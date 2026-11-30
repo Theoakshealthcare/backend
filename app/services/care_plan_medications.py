@@ -22,6 +22,7 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
+from app.core.clock import utcnow
 from app.db.models.care_plan import CarePlanMedication, CarePlanMedicationRevision
 from app.db.models.caregiver import Caregiver
 from app.schemas.care_plan import MAX_MEDICATIONS, MedicationCreate, MedicationPatch
@@ -139,7 +140,7 @@ def update_medication(db: Session, actor: Actor, medication: CarePlanMedication,
             changed.append("times_of_day")
         _check_dates(medication.start_date, medication.end_date)
         if changed:
-            medication.updated_at = datetime.utcnow()
+            medication.updated_at = utcnow()
             db.flush()
             _revise(db, actor, medication, "update", before, changed, liaison)
             actor_event(db, plan.id, actor, "med.update",
@@ -162,7 +163,7 @@ def stop_medication(db: Session, actor: Actor, medication: CarePlanMedication,
         medication = _locked(db, medication.id)
         if medication.status != "stopped":
             before = _snapshot(medication)
-            now = datetime.utcnow()
+            now = utcnow()
             medication.status, medication.stopped_at, medication.updated_at = "stopped", now, now
             _revise(db, actor, medication, "stop", before, ["status"], None)
             actor_event(db, plan.id, actor, "med.stop", {"medication_id": str(medication.id)})
