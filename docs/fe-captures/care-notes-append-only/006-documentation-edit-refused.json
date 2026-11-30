@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/caregiver/bookings/94755e6e-0cf0-4e8d-8b95-a7668e6ca690/documentation/1ae2e825-f074-4805-a461-220a990e02ff",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "body": "Placeholder: changed."
+    }
+  },
+  "response": {
+    "status_code": 409,
+    "body": {
+      "detail": {
+        "code": "entry_is_final",
+        "message": "Saved care notes cannot be changed or deleted. Add a follow-up note instead."
+      }
+    }
+  },
+  "note": "PATCH and DELETE answer the same 409."
+}

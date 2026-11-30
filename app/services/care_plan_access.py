@@ -286,3 +286,30 @@ def resolve_family_access(db: Session, user: User, plan_id: UUID) -> FamilyAcces
              .filter(CarePlanObservation.plan_id == plan.id, CarePlanObservation.family_visible.is_(True))
              .order_by(CarePlanObservation.created_at.desc()).all())
     return FamilyAccess(plan.id, goals, tasks, notes)
+
+
+def resolve_late_access_for_plan(db: Session, caregiver: Caregiver, plan: CarePlan, client_created_at: datetime,
+                                 now: Optional[datetime] = None) -> PlanAccess:
+    """Access for an OFFLINE note that reaches the server after the visit's note window closed: one of the caller's own
+    completed visits for this plan's client, within which the phone says the note was written (``client_created_at``) and which
+    passes ``offline.late_entry_allowed`` (age bound, clock-skew bound, suspended caregiver refused; the post-visit grace counts
+    for a nurse only). Only the note route uses it. Raises ``PlanNotAvailable`` otherwise."""
+    from app.services import offline_entries as offline  # local: keeps this module importable without the offline rules
+
+    now = now or utcnow()
+    nurse = is_care_plan_author(db, caregiver)
+    ended = func.coalesce(Booking.actual_end_time, Booking.scheduled_end_date, Booking.scheduled_date)
+    query = (db.query(Booking, Patient).join(Patient, Patient.id == Booking.patient_id)
+             .filter(Booking.caregiver_id == caregiver.id, Booking.status == BookingStatus.COMPLETED, Patient.is_active.is_(True))
+             .order_by(ended.desc()))
+    myself = func.lower(func.trim(Booking.booking_for)) == "myself"
+    if plan.patient_id is not None:
+        query = query.filter(Booking.patient_id == plan.patient_id, myself)
+    else:
+        query = query.filter(Booking.care_recipient_id == plan.care_recipient_id, ~myself)
+    for booking, patient in query.limit(20):
+        if offline.late_entry_allowed(caregiver, booking, client_created_at, now, after_end_ok=nurse):
+            subject = _subject_of(booking, patient, _recipients_for(db, [booking]))
+            if subject is not None and subject.id == (plan.patient_id or plan.care_recipient_id):
+                return PlanAccess(booking, patient, subject)
+    raise PlanNotAvailable()

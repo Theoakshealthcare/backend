@@ -28,7 +28,7 @@ router = APIRouter(dependencies=[Depends(_no_store)], route_class=ScrubbedValida
 
 ERRORS = {
     404: {"model": VoiceNoteErrorBody, "description": "`not_found`: one answer for no access of any kind."},
-    409: {"model": VoiceNoteErrorBody, "description": "`visit_not_active`, `already_processing`, `invalid_state`, `not_ready`, `already_saved`, `audio_expired`, `consent_missing`."},
+    409: {"model": VoiceNoteErrorBody, "description": "`visit_not_active`, `already_processing`, `invalid_state`, `not_ready`, `already_saved`, `entry_is_final`, `audio_expired`, `consent_missing`."},
     429: {"model": VoiceNoteErrorBody, "description": "`note_limit_reached` or `daily_limit_reached` (with Retry-After)."},
     503: {"model": VoiceNoteErrorBody, "description": "`transcription_unavailable`: switched off, no capacity, or the audio store is down."},
 }
@@ -150,6 +150,6 @@ def save_voice_note(note_id: UUID, body: VoiceNoteSave, current_user: User = Dep
 @router.delete("/voice-notes/{note_id}", status_code=status.HTTP_204_NO_CONTENT, responses=ERRORS)
 def delete_voice_note(note_id: UUID, current_user: User = Depends(get_current_caregiver), db: Session = Depends(get_db),
                       store: AudioStore = Depends(get_audio_store)) -> Response:
-    """Discard an unsaved note, or delete a saved one inside the edit window: text, parked audio and row."""
+    """Discard an unsaved note: text, parked audio and row. A saved note is final: `409 entry_is_final`."""
     service.delete_note(db, _caregiver(db, current_user), note_id, store, _now())
     return Response(status_code=status.HTTP_204_NO_CONTENT, headers={"Cache-Control": "no-store"})

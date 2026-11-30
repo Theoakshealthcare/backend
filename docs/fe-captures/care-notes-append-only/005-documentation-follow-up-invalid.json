@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/caregiver/bookings/94755e6e-0cf0-4e8d-8b95-a7668e6ca690/documentation",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "body": "Placeholder: follow-up to nothing.",
+      "addendum_to_id": "00000000-0000-4000-8000-000000000999"
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "body": {
+      "detail": {
+        "code": "addendum_target_invalid",
+        "message": "The note you are adding to was not found on this visit."
+      }
+    }
+  }
+}

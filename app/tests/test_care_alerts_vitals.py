@@ -68,18 +68,14 @@ def test_a_backfilled_old_reading_raises_nothing(db, client, outbox):
     assert alerts(db) == []
 
 
-def test_editing_a_reading_into_range_raises_and_a_note_edit_does_not(db, client, outbox):
+def test_a_reading_cannot_be_edited_into_range_so_the_only_way_to_a_new_alert_is_a_new_reading(db, client, outbox):
+    """Append-only (General Note 2): a saved reading is final. A correction is a new reading, which is judged on its own."""
     patient = make_patient(db)
     vital_id = post_reading(client, patient, "heart_rate", "72", "bpm").json()["id"]
     headers = caregiver_headers(patient)
-    assert client.put(f"/api/v1/vitals/{vital_id}", json={"notes": "after a walk"}, headers=headers).status_code == 200
+    refused = client.put(f"/api/v1/vitals/{vital_id}", json={"value": "120"}, headers=headers)
+    assert refused.status_code == 409 and refused.json()["detail"]["code"] == "entry_is_final"
     assert alerts(db) == []
-    assert client.put(f"/api/v1/vitals/{vital_id}", json={"value": "120"}, headers=headers).status_code == 200
-    [alert] = alerts(db)
-    assert detail(alert)["status"] == "high"
-    # the same edit again is the same source: still one alert, not counted twice
-    client.put(f"/api/v1/vitals/{vital_id}", json={"value": "121"}, headers=headers)
-    assert [a.occurrence_count for a in alerts(db)] == [1]
 
 
 # --- the debounce -------------------------------------------------------------------------------------------------------
