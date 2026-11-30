@@ -1,0 +1,324 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/bookings/5496b838-3420-4680-9c08-4e294ca85417",
+    "auth": "Bearer <ADMIN_ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "body": {
+      "id": "5496b838-3420-4680-9c08-4e294ca85417",
+      "booking_code": "ALYJ7U61",
+      "service_type": "nurse",
+      "assistance_type": "home_visit",
+      "booking_for": "myself",
+      "duration_minutes": 240,
+      "duration_hours": 4,
+      "scheduled_date": "2026-11-30T09:39:56.510339",
+      "scheduled_end_date": "2026-11-30T13:39:56.510339",
+      "actual_start_time": "2026-11-30T05:29:56.535098",
+      "actual_end_time": "2026-11-30T09:29:56.549174",
+      "status": "completed",
+      "channel": "app",
+      "cancel_reason": null,
+      "created_at": "2026-11-30T09:29:55.686388",
+      "updated_at": "2026-11-30T09:29:56.558170",
+      "age_minutes": 0,
+      "patient": {
+        "id": "49fa1ffa-abeb-41ef-ab58-2550c2fd6817",
+        "full_name": "Test Patient",
+        "phone": "+2348876126561",
+        "masked": false
+      },
+      "caregiver": {
+        "id": "deac21f3-3d78-4b24-bbee-c99bb6f73f6b",
+        "full_name": "Test Caregiver",
+        "phone": "+2348771730508",
+        "masked": false
+      },
+      "address": {
+        "city": "Lagos",
+        "state": "Lagos",
+        "visible": true,
+        "line": "1 Test Close, Lekki",
+        "latitude": 6.4474,
+        "longitude": 3.4723,
+        "needs_address_check": false
+      },
+      "clinical": {
+        "masked": false,
+        "has_condition": false,
+        "has_special_instructions": false,
+        "condition": null,
+        "special_instructions": null
+      },
+      "price": {
+        "total_kobo": 10000000,
+        "service_fee_kobo": 9000000,
+        "platform_fee_kobo": 1000000
+      },
+      "payment": {
+        "status": "paid",
+        "paystack_reference": null,
+        "failure_reason": null,
+        "expires_at": null,
+        "refund_required": false,
+        "refund_required_reason": null,
+        "refund_amount_kobo": null,
+        "attempts": []
+      },
+      "cancel_terms": {
+        "policy_source": "live_policy",
+        "policy": {
+          "free_hours": 12,
+          "late_hours": 2,
+          "fee_percent": 20,
+          "late_fee_percent": 50
+        },
+        "snapshot": null,
+        "would_apply_now": {
+          "allowed": false,
+          "refusal": "closed",
+          "tier": null,
+          "fee_percent": 0,
+          "fee_kobo": 0,
+          "refund_kobo": 0,
+          "as_of": "2026-11-30T09:29:56.599894"
+        },
+        "applied": null
+      },
+      "dispatch": {
+        "state": "matched",
+        "started_at": null,
+        "waves": [],
+        "offers": [
+          {
+            "caregiver_id": "deac21f3-3d78-4b24-bbee-c99bb6f73f6b",
+            "caregiver_name": "Test Caregiver",
+            "offered_at": "2026-11-30T09:29:55.797206",
+            "response": "accept",
+            "response_at": "2026-11-30T09:29:55.991391"
+          }
+        ]
+      },
+      "events": [
+        {
+          "event": "caregiver_assigned",
+          "created_at": "2026-11-30T09:29:55.977213",
+          "delivered_at": null,
+          "attempts": 0,
+          "last_error": null
+        },
+        {
+          "event": "caregiver_en_route",
+          "created_at": "2026-11-30T09:29:56.134944",
+          "delivered_at": null,
+          "attempts": 0,
+          "last_error": null
+        },
+        {
+          "event": "caregiver_arrived",
+          "created_at": "2026-11-30T09:29:56.154078",
+          "delivered_at": null,
+          "attempts": 0,
+          "last_error": null
+        },
+        {
+          "event": "visit_started",
+          "created_at": "2026-11-30T09:29:56.188864",
+          "delivered_at": null,
+          "attempts": 0,
+          "last_error": null
+        },
+        {
+          "event": "visit_completed",
+          "created_at": "2026-11-30T09:29:56.214213",
+          "delivered_at": null,
+          "attempts": 0,
+          "last_error": null
+        },
+        {
+          "event": "visit_started",
+          "created_at": "2026-11-30T09:29:56.451508",
+          "delivered_at": null,
+          "attempts": 0,
+          "last_error": null
+        },
+        {
+          "event": "visit_completed",
+          "created_at": "2026-11-30T09:29:56.489839",
+          "delivered_at": null,
+          "attempts": 0,
+          "last_error": null
+        },
+        {
+          "event": "visit_started",
+          "created_at": "2026-11-30T09:29:56.525332",
+          "delivered_at": null,
+          "attempts": 0,
+          "last_error": null
+        },
+        {
+          "event": "visit_completed",
+          "created_at": "2026-11-30T09:29:56.550794",
+          "delivered_at": null,
+          "attempts": 0,
+          "last_error": null
+        }
+      ],
+      "no_show_flagged_at": null,
+      "no_show_suspected": false,
+      "note_count": 0,
+      "timeline": [
+        {
+          "at": "2026-11-30T05:29:56.535098",
+          "kind": "visit_started",
+          "title": "Visit started",
+          "actor": null,
+          "detail": null
+        },
+        {
+          "at": "2026-11-30T09:29:55.686388",
+          "kind": "booking_created",
+          "title": "Booking created via app",
+          "actor": "system",
+          "detail": null
+        },
+        {
+          "at": "2026-11-30T09:29:55.977213",
+          "kind": "notification_queued",
+          "title": "Event queued: caregiver_assigned",
+          "actor": "system",
+          "detail": null
+        },
+        {
+          "at": "2026-11-30T09:29:55.991391",
+          "kind": "offer_response",
+          "title": "Offer accept",
+          "actor": "caregiver: Test C.",
+          "detail": null
+        },
+        {
+          "at": "2026-11-30T09:29:56.134944",
+          "kind": "notification_queued",
+          "title": "Event queued: caregiver_en_route",
+          "actor": "system",
+          "detail": null
+        },
+        {
+          "at": "2026-11-30T09:29:56.154078",
+          "kind": "notification_queued",
+          "title": "Event queued: caregiver_arrived",
+          "actor": "system",
+          "detail": null
+        },
+        {
+          "at": "2026-11-30T09:29:56.188864",
+          "kind": "notification_queued",
+          "title": "Event queued: visit_started",
+          "actor": "system",
+          "detail": null
+        },
+        {
+          "at": "2026-11-30T09:29:56.214213",
+          "kind": "notification_queued",
+          "title": "Event queued: visit_completed",
+          "actor": "system",
+          "detail": null
+        },
+        {
+          "at": "2026-11-30T09:29:56.451508",
+          "kind": "notification_queued",
+          "title": "Event queued: visit_started",
+          "actor": "system",
+          "detail": null
+        },
+        {
+          "at": "2026-11-30T09:29:56.489839",
+          "kind": "notification_queued",
+          "title": "Event queued: visit_completed",
+          "actor": "system",
+          "detail": null
+        },
+        {
+          "at": "2026-11-30T09:29:56.525332",
+          "kind": "notification_queued",
+          "title": "Event queued: visit_started",
+          "actor": "system",
+          "detail": null
+        },
+        {
+          "at": "2026-11-30T09:29:56.549174",
+          "kind": "visit_completed",
+          "title": "Visit completed",
+          "actor": null,
+          "detail": null
+        },
+        {
+          "at": "2026-11-30T09:29:56.550794",
+          "kind": "notification_queued",
+          "title": "Event queued: visit_completed",
+          "actor": "system",
+          "detail": null
+        }
+      ],
+      "available_actions": [],
+      "reschedule_count": 0,
+      "reschedule_credit_due_kobo": 0,
+      "reschedules": [],
+      "recurrence": {
+        "pattern": "dates",
+        "dates": [
+          "2030-01-01",
+          "2030-01-02",
+          "2030-01-03"
+        ],
+        "start_local": "09:00",
+        "minutes_per_day": 240,
+        "tz": "Africa/Lagos",
+        "start_date": "2030-01-01",
+        "end_date": "2030-01-03",
+        "visit_days": 3
+      },
+      "visit_days": [
+        {
+          "day_index": 1,
+          "day_date": "2030-01-01",
+          "starts_at": "2026-11-30T09:59:55.696400",
+          "ends_at": "2026-11-30T13:59:55.696400",
+          "status": "completed",
+          "caregiver_id": "deac21f3-3d78-4b24-bbee-c99bb6f73f6b",
+          "on_my_way_at": "2026-11-30T09:29:56.132589",
+          "arrived_at": "2026-11-30T09:29:56.152947",
+          "actual_start_time": "2026-11-30T09:29:56.186380",
+          "actual_end_time": "2026-11-30T09:29:56.212601"
+        },
+        {
+          "day_index": 2,
+          "day_date": "2030-01-02",
+          "starts_at": "2026-11-30T09:39:56.412014",
+          "ends_at": "2026-11-30T13:39:56.412014",
+          "status": "completed",
+          "caregiver_id": "deac21f3-3d78-4b24-bbee-c99bb6f73f6b",
+          "on_my_way_at": null,
+          "arrived_at": null,
+          "actual_start_time": "2026-11-30T05:29:56.467685",
+          "actual_end_time": "2026-11-30T09:29:56.486477"
+        },
+        {
+          "day_index": 3,
+          "day_date": "2030-01-03",
+          "starts_at": "2026-11-30T09:39:56.510339",
+          "ends_at": "2026-11-30T13:39:56.510339",
+          "status": "completed",
+          "caregiver_id": "deac21f3-3d78-4b24-bbee-c99bb6f73f6b",
+          "on_my_way_at": null,
+          "arrived_at": null,
+          "actual_start_time": "2026-11-30T05:29:56.535098",
+          "actual_end_time": "2026-11-30T09:29:56.549174"
+        }
+      ]
+    }
+  }
+}

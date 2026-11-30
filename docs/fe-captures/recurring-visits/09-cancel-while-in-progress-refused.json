@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/booking/caregiver/action/5496b838-3420-4680-9c08-4e294ca85417",
+    "auth": "Bearer <CAREGIVER_ACCESS_TOKEN_JWT>",
+    "body": {
+      "action": "cancel"
+    }
+  },
+  "response": {
+    "status_code": 409,
+    "body": {
+      "detail": {
+        "code": "visit_day_in_progress",
+        "message": "Finish today's visit first, or contact support"
+      }
+    }
+  }
+}

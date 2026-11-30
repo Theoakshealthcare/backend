@@ -50,6 +50,7 @@
       "paystack_reference": "str",
       "platform_fee": "str",
       "platform_fee_kobo": "int",
+      "recurrence": "null",
       "refund_required": "bool",
       "refund_required_reason": "null",
       "scheduled_date": "str",
@@ -62,7 +63,8 @@
       "total_amount": "str",
       "total_amount_kobo": "int",
       "updated_at": "str",
-      "visit_code": "null"
+      "visit_code": "null",
+      "visit_day": "null"
     },
     "message": "str"
   },
@@ -99,6 +101,7 @@
       "paystack_reference": "str",
       "platform_fee": "str",
       "platform_fee_kobo": "int",
+      "recurrence": "null",
       "refund_required": "bool",
       "refund_required_reason": "null",
       "scheduled_date": "str",
@@ -111,7 +114,8 @@
       "total_amount": "str",
       "total_amount_kobo": "int",
       "updated_at": "str",
-      "visit_code": "null"
+      "visit_code": "null",
+      "visit_day": "null"
     },
     "message": "str"
   },

@@ -535,6 +535,12 @@ class BookingService:
         choice) comes straight here. Caller holds the booking lock and owns the transaction."""
         from app.services import dropout
         before_visit = booking.status in (BookingStatus.ACCEPTED, BookingStatus.EN_ROUTE)
+        if booking.recurrence is not None and before_visit:
+            # A series under way: the remaining days are offered to someone else (visit_days.reopen_for_replacement), whatever
+            # the channel; a day in progress was refused earlier by visit_days.pre_action.
+            from app.services import visit_days
+            visit_days.reopen_for_replacement(self.db, booking, caregiver_id, datetime.utcnow(), offers)
+            return
         reopened = before_visit and dropout.on_caregiver_cancel(
             self.db, booking, caregiver_id, booking.status, datetime.utcnow(), offers)
         if not reopened:
@@ -624,6 +630,9 @@ class BookingService:
                 booking.visit_code_enc = encrypt(f"{secrets.randbelow(10_000):04d}")
                 booking.visit_code_failed_attempts = 0
                 booking.visit_code_locked_until = None
+                if booking.recurrence is not None:
+                    from app.services import visit_days  # local: visit_days imports this module
+                    visit_days.on_assigned(self.db, booking)  # the current day adopts the code; the mirror is set
                 NotificationService(self.db).caregiver_accepted(booking)  # same transaction: who is coming + the code
                 notification.response = "accept"
                 notification.response_at = datetime.utcnow()
@@ -662,6 +671,14 @@ class BookingService:
                         raise BookingActionForbidden("Your account is not approved to start visits",
                                                      code="caregiver_not_approved" if action == "arrived" else None)
 
+                visit_day_row = None
+                if booking.recurrence is not None and action in ("on_my_way", "arrived", "start", "complete", "cancel"):
+                    # A recurring booking: these act on its CURRENT visit day (the booking mirrors it). ``visit_day`` is a
+                    # staleness guard; it never selects another day. See app/services/visit_days.py.
+                    from app.services import visit_days
+                    visit_day_row = visit_days.pre_action(self.db, booking, action, action_data.visit_day,
+                                                          now or datetime.utcnow())
+
                 if action == "on_my_way":
                     if booking.status != BookingStatus.ACCEPTED:
                         raise BookingStateConflict("Only an accepted booking can be marked on the way")
@@ -673,6 +690,8 @@ class BookingService:
                     booking.status = BookingStatus.EN_ROUTE
                     self._remember_on_my_way(booking, caregiver_id)
                     NotificationService(self.db).caregiver_on_the_way(booking)
+                    if visit_day_row is not None:
+                        visit_days.record_flow(visit_day_row, booking, action, datetime.utcnow())
                 elif action == "arrived":
                     # "I've arrived": the caregiver is at the door. Optional like on_my_way (the visit still starts with the
                     # visit code), allowed from accepted or en_route, and a repeat is a no-op (the first tap's time is kept
@@ -692,6 +711,8 @@ class BookingService:
                                 f"You can mark yourself as arrived from {window} minutes before the visit starts.", earliest)
                         booking.arrived_at = arrival_now
                         NotificationService(self.db).caregiver_arrived(booking)
+                        if visit_day_row is not None:
+                            visit_days.record_flow(visit_day_row, booking, action, arrival_now)
                 elif action == "start":
                     # on_my_way is optional: a caregiver who never pressed it can still start.
                     if booking.status not in (BookingStatus.ACCEPTED, BookingStatus.EN_ROUTE):
@@ -701,17 +722,26 @@ class BookingService:
                     booking.actual_start_time = datetime.utcnow()
                     booking.visit_code_failed_attempts = 0
                     booking.visit_code_locked_until = None
-                    NotificationService(self.db).visit_started(booking)
+                    if visit_day_row is not None:
+                        visit_days.record_flow(visit_day_row, booking, action, booking.actual_start_time)
+                        NotificationService(self.db).visit_started(booking, day_key=f"d{visit_day_row.day_index}")
+                    else:
+                        NotificationService(self.db).visit_started(booking)
                 elif action == "complete":
                     if booking.status != BookingStatus.IN_PROGRESS:
                         raise BookingStateConflict("Only a booking in progress can be completed")
-                    booking.status = BookingStatus.COMPLETED
-                    booking.actual_end_time = datetime.utcnow()
-                    earnings.credit_visit(self.db, booking, booking.actual_end_time,
-                                          check_short_visit=True)  # same transaction, under the lock
-                    from app.services import booking_reschedule  # local: it imports this module
-                    booking_reschedule.queue_credit_refund(self.db, booking)  # a lower price after a reschedule: owed back
-                    NotificationService(self.db).visit_completed(booking)
+                    if visit_day_row is not None:
+                        # One day of a series: close the day; the booking returns to accepted for the next open day, or the series
+                        # closes (and is credited once). See visit_days.complete_day.
+                        visit_days.complete_day(self.db, booking, visit_day_row, datetime.utcnow())
+                    else:
+                        booking.status = BookingStatus.COMPLETED
+                        booking.actual_end_time = datetime.utcnow()
+                        earnings.credit_visit(self.db, booking, booking.actual_end_time,
+                                              check_short_visit=True)  # same transaction, under the lock
+                        from app.services import booking_reschedule  # local: it imports this module
+                        booking_reschedule.queue_credit_refund(self.db, booking)  # a lower price after a reschedule: owed back
+                        NotificationService(self.db).visit_completed(booking)
                 elif action == "cancel":
                     if booking.status not in (BookingStatus.ACCEPTED, BookingStatus.EN_ROUTE, BookingStatus.IN_PROGRESS):
                         raise BookingStateConflict("This booking can no longer be cancelled")

@@ -57,3 +57,5 @@ No migration, no new setting (`NOTES_OFFLINE_MAX_AGE_HOURS`, `NOTES_CLIENT_CLOCK
 * Admin console: an audited admin-only supersede route, and show `client_created_at` next to `created_at`.
 * Optional: send `client_sent_at` and correct honest clock skew by the observed offset.
 * Review the medication in-place edit rule with the owner.
+
+* Ledger note (2026-11-30): backend #101 and app #87 merged with develop/main after recurring visits (#100) landed; the clock rule is day-aware for recurring bookings (test `test_a_recurring_booking_note_is_judged_by_its_day_row_not_the_current_days_start`); no migration (head stays 0041).

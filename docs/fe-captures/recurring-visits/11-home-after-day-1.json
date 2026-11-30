@@ -1,0 +1,64 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/caregiver/home",
+    "auth": "Bearer <CAREGIVER_ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "body": {
+      "profile_status": "approved",
+      "is_available": false,
+      "location_updated_at": null,
+      "today_visits": [],
+      "upcoming_visits": [
+        {
+          "id": "5496b838-3420-4680-9c08-4e294ca85417",
+          "booking_code": "ALYJ7U61",
+          "service_type": "nurse",
+          "status": "accepted",
+          "dispatch_state": "matched",
+          "scheduled_date": "2026-12-01T09:59:55.696400",
+          "scheduled_end_date": "2026-12-01T13:59:55.696400",
+          "duration_minutes": 240,
+          "duration_hours": 4,
+          "patient_name": "Test Patient",
+          "patient_address": "1 Test Close, Lekki",
+          "patient_city": "Lagos",
+          "patient_state": "Lagos",
+          "recurrence": {
+            "pattern": "dates",
+            "dates": [
+              "2030-01-01",
+              "2030-01-02",
+              "2030-01-03"
+            ],
+            "start_local": "09:00",
+            "minutes_per_day": 240,
+            "tz": "Africa/Lagos",
+            "start_date": "2030-01-01",
+            "end_date": "2030-01-03",
+            "visit_days": 3
+          },
+          "visit_day": {
+            "day_index": 2,
+            "day_date": "2030-01-02",
+            "starts_at": "2026-12-01T09:59:55.696400",
+            "ends_at": "2026-12-01T13:59:55.696400",
+            "status": "scheduled",
+            "days_total": 3,
+            "days_completed": 1,
+            "days_missed": 0,
+            "days_cancelled": 0,
+            "days_remaining": 2
+          }
+        }
+      ],
+      "open_offers": [],
+      "wallet_balance_naira": 0.0,
+      "can_author_care_plans": false,
+      "currency": "NGN"
+    }
+  }
+}

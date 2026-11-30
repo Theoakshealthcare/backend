@@ -143,6 +143,7 @@ class Settings(BaseSettings):
     EXPO_ACCESS_TOKEN: Optional[str] = None  # only if "enhanced push security" is on for the Expo project
     VISIT_CODE_MAX_ATTEMPTS: int = 3  # wrong codes before the visit code locks
     VISIT_CODE_LOCK_MINUTES: int = 15
+    VISIT_DAY_MISSED_GRACE_MINUTES: int = 60  # a recurring booking's day not started this long after it ended is marked missed
     HOME_TIMEZONE: str = "Africa/Lagos"  # what "today" means on the caregiver home screen
 
     # Admin console auth (AD-FR-81). Admin tokens are separate from app-user tokens (aud="admin").

@@ -185,8 +185,18 @@ def _audit_created_held(db: Session, tx: CaregiverTransaction, reason: str, admi
                             entity_id=tx.id, before=None, after=_snapshot(tx), reason=reason)
 
 
+def on_visit_day_completed(db: Session, booking: Booking, day: Any, now: datetime) -> None:
+    """Called once per completed visit day of a recurring booking, under the booking lock, inside the transaction that completes
+    the day (``app.services.visit_days.complete_day``). **A deliberate no-op today**: a series is credited ONE earning when it
+    closes (``credit_visit``), because ``uq_caregiver_transactions_booking_type`` allows one per booking. The packages slice puts
+    its per-day or weekly money here. ``day`` is the ``BookingVisitDay``: ``status``, ``actual_start_time``,
+    ``actual_end_time`` and ``caregiver_id`` are the durable facts."""
+    return None
+
+
 def credit_visit(db: Session, booking: Booking, now: Optional[datetime] = None, *,
-                 check_short_visit: bool = False) -> Optional[CaregiverTransaction]:
+                 check_short_visit: bool = False,
+                 extra_hold: Optional[Dict[str, Any]] = None) -> Optional[CaregiverTransaction]:
     """Credit the assigned caregiver for a completed visit. The caller holds the booking lock and owns the transaction;
     nothing is committed here. Calling it again for the same booking returns the first row. A booking an admin flagged as
     a no-show (and did not clear by reassigning) is credited already ``held``: the money is recorded but cannot clear
@@ -195,7 +205,13 @@ def credit_visit(db: Session, booking: Booking, now: Optional[datetime] = None, 
     (it is attributed to the admin and needs ``ledger.adjust`` to release)."""
     now = now or booking.actual_end_time or datetime.utcnow()
     terms = terms_for(db, booking)
-    hold_kw = _no_show_hold(booking) or (_short_visit_hold(booking, terms.short_visit_min_percent) if check_short_visit else {})
+    if booking.recurrence is not None:
+        # A recurring booking is held on ATTENDANCE (and on having changed hands), not on one day's on-site minutes.
+        from app.services import visit_days  # local: visit_days imports this module
+        series = visit_days.series_hold(db, booking, terms.short_visit_min_percent) if check_short_visit else {}
+        hold_kw = _no_show_hold(booking) or extra_hold or series
+    else:
+        hold_kw = _no_show_hold(booking) or (_short_visit_hold(booking, terms.short_visit_min_percent) if check_short_visit else {})
     return _credit(db, booking, tx_type=TX_EARNING, base_kobo=booking.service_fee_kobo, percent=terms.visit_share_percent,
                    hold_hours=terms.hold_hours, now=now, narration=f"Visit {booking.booking_code}", **hold_kw)
 

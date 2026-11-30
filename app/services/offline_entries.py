@@ -84,7 +84,9 @@ def plausible_client_time(booking: Optional[Booking], client_created_at: Optiona
         return None
     if now - written > timedelta(hours=settings.NOTES_OFFLINE_MAX_AGE_HOURS):
         return None
-    if booking is not None:
+    # A recurring booking's own start describes only the CURRENT day; the day rows judge an earlier day's entry
+    # (``visit_days.written_during_a_day``, which also refuses a time before that day's start), so no booking-level start here.
+    if booking is not None and booking.recurrence is None:
         start = booking.actual_start_time
         if start is None and require_start:
             return None
@@ -102,6 +104,15 @@ def late_entry_allowed(caregiver: Caregiver, booking: Booking, client_created_at
     written = plausible_client_time(booking, client_created_at, now, require_start=True)
     if written is None:
         return False
+    if booking.recurrence is not None:
+        # A recurring booking: the booking mirrors only the CURRENT day, so a note written on an earlier day is judged against the
+        # day rows (it may sync between two days, when the booking is `accepted`). The entry must fall inside a day this caregiver
+        # worked, or inside the usual grace after it.
+        if caregiver.profile_status != "approved" or booking.status in (BookingStatus.CANCELLED, BookingStatus.DECLINED):
+            return False  # as for any booking: a cancelled series takes no late entries
+        from sqlalchemy.orm import object_session
+        from app.services import visit_days  # local: visit_days imports the booking service
+        return visit_days.written_during_a_day(object_session(booking), booking, caregiver.id, written, grace_ok=after_end_ok)
     if booking.status not in (BookingStatus.IN_PROGRESS, BookingStatus.COMPLETED):
         return False
     if caregiver.profile_status != "approved":

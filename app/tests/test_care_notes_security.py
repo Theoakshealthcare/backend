@@ -257,3 +257,24 @@ def test_the_offline_age_cap_follows_the_setting(db, client, monkeypatch):
     _, end = completed(db, booking, ended_ago=timedelta(hours=6))
     r = client.post(doc_url(booking), json={"body": TEXT, "client_created_at": iso(end - timedelta(minutes=10))}, headers=h(cg))
     assert r.status_code == 409  # 6 h old, cap 4 h
+
+
+# --- recurring visits (#100): day-aware notes keep the same clock rules -----------------------------------------------------------
+
+def test_a_recurring_booking_note_is_judged_by_its_day_row_not_the_current_days_start(db, client):
+    from app.tests.test_recurring_visits import API, _day_one_long_ago, accepted_series
+
+    cg, booking = accepted_series(db, n=3)
+    _day_one_long_ago(db, booking, cg)  # day 1 worked 9 h to 5 h ago; the booking mirrors day 2, which has not started
+    url = f"{API}/notes/{booking.id}/create"
+    body = lambda **extra: {"title": "Placeholder", "content": "Placeholder", **extra}  # noqa: E731
+    inside = datetime.utcnow() - timedelta(hours=7)
+    ok = client.post(url, headers=h(cg), json=body(client_created_at=iso(inside)))
+    assert ok.status_code == 200 and ok.json()["client_created_at"] is not None  # no booking-level start refuses day 1's own time
+    before_day_one = client.post(url, headers=h(cg), json=body(client_created_at=iso(datetime.utcnow() - timedelta(hours=10))))
+    assert before_day_one.status_code == 409  # before the day's recorded start
+    ahead = client.post(url, headers=h(cg), json=body(client_created_at=iso(datetime.utcnow() + timedelta(days=1))))
+    assert ahead.status_code == 409  # a phone clock a day ahead opens nothing
+    # a follow-up to the caregiver's own day-1 note still hides nothing
+    follow = client.post(url, headers=h(cg), json=body(client_created_at=iso(inside + timedelta(minutes=5)), addendum_to_id=ok.json()["id"]))
+    assert follow.status_code == 200 and follow.json()["addendum_to_id"] == ok.json()["id"]

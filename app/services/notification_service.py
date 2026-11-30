@@ -80,11 +80,12 @@ class NotificationService:
         started = booking.dispatch_started_at.isoformat() if booking.dispatch_started_at else ""
         self._emit(booking, "no_caregiver_found", started)  # once per dispatch run: a re-dispatch that fails again is told again
 
-    def visit_started(self, booking: Booking) -> None:
-        self._emit(booking, "visit_started")
+    def visit_started(self, booking: Booking, day_key: str = "") -> None:
+        """``day_key`` is empty for an ordinary booking (one start, one event). A recurring booking passes ``d<day index>`` so each day is announced."""
+        self._emit(booking, "visit_started", day_key)
 
-    def visit_completed(self, booking: Booking) -> None:
-        self._emit(booking, "visit_completed")
+    def visit_completed(self, booking: Booking, day_key: str = "") -> None:
+        self._emit(booking, "visit_completed", day_key)
 
     # --- cancellations and refunds ----------------------------------------------------------------
     def cancelled_by_caregiver(self, booking: Booking) -> None:
