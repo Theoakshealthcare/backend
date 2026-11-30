@@ -116,7 +116,8 @@ def test_services_list_is_nurse_only_with_no_multipliers_and_has_no_prices(db, c
     r = client.get(f"{API}/booking/services", headers=auth_headers(patient.user))
     assert r.status_code == 200
     assert r.json() == {"services": [{"service_type": "nurse", "display_name": "Nurse visit", "mode": "home",
-                                      "min_minutes": 60, "step_minutes": 30, "max_minutes": 1440}]}
+                                      "min_minutes": 60, "step_minutes": 30, "max_minutes": 1440,
+                                      "live_in_minutes": 1440}]}
     assert "fee" not in r.text and "multiplier" not in r.text and "price" not in r.text
 
 

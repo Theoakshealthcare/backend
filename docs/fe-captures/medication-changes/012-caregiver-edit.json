@@ -1,0 +1,38 @@
+{
+  "request": {
+    "method": "PATCH",
+    "path": "/api/v1/caregiver/care-plan-medications/c8537e4b-bb66-4e54-bc5c-167a974d8c29",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "expected_version": 2,
+      "dose_amount": "2",
+      "supervisor_confirmed": true
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "body": {
+      "medication": {
+        "id": "c8537e4b-bb66-4e54-bc5c-167a974d8c29",
+        "name": "Placeholder medicine A",
+        "strength": "500 mg",
+        "dose_amount": "2",
+        "dose_unit": "tablet",
+        "route": "oral",
+        "reason": null,
+        "prescribed_by": null,
+        "note": null,
+        "frequency": "twice_daily",
+        "times_of_day": [
+          "08:00",
+          "20:00"
+        ],
+        "start_date": "2026-11-29",
+        "end_date": null,
+        "status": "active",
+        "stopped_at": null
+      },
+      "plan_version": 3
+    }
+  }
+}

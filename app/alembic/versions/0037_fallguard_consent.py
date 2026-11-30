@@ -1,7 +1,7 @@
 """FallGuard consent: the append-only ``fg_consent`` table (handover PDF section 9).
 
 Revision ID: 0037_fallguard_consent
-Revises: 0034_booking_reschedule
+Revises: 0036_medication_history
 Create Date: 2026-11-29
 
 0033 did not create ``fg_consent`` (it holds the result columns only), so this migration adds it. One row per decision, never
@@ -9,9 +9,8 @@ edited: a withdrawal is a new row with ``granted = false``. The current answer f
 only counts while its ``text_version`` is the current consent wording. A trigger refuses UPDATE and DELETE for any client (the
 ORM refuses them too), which makes the table the audit trail of consent changes (PDF section 14). No health data is stored.
 
-Chain: ``0037`` sits on 0034 (develop's head when this was written). Open PRs hold 0035 (care alerts) and 0036 (medication
-history); whichever merges last must re-point ``down_revision`` at the then-latest head so ``alembic heads`` stays single
-(``test_single_head`` fails otherwise).
+Chain: 0035 (care alerts) -> 0036 (medication history) -> 0037. If another migration merges first, re-point ``down_revision`` so
+``alembic heads`` stays single (``test_single_head`` fails otherwise).
 
 Downgrade drops the table (the consent record is lost with it).
 """
@@ -22,7 +21,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 revision: str = '0037_fallguard_consent'
-down_revision: Union[str, None] = '0034_booking_reschedule'
+down_revision: Union[str, None] = '0036_medication_history'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

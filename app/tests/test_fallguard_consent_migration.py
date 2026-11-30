@@ -9,7 +9,7 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from app.tests.test_dropout_migration import _run, scratch  # noqa: F401  (scratch is a fixture)
 
-THIS, PREVIOUS = "0037_fallguard_consent", "0034_booking_reschedule"
+THIS, PREVIOUS = "0037_fallguard_consent", "0036_medication_history"
 USER, PATIENT = "00000000-0000-0000-0000-00000000c001", "00000000-0000-0000-0000-00000000c002"
 
 
@@ -24,7 +24,7 @@ def _row(consent_type="SERVICE", role="CLIENT"):
                 f"VALUES (gen_random_uuid(), '{PATIENT}', '{consent_type}', true, 'v', '{role}', now())")
 
 
-def test_the_revision_follows_0034_and_the_history_has_one_head():
+def test_the_revision_follows_0036_and_the_history_has_one_head():
     scripts = ScriptDirectory.from_config(Config("alembic.ini"))
     # The chain is asserted, not the head: later migrations may sit on top, two heads would be a fork.
     assert scripts.get_revision(THIS).down_revision == PREVIOUS and len(scripts.get_heads()) == 1

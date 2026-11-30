@@ -117,6 +117,15 @@ class Settings(BaseSettings):
     LOCATION_NUDGE_MIN_GAP_HOURS: int = 24  # at most one "update your location" push per caregiver in this window
     LOCATION_NUDGE_QUIET_START_HOUR: int = 21  # no nudge from this hour (HOME_TIMEZONE, 0-23) ...
     LOCATION_NUDGE_QUIET_END_HOUR: int = 7  # ... until this hour
+    # Care alerts (slice 1c, app/services/care_alerts.py). One alert per patient + type + severity inside the window; a repeat only
+    # bumps the count. A reading recorded longer ago than the max age (a back-filled entry) raises no alert.
+    CARE_ALERT_VITAL_DEBOUNCE_MINUTES: int = 240
+    CARE_ALERT_CRITICAL_DEBOUNCE_MINUTES: int = 30
+    CARE_ALERT_TASK_DEBOUNCE_MINUTES: int = 720
+    CARE_ALERT_VITAL_MAX_AGE_MINUTES: int = 360
+    CARE_ALERT_SWEEP_LOOKBACK_HOURS: int = 6  # the missed-task sweep looks at visits that ended this recently
+    CARE_ALERT_MIN_SLOT_OVERLAP_MINUTES: int = 30  # a visit must overlap a task's time slot by this much for the task to be due in it
+    LIVE_IN_MINUTES: int = 1440  # the length of the "Live-in" booking choice (0 turns it off); priced like any other length, accepted above a service's catalogue maximum
     CHAT_OPEN_HOURS_AFTER_VISIT: int = 24  # a booking chat can still be written in this long after the visit was completed
     # A payment that lands after the unpaid-expiry cancel reinstates the booking only if the visit is
     # at least this far ahead; otherwise it is flagged for a refund.
@@ -253,6 +262,12 @@ class Settings(BaseSettings):
     # leaves the value to legal (E4), so this number is a PLACEHOLDER. It is the only source of the years the consent text states
     # ({retention_years}) and is stored on each SERVICE consent row. Change it only together with a new consent text version.
     FALLGUARD_ASSESSMENT_RETENTION_YEARS: int = 7
+    # Medication background check (clinician pack s2): an AI scan of a plan's medicines for drug-drug interactions and dose
+    # inconsistencies. OFF by default: switching it on sends medicine names, strengths, doses and frequencies (never the
+    # patient's name, date of birth, diagnosis or notes) to an outside AI service, which is the owner's privacy decision. When
+    # off nothing leaves the server and no check row is written. Output is advisory text for a clinician and never blocks a save.
+    MEDICATION_AI_CHECK_ENABLED: bool = False
+    MEDICATION_AI_CHECK_PROVIDER: str = "gemini"
 
     # AI voice notes (docs/plans/2026-11-07-ai-note-transcription.md section 10). Off until the owner switches it on: the
     # switch is the kill switch too. Every limit has a default so a missing line never stops the app booting.

@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "DELETE",
+    "path": "/api/v1/vitals/<VITAL_ID>",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 403,
+    "body": {
+      "detail": "Vitals are recorded by your caregiver during a visit."
+    }
+  },
+  "note": "A patient cannot delete a reading."
+}

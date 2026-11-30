@@ -13,6 +13,7 @@ from typing import Optional, Sequence, Tuple, Union
 from sqlalchemy import select
 from sqlalchemy.orm import Session, object_session
 
+from app.core.clock import utcnow
 from app.core.admin_security import create_admin_token, hash_token, new_opaque_token, new_totp_secret
 from app.core.security import (
     create_access_token,
@@ -194,7 +195,7 @@ def make_booking(
     visit_code: str | None = None,
     **overrides,
 ) -> Booking:
-    start = datetime.utcnow() + timedelta(days=1)
+    start = utcnow() + timedelta(days=1)  # the care-plan clock (app.core.clock): tests pin it, production reads the real one
     fields = dict(
         booking_code=uuid.uuid4().hex[:8].upper(),
         patient_id=patient.id,

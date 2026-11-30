@@ -1220,6 +1220,8 @@ order. **No prices**: get those from `/booking/preview` after the person picks a
 }
 ```
 
+**Update 2026-11-29:** each service also carries `live_in_minutes` (int or `null`), one more allowed length (the 24-hour "Live-in" choice) valid even above `max_minutes`: see [the Live-in guide](fe-integration-guide-patient-live-in.md); the sample bodies below predate it.
+
 `min_minutes`, `step_minutes` and `max_minutes` say how long a visit may be (section 13): the allowed lengths are `min_minutes`,
 `min_minutes + step_minutes`, ... up to `max_minutes`. Today every service steps by 30 minutes; the nutritionist starts at 30, the others at
 60. Read them per service, never hard-code them. `mode` is always `"home"`.

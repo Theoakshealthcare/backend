@@ -8,7 +8,6 @@ nullable only so that account erasure can wipe them; the service refuses to writ
 """
 
 import uuid
-from datetime import datetime
 
 from sqlalchemy import (
     Boolean, CheckConstraint, Column, Date, DateTime, ForeignKey, Index, Integer, SmallInteger, String, Text, Time,
@@ -16,6 +15,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSON, JSONB, UUID
 
+from app.core.clock import utcnow
 from app.db.base import Base
 
 RISK_LEVELS = ("low", "medium", "high")
@@ -28,6 +28,8 @@ ACTOR_TYPES = ("caregiver", "admin", "system")
 OBSERVATION_CATEGORIES = ("observation", "special_note")
 MEDICATION_FREQUENCIES = ("once_daily", "twice_daily", "three_times_daily", "four_times_daily", "weekly", "as_needed", "other")
 MEDICATION_STATUSES = ("active", "stopped")
+MEDICATION_REVISION_ACTIONS = ("add", "update", "stop")
+MEDICATION_CHECK_STATUSES = ("clear", "flagged")
 
 
 def _in(column: str, values) -> str:
@@ -60,8 +62,8 @@ class CarePlanTemplate(Base):
     caregiver_can_use = Column(Boolean, nullable=False, default=False, server_default=text("false"))
     reviewed_by_admin_id = Column(UUID(as_uuid=True), ForeignKey("admin_users.id"), nullable=True)
     reviewed_at = Column(DateTime, nullable=True)
-    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
-    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
 
 
 class CarePlan(Base):
@@ -104,8 +106,8 @@ class CarePlan(Base):
     version = Column(Integer, nullable=False, default=1, server_default=text("1"))
     completed_at = Column(DateTime, nullable=True)
     archived_at = Column(DateTime, nullable=True)
-    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
-    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
 
 
 class CarePlanGoal(Base):
@@ -125,8 +127,8 @@ class CarePlanGoal(Base):
     sort_order = Column(Integer, nullable=False, default=0, server_default=text("0"))
     # Family-view groundwork: nothing in v1 sets or reads this, and it defaults to private.
     family_visible = Column(Boolean, nullable=False, default=False, server_default=text("false"))
-    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
-    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
 
 
 class CarePlanTask(Base):
@@ -148,8 +150,8 @@ class CarePlanTask(Base):
     is_active = Column(Boolean, nullable=False, default=True, server_default=text("true"))
     sort_order = Column(Integer, nullable=False, default=0, server_default=text("0"))
     family_visible = Column(Boolean, nullable=False, default=False, server_default=text("false"))
-    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
-    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
 
 
 class CarePlanEvent(Base):
@@ -166,7 +168,7 @@ class CarePlanEvent(Base):
     actor_id = Column(UUID(as_uuid=True), nullable=True)  # null for the system (erasure)
     action = Column(String, nullable=False)
     detail = Column(JSON, nullable=False, default=dict)
-    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
 
 
 class CarePlanTaskCompletion(Base):
@@ -183,7 +185,7 @@ class CarePlanTaskCompletion(Base):
     for_date = Column(Date, nullable=False)  # the day in HOME_TIMEZONE; only today can be ticked
     completed_by_caregiver_id = Column(UUID(as_uuid=True), ForeignKey("caregivers.id"), nullable=False)
     booking_id = Column(UUID(as_uuid=True), ForeignKey("bookings.id"), nullable=False)
-    completed_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    completed_at = Column(DateTime, nullable=False, default=utcnow)
 
 
 class CarePlanObservation(Base):
@@ -204,7 +206,7 @@ class CarePlanObservation(Base):
     category = Column(String, nullable=False, default="observation", server_default=text("'observation'"))
     body_encrypted = Column(Text, nullable=True)  # required on write; null only after erasure
     family_visible = Column(Boolean, nullable=False, default=False, server_default=text("false"))
-    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
 
 
 class CarePlanMedication(Base):
@@ -232,8 +234,55 @@ class CarePlanMedication(Base):
     end_date = Column(Date, nullable=True)
     status = Column(String, nullable=False, default="active", server_default=text("'active'"))
     stopped_at = Column(DateTime, nullable=True)
-    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
-    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+    updated_at = Column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class CarePlanMedicationRevision(Base):
+    """One medication write, kept whole: who, when, and the medicine before and after (clinician pack s2: a caregiver may add
+    and edit, so every change must be traceable). ``before_encrypted`` is null on an add; ``after_encrypted`` is the medicine
+    as it stands after the write. Both are Fernet-sealed JSON snapshots (name, dose and so on are health text, so nothing here
+    is plaintext). Append-only: a revision is never edited or deleted. ``supervisor_confirmed`` is the caregiver's own
+    statement that they liaised with the Clinical/Nursing Supervisor (null for a nurse or an admin, who are not asked)."""
+    __tablename__ = "care_plan_medication_revisions"
+    __table_args__ = (
+        CheckConstraint(_in("action", MEDICATION_REVISION_ACTIONS), name="ck_care_plan_medication_revisions_action"),
+        CheckConstraint(_in("actor_type", ACTOR_TYPES), name="ck_care_plan_medication_revisions_actor"),
+        Index("ix_care_plan_medication_revisions_plan_created", "plan_id", "created_at"),
+        Index("ix_care_plan_medication_revisions_medication", "medication_id"),
+    )
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    plan_id = Column(UUID(as_uuid=True), ForeignKey("care_plans.id"), nullable=False)
+    medication_id = Column(UUID(as_uuid=True), ForeignKey("care_plan_medications.id"), nullable=False)
+    action = Column(String, nullable=False)
+    actor_type = Column(String, nullable=False)
+    actor_id = Column(UUID(as_uuid=True), nullable=True)
+    supervisor_confirmed = Column(Boolean, nullable=True)
+    changed_fields = Column(ARRAY(String), nullable=False, default=list, server_default=text("'{}'"))  # names only
+    before_encrypted = Column(Text, nullable=True)
+    after_encrypted = Column(Text, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
+
+
+class CarePlanMedicationCheck(Base):
+    """The result of one background AI check of a plan's medicines (``MEDICATION_AI_CHECK_ENABLED``, off by default). Advisory
+    text for a clinician to review: it never blocks or changes a medication. ``findings_encrypted`` is sealed JSON, a list of
+    ``{kind: "interaction" | "dose", medications: [names], text}``; ``status`` is ``clear`` when the service found nothing.
+    The row says which provider answered and for how many medicines, nothing else."""
+    __tablename__ = "care_plan_medication_checks"
+    __table_args__ = (
+        CheckConstraint(_in("status", MEDICATION_CHECK_STATUSES), name="ck_care_plan_medication_checks_status"),
+        Index("ix_care_plan_medication_checks_plan_created", "plan_id", "created_at"),
+    )
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    plan_id = Column(UUID(as_uuid=True), ForeignKey("care_plans.id"), nullable=False)
+    status = Column(String, nullable=False)
+    provider = Column(String, nullable=False)
+    medication_count = Column(Integer, nullable=False)
+    findings_encrypted = Column(Text, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=utcnow)
 
 
 class VisitDocumentation(Base):
@@ -252,4 +301,4 @@ class VisitDocumentation(Base):
     booking_id = Column(UUID(as_uuid=True), ForeignKey("bookings.id"), nullable=False)
     plan_id = Column(UUID(as_uuid=True), ForeignKey("care_plans.id"), nullable=True)
     body_encrypted = Column(Text, nullable=True)
-    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    created_at = Column(DateTime, nullable=False, default=utcnow)

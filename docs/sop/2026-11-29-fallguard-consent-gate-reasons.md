@@ -11,7 +11,7 @@
 
 | Decision | Why / alternative rejected |
 |---|---|
-| **`fg_consent` did not exist** (0033 holds the result columns only), so migration `0037_fallguard_consent` creates it on `0034` (develop's head). Open PRs hold 0035 (care alerts) and 0036 (medications): **whichever merges last must re-point `down_revision`** at the then-latest head. The migration test asserts `down_revision` and `len(get_heads()) == 1`, never "is the head". | The task's rule. |
+| **`fg_consent` did not exist** (0033 holds the result columns only), so migration `0037_fallguard_consent` creates it on `0036_medication_history` (chain 0035 care alerts -> 0036 medications -> 0037; re-pointed on 2026-11-30 after both merged). If another migration merges first, re-point `down_revision` at the then-latest head. The migration test asserts `down_revision` and `len(get_heads()) == 1`, never "is the head". | The task's rule. |
 | The table follows the PDF (`consent_type`, `granted`, `text_version`, `given_by_role`, `recorded_at`) with `patient_id` for `subject_id` (every FallGuard table keys on `patients.id`) plus `proxy_attested`, `recorded_by_user_id` and `retention_years`. | `retention_years` records exactly what the person agreed to even if the setting changes later. |
 | **Append-only**: a withdrawal is a new row; the ORM and a trigger refuse UPDATE and DELETE. The table is the audit trail of consent changes. | PDF section 14 (audit every consent change); same pattern as `consents`. Rejected: `admin_audit_log` (its `admin_user_id` is NOT NULL, the actor here is the patient). |
 | The current answer is the latest row, and counts only at the **current `text_version`**. States: `GRANTED`, `OUTDATED`, `WITHDRAWN`, `DECLINED`, `NOT_ANSWERED`. | "Changing the text version re-asks." |
@@ -37,7 +37,7 @@
 
 - Deploy: run `0037` (creates one table, a function and a trigger; nothing is seeded). **Existing patients have no consent row, so after the deploy every patient is asked on their next FallGuard use and `submit` refuses until they agree** (the patient app from the stacked PR shows S4). An old app build without S4 cannot submit after this deploy: ship the app change with it.
 - Replace the wording: edit `consent_text.json` (or the gate sentences in `content_v2_0.json`), bump `text_version` for the consent, release. Everyone is asked again.
-- Roll back: `alembic downgrade 0034_booking_reschedule` drops the table (the consent record is lost). With the code reverted, `submit` works without consent again.
+- Roll back: `alembic downgrade 0036_medication_history` drops the table (the consent record is lost). With the code reverted, `submit` works without consent again.
 
 ## Follow-ups
 

@@ -118,7 +118,8 @@ def test_the_admin_can_change_the_rule_and_it_takes_effect(db, client):
     ok = client.post(f"{API}/preview", json=preview_body(duration_minutes=180))
     assert ok.status_code == 200
     bad = client.post(f"{API}/preview", json=preview_body(duration_minutes=90))
-    assert bad.json()["detail"]["allowed_minutes"] == [120, 180, 240]
+    # the Live-in length (24 hours) is always allowed as well, even above the new maximum
+    assert bad.json()["detail"]["allowed_minutes"] == [120, 180, 240, 1440]
 
 
 def test_a_hidden_service_is_refused_before_its_length_is_looked_at(db, client):

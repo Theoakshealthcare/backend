@@ -17,7 +17,7 @@ import pytest
 
 from app.db.models.booking import BookingStatus
 from app.db.models.care_plan import CarePlanTemplate
-from app.tests.care_plan_helpers import BASE, h, make_nurse, plan_body, self_visit
+from app.tests.care_plan_helpers import BASE, h, make_nurse, plan_body, self_visit, today_iso
 from app.tests.factories import auth_headers, make_admin, make_caregiver
 
 pytestmark = pytest.mark.skipif(not os.environ.get("CAPTURE_CARE_TEMPLATES"), reason="capture run only")
@@ -97,7 +97,7 @@ def test_capture(db, client):
 
     # --- the nurse's 2-hour grace for care-plan notes ----------------------------------------------------------------
     nurse_plan = client.post(f"{BASE}/bookings/{nurse_visit.id}/care-plan", headers=hn,
-                             json=plan_body(start_date=datetime.utcnow().date().isoformat())).json()
+                             json=plan_body(start_date=today_iso())).json()
     live = _save("020-nurse-plan-live-visit.json", client.get(f"{BASE}/care-plans/{nurse_plan['id']}", headers=hn),
                  note="During the visit: `observations_close_at` is null.", trim={"tasks": 2})
     nurse_visit.status = BookingStatus.COMPLETED
