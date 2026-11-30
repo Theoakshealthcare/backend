@@ -118,6 +118,35 @@ def test_key_rotation_reaches_the_care_plan_columns(db, client):
     assert client.get(f"{BASE}/care-plans/{plan['id']}", headers=h(nurse)).json()["diagnosis"] == SECRET_DIAGNOSIS
 
 
+def test_key_rotation_reaches_the_medication_history_and_check_columns(db, client):
+    from app.db.models.care_plan import CarePlanMedicationCheck
+    from app.services.care_plans import seal_json
+    from scripts.reencrypt_health_data import reencrypt
+
+    nurse = make_nurse(db)
+    _, booking = self_visit(db, nurse)
+    plan = create_plan(client, nurse, booking).json()
+    added = client.post(f"{BASE}/care-plans/{plan['id']}/medications", headers=h(nurse),
+                        json={"name": "Placeholder medicine", "frequency": "once_daily", "start_date": "2026-11-29"}).json()
+    edited = client.patch(f"{BASE}/care-plan-medications/{added['medication']['id']}", headers=h(nurse),
+                          json={"expected_version": added["plan_version"], "dose_amount": "2"})
+    assert edited.status_code == 200
+    db.add(CarePlanMedicationCheck(plan_id=plan["id"], status="flagged", provider="gemini", medication_count=1,
+                                   findings_encrypted=seal_json({"findings": []})))
+    db.commit()
+    report = reencrypt(dry_run=False)
+    for column in ("care_plan_medication_revisions.before_encrypted", "care_plan_medication_revisions.after_encrypted",
+                   "care_plan_medication_checks.findings_encrypted"):
+        assert report[column].rotated >= 1 and report[column].unreadable == 0, column
+    db.expire_all()
+    from app.db.models.care_plan import CarePlanMedicationRevision
+
+    from app.services.care_plans import unseal_json
+
+    revision = db.query(CarePlanMedicationRevision).filter_by(action="update").one()
+    assert unseal_json(revision.after_encrypted, plan["id"], "t")["dose_amount"] == "2"
+
+
 # --- account erasure ------------------------------------------------------------------------------------------------
 
 def _no_ciphertext(db, plan_id):

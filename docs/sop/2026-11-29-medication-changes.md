@@ -34,6 +34,7 @@
 | Caregiver routes | `app/api/v1/endpoints/caregiver_care_plans.py` (add and edit no longer call `_nurse`; stop does) |
 | Admin read | `app/api/v1/endpoints/admin_care_plans.py` (`GET .../medication-record`), `app/services/care_plan_admin.py` (`medication_record`), `app/schemas/admin_care_plan.py` |
 | AI check | `app/services/medication_ai_check.py`, `GeminiService.check_medications` in `app/services/gemini.py` (raises on failure so "no findings" and "could not check" never look the same), settings in `app/core/config.py`, both `env.example` files |
+| Key rotation | `scripts/reencrypt_health_data.py` lists the three new sealed columns (`care_plan_medication_revisions.before_encrypted` and `after_encrypted`, `care_plan_medication_checks.findings_encrypted`); `test_key_rotation_reaches_the_medication_history_and_check_columns` proves a rotation reaches them. |
 | Erasure | `wipe_plans_for_subject` nulls the revision snapshots and the check findings; the rows stay |
 | Tests | `test_medication_changes.py` (new, 18), `test_care_plan_medications.py` and `test_care_templates_docs_space.py` (updated to the new rules), `test_admin_rbac.py` (route matrix), `test_capture_medication_changes.py` (captures) |
 
