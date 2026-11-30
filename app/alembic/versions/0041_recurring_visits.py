@@ -1,15 +1,15 @@
 """Recurring visits: ``bookings.recurrence`` and the ``booking_visit_days`` table.
 
 Revision ID: 0041_recurring_visits
-Revises: 0035_care_alerts
+Revises: 0037_fallguard_consent
 Create Date: 2026-11-30
 
 Slice 4a-pre of the care-packages build (design: ``docs/plans/2026-11-30-recurring-visits.md``). One nullable column on ``bookings``
 (NULL for every existing and every ordinary booking, so nothing changes for them) and one new table with one row per visit day of a
 recurring booking.
 
-Numbering: 0041 is reserved for this slice. Open PRs hold 0036 to 0040, all pointing at 0035; the current single head of develop
-is 0035, so ``down_revision`` points there and the lead re-points the chain at merge time. No test names this revision as THE head.
+Numbering: 0041 is reserved for this slice. 0036 and 0037 have merged, so the current single head of develop is 0037 and
+``down_revision`` points there; 0038 to 0040 are still open and the lead re-points the chain as each merges. No test names this revision as THE head.
 
 Downgrade drops the table (every day row is lost) and the column (every recurrence recipe is lost); an ordinary booking is untouched.
 """
@@ -20,7 +20,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 revision: str = '0041_recurring_visits'
-down_revision: Union[str, None] = '0035_care_alerts'
+down_revision: Union[str, None] = '0037_fallguard_consent'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

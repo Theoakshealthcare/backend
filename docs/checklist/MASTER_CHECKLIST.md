@@ -572,7 +572,7 @@ Owner decisions 2026-11-08: a service with no price stays hidden; every service 
 - [x] 2 h grace for care-plan observations (owner said yes 2026-11-25; assigned nurse only; built in 1a)
 
 ## 20. Recurring visits (care-packages slice 4a-pre) — 🟡 backend built 2026-11-30, PR open, not merged; app screens in a separate PR
-([design addendum](../plans/2026-11-30-recurring-visits.md), [SOP](../sop/2026-11-30-recurring-visits.md), [FE guide](../fe-integration-guide-recurring-visits.md); migration `0041`, points at `0035`, the lead re-points)
+([design addendum](../plans/2026-11-30-recurring-visits.md), [SOP](../sop/2026-11-30-recurring-visits.md), [FE guide](../fe-integration-guide-recurring-visits.md); migration `0041`, points at `0037_fallguard_consent`, the lead re-points)
 - [x] Design addendum: model, mirror rule, accept, missed day, drop-out, earnings, windows, refusals, what stays unchanged
 - [x] `bookings.recurrence` + `booking_visit_days` (migration `0041_recurring_visits`, round trip tested)
 - [x] Recipe: daily, selected weekdays, N a week, explicit dates; minutes per day; at most 93 days
