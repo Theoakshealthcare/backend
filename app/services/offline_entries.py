@@ -80,6 +80,15 @@ def late_entry_allowed(caregiver: Caregiver, booking: Booking, client_created_at
         return False
     if now - written > timedelta(hours=settings.NOTES_OFFLINE_MAX_AGE_HOURS):
         return False
+    if booking.recurrence is not None:
+        # A recurring booking: the booking mirrors only the CURRENT day, so a note written on an earlier day is judged against the
+        # day rows (it may sync between two days, when the booking is `accepted`). The entry must fall inside a day this caregiver
+        # worked, or inside the usual grace after it.
+        if caregiver.profile_status != "approved":
+            return False
+        from sqlalchemy.orm import object_session
+        from app.services import visit_days  # local: visit_days imports the booking service
+        return visit_days.written_during_a_day(object_session(booking), booking, caregiver.id, written, grace_ok=after_end_ok)
     if booking.status not in (BookingStatus.IN_PROGRESS, BookingStatus.COMPLETED):
         return False
     if caregiver.profile_status != "approved":

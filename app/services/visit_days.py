@@ -383,6 +383,22 @@ def close_series(db: Session, booking: Booking, days: List[BookingVisitDay], now
     earnings.credit_visit(db, booking, now, check_short_visit=True, extra_hold=hold)
 
 
+def written_during_a_day(db: Session, booking: Booking, caregiver_id: uuid.UUID, written: datetime, *,
+                         grace_ok: bool = True) -> bool:
+    """Was ``written`` (naive UTC, the phone's clock) inside a visit day this caregiver started: from its start to its end (or still
+    open), or, when ``grace_ok``, within the post-visit note grace after it? Used by the late-sync rule for offline entries
+    (``offline_entries.late_entry_allowed``), because a recurring booking's own columns only describe the current day."""
+    grace = timedelta(minutes=settings.VOICE_NOTE_POST_VISIT_GRACE_MINUTES)
+    for d in days_of(db, booking):
+        if d.caregiver_id != caregiver_id or d.actual_start_time is None or written < d.actual_start_time:
+            continue
+        if d.actual_end_time is None or written <= d.actual_end_time:
+            return True
+        if grace_ok and written <= d.actual_end_time + grace:
+            return True
+    return False
+
+
 # --- missed days ----------------------------------------------------------------------------------------------------------
 def sweep_missed(db: Session, now: Optional[datetime] = None) -> int:
     """Mark every ``scheduled`` day that ended more than ``VISIT_DAY_MISSED_GRACE_MINUTES`` ago ``missed`` (under the booking

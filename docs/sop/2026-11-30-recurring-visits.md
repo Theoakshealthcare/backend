@@ -21,7 +21,7 @@ Key decisions and rejected alternatives: the mirror rather than teaching every r
 |---|---|
 | Migration, models | `app/alembic/versions/0041_recurring_visits.py`, `app/db/models/visit_day.py`, `Booking.recurrence` in `app/db/models/booking.py` |
 | Service | `app/services/visit_days.py` (recipe, mirror, complete, close, sweep, drop-out), `app/services/recurring_visits.py` (creator) |
-| Hooks in existing code | `app/services/booking.py` (`handle_booking_action`: accept, `pre_action`, `record_flow`, `complete_day`, series branch of `apply_caregiver_dropout`), `earnings.py` (`on_visit_day_completed`, series hold in `credit_visit`), `notification_service.py` (`day_key`), `visit_windows.py` (`can_start_note`), `booking_reschedule.py` (refusal), `patient_booking_cancel.py` (refusal), `admin_bookings.py` (detail, cancel, correct_status, assign), `caregiver_home.py`, `worker.py`, `config.py` (`VISIT_DAY_MISSED_GRACE_MINUTES`) |
+| Hooks in existing code | `app/services/booking.py` (`handle_booking_action`: accept, `pre_action`, `record_flow`, `complete_day`, series branch of `apply_caregiver_dropout`), `earnings.py` (`on_visit_day_completed`, series hold in `credit_visit`), `notification_service.py` (`day_key`), `visit_windows.py` (`can_start_note`), `offline_entries.py` (late sync judged against the day rows for a series), `booking_reschedule.py` (refusal), `patient_booking_cancel.py` (refusal), `admin_bookings.py` (detail, cancel, correct_status, assign), `caregiver_home.py`, `worker.py`, `config.py` (`VISIT_DAY_MISSED_GRACE_MINUTES`) |
 | API | `POST /booking/caregiver/action/{id}` gains optional `visit_day`; booking views gain `recurrence` and `visit_day`; home visits and offers gain `recurrence` (and `visit_day`); admin booking detail gains `recurrence` and `visit_days`. All additive, null for an ordinary booking. [FE guide](../fe-integration-guide-recurring-visits.md) |
 
 ## Verification
@@ -32,6 +32,9 @@ Nothing creates a series yet (no route calls the creator), so the feature is dor
 
 ## Review before merge (money-adjacent state machine)
 Accept/assign day initialisation, `complete` (close and the one earning), the attendance and changed-hands holds in `earnings.credit_visit`, the drop-out reopen, and the mirror invariant (a wrong mirror shows the wrong day's code or window).
+
+## Notes across days (checked after care notes #99 merged)
+Append-only (`409 entry_is_final`, `client_entry_id` idempotency) is per entry and unchanged. One real gap was found and fixed: the late-sync rule only accepted a `in_progress` / `completed` booking, so a note written on day 1 and synced between days (booking `accepted`) would have been refused; for a series it now checks the day rows (`visit_days.written_during_a_day`). Tests: `test_a_note_written_on_day_one_still_syncs_between_days_and_stays_append_only`, `test_a_late_note_must_be_inside_a_day_this_caregiver_worked`. Notes are not tagged with a day (the server `created_at` and the phone's `client_created_at` place them); a per-day tag is a follow-up. The specialists catalogue rows are not read by the series creator (it takes the service type from its caller; the packages slice validates it).
 
 ## Follow-ups
 - Series reschedule; admin reinstate of a `missed` day, admin per-day override; patient-facing per-day schedule.

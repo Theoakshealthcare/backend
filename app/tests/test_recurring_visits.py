@@ -522,3 +522,48 @@ def test_an_offered_series_carries_its_recipe_so_the_caregiver_sees_what_they_ac
     offer(db, booking, cg)
     home = client.get("/api/v1/caregiver/home", headers=auth_headers(cg.user)).json()
     assert home["open_offers"][0]["recurrence"]["visit_days"] == 3
+
+
+# === notes across days: late offline sync and append-only (care notes #99) ===============================================
+def _day_one_long_ago(db, booking, cg):
+    """Day 1 was worked 9 h to 5 h ago (past the 2 h note grace), the booking sits `accepted` waiting for day 2."""
+    d1, d2, _ = days(db, booking)  # one fetch: days() expires the session, which would drop an unflushed change
+    d1.status, d1.caregiver_id = "completed", cg.id
+    d1.actual_start_time, d1.actual_end_time = datetime.utcnow() - timedelta(hours=9), datetime.utcnow() - timedelta(hours=5)
+    b = db.get(Booking, booking.id)
+    b.actual_start_time, b.actual_end_time = d1.actual_start_time, d1.actual_end_time
+    d2.starts_at = datetime.utcnow() + timedelta(hours=20)
+    d2.ends_at = d2.starts_at + timedelta(hours=4)
+    visit_days.sync_to_day(b, d2)
+    db.commit()
+
+
+def test_a_note_written_on_day_one_still_syncs_between_days_and_stays_append_only(db, client):
+    cg, booking = accepted_series(db, n=3)
+    _day_one_long_ago(db, booking, cg)
+    h = auth_headers(cg.user)
+    url = f"{API}/notes/{booking.id}/create"
+    inside_day_one = (datetime.utcnow() - timedelta(hours=7)).isoformat()
+    r = client.post(url, headers=h, json={"title": "Day 1", "content": "Wrote this on the phone", "client_created_at": inside_day_one})
+    assert r.status_code == 200, r.text  # the booking is `accepted` now, yet the note belongs to day 1's window
+    note_id = r.json()["id"]
+    between_days = (datetime.utcnow() - timedelta(hours=3)).isoformat()  # after day 1 plus the grace, before day 2
+    refused = client.post(url, headers=h, json={"title": "Gap", "content": "x", "client_created_at": between_days})
+    assert refused.status_code == 409 and refused.json()["detail"]["code"] == "visit_not_active"
+    for method in (client.put, client.delete):  # append-only holds for a series exactly as for any booking
+        final = method(f"{API}/notes/{booking.id}/{note_id}", headers=h, **({"json": {"title": "edit", "content": "edit"}} if method is client.put else {}))
+        assert final.status_code == 409, final.text
+
+
+def test_a_late_note_must_be_inside_a_day_this_caregiver_worked(db, client):
+    cg, booking = accepted_series(db, n=3)
+    _day_one_long_ago(db, booking, cg)
+    other = make_caregiver(db)
+    b = fresh(db, booking)
+    inside = datetime.utcnow() - timedelta(hours=7)
+    assert visit_days.written_during_a_day(db, b, cg.id, inside) is True
+    assert visit_days.written_during_a_day(db, b, other.id, inside) is False  # another person's day
+    assert visit_days.written_during_a_day(db, b, cg.id, datetime.utcnow() - timedelta(hours=10)) is False  # before the day began
+    just_after = datetime.utcnow() - timedelta(hours=5) + timedelta(minutes=119)
+    assert visit_days.written_during_a_day(db, b, cg.id, just_after) is True  # inside the grace
+    assert visit_days.written_during_a_day(db, b, cg.id, just_after, grace_ok=False) is False  # a non-nurse route has no grace
