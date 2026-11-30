@@ -21,7 +21,7 @@ from app.db.session import SessionLocal
 from app.services import care_package_payment as pay
 from app.services.care_package_payment import SettleOutcome
 from app.services.paystack import PaystackService
-from app.tests.factories import auth_headers, make_caregiver, make_patient
+from app.tests.factories import auth_headers, make_admin, make_caregiver, make_patient
 from app.tests.fake_meta import fake_paystack  # noqa: F401  (fixture)
 
 API = "/api/v1/packages"
@@ -54,6 +54,7 @@ def snapshot(o: CarePackageOrder):
 
 
 def charge(client, reference, amount=TOTAL, event="charge.success", signed=True, **data):
+    data = {"currency": "NGN", **data}
     body = json.dumps({"event": event, "data": {"reference": reference, "amount": amount, "status": "success", **data}}).encode()
     sig = hmac.new(settings.PAYSTACK_SECRET_KEY.encode(), body, hashlib.sha512).hexdigest() if signed else "bad"
     return client.post(WEBHOOK, content=body, headers={"x-paystack-signature": sig})
@@ -118,7 +119,7 @@ def test_a_charge_for_a_reference_we_do_not_know_is_ignored(db, client, patient,
 def test_two_simultaneous_callbacks_pay_the_order_once(db, client, patient, fake_paystack):
     order = checkout(client, patient.user)
     oid = uuid.UUID(order["id"])
-    out = race(*[(lambda s: pay.settle_order_payment(s, oid, TOTAL)) for _ in range(6)])
+    out = race(*[(lambda s: pay.settle_order_payment(s, oid, TOTAL, currency="NGN")) for _ in range(6)])
     assert sorted(o.value for o in out) == ["already_paid"] * 5 + ["paid"], out
     o = reload(db, order["id"])
     assert (o.status, o.payment_status, o.paid_kobo) == ("active", "paid", TOTAL)
@@ -128,7 +129,7 @@ def test_the_webhook_and_the_verify_call_arriving_together_pay_it_once(db, clien
     order = checkout(client, patient.user)
     oid = uuid.UUID(order["id"])
     fake_paystack.paid.add(order["paystack_reference"])
-    out = race(lambda s: pay.settle_order_payment(s, oid, TOTAL), lambda s: pay.verify_and_settle(s, oid))
+    out = race(lambda s: pay.settle_order_payment(s, oid, TOTAL, currency="NGN"), lambda s: pay.verify_and_settle(s, oid))
     assert [o for o in out if o == SettleOutcome.PAID] and all(o in (SettleOutcome.PAID, SettleOutcome.ALREADY_PAID) for o in out), out
     assert sum(o == SettleOutcome.PAID for o in out) == 1
 
@@ -143,7 +144,7 @@ def test_settlement_waits_for_the_order_row_lock(db, client, patient, fake_payst
     def settle():
         s = SessionLocal()
         try:
-            result["outcome"] = pay.settle_order_payment(s, oid, TOTAL)
+            result["outcome"] = pay.settle_order_payment(s, oid, TOTAL, currency="NGN")
         finally:
             s.close()
             done.set()
@@ -166,9 +167,11 @@ def test_a_payment_of_any_other_amount_does_not_pay_the_order(db, client, patien
     o = reload(db, order["id"])
     assert (o.status, o.payment_status, o.paid_at, o.paid_kobo) == ("pending_payment", "pending", None, None)
     assert o.payment_failure_reason.startswith(f"Amount mismatch: expected {TOTAL} kobo")
+    assert (o.refund_required, o.refund_required_reason) == (True, "payment_amount_mismatch")  # Finance can see the unmatched money
     assert charge(client, order["paystack_reference"]).status_code == 200  # the right amount still settles it afterwards
     o = reload(db, order["id"])
     assert (o.status, o.payment_status, o.paid_kobo, o.payment_failure_reason) == ("active", "paid", TOTAL, None)
+    assert o.refund_required is True  # a person clears the flag; settling never hides unmatched money
 
 
 def test_the_amount_is_checked_against_the_snapshot_not_the_live_price(db, client, patient, fake_paystack):
@@ -304,7 +307,7 @@ def test_an_order_paid_just_before_the_sweep_is_left_alone(db, client, patient, 
     row = reload(db, order["id"])
     row.payment_expires_at = datetime.utcnow() - timedelta(minutes=1)
     db.commit()
-    assert pay.settle_order_payment(db, row.id, TOTAL) == SettleOutcome.PAID  # the payment won
+    assert pay.settle_order_payment(db, row.id, TOTAL, currency="NGN") == SettleOutcome.PAID  # the payment won
     assert pay.expire_unpaid_orders(db) == 0
     assert reload(db, order["id"]).status == "active"
 
@@ -437,3 +440,58 @@ def test_a_payment_settles_only_the_order_it_is_for(db, client, patient, fake_pa
     mine, other = checkout(client, patient.user), checkout(client, make_patient(db).user)
     charge(client, mine["paystack_reference"])
     assert (reload(db, mine["id"]).payment_status, reload(db, other["id"]).payment_status) == ("paid", "pending")
+
+
+# --- an unmatched payment stays visible to Finance ---------------------------------------------------------------------------------
+def test_a_mismatched_payment_flags_the_order_hides_the_link_and_survives_expiry(db, client, patient, fake_paystack):
+    order = checkout(client, patient.user)
+    charge(client, order["paystack_reference"], amount=TOTAL - 1)
+    o = reload(db, order["id"])
+    assert (o.status, o.payment_status, o.paid_kobo, o.refund_required, o.refund_required_reason) == (
+        "pending_payment", "pending", None, True, "payment_amount_mismatch")
+    seen = client.get(f"{API}/orders/{order['id']}", headers=auth_headers(patient.user)).json()
+    assert seen["refund_required"] is True and seen["payment_url"] is None  # its reference was already charged: no link to pay again
+    r = link(client, patient.user, order["id"])
+    assert r.status_code == 409 and code(r) == "payment_under_review" and fake_paystack.verified == []
+    expire(db, order["id"])  # the sweep expires it, but Finance still sees it
+    o = reload(db, order["id"])
+    assert (o.status, o.payment_status, o.refund_required, o.refund_required_reason) == ("expired", "pending", True, "payment_amount_mismatch")
+    assert "Amount mismatch" in o.payment_failure_reason
+    assert money_tables(db) == (0, 0, 0)  # still nothing refunded or credited from here
+    admin = client.get("/api/v1/admin/packages/orders?refund_required=true", headers=auth_headers(make_admin(db, ("finance",)))).json()
+    assert [i["id"] for i in admin["items"]] == [order["id"]]
+
+
+@pytest.mark.parametrize("currency", ["USD", "ngn", "", None])
+def test_a_charge_in_another_currency_is_a_mismatch_even_for_the_right_number(db, client, patient, fake_paystack, currency):
+    order = checkout(client, patient.user)
+    assert charge(client, order["paystack_reference"], currency=currency).status_code == 200
+    o = reload(db, order["id"])
+    assert (o.status, o.payment_status, o.paid_at, o.refund_required, o.refund_required_reason) == (
+        "pending_payment", "pending", None, True, "payment_amount_mismatch")
+    assert f"paystack reported {TOTAL} {currency}" in o.payment_failure_reason
+
+
+def test_a_charge_with_no_currency_field_at_all_is_a_mismatch(db, client, patient, fake_paystack):
+    order = checkout(client, patient.user)
+    body = json.dumps({"event": "charge.success", "data": {"reference": order["paystack_reference"], "amount": TOTAL, "status": "success"}}).encode()
+    sig = hmac.new(settings.PAYSTACK_SECRET_KEY.encode(), body, hashlib.sha512).hexdigest()
+    assert client.post(WEBHOOK, content=body, headers={"x-paystack-signature": sig}).status_code == 200
+    assert reload(db, order["id"]).payment_status == "pending" and reload(db, order["id"]).refund_required is True
+
+
+def test_verify_checks_the_currency_too(db, client, patient, fake_paystack, monkeypatch):
+    order = checkout(client, patient.user)
+    monkeypatch.setattr(PaystackService, "verify_transaction", lambda self, ref: {
+        "status": True, "data": {"status": "success", "amount_kobo": TOTAL, "currency": "USD", "fees_kobo": None}})
+    r = verify(client, patient.user, order["id"])
+    assert r.json()["outcome"] == "amount_mismatch" and r.json()["order"]["payment_status"] == "pending"
+    assert reload(db, order["id"]).refund_required is True
+
+
+def test_the_pay_link_checks_the_currency_of_a_payment_it_finds(db, client, patient, fake_paystack, monkeypatch):
+    order = checkout(client, patient.user)
+    monkeypatch.setattr(PaystackService, "verify_transaction", lambda self, ref: {
+        "status": True, "data": {"status": "success", "amount_kobo": TOTAL, "currency": "USD", "fees_kobo": None}})
+    r = link(client, patient.user, order["id"])
+    assert r.status_code == 409 and code(r) == "payment_under_review" and reload(db, order["id"]).payment_status == "pending"

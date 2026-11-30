@@ -1,7 +1,7 @@
 {
   "generated_by": "scripts/capture_care_package_orders.py",
-  "run_tag": "1b117f",
-  "captured_at": "2026-11-30T14:30:55.586643Z",
+  "run_tag": "07db6f",
+  "captured_at": "2026-11-30T15:33:56.275130Z",
   "paystack": "LOCAL FAKE (app/tests/fake_meta.py)",
   "captures": [
     {
@@ -95,127 +95,132 @@
       "status": 200
     },
     {
-      "file": "019-webhook-paid.json",
+      "file": "019-webhook-wrong-currency.json",
+      "label": "webhook-wrong-currency",
+      "status": 200
+    },
+    {
+      "file": "020-webhook-paid.json",
       "label": "webhook-paid",
       "status": 200
     },
     {
-      "file": "020-get-order-paid.json",
+      "file": "021-get-order-paid.json",
       "label": "get-order-paid",
       "status": 200
     },
     {
-      "file": "021-webhook-replay.json",
+      "file": "022-webhook-replay.json",
       "label": "webhook-replay",
       "status": 200
     },
     {
-      "file": "022-get-order-after-replay.json",
+      "file": "023-get-order-after-replay.json",
       "label": "get-order-after-replay",
       "status": 200
     },
     {
-      "file": "023-verify-payment-already-paid.json",
+      "file": "024-verify-payment-already-paid.json",
       "label": "verify-payment-already-paid",
       "status": 200
     },
     {
-      "file": "024-error-payment-link-already-paid.json",
+      "file": "025-error-payment-link-already-paid.json",
       "label": "error-payment-link-already-paid",
       "status": 409
     },
     {
-      "file": "025-verify-payment-settles.json",
+      "file": "026-verify-payment-settles.json",
       "label": "verify-payment-settles",
       "status": 200
     },
     {
-      "file": "026-error-payment-link-window-expired.json",
+      "file": "027-error-payment-link-window-expired.json",
       "label": "error-payment-link-window-expired",
       "status": 409
     },
     {
-      "file": "027-sweep-expired.json",
+      "file": "028-sweep-expired.json",
       "label": "sweep-expired",
       "status": null
     },
     {
-      "file": "028-get-order-expired.json",
+      "file": "029-get-order-expired.json",
       "label": "get-order-expired",
       "status": 200
     },
     {
-      "file": "029-error-payment-link-expired.json",
+      "file": "030-error-payment-link-expired.json",
       "label": "error-payment-link-expired",
       "status": 409
     },
     {
-      "file": "030-webhook-paid-after-expiry.json",
+      "file": "031-webhook-paid-after-expiry.json",
       "label": "webhook-paid-after-expiry",
       "status": 200
     },
     {
-      "file": "031-get-order-paid-after-expiry.json",
+      "file": "032-get-order-paid-after-expiry.json",
       "label": "get-order-paid-after-expiry",
       "status": 200
     },
     {
-      "file": "032-verify-payment-paid-after-expiry.json",
+      "file": "033-verify-payment-paid-after-expiry.json",
       "label": "verify-payment-paid-after-expiry",
       "status": 200
     },
     {
-      "file": "033-create-paystack-refuses.json",
+      "file": "034-create-paystack-refuses.json",
       "label": "create-paystack-refuses",
       "status": 201
     },
     {
-      "file": "034-error-payment-link-unavailable.json",
+      "file": "035-error-payment-link-unavailable.json",
       "label": "error-payment-link-unavailable",
       "status": 503
     },
     {
-      "file": "035-payment-link-after-recovery.json",
+      "file": "036-payment-link-after-recovery.json",
       "label": "payment-link-after-recovery",
       "status": 200
     },
     {
-      "file": "036-error-verify-paystack-unreachable.json",
+      "file": "037-error-verify-paystack-unreachable.json",
       "label": "error-verify-paystack-unreachable",
       "status": 503
     },
     {
-      "file": "037-admin-list.json",
+      "file": "038-admin-list.json",
       "label": "admin-list",
       "status": 200
     },
     {
-      "file": "038-admin-list-refund-required.json",
+      "file": "039-admin-list-refund-required.json",
       "label": "admin-list-refund-required",
       "status": 200
     },
     {
-      "file": "039-admin-detail.json",
+      "file": "040-admin-detail.json",
       "label": "admin-detail",
       "status": 200
     },
     {
-      "file": "040-admin-detail-amount-mismatch.json",
+      "file": "041-admin-detail-amount-mismatch.json",
       "label": "admin-detail-amount-mismatch",
       "status": 200
     },
     {
-      "file": "041-error-admin-forbidden.json",
+      "file": "042-error-admin-forbidden.json",
       "label": "error-admin-forbidden",
       "status": 403
     },
     {
-      "file": "042-error-admin-patient-token.json",
+      "file": "043-error-admin-patient-token.json",
       "label": "error-admin-patient-token",
       "status": 401
     },
     {
-      "file": "043-error-admin-no-token.json",
+      "file": "044-error-admin-no-token.json",
       "label": "error-admin-no-token",
       "status": 401
     }

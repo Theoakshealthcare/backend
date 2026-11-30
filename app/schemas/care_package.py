@@ -214,8 +214,8 @@ class OrderOut(BaseModel):
     condition_codes: List[str]
     specialist_choices: List[dict]
     patient_address: Optional[str]
-    patient_latitude: float
-    patient_longitude: float
+    patient_latitude: Optional[float]
+    patient_longitude: Optional[float]
     patient_city: str
     patient_state: str
     booking_for: str

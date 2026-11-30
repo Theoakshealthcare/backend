@@ -612,7 +612,8 @@ Owner decision 2026-11-30: specialists become real platform providers; care pack
   - [x] Money after expiry is flagged `refund_required` (nothing refunded or credited); expiry sweep + worker cron
   - [x] Patient reads (own order, own list); admin read (`bookings.read`) with the pay terms
   - [ ] Verified with a REAL Paystack test payment (the captures and tests use a fake)
-  - [ ] Account-erasure rule for patients with orders; refund/credit of `refund_required` orders (slice 8)
+  - [x] Review fixes: key-rotation list, account erasure (refuse running/owed, wipe the rest), mismatch and non-NGN charges flagged `refund_required`, pay terms from the quoted price
+  - [ ] Snapshot the resolved slot schedule on the order (after #102 merges); refund/credit of `refund_required` orders (slice 8)
 - [ ] Slice 4a-pre: recurring child bookings (one booking per slot per month with a per-day visit table; design section 7a; the existing booking model cannot express a recurring window)
 - [ ] Slice 4a/4b: staffing (one child booking per provider slot per month, dispatch integration, admin assign, drop-out and refund guards). Proceeds on the **placeholder** schedule (one 4-hour visit a day, 30 days, configurable; owner to confirm)
 - [ ] Slice 5: specialist visits as **platform providers** (owner decision 2026-11-30): `care_package_visits` is the monthly schedule of child bookings (nutritionist/dietitian, physiotherapist, doctor, nurse) matched by dispatch, admin assigns manually if nobody accepts. **Depends on the `specialists` session** (types enabled, catalogue rows, earning rate) and the visit pay decision

@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "path": "/api/v1/admin/packages/orders/cfa04dde-c167-4925-9ab3-f587c81edd67",
+    "path": "/api/v1/admin/packages/orders/ba268386-4705-4966-8738-afc3b13f0e30",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": null
   },
@@ -11,19 +11,19 @@
       "content-type": "application/json"
     },
     "body": {
-      "id": "cfa04dde-c167-4925-9ab3-f587c81edd67",
-      "order_code": "PKG-YWQ2PQP7",
-      "patient_id": "d2ba5200-fc09-4fdf-a69e-09334d706a98",
+      "id": "ba268386-4705-4966-8738-afc3b13f0e30",
+      "order_code": "PKG-DVA9P7VH",
+      "patient_id": "5491732f-5560-4f48-b8cf-f321315dfe3d",
       "patient_name": "Placeholder Patient A",
       "family": "carer",
       "tier": "basic",
       "term_months": 1,
       "total_kobo": 17000000,
-      "status": "active",
-      "payment_status": "paid",
-      "paid_at": "2026-11-30T14:30:54.750302",
-      "refund_required": false,
-      "created_at": "2026-11-30T14:30:54.601331",
+      "status": "pending_payment",
+      "payment_status": "pending",
+      "paid_at": null,
+      "refund_required": true,
+      "created_at": "2026-11-30T15:33:56.213112",
       "plan": {
         "display_name": "Carers Basic",
         "provider_slots": [
@@ -45,7 +45,6 @@
       },
       "addons": [],
       "task_codes": [
-        "bathing_grooming",
         "laundry"
       ],
       "specialist_choices": [],
@@ -53,12 +52,12 @@
       "patient_city": "Lagos",
       "patient_state": "Lagos",
       "booking_for": "Myself",
-      "paystack_reference": "PKG_YWQ2PQP7_d2ba5200",
-      "payment_expires_at": "2026-12-01T14:30:54.578819",
-      "paid_kobo": 17000000,
-      "paystack_fee_kobo": 25000,
-      "payment_failure_reason": null,
-      "refund_required_reason": null,
+      "paystack_reference": "PKG_DVA9P7VH_5491732f",
+      "payment_expires_at": "2026-12-01T15:33:56.199711",
+      "paid_kobo": null,
+      "paystack_fee_kobo": null,
+      "payment_failure_reason": "Amount mismatch: expected 17000000 kobo NGN, paystack reported 100 NGN",
+      "refund_required_reason": "payment_amount_mismatch",
       "pay_terms": {
         "monthly": {
           "units": [
@@ -91,8 +90,8 @@
         "cut_percent": 20,
         "addon_visits": []
       },
-      "idempotency_key": "3bbb3840db314e37b5355bb72491b640"
+      "idempotency_key": "870a5ae23fb540caafc51cf1ab8e4b85"
     }
   },
-  "note": "Includes `pay_terms` (the platform cut, the weights and each provider's computed monthly pay as snapshotted). Health data (conditions) is not in the admin read."
+  "note": "An order whose charge arrived for the wrong amount (the webhook is not captured here; see `webhook-wrong-amount`): still `pending`, with the reason in `payment_failure_reason`."
 }

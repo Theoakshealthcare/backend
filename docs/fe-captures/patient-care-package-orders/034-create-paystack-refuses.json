@@ -1,19 +1,35 @@
 {
   "request": {
-    "method": "GET",
-    "path": "/api/v1/packages/orders/e52840c6-2910-430f-bb18-a9125cc7730d",
+    "method": "POST",
+    "path": "/api/v1/packages/orders",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
-    "body": null
+    "body": {
+      "idempotency_key": "8a81925842bc44a0b9fedbee502fc4a6",
+      "task_codes": [
+        "laundry"
+      ],
+      "condition_codes": [],
+      "term_months": 1,
+      "tier": "basic",
+      "addon_codes": [],
+      "specialist_choices": [],
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_latitude": 6.6018,
+      "patient_longitude": 3.3515,
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself"
+    }
   },
   "response": {
-    "status_code": 200,
+    "status_code": 201,
     "headers": {
       "content-type": "application/json"
     },
     "body": {
-      "id": "e52840c6-2910-430f-bb18-a9125cc7730d",
-      "order_code": "PKG-73NIETUV",
-      "status": "expired",
+      "id": "3f317969-490f-46f7-a1cf-92c39a07aa16",
+      "order_code": "PKG-ARFKGWTI",
+      "status": "pending_payment",
       "payment_status": "pending",
       "family": "carer",
       "tier": "basic",
@@ -49,14 +65,16 @@
       "patient_city": "Lagos",
       "patient_state": "Lagos",
       "booking_for": "Myself",
-      "paystack_reference": "PKG_73NIETUV_d2ba5200",
+      "paystack_reference": "PKG_ARFKGWTI_5491732f",
       "payment_url": null,
       "payment_access_code": null,
-      "payment_expires_at": "2026-11-30T14:29:54.830716",
+      "payment_expires_at": "2026-12-01T15:33:55.960318",
       "paid_at": null,
       "paid_kobo": null,
       "refund_required": false,
-      "created_at": "2026-11-30T14:30:54.822679"
+      "created_at": "2026-11-30T15:33:55.996569",
+      "payment_error": "Paystack is unavailable"
     }
-  }
+  },
+  "note": "SIMULATED: the fake Paystack refuses to start the payment. The order IS created (pending) with no link and `payment_error` set: ask for the link again."
 }

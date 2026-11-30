@@ -6,10 +6,10 @@
     "body": {
       "event": "charge.success",
       "data": {
-        "reference": "PKG_YWQ2PQP7_d2ba5200",
+        "reference": "PKG_Z6NTI76D_5491732f",
         "amount": 17000000,
-        "status": "success",
-        "fees": 25000
+        "currency": "USD",
+        "status": "success"
       }
     }
   },
@@ -21,5 +21,5 @@
       "message": "Webhook processed successfully"
     }
   },
-  "note": "The same event again (Paystack retries): nothing changes. SIMULATED: the event is sent by this script, signed like Paystack signs it."
+  "note": "The right number in the wrong currency (USD): also not paid. SIMULATED: the event is sent by this script, signed like Paystack signs it."
 }

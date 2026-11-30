@@ -27,6 +27,7 @@ Checkout for a care package. The patient has finished the questionnaire and seen
 | `pending_payment` | `pending` | Created, waiting for the payment until `payment_expires_at` (24 hours by default) | Show "Pay now" with `payment_url`; a countdown to `payment_expires_at` |
 | `active` | `paid` | Paid. (Staffing is a later slice) | Show it as a paid package with its `starts_on` / `ends_on` |
 | `expired` | `pending` | The window closed unpaid | Show "expired", offer to start a new order (a new `idempotency_key`) |
+| `pending_payment` or `expired` | `pending` | **`refund_required` is `true`**: a charge arrived that matched nothing (wrong amount or currency). The order is NOT paid and its link is gone (`payment_url` is `null`) | Show "We received a payment we could not match to this order. Oakly support will contact you." Do not offer to pay again |
 | `expired` | `paid` | Money arrived AFTER it expired; `refund_required` is `true` | Show "We received your payment after this order expired; Oakly support will contact you". Never offer to pay again |
 | `completed`, `cancelled` | | Defined, but nothing sets them yet | Do not build for them yet |
 
@@ -50,7 +51,7 @@ A new order: **201**. Carers Basic, one month (request and response):
 <!-- capture: 001-create-carers-basic.json request.body -->
 ```json
 {
-  "idempotency_key": "3bbb3840db314e37b5355bb72491b640",
+  "idempotency_key": "73a76b87419b475990c9a2996d9ebd9f",
   "task_codes": [
     "bathing_grooming",
     "laundry"
@@ -73,8 +74,8 @@ A new order: **201**. Carers Basic, one month (request and response):
 <!-- capture: 001-create-carers-basic.json response.body -->
 ```json
 {
-  "id": "cfa04dde-c167-4925-9ab3-f587c81edd67",
-  "order_code": "PKG-YWQ2PQP7",
+  "id": "b5ff2233-53b6-4210-a3bd-5321c39fbc2b",
+  "order_code": "PKG-TGEBPFKQ",
   "status": "pending_payment",
   "payment_status": "pending",
   "family": "carer",
@@ -112,14 +113,14 @@ A new order: **201**. Carers Basic, one month (request and response):
   "patient_city": "Lagos",
   "patient_state": "Lagos",
   "booking_for": "Myself",
-  "paystack_reference": "PKG_YWQ2PQP7_d2ba5200",
-  "payment_url": "https://checkout.paystack.com/ac_cf987293dafa",
-  "payment_access_code": "ac_cf987293dafa",
-  "payment_expires_at": "2026-12-01T14:30:54.578819",
+  "paystack_reference": "PKG_TGEBPFKQ_5491732f",
+  "payment_url": "https://checkout.paystack.com/ac_b27c59cbab48",
+  "payment_access_code": "ac_b27c59cbab48",
+  "payment_expires_at": "2026-12-01T15:33:54.582161",
   "paid_at": null,
   "paid_kobo": null,
   "refund_required": false,
-  "created_at": "2026-11-30T14:30:54.601331",
+  "created_at": "2026-11-30T15:33:54.616585",
   "payment_error": null
 }
 ```
@@ -131,7 +132,7 @@ A bigger order: Carers Gold, six months, the doctor add-on, the either/or visit 
 <!-- capture: 005-create-gold-six-months-addon.json request.body -->
 ```json
 {
-  "idempotency_key": "6c63a35f7bbf4c45935dd61633ae4c58",
+  "idempotency_key": "633fec8beb954fdf9ed2b225796ebce4",
   "task_codes": [
     "bathing_grooming",
     "laundry"
@@ -210,10 +211,10 @@ Sending the same key and the same request again (a timeout, a double tap, a retr
 <!-- capture: 002-create-replay-same-key.json response.body keys=id,order_code,status,payment_url -->
 ```json
 {
-  "id": "cfa04dde-c167-4925-9ab3-f587c81edd67",
-  "order_code": "PKG-YWQ2PQP7",
+  "id": "b5ff2233-53b6-4210-a3bd-5321c39fbc2b",
+  "order_code": "PKG-TGEBPFKQ",
   "status": "pending_payment",
-  "payment_url": "https://checkout.paystack.com/ac_cf987293dafa"
+  "payment_url": "https://checkout.paystack.com/ac_b27c59cbab48"
 }
 ```
 
@@ -312,10 +313,10 @@ The same key with a different request is refused:
 
 The order is still created (and counted: do not create another). `payment_url` is `null` and `payment_error` has Paystack's reason. The same is true of any order you read later that is `pending_payment` with `payment_url` `null` (for example the app was killed between the two steps and the retry returned the existing order). Show "We could not start your payment" with a **Try again** button that calls `POST /packages/orders/{id}/payment-link`. (Simulated in this capture: the fake Paystack was told to refuse.)
 
-<!-- capture: 033-create-paystack-refuses.json response.body keys=id,status,payment_url,payment_error -->
+<!-- capture: 034-create-paystack-refuses.json response.body keys=id,status,payment_url,payment_error -->
 ```json
 {
-  "id": "1ded0bb8-d100-41f3-aacd-9a91c3f7728a",
+  "id": "3f317969-490f-46f7-a1cf-92c39a07aa16",
   "status": "pending_payment",
   "payment_url": null,
   "payment_error": "Paystack is unavailable"
@@ -329,15 +330,15 @@ The order is still created (and counted: do not create another). `payment_url` i
 <!-- capture: 012-get-order.json response.body keys=id,order_code,status,payment_status,term_months,starts_on,ends_on,payment_url,payment_expires_at,paid_at,paid_kobo,refund_required -->
 ```json
 {
-  "id": "cfa04dde-c167-4925-9ab3-f587c81edd67",
-  "order_code": "PKG-YWQ2PQP7",
+  "id": "b5ff2233-53b6-4210-a3bd-5321c39fbc2b",
+  "order_code": "PKG-TGEBPFKQ",
   "status": "pending_payment",
   "payment_status": "pending",
   "term_months": 1,
   "starts_on": "2026-12-01",
   "ends_on": "2026-12-31",
-  "payment_url": "https://checkout.paystack.com/ac_cf987293dafa",
-  "payment_expires_at": "2026-12-01T14:30:54.578819",
+  "payment_url": "https://checkout.paystack.com/ac_b27c59cbab48",
+  "payment_expires_at": "2026-12-01T15:33:54.582161",
   "paid_at": null,
   "paid_kobo": null,
   "refund_required": false
@@ -350,8 +351,8 @@ The order is still created (and counted: do not create another). `payment_url` i
 ```json
 [
   {
-    "id": "f9207833-31bd-4540-bb47-1f80d9d0c1de",
-    "order_code": "PKG-WOP07PIZ",
+    "id": "74d4f48e-65f9-49df-90ef-007ec658f818",
+    "order_code": "PKG-HFV9BIT9",
     "status": "pending_payment",
     "payment_status": "pending",
     "family": "carer",
@@ -414,14 +415,14 @@ The order is still created (and counted: do not create another). `payment_url` i
     "patient_city": "Lagos",
     "patient_state": "Lagos",
     "booking_for": "Myself",
-    "paystack_reference": "PKG_WOP07PIZ_d2ba5200",
-    "payment_url": "https://checkout.paystack.com/ac_4d5688cac432",
-    "payment_access_code": "ac_4d5688cac432",
-    "payment_expires_at": "2026-12-01T14:30:54.643494",
+    "paystack_reference": "PKG_HFV9BIT9_5491732f",
+    "payment_url": "https://checkout.paystack.com/ac_970e094f9633",
+    "payment_access_code": "ac_970e094f9633",
+    "payment_expires_at": "2026-12-01T15:33:54.680854",
     "paid_at": null,
     "paid_kobo": null,
     "refund_required": false,
-    "created_at": "2026-11-30T14:30:54.652447"
+    "created_at": "2026-11-30T15:33:54.694435"
   }
 ]
 ```
@@ -461,14 +462,14 @@ Another patient's order (or an id that does not exist) is the same `404`; the ap
 }
 ```
 
-<!-- capture: 025-verify-payment-settles.json response.body keys=outcome -->
+<!-- capture: 026-verify-payment-settles.json response.body keys=outcome -->
 ```json
 {
   "outcome": "paid"
 }
 ```
 
-<!-- capture: 023-verify-payment-already-paid.json response.body keys=outcome -->
+<!-- capture: 024-verify-payment-already-paid.json response.body keys=outcome -->
 ```json
 {
   "outcome": "already_paid"
@@ -477,13 +478,13 @@ Another patient's order (or an id that does not exist) is the same `404`; the ap
 
 The order after the signed webhook marked it paid (status `active`, `payment_status` `paid`, `paid_kobo` the total, no `payment_url`):
 
-<!-- capture: 020-get-order-paid.json response.body keys=status,payment_status,payment_url,paid_at,paid_kobo,refund_required -->
+<!-- capture: 021-get-order-paid.json response.body keys=status,payment_status,payment_url,paid_at,paid_kobo,refund_required -->
 ```json
 {
   "status": "active",
   "payment_status": "paid",
   "payment_url": null,
-  "paid_at": "2026-11-30T14:30:54.750302",
+  "paid_at": "2026-11-30T15:33:54.983389",
   "paid_kobo": 17000000,
   "refund_required": false
 }
@@ -491,25 +492,27 @@ The order after the signed webhook marked it paid (status `active`, `payment_sta
 
 **A replayed webhook changes nothing.** The order below was read again after the same `charge.success` was delivered a second time: identical (the capture script asserts it).
 
-<!-- capture: 022-get-order-after-replay.json response.body keys=status,payment_status,paid_at,paid_kobo -->
+<!-- capture: 023-get-order-after-replay.json response.body keys=status,payment_status,paid_at,paid_kobo -->
 ```json
 {
   "status": "active",
   "payment_status": "paid",
-  "paid_at": "2026-11-30T14:30:54.750302",
+  "paid_at": "2026-11-30T15:33:54.983389",
   "paid_kobo": 17000000
 }
 ```
 
-**A payment of the wrong amount does not pay the order.** Capture 017 sent a charge 1 kobo short; the order stayed `pending_payment` and the patient-facing order does not mention it:
+**A payment of the wrong amount or in the wrong currency does not pay the order.** Capture 017 sent a charge 1 kobo short (capture 019 the right number in USD). The order stays unpaid, but it is flagged `refund_required: true` (money is at Paystack that matches nothing) and `payment_url` is `null`, because its Paystack reference was already charged. **Show the "we could not match your payment, support will contact you" message**; do not offer another pay button. The flag stays even after the order expires:
 
-<!-- capture: 018-get-order-after-wrong-amount.json response.body keys=status,payment_status,paid_at,paid_kobo -->
+<!-- capture: 018-get-order-after-wrong-amount.json response.body keys=status,payment_status,payment_url,paid_at,paid_kobo,refund_required -->
 ```json
 {
   "status": "pending_payment",
   "payment_status": "pending",
+  "payment_url": null,
   "paid_at": null,
-  "paid_kobo": null
+  "paid_kobo": null,
+  "refund_required": true
 }
 ```
 
@@ -520,19 +523,19 @@ Optional body `{"channels": [...]}` (only used if the server has to make a new l
 <!-- capture: 015-payment-link.json response.body keys=id,status,payment_url,payment_access_code,payment_expires_at -->
 ```json
 {
-  "id": "cfa04dde-c167-4925-9ab3-f587c81edd67",
+  "id": "b5ff2233-53b6-4210-a3bd-5321c39fbc2b",
   "status": "pending_payment",
-  "payment_url": "https://checkout.paystack.com/ac_cf987293dafa",
-  "payment_access_code": "ac_cf987293dafa",
-  "payment_expires_at": "2026-12-01T14:30:54.578819"
+  "payment_url": "https://checkout.paystack.com/ac_b27c59cbab48",
+  "payment_access_code": "ac_b27c59cbab48",
+  "payment_expires_at": "2026-12-01T15:33:54.582161"
 }
 ```
 
-<!-- capture: 035-payment-link-after-recovery.json response.body keys=status,payment_url -->
+<!-- capture: 036-payment-link-after-recovery.json response.body keys=status,payment_url -->
 ```json
 {
   "status": "pending_payment",
-  "payment_url": "https://checkout.paystack.com/ac_7b3e57c0d24f"
+  "payment_url": "https://checkout.paystack.com/ac_9d782455c819"
 }
 ```
 
@@ -542,12 +545,12 @@ Optional body `{"channels": [...]}` (only used if the server has to make a new l
 | 409 | `payment_window_expired` | past `payment_expires_at`, before the sweep marked it expired | "expired", start a new order |
 | 409 | `order_not_payable` | status is not `pending_payment` (expired, cancelled) | "expired", start a new order |
 | 409 | `payment_link_in_progress` | another request for this order's link is running | retry in a second or two |
-| 409 | `payment_under_review` | Paystack reports a different amount than the order's | "contact support" |
+| 409 | `payment_under_review` | a charge for a different amount or currency already came in on this order's reference | "contact support" |
 | 503 | `payment_check_unavailable` | Paystack could not be asked | retry later; never treat as "unpaid" |
 | 503 | `payment_link_unavailable` | Paystack would not start a link | retry later; nothing changed |
 | 404 | `order_not_found` | not yours or no such order | |
 
-<!-- capture: 024-error-payment-link-already-paid.json response.body -->
+<!-- capture: 025-error-payment-link-already-paid.json response.body -->
 ```json
 {
   "detail": {
@@ -558,7 +561,7 @@ Optional body `{"channels": [...]}` (only used if the server has to make a new l
 }
 ```
 
-<!-- capture: 026-error-payment-link-window-expired.json response.body -->
+<!-- capture: 027-error-payment-link-window-expired.json response.body -->
 ```json
 {
   "detail": {
@@ -568,7 +571,7 @@ Optional body `{"channels": [...]}` (only used if the server has to make a new l
 }
 ```
 
-<!-- capture: 029-error-payment-link-expired.json response.body -->
+<!-- capture: 030-error-payment-link-expired.json response.body -->
 ```json
 {
   "detail": {
@@ -578,7 +581,7 @@ Optional body `{"channels": [...]}` (only used if the server has to make a new l
 }
 ```
 
-<!-- capture: 034-error-payment-link-unavailable.json response.body -->
+<!-- capture: 035-error-payment-link-unavailable.json response.body -->
 ```json
 {
   "detail": {
@@ -588,7 +591,7 @@ Optional body `{"channels": [...]}` (only used if the server has to make a new l
 }
 ```
 
-<!-- capture: 036-error-verify-paystack-unreachable.json response.body -->
+<!-- capture: 037-error-verify-paystack-unreachable.json response.body -->
 ```json
 {
   "detail": {
@@ -604,13 +607,13 @@ An unpaid order expires `CARE_PACKAGE_PAYMENT_WINDOW_HOURS` (24) hours after it 
 
 If the patient pays on an old checkout page after the order expired, **the money is accepted by Paystack and recorded; the order does NOT come back to life and nothing is refunded or credited automatically.** The order shows `status: expired`, `payment_status: paid`, `refund_required: true`:
 
-<!-- capture: 031-get-order-paid-after-expiry.json response.body keys=status,payment_status,payment_url,paid_at,paid_kobo,refund_required -->
+<!-- capture: 032-get-order-paid-after-expiry.json response.body keys=status,payment_status,payment_url,paid_at,paid_kobo,refund_required -->
 ```json
 {
   "status": "expired",
   "payment_status": "paid",
   "payment_url": null,
-  "paid_at": "2026-11-30T14:30:55.433975",
+  "paid_at": "2026-11-30T15:33:55.886324",
   "paid_kobo": 17000000,
   "refund_required": true
 }
@@ -624,7 +627,7 @@ If the patient pays on an old checkout page after the order expired, **the money
 2. **One `idempotency_key` per checkout, reused on every retry.** Never reuse a key for a different cart.
 3. **Do not create a second order because the first call timed out.** Retry with the same key; you get the same order back.
 4. **The start date is fixed when the order is created.** The default is tomorrow; if the patient may pay later than that day, ask them for a `starts_on` instead of relying on the default.
-5. **`refund_required: true` means support must act.** Show the message in section 5.
+5. **`refund_required: true` means support must act**, whatever the `status` (an unmatched payment, or money after expiry). Show "support will contact you" and no pay button (sections 1, 4 and 5).
 6. **Nothing is staffed after payment yet.** No caregiver, no visit schedule, no cancel, no refund, no renewal: do not show buttons for them.
 7. **Conditions and the address are the patient's health and location data**: show them only to the patient who owns the order.
 
@@ -636,13 +639,13 @@ The order keeps the quote's numbers as they were when it was made: a later price
 
 `GET /admin/packages/orders` (filters `status`, `payment_status`, `refund_required`, `patient_id`, `q` = start of an order code, `limit` 1 to 100 default 25, `offset`) and `GET /admin/packages/orders/{id}`. Needs an admin token with `bookings.read` (Operations, Finance, Support, Clinical Reviewer, Super Admin). The detail adds `pay_terms` (the platform cut, the weights, and each provider unit's computed monthly pay), `paystack_fee_kobo`, `payment_failure_reason`, `refund_required_reason` and the `idempotency_key`; it does **not** include the patient's conditions. Trimmed to the first item:
 
-<!-- capture: 037-admin-list.json response.body path=items first=1 -->
+<!-- capture: 038-admin-list.json response.body path=items first=1 -->
 ```json
 [
   {
-    "id": "1ded0bb8-d100-41f3-aacd-9a91c3f7728a",
-    "order_code": "PKG-YXU2JXRX",
-    "patient_id": "d2ba5200-fc09-4fdf-a69e-09334d706a98",
+    "id": "3f317969-490f-46f7-a1cf-92c39a07aa16",
+    "order_code": "PKG-ARFKGWTI",
+    "patient_id": "5491732f-5560-4f48-b8cf-f321315dfe3d",
     "patient_name": "Placeholder Patient A",
     "family": "carer",
     "tier": "basic",
@@ -652,35 +655,37 @@ The order keeps the quote's numbers as they were when it was made: a later price
     "payment_status": "pending",
     "paid_at": null,
     "refund_required": false,
-    "created_at": "2026-11-30T14:30:55.462267"
+    "created_at": "2026-11-30T15:33:55.996569"
   }
 ]
 ```
 
-<!-- capture: 038-admin-list-refund-required.json response.body keys=total,limit,offset -->
+<!-- capture: 039-admin-list-refund-required.json response.body keys=total,limit,offset -->
 ```json
 {
-  "total": 1,
+  "total": 3,
   "limit": 25,
   "offset": 0
 }
 ```
 
-An order whose charge arrived for the wrong amount (still `pending`, with the reason):
+An order whose charge arrived for the wrong amount (still `pending`, flagged `refund_required` with reason `payment_amount_mismatch`, and the Paystack figures in `payment_failure_reason`):
 
-<!-- capture: 040-admin-detail-amount-mismatch.json response.body keys=status,payment_status,payment_failure_reason,paid_kobo -->
+<!-- capture: 041-admin-detail-amount-mismatch.json response.body keys=status,payment_status,payment_failure_reason,paid_kobo,refund_required,refund_required_reason -->
 ```json
 {
   "status": "pending_payment",
   "payment_status": "pending",
-  "payment_failure_reason": "Amount mismatch: expected 17000000 kobo, paystack reported 100",
-  "paid_kobo": null
+  "payment_failure_reason": "Amount mismatch: expected 17000000 kobo NGN, paystack reported 100 NGN",
+  "paid_kobo": null,
+  "refund_required": true,
+  "refund_required_reason": "payment_amount_mismatch"
 }
 ```
 
-The pay terms of the Carers Basic order (provider pay is a share of the package price: pool = price x (1 - cut), split equally by default, floored; capture 039):
+The pay terms of the Carers Basic order (provider pay is a share of the package price: pool = price x (1 - cut), split equally by default, floored; capture 040):
 
-<!-- capture: 039-admin-detail.json response.body path=pay_terms -->
+<!-- capture: 040-admin-detail.json response.body path=pay_terms -->
 ```json
 {
   "monthly": {
@@ -716,14 +721,14 @@ The pay terms of the Carers Basic order (provider pay is a share of the package 
 }
 ```
 
-<!-- capture: 041-error-admin-forbidden.json response.body -->
+<!-- capture: 042-error-admin-forbidden.json response.body -->
 ```json
 {
   "detail": "Access denied. Missing permission: bookings.read"
 }
 ```
 
-A patient (app) token on an admin route is a `401` (`Could not validate credentials`, capture 042), no token is `401` (`Not authenticated`, capture 043).
+A patient (app) token on an admin route is a `401` (`Could not validate credentials`, capture 043), no token is `401` (`Not authenticated`, capture 044).
 
 ## 9. Verification
 
@@ -732,11 +737,12 @@ A patient (app) token on an admin route is a `401` (`Could not validate credenti
 | Create (201), replay with the same key (200, same order), reused key (409), `price_changed`, `choice_required`, unknown task, start date, extra field (list-shaped 422), caregiver token 403, no token 401 | verified live (captures 001 to 011), **Paystack was a local fake** |
 | The created order's price equals the quote's; the amount sent to Paystack equals `total_kobo` | verified live (capture 001) and by tests (`test_care_package_orders.py`) |
 | Reads: get, list, another patient's order is 404 | verified live (captures 012 to 014) |
-| Pay-link (stored link, after Paystack refused, 409 paid / window expired / not payable, 503 unavailable and unreachable) | verified live against the fake (captures 015, 024, 026, 029, 033 to 036) |
-| Webhook marks paid; replay changes nothing; wrong amount does not pay; paid after expiry is flagged | verified live with signed events sent by the capture script (captures 017 to 022, 030 to 032) |
-| Verify (pending, settles a payment whose webhook never came, already paid) | verified live against the fake (captures 016, 023, 025) |
-| Expiry sweep | verified live: the real sweep function run in the capture script (capture 027); the worker cron that calls it is verified by `test_worker.py` only |
-| Admin read, 403 without `bookings.read`, 401 without a token | verified live (captures 037 to 043) |
+| Pay-link (stored link, after Paystack refused, 409 paid / window expired / not payable, 503 unavailable and unreachable) | verified live against the fake (captures 015, 025, 027, 030, 034 to 037) |
+| Webhook marks paid; replay changes nothing; wrong amount does not pay; paid after expiry is flagged | verified live with signed events sent by the capture script (captures 017 to 023, 031 to 033) |
+| Verify (pending, settles a payment whose webhook never came, already paid) | verified live against the fake (captures 016, 024, 026) |
+| Expiry sweep | verified live: the real sweep function run in the capture script (capture 028); the worker cron that calls it is verified by `test_worker.py` only |
+| Admin read, 403 without `bookings.read`, 401 without a token | verified live (captures 038 to 044) |
+| Wrong currency (capture 019 shows USD live); a refunded-flag surviving expiry, an unmatched payment hiding the link and refusing `payment-link` with `payment_under_review` | the USD webhook is live; the rest by tests (`test_care_package_payment.py`) |
 | Double and simultaneous callbacks, the row lock, `payment_link_in_progress`, `payment_under_review`, amounts of every wrong kind, `choice_not_needed` / `invalid_choice`, `pay_terms_unavailable`, the `paid_after_expiry` outcome of verify | **not captured live**: verified by tests (`test_care_package_payment.py`, `test_care_package_orders.py`); the error messages for those are copied from the code |
 | **A real Paystack payment** (test or live keys, the real checkout page, a real webhook signature from Paystack) | **not verified**: the fake stands in for Paystack; the real service code paths (initialize, verify, webhook parsing) are the ones the bookings already use |
 | The in-app browser return page and deep link | not exercised here (the same `PAYMENT_CALLBACK_URL` page the bookings use) |

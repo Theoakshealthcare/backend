@@ -119,19 +119,21 @@ def _units(plan: CarePackagePlan, resolved: Sequence[Dict[str, Any]]) -> List[Tu
     return units
 
 
-def _pay_terms(db: Session, plan: CarePackagePlan, resolved: Sequence[Dict[str, Any]],
-               addons: Sequence[CarePackageAddon]) -> Dict[str, Any]:
+def _pay_terms(db: Session, plan: CarePackagePlan, monthly_package_kobo: int, resolved: Sequence[Dict[str, Any]],
+               addons: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+    """The pay shares, from the prices the patient is being CHARGED (the quote's), never from a second read of the catalogue: an
+    admin price edit between the quote and this snapshot cannot make the shares sum to a different price than the one paid."""
     weights = {row.kind: row.weight for row in db.query(CarePackagePayWeight)}
     cut = 100 - booking_policy.current(db).caregiver_visit_share_percent
     try:
-        split = care_package_pay.split_month(plan.monthly_price_kobo, cut, _units(plan, resolved), weights)
-        addon_visits = [{"code": a.code, "visit_kind": a.visit_kind, "monthly_price_kobo": a.monthly_price_kobo,
-                         "provider_pay_kobo": care_package_pay.addon_visit_pay(a.monthly_price_kobo, cut)} for a in addons]
+        split = care_package_pay.split_month(monthly_package_kobo, cut, _units(plan, resolved), weights)
+        addon_visits = [{"code": a["code"], "visit_kind": a["visit_kind"], "monthly_price_kobo": a["monthly_price_kobo"],
+                         "provider_pay_kobo": care_package_pay.addon_visit_pay(a["monthly_price_kobo"], cut)} for a in addons]
     except care_package_pay.PayError as exc:
         logger.error("Care package pay terms could not be computed: %s", exc)
         raise OrderError(503, "pay_terms_unavailable", "This package cannot be ordered right now. Please try again later.")
     return {"cut_percent": cut, "weights": {k: str(v) for k, v in sorted(weights.items())},
-            "monthly": {"package_kobo": plan.monthly_price_kobo, "pool_kobo": split.pool_kobo, "platform_kobo": split.platform_kobo,
+            "monthly": {"package_kobo": monthly_package_kobo, "pool_kobo": split.pool_kobo, "platform_kobo": split.platform_kobo,
                         "units": split.units},
             "addon_visits": addon_visits}
 
@@ -177,10 +179,13 @@ def create_order(db: Session, user: User, body: OrderCreateIn, now: Optional[dat
                          current_total_kobo=price["total_kobo"], expected_total_kobo=body.expected_total_kobo)
 
     plan = next(p for p in care_packages.plans_of(db, quoted["family"]) if p.tier == body.tier)
-    addons = [db.query(CarePackageAddon).filter(CarePackageAddon.code == a["code"]).one() for a in quoted["addons"]]
+    kinds = {a.code: a.visit_kind for a in db.query(CarePackageAddon).filter(CarePackageAddon.code.in_([a["code"] for a in quoted["addons"]]))}
+    # name, price and kind of each add-on as QUOTED (the prices the patient is charged); only the static visit kind is read again
+    addons = [{"code": a["code"], "display_name": a["display_name"], "visit_kind": kinds[a["code"]],
+               "monthly_price_kobo": a["monthly_price_kobo"]} for a in quoted["addons"]]
     resolved = _resolve_choices(plan, body.specialist_choices)
     starts_on, ends_on = term_dates(body.starts_on, body.term_months, now)
-    pay_terms = _pay_terms(db, plan, resolved, addons)
+    pay_terms = _pay_terms(db, plan, price["monthly_package_kobo"], resolved, addons)
 
     code = _order_code(db)
     order = CarePackageOrder(
@@ -189,8 +194,7 @@ def create_order(db: Session, user: User, body: OrderCreateIn, now: Optional[dat
                        "monthly_visits": plan.monthly_visits},
         term_months=body.term_months, starts_on=starts_on, ends_on=ends_on,
         monthly_package_kobo=price["monthly_package_kobo"],
-        addons=[{"code": a.code, "display_name": a.display_name, "visit_kind": a.visit_kind,
-                 "monthly_price_kobo": a.monthly_price_kobo} for a in addons],
+        addons=addons,
         monthly_addons_kobo=price["monthly_addons_kobo"], subtotal_kobo=price["subtotal_kobo"],
         discount_kobo=price["discount_kobo"], total_kobo=price["total_kobo"],
         task_codes=list(body.task_codes),
@@ -236,8 +240,9 @@ def list_own(db: Session, user: User, limit: int, offset: int) -> Tuple[List[Car
 
 
 def is_payable(order: CarePackageOrder, now: datetime) -> bool:
+    # an order with an unmatched payment (refund_required) is not payable again: its reference has already been charged
     return (order.status == STATUS_PENDING_PAYMENT and order.payment_status == PAYMENT_PENDING
-            and order.payment_expires_at > now)
+            and order.payment_expires_at > now and not order.refund_required)
 
 
 def _conditions(order: CarePackageOrder) -> List[str]:

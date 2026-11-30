@@ -292,6 +292,7 @@ class PaystackService:
                 "reference": data.get("reference"),
                 "amount_kobo": data.get("amount"),
                 "fees_kobo": data.get("fees"),  # Paystack's fee, integer kobo (null when not reported)
+                "currency": data.get("currency"),
                 "status": data.get("status"),
                 "paid_at": data.get("paid_at"),
                 "channel": data.get("channel"),

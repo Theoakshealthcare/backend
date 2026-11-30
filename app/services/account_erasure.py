@@ -26,6 +26,7 @@ from app.db.models.booking import (
     Booking, BookingStatus, CaregiverLocation, ChatMessage, PaymentStatus,
 )
 from app.db.models.care import CareRecipient, CareRelationship
+from app.db.models.care_package_order import CarePackageOrder
 from app.db.models.caregiver import (
     Caregiver, CaregiverBankAccount, CaregiverCertification, CaregiverDocument, CaregiverTransaction,
     CaregiverWallet,
@@ -126,6 +127,7 @@ class AccountErasureService:
         self._check(user, caregiver, patient)
         if patient is not None:
             self._close_open_bookings(user, patient, now)
+            self._close_unpaid_orders(patient, now)
 
         email = erased_email()
         image_url = user.profile_image_url
@@ -134,6 +136,7 @@ class AccountErasureService:
             self._wipe_caregiver(caregiver, email)
         if patient is not None:
             self._wipe_patient(patient, email)
+            self._wipe_package_orders(patient)
         self._wipe_care_recipients(user)
         self._wipe_care_plans(patient, user)
         self._wipe_visit_documentation(patient)
@@ -238,6 +241,17 @@ class AccountErasureService:
                 "You have a paid booking that is not finished yet. Wait for the visit to complete, or "
                 "cancel the booking, then delete your account."
             )
+        orders = self._patient_orders(patient)
+        today = datetime.utcnow().date()
+        if any(o.payment_status == "paid" and o.status == "active" and o.ends_on >= today for o in orders):
+            raise ErasureBlocked(
+                "You have a care package that is paid and has not ended yet. Contact support, then delete your account."
+            )
+        if any(o.refund_required for o in orders):
+            raise ErasureBlocked(
+                "A payment for one of your care packages is waiting for a refund decision. Contact support, then "
+                "delete your account."
+            )
         # A wallet row always exists from here on: a deposit or refund request in flight locks the same row first.
         if self.db.query(PatientWallet.id).filter(PatientWallet.patient_id == patient.id).first() is None:
             self.db.add(PatientWallet(patient_id=patient.id))
@@ -269,6 +283,19 @@ class AccountErasureService:
             raise ErasureBlocked(
                 "You have a refund that is still being processed. Wait for it to finish, then delete your account."
             )
+
+    def _patient_orders(self, patient: Patient):
+        """The patient's care package orders, locked so a settlement in flight has finished first."""
+        return (self.db.query(CarePackageOrder).filter(CarePackageOrder.patient_id == patient.id)
+                .with_for_update().populate_existing().all())
+
+    def _close_unpaid_orders(self, patient: Patient, now: datetime) -> None:
+        """An unpaid order is cancelled so a payment made later is recorded and flagged ``refund_required``
+        (``paid_after_cancellation``) instead of becoming a package for an erased patient. Locked by the check above."""
+        for order in self._patient_orders(patient):
+            if order.status == "pending_payment" and order.payment_status == "pending":
+                order.status = "cancelled"
+                order.updated_at = now
 
     def _close_open_bookings(self, user: User, patient: Patient, now: datetime) -> None:
         """Unpaid bookings are cancelled so a payment link paid later takes the existing refund path
@@ -379,6 +406,15 @@ class AccountErasureService:
         ).update({
             "patient_address": None, "patient_latitude": None, "patient_longitude": None,
             "special_instructions": None, "condition": None, "condition_encrypted": None,
+        }, synchronize_session=False)
+
+    def _wipe_package_orders(self, patient: Patient) -> None:
+        """Every care package order keeps its money and audit fields (price snapshot, payment, pay terms) but loses where the
+        person lives and what they said about their health: address, coordinates, task codes, conditions. (The check refused
+        any paid order that is still running, so what is left is finished, cancelled, expired or never paid.)"""
+        self.db.query(CarePackageOrder).filter(CarePackageOrder.patient_id == patient.id).update({
+            "patient_address": None, "patient_latitude": None, "patient_longitude": None, "task_codes": [],
+            "condition_codes_encrypted": None,
         }, synchronize_session=False)
 
     def _wipe_care_recipients(self, user: User) -> None:

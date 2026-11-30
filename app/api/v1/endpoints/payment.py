@@ -56,7 +56,8 @@ def _process_event(payload: Dict[str, Any], event_data: Dict[str, Any], paystack
                 order = db.query(CarePackageOrder).filter(CarePackageOrder.paystack_reference == reference).first()
                 if order:
                     outcome = care_package_payment.settle_order_payment(db, order.id, _paid_kobo(event_data),
-                                                                        fees_kobo=event_data.get("fees_kobo"))
+                                                                        fees_kobo=event_data.get("fees_kobo"),
+                                                                        currency=event_data.get("currency"))
                     logger.info(f"Care package order payment {reference}: {outcome.value}")
                 db.rollback()
                 return

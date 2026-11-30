@@ -7,8 +7,10 @@ Paystack is asked before a link is handed out) with the order's own rules:
   patient's reconcile call), so they cannot drift apart. It locks the order row, so concurrent callers serialise.
 * **Idempotent.** An order whose payment is already ``paid`` is a no-op: a replayed webhook, a verify after the webhook, or two
   webhooks at once change nothing and move no state a second time.
-* **The amount is checked against the snapshot.** The kobo Paystack reports must equal ``total_kobo`` exactly (an integer, never
-  a bool or None). Otherwise the order is NOT marked paid and the discrepancy is recorded in ``payment_failure_reason``.
+* **The amount and currency are checked against the snapshot.** The kobo Paystack reports must equal ``total_kobo`` exactly (an
+  integer, never a bool or None) and the currency must be NGN. Otherwise the order is NOT marked paid, the discrepancy is recorded in
+  ``payment_failure_reason``, and the order is flagged ``refund_required`` (``payment_amount_mismatch``): Paystack holds money
+  that matches nothing, and a person must see it. The flag survives expiry.
 * **A payment for an order that can no longer take it** (``expired`` or ``cancelled``) is recorded as received and flagged
   ``refund_required`` for a person to handle; the order does not come back to life and nothing is refunded or credited here.
 * **One reference per order** (``PKG_...``): Paystack charges a reference once, so two links can never charge twice.
@@ -33,6 +35,8 @@ from app.services.paystack import PaystackService, paystack_email_for
 logger = logging.getLogger(__name__)
 
 REASON_AFTER_EXPIRY, REASON_AFTER_CANCEL = "paid_after_expiry", "paid_after_cancellation"
+REASON_MISMATCH = "payment_amount_mismatch"
+CURRENCY = "NGN"
 
 
 class SettleOutcome(str, Enum):
@@ -49,7 +53,7 @@ def _whole_kobo(value: Any) -> Optional[int]:
 
 
 def settle_order_payment(db: Session, order_id: uuid.UUID, paid_kobo: Optional[int], now: Optional[datetime] = None,
-                         fees_kobo: Optional[int] = None) -> SettleOutcome:
+                         fees_kobo: Optional[int] = None, *, currency: Optional[str]) -> SettleOutcome:
     now = now or datetime.utcnow()
     order = (db.query(CarePackageOrder).filter(CarePackageOrder.id == order_id)
              .with_for_update().populate_existing().first())
@@ -62,10 +66,14 @@ def settle_order_payment(db: Session, order_id: uuid.UUID, paid_kobo: Optional[i
         return SettleOutcome.ALREADY_PAID
 
     paid = _whole_kobo(paid_kobo)
-    if paid is None or paid != order.total_kobo:
-        order.payment_failure_reason = f"Amount mismatch: expected {order.total_kobo} kobo, paystack reported {paid_kobo}"
+    if paid is None or paid != order.total_kobo or currency != CURRENCY:
+        order.payment_failure_reason = (f"Amount mismatch: expected {order.total_kobo} kobo {CURRENCY}, "
+                                        f"paystack reported {paid_kobo} {currency}")
+        order.refund_required = True  # money is at Paystack that matches nothing: Finance must see it (and it survives expiry)
+        order.refund_required_reason = REASON_MISMATCH
         db.commit()
-        logger.error("Care package order %s payment amount mismatch: expected %s, got %s", order_id, order.total_kobo, paid_kobo)
+        logger.error("Care package order %s payment mismatch: expected %s %s, got %s %s", order_id, order.total_kobo, CURRENCY,
+                     paid_kobo, currency)
         return SettleOutcome.AMOUNT_MISMATCH
 
     order.payment_status = orders.PAYMENT_PAID
@@ -75,7 +83,7 @@ def settle_order_payment(db: Session, order_id: uuid.UUID, paid_kobo: Optional[i
         order.paystack_fee_kobo = fee
     activated = order.status == orders.STATUS_PENDING_PAYMENT
     if activated:
-        order.status = orders.STATUS_ACTIVE
+        order.status = orders.STATUS_ACTIVE  # (an earlier unmatched payment's refund flag, if any, is left for a person to clear)
     else:
         order.refund_required = True
         order.refund_required_reason = REASON_AFTER_EXPIRY if order.status == orders.STATUS_EXPIRED else REASON_AFTER_CANCEL
@@ -117,7 +125,8 @@ def verify_and_settle(db: Session, order_id: uuid.UUID) -> Optional[SettleOutcom
     data = verified.get("data") or {}
     if not (verified.get("status") and data.get("status") == "success"):
         return None
-    outcome = settle_order_payment(db, order_id, data.get("amount_kobo"), fees_kobo=data.get("fees_kobo"))
+    outcome = settle_order_payment(db, order_id, data.get("amount_kobo"), fees_kobo=data.get("fees_kobo"),
+                                   currency=data.get("currency"))
     logger.info("Care package order %s verified with Paystack: %s", order_id, outcome.value)
     return outcome
 
@@ -163,6 +172,8 @@ def _lock_key(order_id: uuid.UUID) -> int:
 def _refuse_unpayable(order: CarePackageOrder, now: datetime) -> None:
     if order.payment_status == orders.PAYMENT_PAID:
         raise orders.OrderError(409, "order_already_paid", "This order is already paid.", payment_status=order.payment_status)
+    if order.refund_required:  # a payment that matched nothing already came in on this reference
+        raise orders.OrderError(409, "payment_under_review", "Your payment needs a manual check by our team. Please contact support.")
     if order.status != orders.STATUS_PENDING_PAYMENT:
         raise orders.OrderError(409, "order_not_payable", "This order can no longer be paid. Please make a new order.")
     if order.payment_expires_at <= now:
@@ -212,7 +223,8 @@ def issue_link(db: Session, user: User, order_id: uuid.UUID, now: Optional[datet
 
 def _settle_and_refuse(db: Session, order: CarePackageOrder, data: Dict[str, Any]) -> None:
     """Paystack says it was paid: settle it the way the webhook would, then refuse (there is nothing left to pay). Always raises."""
-    outcome = settle_order_payment(db, order.id, data.get("amount_kobo"), fees_kobo=data.get("fees_kobo"))
+    outcome = settle_order_payment(db, order.id, data.get("amount_kobo"), fees_kobo=data.get("fees_kobo"),
+                                   currency=data.get("currency"))
     if outcome == SettleOutcome.AMOUNT_MISMATCH:
         raise orders.OrderError(409, "payment_under_review", "Your payment needs a manual check by our team. Please contact support.")
     raise orders.OrderError(409, "order_already_paid", "This order is already paid.", payment_status=orders.PAYMENT_PAID)

@@ -357,3 +357,40 @@ def test_admin_reads_orders_with_the_pay_terms_and_filters(db, client, patient, 
 def test_a_patient_token_cannot_read_the_admin_orders(db, client, patient, fake_paystack):
     assert client.get("/api/v1/admin/packages/orders", headers=auth_headers(patient.user)).status_code in (401, 403)
     assert client.get("/api/v1/admin/packages/orders").status_code in (401, 403)
+
+
+# --- the catalogue moves between the quote and the snapshot -------------------------------------------------------------------------
+def test_pay_shares_and_addon_prices_come_from_the_quoted_price_not_a_second_read(db, client, patient, fake_paystack, monkeypatch):
+    real = care_packages.quote
+
+    def quote_then_an_admin_edits_prices(*a, **kw):
+        result = real(*a, **kw)  # the price the patient is charged is fixed here
+        s = SessionLocal()
+        try:
+            s.query(CarePackagePlan).filter_by(family="carer", tier="basic").one().monthly_price_kobo = 30_000_000
+            s.query(CarePackageAddon).filter_by(code="doctor_visit").one().monthly_price_kobo = 9_000_000
+            s.commit()
+        finally:
+            s.close()
+        return result
+
+    monkeypatch.setattr(care_packages, "quote", quote_then_an_admin_edits_prices)
+    out = place(client, patient.user, body(addon_codes=["doctor_visit"])).json()
+    assert out["price"]["total_kobo"] == 22_000_000 and out["addons"][0]["monthly_price_kobo"] == 5_000_000  # what was charged
+    terms = pay_terms(db, out["id"])
+    assert terms["monthly"]["package_kobo"] == 17_000_000 and terms["monthly"]["pool_kobo"] == 13_600_000
+    assert [u["provider_pay_kobo"] for u in terms["monthly"]["units"]] == [6_800_000, 6_800_000]
+    assert terms["addon_visits"][0]["monthly_price_kobo"] == 5_000_000 and terms["addon_visits"][0]["provider_pay_kobo"] == 4_000_000
+    assert fake_paystack.initialised[0]["amount"] == 22_000_000
+
+
+# --- key rotation reaches the sealed conditions ------------------------------------------------------------------------------------------
+def test_key_rotation_reaches_the_order_conditions_and_the_order_still_reads(db, client, patient, fake_paystack):
+    from scripts.reencrypt_health_data import reencrypt
+
+    out = place(client, patient.user, body(condition_codes=["stroke", "diabetes"])).json()
+    place(client, patient.user, body())  # an order with no conditions has a NULL column: skipped, not an error
+    report = reencrypt(dry_run=False)["care_package_orders.condition_codes_encrypted"]
+    assert report.rotated == 1 and report.unreadable == 0
+    again = client.get(f"{API}/orders/{out['id']}", headers=auth_headers(patient.user))
+    assert again.status_code == 200 and again.json()["condition_codes"] == ["stroke", "diabetes"]

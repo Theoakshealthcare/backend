@@ -6,8 +6,9 @@
     "body": {
       "event": "charge.success",
       "data": {
-        "reference": "PKG_YWQ2PQP7_d2ba5200",
+        "reference": "PKG_TGEBPFKQ_5491732f",
         "amount": 17000000,
+        "currency": "NGN",
         "status": "success",
         "fees": 25000
       }
@@ -21,5 +22,5 @@
       "message": "Webhook processed successfully"
     }
   },
-  "note": "The right amount: the order is paid and active. SIMULATED: the event is sent by this script, signed like Paystack signs it."
+  "note": "The same event again (Paystack retries): nothing changes. SIMULATED: the event is sent by this script, signed like Paystack signs it."
 }

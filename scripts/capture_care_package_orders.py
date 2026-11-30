@@ -52,7 +52,7 @@ def base_body(**kw: Any) -> Dict[str, Any]:
 def webhook(rec: Recorder, label: str, secret: str, reference: str, amount: Any, note: str, event: str = "charge.success",
             **data: Any) -> None:
     """Send a signed Paystack webhook (the signature is HMAC-SHA512 of the raw body) and save the exchange."""
-    payload = {"event": event, "data": {"reference": reference, "amount": amount, "status": "success", **data}}
+    payload = {"event": event, "data": {"reference": reference, "amount": amount, "currency": "NGN", "status": "success", **data}}
     raw = json.dumps(payload).encode()
     sig = hmac.new(secret.encode(), raw, hashlib.sha512).hexdigest()
     r = rec.http.post(WEBHOOK, content=raw, headers={"content-type": "application/json", "x-paystack-signature": sig})
@@ -126,10 +126,14 @@ def run(args) -> None:
              note="The stored link comes back (same `payment_url` as create); Paystack is asked first whether the order was already paid.")
     rec.call("verify-payment-pending", "POST", f"{API}/orders/{o1['id']}/verify-payment", token=ta,
              note="The patient came back from the checkout page but nothing was paid yet.")
-    webhook(rec, "webhook-wrong-amount", secret, o1["paystack_reference"], 16_999_999,
-            "A charge for the wrong amount: the order is NOT marked paid.")
-    rec.call("get-order-after-wrong-amount", "GET", f"{API}/orders/{o1['id']}", token=ta,
-             note="Still pending: the patient-facing order does not mention the mismatch (support sees it in the admin read).")
+    om = quiet.call("create-mismatch", "POST", f"{API}/orders", token=ta, expect=201, json_body=base_body(task_codes=["laundry"])).json()
+    webhook(rec, "webhook-wrong-amount", secret, om["paystack_reference"], 16_999_999,
+            "A charge for the wrong amount (on a second order, so the paid order below stays clean): the order is NOT marked paid.")
+    rec.call("get-order-after-wrong-amount", "GET", f"{API}/orders/{om['id']}", token=ta,
+             note="Still pending, but `refund_required` is true (money arrived that matches nothing) and the link is gone: show "
+                  "\"we received a payment we could not match; support will contact you\". Support sees the reason in the admin read.")
+    o1b = quiet.call("create-1b", "POST", f"{API}/orders", token=ta, expect=201, json_body=base_body(task_codes=["laundry"])).json()
+    webhook(rec, "webhook-wrong-currency", secret, o1b["paystack_reference"], 17_000_000, "The right number in the wrong currency (USD): also not paid.", currency="USD")
     webhook(rec, "webhook-paid", secret, o1["paystack_reference"], 17_000_000, "The right amount: the order is paid and active.", fees=25_000)
     paid = rec.call("get-order-paid", "GET", f"{API}/orders/{o1['id']}", token=ta).json()
     webhook(rec, "webhook-replay", secret, o1["paystack_reference"], 17_000_000, "The same event again (Paystack retries): nothing changes.", fees=25_000)

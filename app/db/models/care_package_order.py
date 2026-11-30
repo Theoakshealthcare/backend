@@ -77,9 +77,9 @@ class CarePackageOrder(Base):
     specialist_choices = Column(JSONB, nullable=False)  # [{kinds, kind}]: the either/or picks
 
     # where the care is: copied from the checkout payload
-    patient_address = Column(Text, nullable=True)  # NULL once an erased patient's order is finished (a later slice)
-    patient_latitude = Column(Float, nullable=False)
-    patient_longitude = Column(Float, nullable=False)
+    patient_address = Column(Text, nullable=True)  # NULL once the patient erased their account (app/services/account_erasure.py)
+    patient_latitude = Column(Float, nullable=True)  # NULL (like the address) once an erased patient's order is wiped
+    patient_longitude = Column(Float, nullable=True)
     patient_city = Column(String, nullable=False)
     patient_state = Column(String, nullable=False)
     booking_for = Column(String, nullable=False)

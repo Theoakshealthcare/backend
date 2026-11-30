@@ -4,7 +4,7 @@
     "path": "/api/v1/packages/orders",
     "auth": null,
     "body": {
-      "idempotency_key": "df1d15f27cdb4f2080c441334e028c15",
+      "idempotency_key": "76db24196a684ff2be79f71cbf00dc4f",
       "task_codes": [
         "bathing_grooming",
         "laundry"
