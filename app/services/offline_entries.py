@@ -7,10 +7,13 @@ Three things, in one place so the endpoints cannot drift apart:
   stored entry (200) instead of a second row (201). The same id with a different text is ``409 client_entry_id_reused``.
 * **Append-only.** ``entry_is_final`` is the one refusal for an edit or a delete of a saved care entry (409).
 * **Late sync.** An entry created on the phone INSIDE the visit's note window is still accepted if it reaches the server after the
-  window closed: the window is judged by the phone's ``client_created_at``, not by the moment of arrival. Bounds: the entry may be
-  no older than ``NOTES_OFFLINE_MAX_AGE_HOURS`` (default 72 h) and no further ahead than ``NOTES_CLIENT_CLOCK_SKEW_MINUTES``
-  (default 10) of the server clock, so a wrong phone clock cannot write into a visit that is long over. The server's ``created_at``
-  stays the authoritative time; the phone's time is kept beside it for audit.
+  window closed: the window is judged by the phone's ``client_created_at``, not by the moment of arrival. A phone clock proves
+  nothing, so the claimed time is only believed when it is plausible (``plausible_client_time``): not further ahead than
+  ``NOTES_CLIENT_CLOCK_SKEW_MINUTES`` (default 10) of the server clock, not before the visit actually started (a time the server
+  knows), and no older than ``NOTES_OFFLINE_MAX_AGE_HOURS`` (default 72 h). A late entry with an implausible time is refused. An
+  entry sent while the window is open is never refused over a clock (a clinical note must not be lost): it is saved, the server's
+  ``created_at`` is its time, and an implausible ``client_created_at`` is stored as null instead of as a claim. The server's
+  ``created_at`` is always the authoritative time; the phone's time, when believed, is kept beside it for audit.
 """
 
 from datetime import datetime, timedelta, timezone
@@ -67,25 +70,42 @@ def resolve_entry_id(body_value: Optional[UUID], header_value: Optional[str]) ->
     return None
 
 
+def plausible_client_time(booking: Optional[Booking], client_created_at: Optional[datetime], now: datetime, *,
+                          require_start: bool = False) -> Optional[datetime]:
+    """The phone's claimed time as naive UTC if the server can believe it, else None.
+
+    Believed only when it is not further ahead than the clock-skew allowance, no older than ``NOTES_OFFLINE_MAX_AGE_HOURS``
+    and, for an entry tied to a visit, not before the moment the visit actually started. ``require_start`` (late sync) also
+    refuses when the server has no recorded start to check the claim against."""
+    written = naive_utc(client_created_at)
+    if written is None:
+        return None
+    if written > now + timedelta(minutes=settings.NOTES_CLIENT_CLOCK_SKEW_MINUTES):
+        return None
+    if now - written > timedelta(hours=settings.NOTES_OFFLINE_MAX_AGE_HOURS):
+        return None
+    if booking is not None:
+        start = booking.actual_start_time
+        if start is None and require_start:
+            return None
+        if start is not None and written < start:
+            return None
+    return written
+
+
 def late_entry_allowed(caregiver: Caregiver, booking: Booking, client_created_at: Optional[datetime], now: datetime, *,
                        after_end_ok: bool = True) -> bool:
     """May an entry written on the phone at ``client_created_at`` be accepted although the window is closed now?
 
     ``after_end_ok`` False limits it to time during the visit itself (used by routes whose post-visit grace belongs to a nurse
     only; the caller passes True when the author is entitled to the grace)."""
-    written = naive_utc(client_created_at)
+    written = plausible_client_time(booking, client_created_at, now, require_start=True)
     if written is None:
-        return False
-    if written > now + timedelta(minutes=settings.NOTES_CLIENT_CLOCK_SKEW_MINUTES):
-        return False
-    if now - written > timedelta(hours=settings.NOTES_OFFLINE_MAX_AGE_HOURS):
         return False
     if booking.status not in (BookingStatus.IN_PROGRESS, BookingStatus.COMPLETED):
         return False
     if caregiver.profile_status != "approved":
         return False  # a suspended caregiver keeps no access outside a visit in progress
-    if booking.actual_start_time is not None and written < booking.actual_start_time:
-        return False
     if booking.status == BookingStatus.IN_PROGRESS:
         return True
     end = visit_windows.ended_at(booking)

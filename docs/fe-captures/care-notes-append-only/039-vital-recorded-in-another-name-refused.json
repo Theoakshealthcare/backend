@@ -1,0 +1,23 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/vitals/",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "patient_id": "c3085b90-a876-4254-bd0e-e66dcbc4537b",
+      "recorded_by_user_id": "<SOMEONE ELSE'S USER ID>",
+      "vital_type": "heart_rate",
+      "value": "60",
+      "unit": "bpm",
+      "client_entry_id": null,
+      "corrects_vital_id": "7529acdd-ac16-4180-bd4e-cb1210555adc"
+    }
+  },
+  "response": {
+    "status_code": 403,
+    "body": {
+      "detail": "Access denied"
+    }
+  },
+  "note": "`recorded_by_user_id` must be the caller's own id."
+}

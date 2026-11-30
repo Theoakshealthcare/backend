@@ -5,6 +5,7 @@ from typing import List, Optional
 from uuid import UUID
 from datetime import datetime
 import asyncio
+import logging
 
 from app.api.deps import get_db, get_current_user
 from app.db.models.user import User
@@ -24,6 +25,7 @@ from app.schemas.patient_caregiver_access import (
 )
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 def get_vital_service(db: Session = Depends(get_db)):
     return PatientVitalService(db)
@@ -70,6 +72,35 @@ CORRECTION_INVALID = {"code": "correction_target_invalid",
                       "message": "The reading you are correcting was not found, or it has already been corrected."}
 
 
+def _correction_target(db: Session, current_user: User, data: PatientVitalCreate, header: Optional[str],
+                       service: PatientVitalService) -> bool:
+    """Apply the correction rule to ``data`` before anything is saved; returns True when the correction was NOT applied.
+
+    * The target must be a reading of the same patient that has not been corrected yet, else ``422 correction_target_invalid``
+      (one answer for a reading that does not exist, one of another patient and one already corrected, so nothing is revealed).
+    * **Only the person who recorded the target may supersede it.** A reading hides another one (it leaves "latest" and the flags),
+      so a colleague, however much access they have to the patient, could otherwise bury a nurse's critical reading. Anyone else
+      who names it gets an independent reading: ``corrects_vital_id`` is cleared, the reading is rated and alerts on its own, the
+      target is untouched, and the response says ``correction_not_applied: true``. Nothing is refused: a reading is never lost.
+    * A retry of a correction that already went through must not be refused because its target is by now superseded (by it).
+    """
+    if data.corrects_vital_id is None:
+        return False
+    replay = _is_replay(db, current_user, data, header)
+    target = service.get_vital(data.corrects_vital_id)
+    if target is None or target.patient_id != data.patient_id:
+        if not replay:
+            raise HTTPException(status_code=422, detail=CORRECTION_INVALID)
+        return False
+    if target.recorded_by_user_id != current_user.id:
+        logger.warning("vital correction not applied: %s is not the recorder of %s", current_user.id, target.id)
+        data.corrects_vital_id = None
+        return True
+    if not replay and _superseded_ids(db, [target.id]):
+        raise HTTPException(status_code=422, detail=CORRECTION_INVALID)
+    return False
+
+
 def _superseded_ids(db: Session, ids: List[UUID]) -> set:
     """Which of these readings a later reading corrects."""
     if not ids:
@@ -95,22 +126,19 @@ def create_vital(
     refuse_patient_write(current_user)
     if not can_access_vitals(current_user, vital_data.patient_id, db):
         raise HTTPException(status_code=403, detail="Access denied")
-    if vital_data.corrects_vital_id is not None:
-        target = service.get_vital(vital_data.corrects_vital_id)
-        if (target is None or target.patient_id != vital_data.patient_id
-                or _superseded_ids(db, [target.id])) and not _is_replay(db, current_user, vital_data, idempotency_key):
-            raise HTTPException(status_code=422, detail=CORRECTION_INVALID)
+    if vital_data.recorded_by_user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Access denied")  # a reading is only ever recorded in the caller's own name
+    not_applied = _correction_target(db, current_user, vital_data, idempotency_key, service)
     entry_id = offline.resolve_entry_id(vital_data.client_entry_id, idempotency_key)
     vital_data.client_entry_id = entry_id
+    vital_data.client_created_at = offline.plausible_client_time(None, vital_data.client_created_at, datetime.utcnow())
     if entry_id is not None:
-        if vital_data.recorded_by_user_id != current_user.id:
-            raise HTTPException(status_code=403, detail="Access denied")
         existing = _find_by_entry(db, current_user, entry_id)
         if existing is not None:
             if not _same_reading(existing, vital_data):
                 raise offline.id_reused()
             response.status_code = status.HTTP_200_OK
-            return vital_response(existing, patient_context(db, existing.patient_id), bool(_superseded_ids(db, [existing.id])))
+            return _created(db, existing, not_applied)
     try:
         vital = service.create_vital(vital_data)
     except IntegrityError:
@@ -119,9 +147,18 @@ def create_vital(
         if winner is None:
             raise
         response.status_code = status.HTTP_200_OK
-        return vital_response(winner, patient_context(db, winner.patient_id), bool(_superseded_ids(db, [winner.id])))
+        return _created(db, winner, not_applied)
     on_vital_recorded(vital.id)  # after the commit; never raises (care alerts, slice 1c)
-    return vital_response(vital, patient_context(db, vital.patient_id))
+    return _created(db, vital, not_applied, superseded=False)
+
+
+def _created(db: Session, row: PatientVital, not_applied: bool, superseded: Optional[bool] = None) -> dict:
+    """The create response: the stored reading plus ``correction_not_applied`` (this call only; never stored or listed)."""
+    if superseded is None:
+        superseded = bool(_superseded_ids(db, [row.id]))
+    out = vital_response(row, patient_context(db, row.patient_id), superseded)
+    out["correction_not_applied"] = not_applied
+    return out
 
 
 def _is_replay(db: Session, current_user: User, data: PatientVitalCreate, header: Optional[str]) -> bool:

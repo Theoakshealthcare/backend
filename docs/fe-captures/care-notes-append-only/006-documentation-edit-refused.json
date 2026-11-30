@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "PUT",
-    "path": "/api/v1/caregiver/bookings/94755e6e-0cf0-4e8d-8b95-a7668e6ca690/documentation/1ae2e825-f074-4805-a461-220a990e02ff",
+    "path": "/api/v1/caregiver/bookings/8bde5090-2845-4a69-b857-f2d9c945c00e/documentation/aa53e401-d0ea-49af-80e2-eedcd737f18e",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "body": "Placeholder: changed."

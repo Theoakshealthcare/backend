@@ -116,7 +116,7 @@ def add_observation(db: Session, caregiver: Caregiver, access: PlanAccess, plan:
                 raise offline.addendum_invalid()
         obs = CarePlanObservation(plan_id=plan.id, booking_id=booking.id, author_caregiver_id=caregiver.id,
                                   category=payload.category, body_encrypted=seal(payload.body),
-                                  client_entry_id=entry_id, client_created_at=offline.naive_utc(payload.client_created_at),
+                                  client_entry_id=entry_id, client_created_at=offline.plausible_client_time(booking, payload.client_created_at, utcnow()),
                                   addendum_to_id=payload.addendum_to_id)
         db.add(obs)
         db.flush()

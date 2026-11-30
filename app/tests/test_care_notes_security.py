@@ -1,0 +1,259 @@
+"""Security rules for the append-only care notes (follow-up to #99).
+
+1. A reading can only be superseded by the person who recorded it. Anyone else who names it in ``corrects_vital_id`` gets an
+   independent reading that hides nothing. A follow-up (addendum) to another person's note never hides or replaces it.
+2. The phone's clock is never trusted: a ``client_created_at`` that is in the future, before the visit started or older than the
+   offline bound is never stored as a time and never lets an entry into a closed visit. The server's ``created_at`` is the time.
+"""
+
+from datetime import datetime, timedelta
+
+import pytest
+
+from app.db.models.booking import BookingNote, BookingStatus
+from app.db.models.care_plan import CarePlanObservation, VisitDocumentation
+from app.db.models.patient_vital import PatientVital
+from app.tests.care_plan_helpers import BASE, colleague, h, self_visit, started_plan
+from app.tests.factories import auth_headers, make_booking, make_caregiver, make_patient
+from app.tests.test_care_notes_append_only import GHOST, booking_note, completed, doc_url, iso, note_url, vital_body
+
+VITALS = "/api/v1/vitals/"
+ENTRY = "33333333-3333-4333-8333-333333333333"
+ENTRY_TWO = "44444444-4444-4444-8444-444444444444"
+TEXT = "Placeholder care note"
+
+
+def listed(client, who, patient):
+    return {v["id"]: v for v in client.get(f"{VITALS}{patient.id}", headers=h(who)).json()}
+
+
+def two_caregivers_on_one_patient(db):
+    """A nurse who recorded a reading and a colleague with a live visit for the same client. Returns (patient, nurse, other)."""
+    nurse = make_caregiver(db)
+    patient, _ = self_visit(db, nurse)
+    other = colleague(db, patient)
+    return patient, nurse, other
+
+
+# --- 1. vitals: only the recorder supersedes a reading ----------------------------------------------------------------------------------
+
+def test_a_colleague_cannot_supersede_another_persons_reading(db, client):
+    patient, nurse, other = two_caregivers_on_one_patient(db)
+    critical = client.post(VITALS, json=vital_body(patient, nurse.user, value="190"), headers=h(nurse)).json()
+    r = client.post(VITALS, json=vital_body(patient, other.user, value="60", corrects_vital_id=critical["id"]), headers=h(other))
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["corrects_vital_id"] is None and body["correction_not_applied"] is True
+    assert body["recorded_by_user_id"] == str(other.user.id) and body["id"] != critical["id"]
+    seen = listed(client, nurse, patient)
+    assert seen[critical["id"]]["superseded"] is False  # the nurse's reading still counts, still the latest of its kind
+    assert seen[body["id"]]["superseded"] is False and len(seen) == 2
+    assert db.query(PatientVital).filter(PatientVital.corrects_vital_id.isnot(None)).count() == 0
+
+
+def test_the_refused_correction_replays_cleanly_and_is_never_a_reuse_error(db, client):
+    patient, nurse, other = two_caregivers_on_one_patient(db)
+    first = client.post(VITALS, json=vital_body(patient, nurse.user), headers=h(nurse)).json()
+    body = vital_body(patient, other.user, value="60", corrects_vital_id=first["id"], client_entry_id=ENTRY)
+    a = client.post(VITALS, json=body, headers=h(other))
+    b = client.post(VITALS, json=body, headers=h(other))
+    assert a.status_code == 200 and b.status_code == 200 and a.json()["id"] == b.json()["id"]
+    assert b.json()["correction_not_applied"] is True and b.json()["corrects_vital_id"] is None
+    assert db.query(PatientVital).filter_by(patient_id=patient.id).count() == 2
+
+
+def test_a_colleague_cannot_supersede_even_a_reading_already_corrected_by_its_author(db, client):
+    patient, nurse, other = two_caregivers_on_one_patient(db)
+    first = client.post(VITALS, json=vital_body(patient, nurse.user), headers=h(nurse)).json()
+    fix = client.post(VITALS, json=vital_body(patient, nurse.user, value="80", corrects_vital_id=first["id"]), headers=h(nurse))
+    assert fix.status_code == 200 and fix.json()["corrects_vital_id"] == first["id"]
+    # the colleague tries to supersede the nurse's correction, and the already-superseded original
+    for target in (fix.json()["id"], first["id"]):
+        r = client.post(VITALS, json=vital_body(patient, other.user, value="55", corrects_vital_id=target), headers=h(other))
+        assert r.status_code == 200 and r.json()["corrects_vital_id"] is None
+    seen = listed(client, other, patient)
+    assert seen[fix.json()["id"]]["superseded"] is False  # still the nurse's current reading
+    assert seen[first["id"]]["superseded"] is True  # superseded once, by its own author, and still on the record
+
+
+def test_the_recorder_still_corrects_their_own_reading_and_the_row_records_who_and_when(db, client):
+    patient, nurse, _ = two_caregivers_on_one_patient(db)
+    first = client.post(VITALS, json=vital_body(patient, nurse.user), headers=h(nurse)).json()
+    before = datetime.utcnow()
+    fix = client.post(VITALS, json=vital_body(patient, nurse.user, value="90", corrects_vital_id=first["id"]), headers=h(nurse))
+    assert fix.status_code == 200 and fix.json()["correction_not_applied"] is False
+    row = db.get(PatientVital, fix.json()["id"])
+    assert row.corrects_vital_id.hex == first["id"].replace("-", "") and row.recorded_by_user_id == nurse.user.id
+    assert row.created_at >= before - timedelta(seconds=1)
+    assert db.get(PatientVital, first["id"]).recorded_by_user_id == nurse.user.id  # the original is untouched, on the record
+    again = client.post(VITALS, json=vital_body(patient, nurse.user, value="95", corrects_vital_id=first["id"]), headers=h(nurse))
+    assert again.status_code == 422 and again.json()["detail"]["code"] == "correction_target_invalid"
+
+
+def test_a_bad_target_is_the_same_422_for_everyone_who_may_write(db, client):
+    patient, nurse, other = two_caregivers_on_one_patient(db)
+    elsewhere, _ = self_visit(db, nurse)
+    foreign = client.post(VITALS, json=vital_body(elsewhere, nurse.user), headers=h(nurse)).json()
+    answers = []
+    for who in (nurse, other):
+        for target in (foreign["id"], GHOST):
+            r = client.post(VITALS, json=vital_body(patient, who.user, value="90", corrects_vital_id=target), headers=h(who))
+            answers.append((r.status_code, r.json()))
+    assert {a[0] for a in answers} == {422} and all(a[1] == answers[0][1] for a in answers)
+    assert answers[0][1]["detail"]["code"] == "correction_target_invalid"
+
+
+def test_a_caregiver_without_access_learns_nothing_about_the_target(db, client):
+    patient, nurse, _ = two_caregivers_on_one_patient(db)
+    stranger = make_caregiver(db)
+    real = client.post(VITALS, json=vital_body(patient, nurse.user), headers=h(nurse)).json()
+    answers = [client.post(VITALS, json=vital_body(patient, stranger.user, corrects_vital_id=t), headers=h(stranger))
+               for t in (real["id"], GHOST)]
+    assert [a.status_code for a in answers] == [403, 403] and answers[0].json() == answers[1].json()
+
+
+def test_a_patient_cannot_write_or_correct(db, client):
+    patient, nurse, _ = two_caregivers_on_one_patient(db)
+    real = client.post(VITALS, json=vital_body(patient, nurse.user), headers=h(nurse)).json()
+    headers = auth_headers(patient.user)
+    answers = [client.post(VITALS, json=vital_body(patient, patient.user, corrects_vital_id=t), headers=headers)
+               for t in (real["id"], GHOST, None)]
+    assert [a.status_code for a in answers] == [403, 403, 403] and answers[0].json() == answers[1].json()
+    assert db.query(PatientVital).filter_by(patient_id=patient.id).count() == 1
+
+
+def test_a_reading_can_only_be_recorded_in_the_callers_own_name(db, client):
+    patient, nurse, other = two_caregivers_on_one_patient(db)
+    r = client.post(VITALS, json=vital_body(patient, nurse.user, value="60"), headers=h(other))  # no entry id, forged recorder
+    assert r.status_code == 403
+    assert db.query(PatientVital).filter_by(patient_id=patient.id).count() == 0
+
+
+# --- 1b. follow-ups never hide or replace another person's note ----------------------------------------------------------------
+
+def test_a_follow_up_to_a_colleagues_visit_note_hides_and_changes_nothing(db, client):
+    nurse, patient, _, plan = started_plan(client, db)
+    other = colleague(db, patient)
+    url = f"{BASE}/care-plans/{plan['id']}/observations"
+    theirs = client.post(url, json={"body": TEXT}, headers=h(nurse)).json()
+    mine = client.post(url, json={"body": "Follow-up from a colleague", "addendum_to_id": theirs["id"]}, headers=h(other))
+    assert mine.status_code == 201 and mine.json()["addendum_to_id"] == theirs["id"]
+    items = client.get(url, headers=h(nurse)).json()["items"]
+    assert {i["id"] for i in items} == {theirs["id"], mine.json()["id"]}  # both listed: nothing hidden
+    assert [i["body"] for i in items if i["id"] == theirs["id"]] == [TEXT]  # nothing replaced
+    row = db.get(CarePlanObservation, theirs["id"])
+    assert row.addendum_to_id is None and row.author_caregiver_id == nurse.id
+
+
+def test_a_follow_up_cannot_point_at_a_note_of_another_plan_or_a_ghost(db, client):
+    nurse, _, _, plan = started_plan(client, db)
+    other_nurse, _, _, other_plan = started_plan(client, db)
+    foreign = client.post(f"{BASE}/care-plans/{other_plan['id']}/observations", json={"body": TEXT}, headers=h(other_nurse)).json()
+    answers = [client.post(f"{BASE}/care-plans/{plan['id']}/observations", json={"body": "x", "addendum_to_id": t}, headers=h(nurse))
+               for t in (foreign["id"], GHOST)]
+    assert [a.status_code for a in answers] == [422, 422] and answers[0].json() == answers[1].json()
+    assert answers[0].json()["detail"]["code"] == "addendum_target_invalid"
+
+
+def test_documentation_and_visit_note_follow_ups_stay_private_to_their_author_and_hide_nothing(db, client):
+    cg, other = make_caregiver(db), make_caregiver(db)
+    patient, booking = self_visit(db, cg)
+    make_booking(db, patient, other, status=BookingStatus.IN_PROGRESS, booking_for="myself")
+    first = client.post(doc_url(booking), json={"body": TEXT}, headers=h(cg)).json()
+    # the colleague has no route into this visit's documentation at all (it is the author's private space)
+    assert client.post(doc_url(booking), json={"body": "x", "addendum_to_id": first["id"]}, headers=h(other)).status_code == 404
+    # the author's own follow-up leaves the original listed and unchanged
+    second = client.post(doc_url(booking), json={"body": "More", "addendum_to_id": first["id"]}, headers=h(cg))
+    assert second.status_code == 201
+    items = client.get(doc_url(booking), headers=h(cg)).json()["items"]
+    assert {i["id"] for i in items} == {first["id"], second.json()["id"]}
+    assert db.get(VisitDocumentation, first["id"]).addendum_to_id is None
+
+    base = note_url(booking)
+    one = client.post(base, json=booking_note(), headers=h(cg)).json()
+    assert client.post(base, json=booking_note(addendum_to_id=one["id"]), headers=h(other)).status_code == 404
+    two = client.post(base, json=booking_note(addendum_to_id=one["id"]), headers=h(cg))
+    assert two.status_code in (200, 201)
+    assert db.query(BookingNote).filter_by(booking_id=booking.id).count() == 2
+
+
+# --- 2. the phone's clock ---------------------------------------------------------------------------------------------------------
+
+def test_a_phone_a_little_ahead_is_kept_as_sent(db, client):
+    cg = make_caregiver(db)
+    _, booking = self_visit(db, cg)
+    ahead = datetime.utcnow() + timedelta(minutes=3)  # inside NOTES_CLIENT_CLOCK_SKEW_MINUTES
+    r = client.post(doc_url(booking), json={"body": TEXT, "client_created_at": iso(ahead)}, headers=h(cg))
+    assert r.status_code == 201 and r.json()["client_created_at"].startswith(ahead.replace(microsecond=0).isoformat())
+
+
+@pytest.mark.parametrize("skew", [timedelta(hours=2), timedelta(days=30)])
+def test_a_phone_far_ahead_still_saves_a_live_entry_but_its_time_is_dropped(db, client, skew):
+    cg = make_caregiver(db)
+    _, booking = self_visit(db, cg)
+    before = datetime.utcnow()
+    r = client.post(doc_url(booking), json={"body": TEXT, "client_created_at": iso(datetime.utcnow() + skew)}, headers=h(cg))
+    assert r.status_code == 201  # a clinical note is never lost over a clock
+    assert r.json()["client_created_at"] is None
+    assert datetime.fromisoformat(r.json()["created_at"]) >= before - timedelta(seconds=1)  # the server's time is the time
+    assert db.get(VisitDocumentation, r.json()["id"]).client_created_at is None
+
+
+def test_a_phone_far_behind_or_before_the_visit_loses_its_time_too(db, client):
+    cg = make_caregiver(db)
+    _, booking = self_visit(db, cg)
+    start = datetime.utcnow() - timedelta(hours=1)
+    booking.actual_start_time = start
+    db.commit()
+    for claimed in (start - timedelta(minutes=30), datetime.utcnow() - timedelta(days=5)):
+        r = client.post(doc_url(booking), json={"body": TEXT, "client_created_at": iso(claimed)}, headers=h(cg))
+        assert r.status_code == 201 and r.json()["client_created_at"] is None, claimed
+
+
+def test_a_booking_note_and_a_reading_also_drop_an_implausible_phone_time(db, client):
+    cg = make_caregiver(db)
+    patient, booking = self_visit(db, cg)
+    future = iso(datetime.utcnow() + timedelta(days=2))
+    note = client.post(note_url(booking), json=booking_note(client_created_at=future), headers=h(cg))
+    assert note.status_code in (200, 201) and note.json()["client_created_at"] is None
+    vital = client.post(VITALS, json=vital_body(patient, cg.user, client_created_at=future), headers=h(cg))
+    assert vital.status_code == 200 and vital.json()["client_created_at"] is None
+    ok = client.post(VITALS, json=vital_body(patient, cg.user, value="70", client_created_at=iso(datetime.utcnow() - timedelta(minutes=4))),
+                     headers=h(cg))
+    assert ok.json()["client_created_at"] is not None
+
+
+def test_a_visit_note_drops_an_implausible_phone_time(db, client):
+    nurse, _, _, plan = started_plan(client, db)
+    r = client.post(f"{BASE}/care-plans/{plan['id']}/observations",
+                    json={"body": TEXT, "client_created_at": iso(datetime.utcnow() + timedelta(days=3))}, headers=h(nurse))
+    assert r.status_code == 201 and r.json()["client_created_at"] is None
+
+
+def test_a_closed_visit_with_no_recorded_start_takes_no_late_entry(db, client):
+    cg = make_caregiver(db)
+    _, booking = self_visit(db, cg)
+    _, end = completed(db, booking, ended_ago=timedelta(hours=6))
+    booking.actual_start_time = None  # the server cannot say when it began, so a claimed time cannot be checked
+    db.commit()
+    r = client.post(doc_url(booking), json={"body": TEXT, "client_created_at": iso(end - timedelta(minutes=10))}, headers=h(cg))
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "visit_not_active"
+
+
+def test_a_late_entry_just_inside_every_bound_is_still_accepted(db, client):
+    cg = make_caregiver(db)
+    _, booking = self_visit(db, cg)
+    start, end = completed(db, booking, ended_ago=timedelta(hours=60))
+    r = client.post(doc_url(booking), json={"body": TEXT, "client_created_at": iso(start + timedelta(minutes=1))}, headers=h(cg))
+    assert r.status_code == 201 and r.json()["client_created_at"] is not None
+
+
+def test_the_offline_age_cap_follows_the_setting(db, client, monkeypatch):
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "NOTES_OFFLINE_MAX_AGE_HOURS", 4)
+    cg = make_caregiver(db)
+    _, booking = self_visit(db, cg)
+    _, end = completed(db, booking, ended_ago=timedelta(hours=6))
+    r = client.post(doc_url(booking), json={"body": TEXT, "client_created_at": iso(end - timedelta(minutes=10))}, headers=h(cg))
+    assert r.status_code == 409  # 6 h old, cap 4 h

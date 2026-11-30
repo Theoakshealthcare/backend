@@ -4,13 +4,13 @@
     "path": "/api/v1/vitals/",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
-      "patient_id": "1622f328-c49f-4c8b-bb87-b6d31aae27cb",
+      "patient_id": "c3085b90-a876-4254-bd0e-e66dcbc4537b",
       "recorded_by_user_id": "<CAREGIVER_USER_ID>",
       "vital_type": "heart_rate",
       "value": "90",
       "unit": "bpm",
       "client_entry_id": "ffffffff-0000-4000-8000-00000000000f",
-      "client_created_at": "2026-11-30T09:43:47Z"
+      "client_created_at": "2026-11-30T13:05:09Z"
     }
   },
   "response": {

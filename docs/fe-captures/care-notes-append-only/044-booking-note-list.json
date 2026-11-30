@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "path": "/api/v1/booking/notes/94755e6e-0cf0-4e8d-8b95-a7668e6ca690",
+    "path": "/api/v1/booking/notes/8bde5090-2845-4a69-b857-f2d9c945c00e",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": null
   },
@@ -9,31 +9,31 @@
     "status_code": 200,
     "body": [
       {
-        "id": "8c986c6d-5696-43d2-9eac-6633b526cb1f",
-        "booking_id": "94755e6e-0cf0-4e8d-8b95-a7668e6ca690",
-        "caregiver_id": "c3ee63e1-ae29-44b3-850c-9f67c044edea",
+        "id": "064e440e-9fd2-4fae-825e-efb472ca0394",
+        "booking_id": "8bde5090-2845-4a69-b857-f2d9c945c00e",
+        "caregiver_id": "85d81d73-ddeb-4b29-b3c6-0580e066049f",
         "title": "Placeholder follow-up",
         "content": "Placeholder: and took a short walk.",
         "audio_transcript": null,
         "ai_summary": null,
         "ai_keywords": null,
         "ai_recommendations": null,
-        "created_at": "2026-11-30T09:46:48.663613",
+        "created_at": "2026-11-30T13:08:10.201219",
         "client_created_at": null,
-        "addendum_to_id": "2b6190bc-67f8-475e-b892-d0d34363e5c3"
+        "addendum_to_id": "129e67f9-552a-4e39-b1fe-9525bda6a8aa"
       },
       {
-        "id": "2b6190bc-67f8-475e-b892-d0d34363e5c3",
-        "booking_id": "94755e6e-0cf0-4e8d-8b95-a7668e6ca690",
-        "caregiver_id": "c3ee63e1-ae29-44b3-850c-9f67c044edea",
+        "id": "129e67f9-552a-4e39-b1fe-9525bda6a8aa",
+        "booking_id": "8bde5090-2845-4a69-b857-f2d9c945c00e",
+        "caregiver_id": "85d81d73-ddeb-4b29-b3c6-0580e066049f",
         "title": "Placeholder title",
         "content": "Placeholder: took lunch well.",
         "audio_transcript": null,
         "ai_summary": null,
         "ai_keywords": null,
         "ai_recommendations": null,
-        "created_at": "2026-11-30T09:46:48.605544",
-        "client_created_at": "2026-11-30T09:41:48",
+        "created_at": "2026-11-30T13:08:10.179763",
+        "client_created_at": "2026-11-30T13:03:10",
         "addendum_to_id": null
       }
     ]
