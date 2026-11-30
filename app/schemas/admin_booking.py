@@ -3,8 +3,8 @@
 Money is integer kobo throughout. Datetimes are naive UTC, like every other timestamp in the API.
 """
 
-from datetime import datetime
-from typing import List, Literal, Optional, Union
+from datetime import date, datetime
+from typing import Any, Dict, List, Literal, Optional, Union
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -289,6 +289,20 @@ class RescheduleOut(BaseModel):
                                          "paid, so only the newest row's difference counts (see reschedule_credit_due_kobo)")
 
 
+class VisitDayOut(BaseModel):
+    """One visit day of a recurring booking. Never the visit code."""
+    day_index: int
+    day_date: date
+    starts_at: datetime
+    ends_at: datetime
+    status: Literal["scheduled", "in_progress", "completed", "missed", "cancelled"]
+    caregiver_id: Optional[UUID] = None
+    on_my_way_at: Optional[datetime] = None
+    arrived_at: Optional[datetime] = None
+    actual_start_time: Optional[datetime] = None
+    actual_end_time: Optional[datetime] = None
+
+
 class BookingDetail(BaseModel):
     id: UUID
     booking_code: str
@@ -326,6 +340,12 @@ class BookingDetail(BaseModel):
         0, description="What the family is owed back for a lower price after a reschedule: the NEWEST reschedule's credit "
                        "only (not the sum of the rows). Queued as a pending refund when the visit is completed.")
     reschedules: List[RescheduleOut] = []
+    recurrence: Optional[Dict[str, Any]] = Field(
+        None, description="A recurring booking's recipe (pattern, start_date, end_date, start_local, minutes_per_day, tz, "
+                          "visit_days); null for an ordinary booking, whose scheduled_date is its one visit.")
+    visit_days: List[VisitDayOut] = Field(
+        [], description="Every visit day of a recurring booking in date order; empty for an ordinary booking. The booking's own "
+                        "status and scheduled_date describe the CURRENT day.")
 
 
 class CandidateOut(BaseModel):

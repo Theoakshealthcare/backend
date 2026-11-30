@@ -44,6 +44,7 @@ from app.db.models.user import User
 from app.db.models.whatsapp_booking import BookingEvent
 from app.services import booking_reschedule
 from app.schemas.admin_booking import (
+    VisitDayOut,
     AddressOut,
     AssignIn,
     BookingActionOut,
@@ -76,7 +77,7 @@ from app.schemas.admin_booking import (
     WaveOut,
 )
 from app.services import booking_cancellation as cancellation
-from app.services import booking_events, dispatch, dropout, earnings, patient_booking_cancel
+from app.services import booking_events, dispatch, dropout, earnings, patient_booking_cancel, visit_days
 from app.services.booking_cancellation import flag_refund
 from app.services.notification_service import NotificationService
 from app.services import push as push_service
@@ -201,6 +202,8 @@ def _why_not_flag_no_show(b: Booking, now: datetime) -> Optional[str]:
 
 
 def _why_not_correct(b: Booking, target: BookingStatus) -> Optional[str]:
+    if b.recurrence is not None:
+        return "A recurring booking moves day by day: its status cannot be corrected as a whole"
     allowed = FORWARD.get(b.status)
     if b.caregiver_id is None or allowed is None or target not in allowed:
         return f"A {b.status.value} booking cannot be corrected to {target.value}"
@@ -497,6 +500,9 @@ class AdminBookingService:
             reschedule_count=int(b.reschedule_count or 0),
             reschedule_credit_due_kobo=booking_reschedule.credit_owed_kobo(self.db, b.id),
             reschedules=self._reschedules(b),
+            recurrence=b.recurrence,
+            visit_days=[VisitDayOut(**visit_days.day_view(d)) for d in visit_days.days_of(self.db, b)]
+            if b.recurrence is not None else [],
         )
 
     def _reschedules(self, b: Booking) -> List[RescheduleOut]:
@@ -672,6 +678,8 @@ class AdminBookingService:
         booking.visit_code_enc = encrypt(f"{secrets.randbelow(10_000):04d}")
         booking.visit_code_failed_attempts = 0
         booking.visit_code_locked_until = None
+        if booking.recurrence is not None:
+            visit_days.on_assigned(self.db, booking)  # the current day adopts the new code
         mine = None
         for n in self.db.query(BookingNotification).filter(BookingNotification.booking_id == booking.id).all():
             if n.caregiver_id == caregiver_id and n.notification_type == "new_booking":
@@ -805,6 +813,8 @@ class AdminBookingService:
             previous = booking.caregiver_id
             booking.status = BookingStatus.CANCELLED
             booking.cancel_reason = body.reason_code
+            if booking.recurrence is not None:
+                visit_days.cancel_open_days(self.db, booking, datetime.utcnow())  # the days that have not happened go with it
             if body.refund != "none":
                 # Money is not moved here. The refund queue (A3) reads these: the reason says which kind, and
                 # ``refund_amount_kobo`` says how much (the whole payment for a full refund).

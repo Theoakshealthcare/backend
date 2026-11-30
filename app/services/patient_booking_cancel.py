@@ -116,6 +116,10 @@ def _load_for(db: Session, user: User, booking_id: uuid.UUID) -> Booking:
         raise _not_found()
     if not is_booker(db, booking, user):
         raise _not_yours()
+    if booking.recurrence is not None and booking.status != BookingStatus.CANCELLED:
+        # A recurring booking's money belongs to whatever sold it (a care package order): the app cannot cancel it on its own.
+        raise PatientCancelError(409, "series_not_cancellable_by_patient",
+                                 "A recurring booking cannot be cancelled here. Please contact support.")
     return booking
 
 

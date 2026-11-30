@@ -12,6 +12,7 @@ from app.core.money import kobo_to_naira
 from app.db.models.booking import Booking, BookingNotification, BookingStatus, CaregiverLocation, PaymentStatus
 from app.db.models.caregiver import SERVICE_TYPE_LABELS, SERVICE_TYPES, Caregiver, CaregiverSkill, CaregiverWallet
 from app.db.models.patient import Patient
+from app.services import visit_days
 from app.services.care_plan_access import is_care_plan_author
 
 HOME_LIST_LIMIT = 50
@@ -65,8 +66,8 @@ def _local_day_bounds_utc(now: datetime) -> tuple[datetime, datetime]:
     return local_now, tomorrow_start_local.astimezone(timezone.utc).replace(tzinfo=None)
 
 
-def _visit(booking: Booking, patient: Optional[Patient]) -> Dict[str, Any]:
-    return {
+def _visit(booking: Booking, patient: Optional[Patient], db: Optional[Session] = None) -> Dict[str, Any]:
+    visit = {
         "id": booking.id,
         "booking_code": booking.booking_code,
         "service_type": booking.service_type,
@@ -81,6 +82,10 @@ def _visit(booking: Booking, patient: Optional[Patient]) -> Dict[str, Any]:
         "patient_city": booking.patient_city,
         "patient_state": booking.patient_state,
     }
+    if booking.recurrence is not None:  # a recurring booking only: an ordinary visit's dict is exactly what it always was
+        visit["recurrence"] = booking.recurrence
+        visit["visit_day"] = visit_days.summary(db, booking) if db is not None else None
+    return visit
 
 
 def _granted_roles(db: Session, caregiver: Caregiver) -> List[Dict[str, str]]:
@@ -137,7 +142,7 @@ def build_home(db: Session, caregiver: Caregiver, now: Optional[datetime] = None
         )
         # Minimal on purpose: an offer is not yet this caregiver's job, so no patient details.
         offers = [
-            {
+            {**{
                 "booking_id": b.id,
                 "service_type": b.service_type,
                 "scheduled_date": b.scheduled_date,
@@ -147,7 +152,7 @@ def build_home(db: Session, caregiver: Caregiver, now: Optional[datetime] = None
                 "area": b.patient_city,
                 "state": b.patient_state,
                 "offered_at": n.created_at,
-            }
+            }, **({"recurrence": b.recurrence} if b.recurrence is not None else {})}
             for n, b in rows
         ]
 
@@ -155,8 +160,8 @@ def build_home(db: Session, caregiver: Caregiver, now: Optional[datetime] = None
         "profile_status": caregiver.profile_status,
         "is_available": bool(location and location.is_available),
         "location_updated_at": location.updated_at if location else None,
-        "today_visits": [_visit(b, p) for b, p in today],
-        "upcoming_visits": [_visit(b, p) for b, p in upcoming],
+        "today_visits": [_visit(b, p, db) for b, p in today],
+        "upcoming_visits": [_visit(b, p, db) for b, p in upcoming],
         "open_offers": offers,
         "wallet_balance_naira": float(kobo_to_naira(wallet.balance or 0)) if wallet else 0.0,
         "can_author_care_plans": is_care_plan_author(db, caregiver),
