@@ -62,10 +62,27 @@ def test_normal_and_unflagged_readings_raise_nothing(db, client, outbox, vital_t
     assert alerts(db) == [] and outbox.requests == []
 
 
-def test_a_backfilled_old_reading_raises_nothing(db, client, outbox):
+def test_a_backdated_critical_reading_still_raises_its_alert(db, client, outbox):
+    """Alert freshness is the reading's ARRIVAL, not the phone's ``recorded_at``: backdating cannot suppress an alert."""
     patient = make_patient(db)
     post_reading(client, patient, "heart_rate", "45", "bpm", recorded_at=datetime.utcnow() - timedelta(hours=7))
-    assert alerts(db) == []
+    assert len(alerts(db)) == 1
+
+
+def test_a_reading_that_arrived_long_ago_is_too_old_to_alert_now(db, client, outbox):
+    """The max-age check still exists, on arrival: a stored reading that reached the server hours ago is not alerted late."""
+    from app.db.models.patient_vital import PatientVital
+    from app.services.care_alerts import alert_for_reading
+
+    patient = make_patient(db)
+    r = post_reading(client, patient, "heart_rate", "45", "bpm")
+    row = db.get(PatientVital, r.json()["id"])
+    for alert in alerts(db):
+        db.delete(alert)
+    db.commit()
+    row.created_at = datetime.utcnow() - timedelta(hours=7)
+    db.commit()
+    assert alert_for_reading(db, row, datetime.utcnow()) is None
 
 
 def test_a_reading_cannot_be_edited_into_range_so_the_only_way_to_a_new_alert_is_a_new_reading(db, client, outbox):

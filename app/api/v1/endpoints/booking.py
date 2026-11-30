@@ -1705,7 +1705,7 @@ async def create_booking_note(
             note_data.content,
             note_data.audio_transcript,
             client_entry_id=entry_id,
-            client_created_at=offline_entries.naive_utc(note_data.client_created_at),
+            client_created_at=offline_entries.plausible_client_time(booking, note_data.client_created_at, now),
             addendum_to_id=note_data.addendum_to_id,
         )
     except IntegrityError:

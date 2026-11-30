@@ -10,7 +10,7 @@ from datetime import date
 from typing import Any, Dict, List, Optional
 from uuid import UUID
 
-from sqlalchemy import exists
+from sqlalchemy import exists, func
 from sqlalchemy.orm import Session, aliased
 
 from app.db.models.booking import Booking, BookingStatus
@@ -76,10 +76,10 @@ def _latest_vitals(db: Session, patient_id: UUID) -> List[Dict[str, Any]]:
         .filter(PatientVital.patient_id == patient_id, PatientVital.recorded_at.isnot(None),
                 ~exists().where(Corrected.corrects_vital_id == PatientVital.id))  # a corrected reading is no longer the latest
         .distinct(PatientVital.vital_type)
-        .order_by(PatientVital.vital_type, PatientVital.recorded_at.desc())
+        .order_by(PatientVital.vital_type, func.least(PatientVital.recorded_at, PatientVital.created_at).desc())  # a time after arrival is not believed
         .all()
     )
-    rows.sort(key=lambda v: v.recorded_at, reverse=True)
+    rows.sort(key=lambda v: min(v.recorded_at, v.created_at), reverse=True)
     context = patient_context(db, patient_id)
     keep = ("vital_type", "value", "unit", "recorded_at", "flag", "glucose_context")
     out = []

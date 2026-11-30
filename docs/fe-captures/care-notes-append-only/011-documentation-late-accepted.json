@@ -1,23 +1,23 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/caregiver/bookings/94755e6e-0cf0-4e8d-8b95-a7668e6ca690/documentation",
+    "path": "/api/v1/caregiver/bookings/8bde5090-2845-4a69-b857-f2d9c945c00e/documentation",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "body": "Placeholder: written on the phone during the visit, offline.",
       "client_entry_id": "cccccccc-0000-4000-8000-00000000000c",
-      "client_created_at": "2026-11-30T03:26:45Z"
+      "client_created_at": "2026-11-30T06:48:08Z"
     }
   },
   "response": {
     "status_code": 201,
     "body": {
-      "id": "cd7bf1ae-1bf4-49e3-9c13-715e6f0de9ed",
-      "booking_id": "94755e6e-0cf0-4e8d-8b95-a7668e6ca690",
+      "id": "0ba2969b-0eda-4b14-9a11-ab6120a061fd",
+      "booking_id": "8bde5090-2845-4a69-b857-f2d9c945c00e",
       "plan_id": null,
       "body": "Placeholder: written on the phone during the visit, offline.",
-      "created_at": "2026-11-30T09:46:45.938230",
-      "client_created_at": "2026-11-30T03:26:45",
+      "created_at": "2026-11-30T13:08:08.746720",
+      "client_created_at": "2026-11-30T06:48:08",
       "addendum_to_id": null
     }
   },

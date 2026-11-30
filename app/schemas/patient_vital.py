@@ -61,6 +61,7 @@ class PatientVitalResponse(PatientVitalBase):
     created_at: datetime  # the server's clock when it was saved: authoritative
     client_created_at: Optional[datetime] = None
     corrects_vital_id: Optional[UUID] = None
+    correction_not_applied: bool = False  # create only: you named `corrects_vital_id` but only the person who recorded that reading may correct it, so this was saved as a NEW, independent reading and the earlier one is unchanged
     superseded: bool = False  # true when a later reading corrects this one: show it struck through, it no longer counts as the latest
     # Additive. null for weight, sleep and any reading that cannot be rated (a value that is not a number).
     flag: Optional[VitalFlagOut] = None

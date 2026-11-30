@@ -107,7 +107,7 @@ def add_document(db: Session, caregiver: Caregiver, booking_id: UUID, body: str,
     try:
         doc = VisitDocumentation(caregiver_id=caregiver.id, booking_id=booking.id, plan_id=_client_plan_id(db, booking),
                                 body_encrypted=seal(body), created_at=now, client_entry_id=client_entry_id,
-                                client_created_at=offline.naive_utc(client_created_at), addendum_to_id=addendum_to_id)
+                                client_created_at=offline.plausible_client_time(booking, client_created_at, now), addendum_to_id=addendum_to_id)
         db.add(doc)
         db.commit()
     except IntegrityError:

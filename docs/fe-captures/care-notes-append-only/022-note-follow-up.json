@@ -1,26 +1,26 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/caregiver/care-plans/2572439e-c4e6-43ff-940c-b5b507c2540b/observations",
+    "path": "/api/v1/caregiver/care-plans/371f8417-7ad2-4e1e-8527-dd1997eada94/observations",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "body": "Placeholder: woke once, settled quickly.",
-      "addendum_to_id": "c2e0ed61-f7f6-4d59-b224-c70848c6f2fd"
+      "addendum_to_id": "178fb3bb-5cff-4111-9ed5-93a30e5203a0"
     }
   },
   "response": {
     "status_code": 201,
     "body": {
-      "id": "38b2b966-2286-44b7-990b-8e14f6991fc3",
+      "id": "b4dd7698-78a3-489f-8a94-b77a30b07654",
       "category": "observation",
       "body": "Placeholder: woke once, settled quickly.",
       "author": {
         "name": "Test Caregiver",
         "kind": "caregiver"
       },
-      "created_at": "2026-11-30T09:46:47.307177",
+      "created_at": "2026-11-30T13:08:09.372977",
       "client_created_at": null,
-      "addendum_to_id": "c2e0ed61-f7f6-4d59-b224-c70848c6f2fd"
+      "addendum_to_id": "178fb3bb-5cff-4111-9ed5-93a30e5203a0"
     }
   }
 }

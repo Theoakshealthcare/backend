@@ -1,24 +1,24 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/caregiver/bookings/94755e6e-0cf0-4e8d-8b95-a7668e6ca690/documentation",
+    "path": "/api/v1/caregiver/bookings/8bde5090-2845-4a69-b857-f2d9c945c00e/documentation",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "body": "Placeholder: and later drank a glass of water.",
       "client_entry_id": "bbbbbbbb-0000-4000-8000-00000000000b",
-      "addendum_to_id": "1ae2e825-f074-4805-a461-220a990e02ff"
+      "addendum_to_id": "aa53e401-d0ea-49af-80e2-eedcd737f18e"
     }
   },
   "response": {
     "status_code": 201,
     "body": {
-      "id": "bb17befe-506f-4d97-b384-b98ef3f5045d",
-      "booking_id": "94755e6e-0cf0-4e8d-8b95-a7668e6ca690",
+      "id": "d7dc707e-be12-47cc-9fd3-fd18f7acf8e9",
+      "booking_id": "8bde5090-2845-4a69-b857-f2d9c945c00e",
       "plan_id": null,
       "body": "Placeholder: and later drank a glass of water.",
-      "created_at": "2026-11-30T09:46:45.745928",
+      "created_at": "2026-11-30T13:08:08.693001",
       "client_created_at": null,
-      "addendum_to_id": "1ae2e825-f074-4805-a461-220a990e02ff"
+      "addendum_to_id": "aa53e401-d0ea-49af-80e2-eedcd737f18e"
     }
   },
   "note": "A follow-up to the first entry: `addendum_to_id` points at it."

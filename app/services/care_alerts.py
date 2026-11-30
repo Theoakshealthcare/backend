@@ -144,8 +144,11 @@ def vital_summary(vital_type: str, severity: str, status: str) -> str:
 
 def alert_for_reading(db: Session, vital: PatientVital, now: datetime) -> Optional[Raised]:
     """Rate a stored reading and raise (or feed) its alert. None when nothing is to be raised. Flushes only."""
-    recorded = vital.recorded_at or now
-    if recorded < now - timedelta(minutes=settings.CARE_ALERT_VITAL_MAX_AGE_MINUTES):
+    # Freshness is judged on when the reading ARRIVED (the server's ``created_at``), never on the phone-supplied ``recorded_at``: a
+    # reading backdated by a few hours must not be able to suppress its own alert. A legitimately synced offline entry is judged on
+    # its arrival too: the family has not been told yet, so a critical value is news when it reaches the server.
+    arrived = vital.created_at or now
+    if arrived < now - timedelta(minutes=settings.CARE_ALERT_VITAL_MAX_AGE_MINUTES):
         return None
     flag = vital_flags.reading_flag(vital, vital_flags.patient_context(db, vital.patient_id))
     if not vital_flags.is_out_of_range(flag):
