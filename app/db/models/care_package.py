@@ -12,7 +12,9 @@ TIERS = ("basic", "gold", "premium")
 TASK_CATEGORIES = ("carer", "nurse")
 # Who can be matched (a provider slot) and who can be booked for a visit (a specialist or add-on visit).
 PROVIDER_KINDS = ("carer", "nurse")
-VISIT_KINDS = ("dietitian", "nutritionist", "physiotherapist", "doctor", "nurse")
+# A visit kind IS a platform service type (``caregiver.SERVICE_TYPES``): a specialist visit is a child booking of that type.
+# The PDF's dietitian and nutritionist are one type, ``nutritionist`` (label "Nutritionist / Dietitian").
+VISIT_KINDS = ("nutritionist", "physiotherapist", "doctor", "nurse")
 
 
 class _Audited:
@@ -29,7 +31,7 @@ class CarePackagePlan(_Audited, Base):
     """One (family, tier) with its MONTHLY price and what it contains.
 
     ``provider_slots``: who is matched, ``[{"kind": "carer", "count": 2}]``. ``monthly_visits``: specialist visits per month,
-    ``[{"kinds": ["dietitian", "physiotherapist"], "count": 1}]``; an entry with two kinds means the patient chooses ONE of
+    ``[{"kinds": ["nutritionist", "physiotherapist"], "count": 1}]``; an entry with two kinds means the patient chooses ONE of
     them, two entries mean both. The composition is data but changes with a migration (it drives staffing), the price and
     the enabled flag are what an admin edits.
     """
@@ -60,7 +62,7 @@ class CarePackageAddon(_Audited, Base):
     __table_args__ = (
         CheckConstraint("monthly_price_kobo > 0", name="ck_care_package_addons_price"),
         CheckConstraint("jsonb_typeof(families) = 'array'", name="ck_care_package_addons_families"),
-        CheckConstraint("visit_kind IN ('dietitian','nutritionist','physiotherapist','doctor','nurse')",
+        CheckConstraint("visit_kind IN ('nutritionist','physiotherapist','doctor','nurse')",
                         name="ck_care_package_addons_visit_kind"),
     )
 

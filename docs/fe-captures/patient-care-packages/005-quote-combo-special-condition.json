@@ -84,14 +84,13 @@
             "monthly_visits": [
               {
                 "kinds": [
-                  "nutritionist",
-                  "dietitian"
+                  "nutritionist"
                 ],
                 "count": 1,
-                "choose_one": true
+                "choose_one": false
               }
             ],
-            "summary": "2 nurses + 2 carers + 1 nutritionist or dietitian visit a month"
+            "summary": "2 nurses + 2 carers + 1 nutritionist/dietitian visit a month"
           },
           "price": {
             "term_months": 3,
@@ -134,7 +133,7 @@
                 "choose_one": false
               }
             ],
-            "summary": "2 nurses + 2 carers + 2 nutritionist visits + 2 physiotherapist visits a month"
+            "summary": "2 nurses + 2 carers + 2 nutritionist/dietitian visits + 2 physiotherapist visits a month"
           },
           "price": {
             "term_months": 3,
@@ -165,14 +164,13 @@
           "monthly_visits": [
             {
               "kinds": [
-                "nutritionist",
-                "dietitian"
+                "nutritionist"
               ],
               "count": 1,
-              "choose_one": true
+              "choose_one": false
             }
           ],
-          "summary": "2 nurses + 2 carers + 1 nutritionist or dietitian visit a month"
+          "summary": "2 nurses + 2 carers + 1 nutritionist/dietitian visit a month"
         },
         "price": {
           "term_months": 3,
@@ -184,16 +182,7 @@
           "total_kobo": 128500000
         }
       },
-      "choices_required": [
-        {
-          "kinds": [
-            "nutritionist",
-            "dietitian"
-          ],
-          "count": 1,
-          "choose_one": true
-        }
-      ],
+      "choices_required": [],
       "final_price_at_checkout": true
     }
   },

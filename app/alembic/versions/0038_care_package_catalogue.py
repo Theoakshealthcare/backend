@@ -31,13 +31,15 @@ depends_on: Union[str, Sequence[str], None] = None
 
 NAIRA = 100  # kobo per naira
 
-# family, tier, display name, monthly price (naira), provider slots, monthly visits
+# family, tier, display name, monthly price (naira), provider slots, monthly visits. A visit kind is a platform service type;
+# the PDF's "dietitian" and "nutritionist" are one type, ``nutritionist`` (owner decision 2026-11-30), so Carers Gold is
+# "nutritionist OR physiotherapist" and Combo Gold is a single nutritionist visit.
 PLANS = (
     ("carer", "basic", "Carers Basic", 170_000, [{"kind": "carer", "count": 2}], []),
     ("carer", "gold", "Carers Gold", 220_000, [{"kind": "carer", "count": 2}],
-     [{"kinds": ["dietitian", "physiotherapist"], "count": 1}]),
+     [{"kinds": ["nutritionist", "physiotherapist"], "count": 1}]),
     ("carer", "premium", "Carers Premium", 270_000, [{"kind": "carer", "count": 2}],
-     [{"kinds": ["dietitian"], "count": 1}, {"kinds": ["physiotherapist"], "count": 1}]),
+     [{"kinds": ["nutritionist"], "count": 1}, {"kinds": ["physiotherapist"], "count": 1}]),
     ("nurse", "basic", "Nurses Basic", 270_000, [{"kind": "nurse", "count": 2}], []),
     ("nurse", "gold", "Nurses Gold", 290_000, [{"kind": "nurse", "count": 2}],
      [{"kinds": ["nutritionist", "physiotherapist"], "count": 1}]),
@@ -45,7 +47,7 @@ PLANS = (
      [{"kinds": ["nutritionist"], "count": 1}, {"kinds": ["physiotherapist"], "count": 1}]),
     ("combo", "basic", "Combo Basic", 395_000, [{"kind": "nurse", "count": 2}, {"kind": "carer", "count": 2}], []),
     ("combo", "gold", "Combo Gold", 430_000, [{"kind": "nurse", "count": 2}, {"kind": "carer", "count": 2}],
-     [{"kinds": ["nutritionist", "dietitian"], "count": 1}]),
+     [{"kinds": ["nutritionist"], "count": 1}]),
     ("combo", "premium", "Combo Premium", 485_000, [{"kind": "nurse", "count": 2}, {"kind": "carer", "count": 2}],
      [{"kinds": ["nutritionist"], "count": 2}, {"kinds": ["physiotherapist"], "count": 2}]),
 )
@@ -140,7 +142,7 @@ def upgrade() -> None:
         sa.UniqueConstraint('code', name='uq_care_package_addons_code'),
         sa.CheckConstraint('monthly_price_kobo > 0', name='ck_care_package_addons_price'),
         sa.CheckConstraint("jsonb_typeof(families) = 'array'", name='ck_care_package_addons_families'),
-        sa.CheckConstraint("visit_kind IN ('dietitian','nutritionist','physiotherapist','doctor','nurse')",
+        sa.CheckConstraint("visit_kind IN ('nutritionist','physiotherapist','doctor','nurse')",
                            name='ck_care_package_addons_visit_kind'),
     )
     discounts = op.create_table(

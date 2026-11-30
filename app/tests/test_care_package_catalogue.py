@@ -73,11 +73,11 @@ def test_the_provider_slots_follow_the_pdf(db):
 def test_the_monthly_visits_follow_the_pdf(db):
     visits = {(p.family, p.tier): p.monthly_visits for p in db.query(CarePackagePlan)}
     assert visits[("carer", "basic")] == visits[("nurse", "basic")] == visits[("combo", "basic")] == []
-    assert visits[("carer", "gold")] == [{"kinds": ["dietitian", "physiotherapist"], "count": 1}]
-    assert visits[("carer", "premium")] == [{"kinds": ["dietitian"], "count": 1}, {"kinds": ["physiotherapist"], "count": 1}]
+    assert visits[("carer", "gold")] == [{"kinds": ["nutritionist", "physiotherapist"], "count": 1}]
+    assert visits[("carer", "premium")] == [{"kinds": ["nutritionist"], "count": 1}, {"kinds": ["physiotherapist"], "count": 1}]
     assert visits[("nurse", "gold")] == [{"kinds": ["nutritionist", "physiotherapist"], "count": 1}]
     assert visits[("nurse", "premium")] == [{"kinds": ["nutritionist"], "count": 1}, {"kinds": ["physiotherapist"], "count": 1}]
-    assert visits[("combo", "gold")] == [{"kinds": ["nutritionist", "dietitian"], "count": 1}]
+    assert visits[("combo", "gold")] == [{"kinds": ["nutritionist"], "count": 1}]
     assert visits[("combo", "premium")] == [{"kinds": ["nutritionist"], "count": 2}, {"kinds": ["physiotherapist"], "count": 2}]
 
 
@@ -141,17 +141,17 @@ def test_the_plan_summaries_read_like_the_pdf(db, client):
     body = client.get(f"{API}/catalogue", headers=_headers(db)).json()
     summary = {(f["family"], p["tier"]): p["summary"] for f in body["families"] for p in f["plans"]}
     assert summary[("carer", "basic")] == "2 carers"
-    assert summary[("carer", "gold")] == "2 carers + 1 dietitian or physiotherapist visit a month"
-    assert summary[("carer", "premium")] == "2 carers + 1 dietitian visit + 1 physiotherapist visit a month"
+    assert summary[("carer", "gold")] == "2 carers + 1 nutritionist/dietitian or physiotherapist visit a month"
+    assert summary[("carer", "premium")] == "2 carers + 1 nutritionist/dietitian visit + 1 physiotherapist visit a month"
     assert summary[("combo", "basic")] == "2 nurses + 2 carers"
-    assert summary[("combo", "premium")] == "2 nurses + 2 carers + 2 nutritionist visits + 2 physiotherapist visits a month"
+    assert summary[("combo", "premium")] == "2 nurses + 2 carers + 2 nutritionist/dietitian visits + 2 physiotherapist visits a month"
 
 
 def test_the_catalogue_flags_the_either_or_visits(db, client):
     body = client.get(f"{API}/catalogue", headers=_headers(db)).json()
     gold = next(p for f in body["families"] if f["family"] == "carer" for p in f["plans"] if p["tier"] == "gold")
     premium = next(p for f in body["families"] if f["family"] == "carer" for p in f["plans"] if p["tier"] == "premium")
-    assert gold["monthly_visits"] == [{"kinds": ["dietitian", "physiotherapist"], "count": 1, "choose_one": True}]
+    assert gold["monthly_visits"] == [{"kinds": ["nutritionist", "physiotherapist"], "count": 1, "choose_one": True}]
     assert [v["choose_one"] for v in premium["monthly_visits"]] == [False, False]
 
 
@@ -163,6 +163,9 @@ def test_the_catalogue_carries_tasks_conditions_addons_discounts_and_the_vip_con
     assert body["term_discounts"] == [{"min_months": 3, "discount_kobo": 500_000}, {"min_months": 6, "discount_kobo": 1_000_000},
                                       {"min_months": 9, "discount_kobo": 1_500_000}]
     assert body["max_term_months"] == 12
+    assert body["visit_kinds"] == [{"kind": "nutritionist", "label": "Nutritionist / Dietitian"},
+                                   {"kind": "physiotherapist", "label": "Physiotherapist"}, {"kind": "doctor", "label": "Doctor"},
+                                   {"kind": "nurse", "label": "Nurse"}]
     assert body["vip"] == {"display_name": "Custom VIP subscription", "whatsapp_number": "+353830266153",
                            "whatsapp_url": "https://wa.me/353830266153"}
 
@@ -218,7 +221,7 @@ def test_both_with_a_special_condition_is_the_combo_priced_at_checkout(db, clien
     assert body["family"] == "combo" and body["final_price_at_checkout"] is True
     assert body["trigger_conditions"] == ["stroke"]
     assert body["selected"]["price"]["total_kobo"] == 43_000_000 * 3 - 500_000
-    assert body["choices_required"] == [{"kinds": ["nutritionist", "dietitian"], "count": 1, "choose_one": True}]
+    assert body["choices_required"] == []  # Combo Gold is one nutritionist/dietitian visit: nothing to choose
 
 
 def test_both_without_a_condition_is_the_nurse_family_and_says_why(db, client):
@@ -245,7 +248,7 @@ def test_choices_required_lists_only_the_either_or_visits_of_the_selected_tier(d
     assert quote(client, db, task_codes=["laundry"], tier="basic").json()["choices_required"] == []
     assert quote(client, db, task_codes=["laundry"], tier="premium").json()["choices_required"] == []
     assert quote(client, db, task_codes=["laundry"], tier="gold").json()["choices_required"][0]["kinds"] == [
-        "dietitian", "physiotherapist"]
+        "nutritionist", "physiotherapist"]
 
 
 @pytest.mark.parametrize("term, discount", [(1, 0), (2, 0), (3, 500_000), (5, 500_000), (6, 1_000_000), (8, 1_000_000),
@@ -306,3 +309,13 @@ def test_the_quote_changes_nothing(db, client):
     before = db.execute(text("SELECT count(*) FROM bookings")).scalar()
     quote(client, db, task_codes=["laundry"], tier="basic", term_months=6)
     assert db.execute(text("SELECT count(*) FROM bookings")).scalar() == before
+
+
+def test_no_dietitian_kind_exists_it_is_the_nutritionist_type(db):
+    kinds = {k for p in db.query(CarePackagePlan) for v in p.monthly_visits for k in v["kinds"]}
+    kinds |= {a.visit_kind for a in db.query(CarePackageAddon)}
+    assert kinds == {"nutritionist", "physiotherapist", "doctor", "nurse"}
+    with pytest.raises((IntegrityError, DBAPIError)):
+        db.add(CarePackageAddon(code="x", display_name="x", visit_kind="dietitian", monthly_price_kobo=1, families=[]))
+        db.commit()
+    db.rollback()

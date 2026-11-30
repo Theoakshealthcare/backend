@@ -11,7 +11,7 @@ class ProviderSlotOut(BaseModel):
 
 
 class MonthlyVisitOut(BaseModel):
-    kinds: List[str] = Field(examples=[["dietitian", "physiotherapist"]])
+    kinds: List[str] = Field(examples=[["nutritionist", "physiotherapist"]])
     count: int = Field(examples=[1], description="visits a month")
     choose_one: bool = Field(description="true when `kinds` has several: the patient gets ONE of them (an either/or)")
 
@@ -22,7 +22,7 @@ class PlanOut(BaseModel):
     monthly_price_kobo: int = Field(examples=[22000000])
     providers: List[ProviderSlotOut]
     monthly_visits: List[MonthlyVisitOut]
-    summary: str = Field(examples=["2 carers + 1 dietitian or physiotherapist visit a month"])
+    summary: str = Field(examples=["2 carers + 1 nutritionist/dietitian or physiotherapist visit a month"])
 
 
 class FamilyOut(BaseModel):
@@ -64,12 +64,18 @@ class VipOut(BaseModel):
     whatsapp_url: str = Field(examples=["https://wa.me/353830266153"])
 
 
+class VisitKindOut(BaseModel):
+    kind: str = Field(examples=["nutritionist"], description="also the platform provider type that does the visit")
+    label: str = Field(examples=["Nutritionist / Dietitian"])
+
+
 class CatalogueOut(BaseModel):
     families: List[FamilyOut]
     tasks: TasksOut
     conditions: List[ConditionOut]
     addons: List[AddonOut]
     term_discounts: List[TermDiscountOut]
+    visit_kinds: List[VisitKindOut] = Field(description="display names for the `kinds` in `monthly_visits`")
     max_term_months: int
     vip: VipOut
 

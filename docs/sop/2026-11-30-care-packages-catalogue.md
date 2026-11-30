@@ -24,6 +24,7 @@ The owner replaced "pick a provider category and hours" with monthly packages (C
 | **VIP is a config block, not a plan**: `CARE_PACKAGE_VIP_WHATSAPP` (`+353830266153`) | PDF: contact on WhatsApp; the number may change |
 | **Combo quote returns `final_price_at_checkout: true`** | PDF: "the real price will be determined at checkout". Today the number is the catalogue price; the order slice recomputes and snapshots it |
 | **Combo Premium "2 visits each" is two nutritionist + two physiotherapist visits a month; Nurses Premium "(2 visits)" is one of each** | Literal readings; flagged as open question 4 |
+| **Dietitian and nutritionist are one provider type, `nutritionist`** (label "Nutritionist / Dietitian"), and every visit kind (`nutritionist`, `physiotherapist`, `doctor`, `nurse`) is a platform service type | Owner decision 2026-11-30: specialists are platform providers, each visit a child booking matched by dispatch (design sections 3.4, 7, 16). So Carers Gold is "nutritionist OR physiotherapist" and Combo Gold is one nutritionist visit with no choice. The catalogue response carries `visit_kinds` (kind, label) |
 
 ## What's involved
 | Path | Change |
@@ -35,7 +36,7 @@ The owner replaced "pick a provider category and hours" with monthly packages (C
 | `app/api/v1/endpoints/packages.py`, `app/schemas/care_package.py`, `app/api/v1/api.py` | the two routes under `/api/v1/packages` |
 | `app/core/config.py` | three `CARE_PACKAGE_*` settings |
 | `app/tests/conftest.py` | restores the five seeded tables after each test's TRUNCATE (like the service catalogue and care-plan templates) |
-| `app/tests/test_care_package_{selection,pricing,catalogue}.py` | 159 tests |
+| `app/tests/test_care_package_{selection,pricing,catalogue}.py` | 160 tests |
 | `scripts/capture_care_package_quote.py`, `docs/fe-captures/patient-care-packages/`, `docs/fe-integration-guide-patient-care-packages.md`, `.github/workflows/ci.yml` | live captures, the FE guide, and its `--check` line in CI |
 
 ## Verification

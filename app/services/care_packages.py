@@ -20,6 +20,10 @@ FAMILY_NAMES = {"carer": "Carers", "nurse": "Nurses", "combo": "Nurses and carer
 FAMILY_ORDER = ("carer", "nurse", "combo")
 VIP_NAME = "Custom VIP subscription"
 _PLURAL = {"carer": "carers", "nurse": "nurses"}
+# Display names of the visit kinds (each is a platform service type). Dietitian and nutritionist are one type.
+VISIT_LABELS = {"nutritionist": "Nutritionist / Dietitian", "physiotherapist": "Physiotherapist", "doctor": "Doctor",
+                "nurse": "Nurse"}
+_SHORT = {"nutritionist": "nutritionist/dietitian"}
 
 
 class QuoteError(Exception):
@@ -57,7 +61,7 @@ def plans_of(db: Session, family: Optional[str] = None) -> List[CarePackagePlan]
 
 
 def _visit_phrase(entry: Dict[str, Any]) -> str:
-    kinds = " or ".join(entry["kinds"])
+    kinds = " or ".join(_SHORT.get(k, k) for k in entry["kinds"])
     return f"{entry['count']} {kinds} visit{'s' if entry['count'] != 1 else ''}"
 
 
@@ -100,6 +104,7 @@ def catalogue(db: Session) -> Dict[str, Any]:
         "addons": [{"code": a.code, "display_name": a.display_name, "monthly_price_kobo": a.monthly_price_kobo,
                     "families": list(a.families)} for a in _enabled(db, CarePackageAddon)],
         "term_discounts": [{"min_months": t.min_months, "discount_kobo": t.discount_kobo} for t in discount_tiers(db)],
+        "visit_kinds": [{"kind": k, "label": label} for k, label in VISIT_LABELS.items()],
         "max_term_months": settings.CARE_PACKAGE_MAX_TERM_MONTHS,
         "vip": vip_block()}
 

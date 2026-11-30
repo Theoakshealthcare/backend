@@ -76,7 +76,7 @@
                 "choose_one": true
               }
             ],
-            "summary": "2 nurses + 1 nutritionist or physiotherapist visit a month"
+            "summary": "2 nurses + 1 nutritionist/dietitian or physiotherapist visit a month"
           },
           "price": {
             "term_months": 1,
@@ -115,7 +115,7 @@
                 "choose_one": false
               }
             ],
-            "summary": "2 nurses + 1 nutritionist visit + 1 physiotherapist visit a month"
+            "summary": "2 nurses + 1 nutritionist/dietitian visit + 1 physiotherapist visit a month"
           },
           "price": {
             "term_months": 1,
@@ -149,7 +149,7 @@
               "choose_one": true
             }
           ],
-          "summary": "2 nurses + 1 nutritionist or physiotherapist visit a month"
+          "summary": "2 nurses + 1 nutritionist/dietitian or physiotherapist visit a month"
         },
         "price": {
           "term_months": 1,

@@ -57,14 +57,14 @@ No request body. Response **200**, in parts (each part below is a top-level key 
         "monthly_visits": [
           {
             "kinds": [
-              "dietitian",
+              "nutritionist",
               "physiotherapist"
             ],
             "count": 1,
             "choose_one": true
           }
         ],
-        "summary": "2 carers + 1 dietitian or physiotherapist visit a month"
+        "summary": "2 carers + 1 nutritionist/dietitian or physiotherapist visit a month"
       },
       {
         "tier": "premium",
@@ -79,7 +79,7 @@ No request body. Response **200**, in parts (each part below is a top-level key 
         "monthly_visits": [
           {
             "kinds": [
-              "dietitian"
+              "nutritionist"
             ],
             "count": 1,
             "choose_one": false
@@ -92,7 +92,7 @@ No request body. Response **200**, in parts (each part below is a top-level key 
             "choose_one": false
           }
         ],
-        "summary": "2 carers + 1 dietitian visit + 1 physiotherapist visit a month"
+        "summary": "2 carers + 1 nutritionist/dietitian visit + 1 physiotherapist visit a month"
       }
     ]
   }
@@ -137,6 +137,28 @@ No request body. Response **200**, in parts (each part below is a top-level key 
   {
     "min_months": 9,
     "discount_kobo": 1500000
+  }
+]
+```
+
+<!-- capture: 001-catalogue.json response.body path=visit_kinds -->
+```json
+[
+  {
+    "kind": "nutritionist",
+    "label": "Nutritionist / Dietitian"
+  },
+  {
+    "kind": "physiotherapist",
+    "label": "Physiotherapist"
+  },
+  {
+    "kind": "doctor",
+    "label": "Doctor"
+  },
+  {
+    "kind": "nurse",
+    "label": "Nurse"
   }
 ]
 ```
@@ -308,7 +330,7 @@ and `options` (trimmed to the first entry; there is one per enabled tier, in the
           "choose_one": true
         }
       ],
-      "summary": "2 nurses + 1 nutritionist or physiotherapist visit a month"
+      "summary": "2 nurses + 1 nutritionist/dietitian or physiotherapist visit a month"
     },
     "price": {
       "term_months": 1,
@@ -370,21 +392,12 @@ and `options` (trimmed to the first entry; there is one per enabled tier, in the
   ],
   "term_months": 3,
   "addons": [],
-  "choices_required": [
-    {
-      "kinds": [
-        "nutritionist",
-        "dietitian"
-      ],
-      "count": 1,
-      "choose_one": true
-    }
-  ],
+  "choices_required": [],
   "final_price_at_checkout": true
 }
 ```
 
-`final_price_at_checkout` is **`true`** only for the Combo. The number in `price` is today's catalogue price; the order slice recomputes it on the server at checkout and that figure is binding. Show it as "Final price confirmed at checkout". `choices_required` lists the either/or specialist visit the patient must pick when they check out (see section 5).
+`final_price_at_checkout` is **`true`** only for the Combo. The number in `price` is today's catalogue price; the order slice recomputes it on the server at checkout and that figure is binding. Show it as "Final price confirmed at checkout". `choices_required` is empty here: Combo Gold has a single nutritionist/dietitian visit, so there is nothing to choose. It is filled for the Gold tiers of Carers and Nurses (nutritionist/dietitian OR physiotherapist), see section 5.
 
 ### 3.4 Both kinds of task, no special condition
 
@@ -450,7 +463,7 @@ Carers Premium, six months, both add-ons:
       "monthly_visits": [
         {
           "kinds": [
-            "dietitian"
+            "nutritionist"
           ],
           "count": 1,
           "choose_one": false
@@ -463,7 +476,7 @@ Carers Premium, six months, both add-ons:
           "choose_one": false
         }
       ],
-      "summary": "2 carers + 1 dietitian visit + 1 physiotherapist visit a month"
+      "summary": "2 carers + 1 nutritionist/dietitian visit + 1 physiotherapist visit a month"
     },
     "price": {
       "term_months": 6,
@@ -611,16 +624,16 @@ There is no state to poll: both calls are pure reads. Re-call `quote` whenever t
 2. **Show the discount line** when `discount_kobo > 0`, and use `term_discounts` to nudge ("pay 3 months upfront and save N5,000").
 3. **Show `selection_message`** whenever you show a family (always safe).
 4. **Combo: say the final price is confirmed at checkout** (`final_price_at_checkout`).
-5. **Either/or visits (Gold tiers):** `monthly_visits[].choose_one` is `true` when the patient gets ONE of the listed specialists a month (for example "a dietitian or a physiotherapist"). Tell them they will choose at checkout; do not imply both. Premium tiers list each specialist as its own entry (`choose_one: false`).
+5. **Either/or visits (Gold tiers):** `monthly_visits[].choose_one` is `true` when the patient gets ONE of the listed specialists a month (for example "a nutritionist/dietitian or a physiotherapist"). Tell them they will choose at checkout; do not imply both. Premium tiers list each specialist as its own entry (`choose_one: false`). `kinds` are codes; show the `label` from `visit_kinds` (the PDF's dietitian and nutritionist are one provider type, "Nutritionist / Dietitian"). Each kind is also a platform provider type: these visits will be matched to real specialists, not typed in by staff.
 6. **"Medication reminder" is a listed carer task label only.** No reminder alarms exist; do not promise any.
 7. **Do not show the Custom VIP plan as buyable.** It is a contact: open `vip.whatsapp_url`.
-8. **Specialist visits are scheduled by Oakly staff** (not self-booked). Say "Oakly will schedule your specialist visit" rather than showing a calendar.
+8. **Specialist visits are arranged by Oakly** (matched to a specialist on the platform and scheduled for you; nothing to book in this slice). Say "Oakly will arrange your specialist visit" rather than showing a calendar.
 
 ## 6. Verification
 
 | Behaviour | Status |
 |---|---|
-| Catalogue shape, prices, tasks, conditions, add-ons, discounts, VIP block | verified live (capture 001) |
+| Catalogue shape, prices, tasks, conditions, add-ons, discounts, visit kinds, VIP block | verified live (capture 001) |
 | 401 without a token on both endpoints | verified live (captures 002, 021) |
 | Carer-only, nurse-only, both + condition, both without condition, non-trigger condition | verified live (captures 003 to 007) |
 | Term, add-on and discount arithmetic, boundaries 2 / 3 / 9 | verified live (captures 008 to 011) |

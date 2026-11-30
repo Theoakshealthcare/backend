@@ -42,14 +42,14 @@
               "monthly_visits": [
                 {
                   "kinds": [
-                    "dietitian",
+                    "nutritionist",
                     "physiotherapist"
                   ],
                   "count": 1,
                   "choose_one": true
                 }
               ],
-              "summary": "2 carers + 1 dietitian or physiotherapist visit a month"
+              "summary": "2 carers + 1 nutritionist/dietitian or physiotherapist visit a month"
             },
             {
               "tier": "premium",
@@ -64,7 +64,7 @@
               "monthly_visits": [
                 {
                   "kinds": [
-                    "dietitian"
+                    "nutritionist"
                   ],
                   "count": 1,
                   "choose_one": false
@@ -77,7 +77,7 @@
                   "choose_one": false
                 }
               ],
-              "summary": "2 carers + 1 dietitian visit + 1 physiotherapist visit a month"
+              "summary": "2 carers + 1 nutritionist/dietitian visit + 1 physiotherapist visit a month"
             }
           ]
         },
@@ -118,7 +118,7 @@
                   "choose_one": true
                 }
               ],
-              "summary": "2 nurses + 1 nutritionist or physiotherapist visit a month"
+              "summary": "2 nurses + 1 nutritionist/dietitian or physiotherapist visit a month"
             },
             {
               "tier": "premium",
@@ -146,7 +146,7 @@
                   "choose_one": false
                 }
               ],
-              "summary": "2 nurses + 1 nutritionist visit + 1 physiotherapist visit a month"
+              "summary": "2 nurses + 1 nutritionist/dietitian visit + 1 physiotherapist visit a month"
             }
           ]
         },
@@ -188,14 +188,13 @@
               "monthly_visits": [
                 {
                   "kinds": [
-                    "nutritionist",
-                    "dietitian"
+                    "nutritionist"
                   ],
                   "count": 1,
-                  "choose_one": true
+                  "choose_one": false
                 }
               ],
-              "summary": "2 nurses + 2 carers + 1 nutritionist or dietitian visit a month"
+              "summary": "2 nurses + 2 carers + 1 nutritionist/dietitian visit a month"
             },
             {
               "tier": "premium",
@@ -227,7 +226,7 @@
                   "choose_one": false
                 }
               ],
-              "summary": "2 nurses + 2 carers + 2 nutritionist visits + 2 physiotherapist visits a month"
+              "summary": "2 nurses + 2 carers + 2 nutritionist/dietitian visits + 2 physiotherapist visits a month"
             }
           ]
         }
@@ -500,6 +499,24 @@
         {
           "min_months": 9,
           "discount_kobo": 1500000
+        }
+      ],
+      "visit_kinds": [
+        {
+          "kind": "nutritionist",
+          "label": "Nutritionist / Dietitian"
+        },
+        {
+          "kind": "physiotherapist",
+          "label": "Physiotherapist"
+        },
+        {
+          "kind": "doctor",
+          "label": "Doctor"
+        },
+        {
+          "kind": "nurse",
+          "label": "Nurse"
         }
       ],
       "max_term_months": 12,

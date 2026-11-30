@@ -580,7 +580,7 @@ Owner decisions 2026-11-08: a service with no price stays hidden; every service 
 - [ ] Slice 2: admin catalogue edit (plans, add-ons, discounts, tasks, conditions), audited; small, money-config, own PR
 - [ ] Slice 3: orders and payment (`POST /packages/orders`, pay-link, settlement, expiry, reads); no staffing; money, own PR
 - [ ] Slice 4a/4b: staffing (one child booking per provider slot per month, dispatch integration, admin assign, drop-out and refund guards). **Blocked on the owner: what does a slot deliver per day?**
-- [ ] Slice 5: specialist visits (`care_package_visits`, admin schedules and records, patient read)
+- [ ] Slice 5: specialist visits as **platform providers** (owner decision 2026-11-30): `care_package_visits` is the monthly schedule of child bookings (nutritionist/dietitian, physiotherapist, doctor, nurse) matched by dispatch, admin assigns manually if nobody accepts. **Depends on the `specialists` session** (types enabled, catalogue rows, earning rate) and the visit pay decision
 - [ ] Slice 6: monthly rollover, pre-assignment, caregiver pay per slot. **Blocked on the owner: pay basis (Basic-tier price vs the package price), equal vs weighted slots**
 - [ ] Slice 7: renewal order and pay-link, reminders (no auto-debit)
 - [ ] Slice 8: patient/admin cancel mid-term, pro-rated refund, void children
