@@ -1,27 +1,27 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/caregiver/care-plans/0a8794c5-4cbb-41be-9621-c63a1cc33b28/observations",
+    "path": "/api/v1/caregiver/care-plans/2572439e-c4e6-43ff-940c-b5b507c2540b/observations",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "body": "Placeholder: slept through the night.",
       "category": "observation",
       "client_entry_id": "dddddddd-0000-4000-8000-00000000000d",
-      "client_created_at": "2026-11-30T00:25:42Z"
+      "client_created_at": "2026-11-30T09:44:47Z"
     }
   },
   "response": {
     "status_code": 201,
     "body": {
-      "id": "1d533bfa-269b-4dd9-a326-289d7fd666eb",
+      "id": "c2e0ed61-f7f6-4d59-b224-c70848c6f2fd",
       "category": "observation",
       "body": "Placeholder: slept through the night.",
       "author": {
         "name": "Test Caregiver",
         "kind": "caregiver"
       },
-      "created_at": "2026-11-30T00:27:42.561670",
-      "client_created_at": "2026-11-30T00:25:42",
+      "created_at": "2026-11-30T09:46:47.174392",
+      "client_created_at": "2026-11-30T09:44:47",
       "addendum_to_id": null
     }
   }

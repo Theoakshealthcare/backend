@@ -14,7 +14,7 @@ from app.tests.test_dropout_migration import _run, scratch  # noqa: F401  (scrat
 THIS, PREVIOUS = "0039_care_notes_append_only", "0036_medication_history"
 NEW = {"visit_documentation": {"client_entry_id", "client_created_at", "addendum_to_id"},
        "care_plan_observations": {"client_entry_id", "client_created_at", "addendum_to_id"},
-       "patient_vitals": {"client_entry_id", "client_created_at", "created_at"}}
+       "patient_vitals": {"client_entry_id", "client_created_at", "created_at", "corrects_vital_id"}}
 
 
 def _columns(eng, table):

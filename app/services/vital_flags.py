@@ -269,7 +269,7 @@ def flags_for(vitals: Sequence, context: PatientVitalContext) -> list:
     return [reading_flag(v, context) for v in vitals]
 
 
-def vital_response(vital, context: PatientVitalContext) -> dict:
+def vital_response(vital, context: PatientVitalContext, superseded: bool = False) -> dict:
     """A stored ``PatientVital`` as the API returns it: the stored fields plus ``flag`` and ``glucose_context`` (additive)."""
     glucose = glucose_context_from_notes(vital.notes) if vital.vital_type == "blood_glucose" else None
     flag = evaluate_reading(vital.vital_type, vital.value, vital.unit, glucose, context)
@@ -277,5 +277,6 @@ def vital_response(vital, context: PatientVitalContext) -> dict:
         "id": vital.id, "patient_id": vital.patient_id, "recorded_by_user_id": vital.recorded_by_user_id,
         "source": vital.source.value if hasattr(vital.source, "value") else vital.source,
         "vital_type": vital.vital_type, "value": vital.value, "unit": vital.unit, "recorded_at": vital.recorded_at,
-        "created_at": vital.created_at, "client_created_at": vital.client_created_at, "notes": vital.notes, "glucose_context": glucose, "flag": None if flag is None else asdict(flag),
+        "created_at": vital.created_at, "client_created_at": vital.client_created_at,
+        "corrects_vital_id": vital.corrects_vital_id, "superseded": superseded, "notes": vital.notes, "glucose_context": glucose, "flag": None if flag is None else asdict(flag),
     }

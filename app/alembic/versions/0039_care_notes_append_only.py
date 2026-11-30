@@ -8,7 +8,8 @@ Adds, to ``visit_documentation``, ``care_plan_observations``, ``booking_notes`` 
 key, unique per author while set, so a retry from the offline queue can never duplicate an entry) and ``client_created_at`` (the
 phone's clock when the entry was written, audit only). The three note tables also get ``addendum_to_id`` (a follow-up note points at
 the note it continues). ``patient_vitals`` gets ``created_at``, the server's clock (it only had the client-supplied
-``recorded_at``); existing rows are backfilled from ``recorded_at``.
+``recorded_at``; existing rows are backfilled from ``recorded_at``) and ``corrects_vital_id``: a correction is a new reading that
+points at the one it supersedes, never an in-place edit.
 
 The number 0039 was reserved for this slice; the current single head on develop is 0036, so ``down_revision`` points there and the
 lead re-points the chain when 0036 / 0037 / 0038 merge. No test may name this revision as THE head.
@@ -41,6 +42,7 @@ def upgrade() -> None:
     op.add_column('patient_vitals', sa.Column('client_entry_id', UUID, nullable=True))
     op.add_column('patient_vitals', sa.Column('client_created_at', sa.DateTime(), nullable=True))
     op.add_column('patient_vitals', sa.Column('created_at', sa.DateTime(), nullable=True))
+    op.add_column('patient_vitals', sa.Column('corrects_vital_id', UUID, sa.ForeignKey('patient_vitals.id'), nullable=True))
     op.execute("UPDATE patient_vitals SET created_at = COALESCE(recorded_at, now() at time zone 'utc')")
     op.alter_column('patient_vitals', 'created_at', nullable=False,
                     server_default=sa.text("(now() at time zone 'utc')"))
@@ -50,7 +52,7 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     op.drop_index('uq_patient_vitals_client_entry', table_name='patient_vitals')
-    for column in ('created_at', 'client_created_at', 'client_entry_id'):
+    for column in ('corrects_vital_id', 'created_at', 'client_created_at', 'client_entry_id'):
         op.drop_column('patient_vitals', column)
     for table in ('booking_notes', 'care_plan_observations', 'visit_documentation'):
         op.drop_index(f'uq_{table}_client_entry', table_name=table)

@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/caregiver/bookings/73ffea59-5a53-4bbc-a8c6-86d379332fba/documentation",
+    "path": "/api/v1/caregiver/bookings/94755e6e-0cf0-4e8d-8b95-a7668e6ca690/documentation",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "body": "Placeholder: typed after the window, no device time."

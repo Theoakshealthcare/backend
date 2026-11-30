@@ -38,19 +38,19 @@ First send, **201**:
 {
   "body": "Placeholder: client ate a full breakfast.",
   "client_entry_id": "aaaaaaaa-0000-4000-8000-00000000000a",
-  "client_created_at": "2026-11-30T00:23:41Z"
+  "client_created_at": "2026-11-30T09:42:45Z"
 }
 ```
 
 <!-- capture: 001-documentation-create.json response.body -->
 ```json
 {
-  "id": "e97b589f-070e-40a2-a9ee-b09e15d29de1",
-  "booking_id": "73ffea59-5a53-4bbc-a8c6-86d379332fba",
+  "id": "1ae2e825-f074-4805-a461-220a990e02ff",
+  "booking_id": "94755e6e-0cf0-4e8d-8b95-a7668e6ca690",
   "plan_id": null,
   "body": "Placeholder: client ate a full breakfast.",
-  "created_at": "2026-11-30T00:27:41.745126",
-  "client_created_at": "2026-11-30T00:23:41",
+  "created_at": "2026-11-30T09:46:45.518578",
+  "client_created_at": "2026-11-30T09:42:45",
   "addendum_to_id": null
 }
 ```
@@ -60,12 +60,12 @@ The same request again (a retry), **200**, the same `id`, nothing new written:
 <!-- capture: 002-documentation-replay.json response.body -->
 ```json
 {
-  "id": "e97b589f-070e-40a2-a9ee-b09e15d29de1",
-  "booking_id": "73ffea59-5a53-4bbc-a8c6-86d379332fba",
+  "id": "1ae2e825-f074-4805-a461-220a990e02ff",
+  "booking_id": "94755e6e-0cf0-4e8d-8b95-a7668e6ca690",
   "plan_id": null,
   "body": "Placeholder: client ate a full breakfast.",
-  "created_at": "2026-11-30T00:27:41.745126",
-  "client_created_at": "2026-11-30T00:23:41",
+  "created_at": "2026-11-30T09:46:45.518578",
+  "client_created_at": "2026-11-30T09:42:45",
   "addendum_to_id": null
 }
 ```
@@ -87,13 +87,13 @@ A follow-up, **201**; `addendum_to_id` is the entry it continues:
 <!-- capture: 004-documentation-follow-up.json response.body -->
 ```json
 {
-  "id": "79f56863-54d5-4354-8fd9-045dc076b608",
-  "booking_id": "73ffea59-5a53-4bbc-a8c6-86d379332fba",
+  "id": "bb17befe-506f-4d97-b384-b98ef3f5045d",
+  "booking_id": "94755e6e-0cf0-4e8d-8b95-a7668e6ca690",
   "plan_id": null,
   "body": "Placeholder: and later drank a glass of water.",
-  "created_at": "2026-11-30T00:27:41.801662",
+  "created_at": "2026-11-30T09:46:45.745928",
   "client_created_at": null,
-  "addendum_to_id": "e97b589f-070e-40a2-a9ee-b09e15d29de1"
+  "addendum_to_id": "1ae2e825-f074-4805-a461-220a990e02ff"
 }
 ```
 
@@ -116,21 +116,21 @@ The list (`GET /caregiver/bookings/{booking_id}/documentation`) is newest first 
 {
   "items": [
     {
-      "id": "79f56863-54d5-4354-8fd9-045dc076b608",
-      "booking_id": "73ffea59-5a53-4bbc-a8c6-86d379332fba",
+      "id": "bb17befe-506f-4d97-b384-b98ef3f5045d",
+      "booking_id": "94755e6e-0cf0-4e8d-8b95-a7668e6ca690",
       "plan_id": null,
       "body": "Placeholder: and later drank a glass of water.",
-      "created_at": "2026-11-30T00:27:41.801662",
+      "created_at": "2026-11-30T09:46:45.745928",
       "client_created_at": null,
-      "addendum_to_id": "e97b589f-070e-40a2-a9ee-b09e15d29de1"
+      "addendum_to_id": "1ae2e825-f074-4805-a461-220a990e02ff"
     },
     {
-      "id": "e97b589f-070e-40a2-a9ee-b09e15d29de1",
-      "booking_id": "73ffea59-5a53-4bbc-a8c6-86d379332fba",
+      "id": "1ae2e825-f074-4805-a461-220a990e02ff",
+      "booking_id": "94755e6e-0cf0-4e8d-8b95-a7668e6ca690",
       "plan_id": null,
       "body": "Placeholder: client ate a full breakfast.",
-      "created_at": "2026-11-30T00:27:41.745126",
-      "client_created_at": "2026-11-30T00:23:41",
+      "created_at": "2026-11-30T09:46:45.518578",
+      "client_created_at": "2026-11-30T09:42:45",
       "addendum_to_id": null
     }
   ],
@@ -159,12 +159,12 @@ An entry the phone wrote 20 minutes before the visit ended is accepted, **201**:
 <!-- capture: 011-documentation-late-accepted.json response.body -->
 ```json
 {
-  "id": "04a92f64-0750-426b-90d1-e7ee6572dce2",
-  "booking_id": "73ffea59-5a53-4bbc-a8c6-86d379332fba",
+  "id": "cd7bf1ae-1bf4-49e3-9c13-715e6f0de9ed",
+  "booking_id": "94755e6e-0cf0-4e8d-8b95-a7668e6ca690",
   "plan_id": null,
   "body": "Placeholder: written on the phone during the visit, offline.",
-  "created_at": "2026-11-30T00:27:41.870474",
-  "client_created_at": "2026-11-29T18:07:41",
+  "created_at": "2026-11-30T09:46:45.938230",
+  "client_created_at": "2026-11-30T03:26:45",
   "addendum_to_id": null
 }
 ```
@@ -188,15 +188,15 @@ Same three optional fields next to `body` and `category`.
 <!-- capture: 020-note-create.json response.body -->
 ```json
 {
-  "id": "1d533bfa-269b-4dd9-a326-289d7fd666eb",
+  "id": "c2e0ed61-f7f6-4d59-b224-c70848c6f2fd",
   "category": "observation",
   "body": "Placeholder: slept through the night.",
   "author": {
     "name": "Test Caregiver",
     "kind": "caregiver"
   },
-  "created_at": "2026-11-30T00:27:42.561670",
-  "client_created_at": "2026-11-30T00:25:42",
+  "created_at": "2026-11-30T09:46:47.174392",
+  "client_created_at": "2026-11-30T09:44:47",
   "addendum_to_id": null
 }
 ```
@@ -206,15 +206,15 @@ A retry, **200**, the same note:
 <!-- capture: 021-note-replay.json response.body -->
 ```json
 {
-  "id": "1d533bfa-269b-4dd9-a326-289d7fd666eb",
+  "id": "c2e0ed61-f7f6-4d59-b224-c70848c6f2fd",
   "category": "observation",
   "body": "Placeholder: slept through the night.",
   "author": {
     "name": "Test Caregiver",
     "kind": "caregiver"
   },
-  "created_at": "2026-11-30T00:27:42.561670",
-  "client_created_at": "2026-11-30T00:25:42",
+  "created_at": "2026-11-30T09:46:47.174392",
+  "client_created_at": "2026-11-30T09:44:47",
   "addendum_to_id": null
 }
 ```
@@ -224,16 +224,16 @@ A follow-up, **201**:
 <!-- capture: 022-note-follow-up.json response.body -->
 ```json
 {
-  "id": "d23e1383-4922-4e26-b6ca-baed37045da3",
+  "id": "38b2b966-2286-44b7-990b-8e14f6991fc3",
   "category": "observation",
   "body": "Placeholder: woke once, settled quickly.",
   "author": {
     "name": "Test Caregiver",
     "kind": "caregiver"
   },
-  "created_at": "2026-11-30T00:27:42.679367",
+  "created_at": "2026-11-30T09:46:47.307177",
   "client_created_at": null,
-  "addendum_to_id": "1d533bfa-269b-4dd9-a326-289d7fd666eb"
+  "addendum_to_id": "c2e0ed61-f7f6-4d59-b224-c70848c6f2fd"
 }
 ```
 
@@ -242,15 +242,15 @@ A note the phone wrote during a visit that ended 6 hours ago is accepted, **201*
 <!-- capture: 024-note-late-accepted.json response.body -->
 ```json
 {
-  "id": "edcecd9c-f824-4e8f-bc96-536abd1d44e8",
+  "id": "c91ac5f1-1ef2-443a-a6b3-a9613d82685e",
   "category": "observation",
   "body": "Placeholder: written offline during the visit, synced later.",
   "author": {
     "name": "Test Caregiver",
     "kind": "caregiver"
   },
-  "created_at": "2026-11-30T00:27:42.769805",
-  "client_created_at": "2026-11-29T18:12:42",
+  "created_at": "2026-11-30T09:46:47.501182",
+  "client_created_at": "2026-11-30T03:31:47",
   "addendum_to_id": null
 }
 ```
@@ -273,17 +273,17 @@ The note with a title and a text (the Note Taker screen). Same three optional fi
 <!-- capture: 040-booking-note-create.json response.body -->
 ```json
 {
-  "id": "81cbb0f4-e219-4a85-9b88-8c9f420aa147",
-  "booking_id": "73ffea59-5a53-4bbc-a8c6-86d379332fba",
-  "caregiver_id": "f484620a-a129-4c48-aeef-95fc56ebd00a",
+  "id": "2b6190bc-67f8-475e-b892-d0d34363e5c3",
+  "booking_id": "94755e6e-0cf0-4e8d-8b95-a7668e6ca690",
+  "caregiver_id": "c3ee63e1-ae29-44b3-850c-9f67c044edea",
   "title": "Placeholder title",
   "content": "Placeholder: took lunch well.",
   "audio_transcript": null,
   "ai_summary": null,
   "ai_keywords": null,
   "ai_recommendations": null,
-  "created_at": "2026-11-30T00:27:43.205866",
-  "client_created_at": "2026-11-30T00:22:43",
+  "created_at": "2026-11-30T09:46:48.605544",
+  "client_created_at": "2026-11-30T09:41:48",
   "addendum_to_id": null
 }
 ```
@@ -291,17 +291,17 @@ The note with a title and a text (the Note Taker screen). Same three optional fi
 <!-- capture: 041-booking-note-replay.json response.body -->
 ```json
 {
-  "id": "81cbb0f4-e219-4a85-9b88-8c9f420aa147",
-  "booking_id": "73ffea59-5a53-4bbc-a8c6-86d379332fba",
-  "caregiver_id": "f484620a-a129-4c48-aeef-95fc56ebd00a",
+  "id": "2b6190bc-67f8-475e-b892-d0d34363e5c3",
+  "booking_id": "94755e6e-0cf0-4e8d-8b95-a7668e6ca690",
+  "caregiver_id": "c3ee63e1-ae29-44b3-850c-9f67c044edea",
   "title": "Placeholder title",
   "content": "Placeholder: took lunch well.",
   "audio_transcript": null,
   "ai_summary": null,
   "ai_keywords": null,
   "ai_recommendations": null,
-  "created_at": "2026-11-30T00:27:43.205866",
-  "client_created_at": "2026-11-30T00:22:43",
+  "created_at": "2026-11-30T09:46:48.605544",
+  "client_created_at": "2026-11-30T09:41:48",
   "addendum_to_id": null
 }
 ```
@@ -309,18 +309,18 @@ The note with a title and a text (the Note Taker screen). Same three optional fi
 <!-- capture: 042-booking-note-follow-up.json response.body -->
 ```json
 {
-  "id": "8dad89dd-034f-48fe-80fd-758707a78c61",
-  "booking_id": "73ffea59-5a53-4bbc-a8c6-86d379332fba",
-  "caregiver_id": "f484620a-a129-4c48-aeef-95fc56ebd00a",
+  "id": "8c986c6d-5696-43d2-9eac-6633b526cb1f",
+  "booking_id": "94755e6e-0cf0-4e8d-8b95-a7668e6ca690",
+  "caregiver_id": "c3ee63e1-ae29-44b3-850c-9f67c044edea",
   "title": "Placeholder follow-up",
   "content": "Placeholder: and took a short walk.",
   "audio_transcript": null,
   "ai_summary": null,
   "ai_keywords": null,
   "ai_recommendations": null,
-  "created_at": "2026-11-30T00:27:43.222188",
+  "created_at": "2026-11-30T09:46:48.663613",
   "client_created_at": null,
-  "addendum_to_id": "81cbb0f4-e219-4a85-9b88-8c9f420aa147"
+  "addendum_to_id": "2b6190bc-67f8-475e-b892-d0d34363e5c3"
 }
 ```
 
@@ -328,31 +328,31 @@ The note with a title and a text (the Note Taker screen). Same three optional fi
 ```json
 [
   {
-    "id": "8dad89dd-034f-48fe-80fd-758707a78c61",
-    "booking_id": "73ffea59-5a53-4bbc-a8c6-86d379332fba",
-    "caregiver_id": "f484620a-a129-4c48-aeef-95fc56ebd00a",
+    "id": "8c986c6d-5696-43d2-9eac-6633b526cb1f",
+    "booking_id": "94755e6e-0cf0-4e8d-8b95-a7668e6ca690",
+    "caregiver_id": "c3ee63e1-ae29-44b3-850c-9f67c044edea",
     "title": "Placeholder follow-up",
     "content": "Placeholder: and took a short walk.",
     "audio_transcript": null,
     "ai_summary": null,
     "ai_keywords": null,
     "ai_recommendations": null,
-    "created_at": "2026-11-30T00:27:43.222188",
+    "created_at": "2026-11-30T09:46:48.663613",
     "client_created_at": null,
-    "addendum_to_id": "81cbb0f4-e219-4a85-9b88-8c9f420aa147"
+    "addendum_to_id": "2b6190bc-67f8-475e-b892-d0d34363e5c3"
   },
   {
-    "id": "81cbb0f4-e219-4a85-9b88-8c9f420aa147",
-    "booking_id": "73ffea59-5a53-4bbc-a8c6-86d379332fba",
-    "caregiver_id": "f484620a-a129-4c48-aeef-95fc56ebd00a",
+    "id": "2b6190bc-67f8-475e-b892-d0d34363e5c3",
+    "booking_id": "94755e6e-0cf0-4e8d-8b95-a7668e6ca690",
+    "caregiver_id": "c3ee63e1-ae29-44b3-850c-9f67c044edea",
     "title": "Placeholder title",
     "content": "Placeholder: took lunch well.",
     "audio_transcript": null,
     "ai_summary": null,
     "ai_keywords": null,
     "ai_recommendations": null,
-    "created_at": "2026-11-30T00:27:43.205866",
-    "client_created_at": "2026-11-30T00:22:43",
+    "created_at": "2026-11-30T09:46:48.605544",
+    "client_created_at": "2026-11-30T09:41:48",
     "addendum_to_id": null
   }
 ]
@@ -374,6 +374,8 @@ The note with a title and a text (the Note Taker screen). Same three optional fi
 
 ## 5. Vitals: `POST /vitals/`
 
+**Authorization comes before "final" on every edit/delete route:** a caregiver who may not see an entry gets the route's own refusal (404 on the note, documentation and care plan routes, `403 Access denied` on the vitals routes, 404 for an unknown reading), never `409 entry_is_final`. Only someone who may see the entry learns it is final.
+
 New optional request fields: `client_entry_id`, `client_created_at`. New response fields: `created_at` (the server's clock) and `client_created_at`. **A create and a replay both answer 200** (this route never returned 201): tell them apart by the id, not the status. When `client_entry_id` is sent, `recorded_by_user_id` must be the caller's own user id (else 403 `Access denied`).
 
 <!-- capture: 030-vital-create.json response.body -->
@@ -383,13 +385,15 @@ New optional request fields: `client_entry_id`, `client_created_at`. New respons
   "value": "72",
   "unit": "bpm",
   "source": "manual",
-  "recorded_at": "2026-11-30T00:27:43.106032",
+  "recorded_at": "2026-11-30T09:46:48.026023",
   "notes": null,
-  "id": "b61c0410-61da-4415-a05f-29ef84e19f77",
-  "patient_id": "1f88c6ca-6e38-44ad-b56a-68a1b0ff1210",
-  "recorded_by_user_id": "107ff3a4-f657-4c01-b0a2-8812198efb30",
-  "created_at": "2026-11-30T00:27:43.106047",
-  "client_created_at": "2026-11-30T00:24:43",
+  "id": "4791ae3d-d726-4d3e-a4d0-3d0bca838eca",
+  "patient_id": "1622f328-c49f-4c8b-bb87-b6d31aae27cb",
+  "recorded_by_user_id": "43e5dc7b-6b09-44f7-91ff-ff27aa05ce93",
+  "created_at": "2026-11-30T09:46:48.026030",
+  "client_created_at": "2026-11-30T09:43:47",
+  "corrects_vital_id": null,
+  "superseded": false,
   "flag": {
     "status": "normal",
     "label": "Normal",
@@ -412,6 +416,103 @@ New optional request fields: `client_entry_id`, `client_created_at`. New respons
 ```
 
 (The message text of `client_entry_id_reused` says "note" for a vital too: it is one shared string.)
+
+### 5.1 Correcting a reading
+
+A reading is never edited. To correct one, post a **new** reading with `corrects_vital_id` set to the earlier one. The new reading is rated on its own (it can raise its own care alert); the earlier reading stays on the record, unchanged, with `superseded: true`, and no longer counts as the latest reading in the client profile. Correct the *latest* reading only: a reading that was already corrected, one that does not exist, or one of another patient is `422 correction_target_invalid`.
+
+<!-- capture: 035-vital-correction.json response.body -->
+```json
+{
+  "vital_type": "heart_rate",
+  "value": "130",
+  "unit": "bpm",
+  "source": "manual",
+  "recorded_at": "2026-11-30T09:46:48.377202",
+  "notes": null,
+  "id": "23ee7a7d-cabf-4ca3-81a9-0eb882173da2",
+  "patient_id": "1622f328-c49f-4c8b-bb87-b6d31aae27cb",
+  "recorded_by_user_id": "43e5dc7b-6b09-44f7-91ff-ff27aa05ce93",
+  "created_at": "2026-11-30T09:46:48.377211",
+  "client_created_at": "2026-11-30T09:43:47",
+  "corrects_vital_id": "4791ae3d-d726-4d3e-a4d0-3d0bca838eca",
+  "superseded": false,
+  "flag": {
+    "status": "high",
+    "label": "High",
+    "reason": "Heart rate above 100 bpm. Tell the family or the patient's doctor for a medical review.",
+    "emergency": false,
+    "message": null
+  },
+  "glucose_context": null
+}
+```
+
+<!-- capture: 036-vital-correction-again-refused.json response.body -->
+```json
+{
+  "detail": {
+    "code": "correction_target_invalid",
+    "message": "The reading you are correcting was not found, or it has already been corrected."
+  }
+}
+```
+
+The list marks the corrected reading (`GET /vitals/{patient_id}`, two rows trimmed to the relevant fields in the capture file):
+
+<!-- capture: 037-vital-list-with-superseded.json response.body first=2 -->
+```json
+[
+  {
+    "vital_type": "heart_rate",
+    "value": "130",
+    "unit": "bpm",
+    "source": "manual",
+    "recorded_at": "2026-11-30T09:46:48.377202",
+    "notes": null,
+    "id": "23ee7a7d-cabf-4ca3-81a9-0eb882173da2",
+    "patient_id": "1622f328-c49f-4c8b-bb87-b6d31aae27cb",
+    "recorded_by_user_id": "43e5dc7b-6b09-44f7-91ff-ff27aa05ce93",
+    "created_at": "2026-11-30T09:46:48.377211",
+    "client_created_at": "2026-11-30T09:43:47",
+    "corrects_vital_id": "4791ae3d-d726-4d3e-a4d0-3d0bca838eca",
+    "superseded": false,
+    "flag": {
+      "status": "high",
+      "label": "High",
+      "reason": "Heart rate above 100 bpm. Tell the family or the patient's doctor for a medical review.",
+      "emergency": false,
+      "message": null
+    },
+    "glucose_context": null
+  },
+  {
+    "vital_type": "heart_rate",
+    "value": "72",
+    "unit": "bpm",
+    "source": "manual",
+    "recorded_at": "2026-11-30T09:46:48.026023",
+    "notes": null,
+    "id": "4791ae3d-d726-4d3e-a4d0-3d0bca838eca",
+    "patient_id": "1622f328-c49f-4c8b-bb87-b6d31aae27cb",
+    "recorded_by_user_id": "43e5dc7b-6b09-44f7-91ff-ff27aa05ce93",
+    "created_at": "2026-11-30T09:46:48.026030",
+    "client_created_at": "2026-11-30T09:43:47",
+    "corrects_vital_id": null,
+    "superseded": true,
+    "flag": {
+      "status": "normal",
+      "label": "Normal",
+      "reason": null,
+      "emergency": false,
+      "message": null
+    },
+    "glucose_context": null
+  }
+]
+```
+
+**New response fields on every vital:** `corrects_vital_id` (null for a first reading) and `superseded` (false unless a later reading corrects this one). **UX instruction:** show a superseded reading struck through with "Corrected", never hide it.
 
 <!-- capture: 033-vital-edit-refused.json response.body -->
 ```json

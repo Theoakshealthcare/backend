@@ -1720,8 +1720,15 @@ async def create_booking_note(
 
 
 @router.api_route("/notes/{booking_id}/{note_id}", methods=["PUT", "PATCH", "DELETE"], include_in_schema=False)
-def refuse_booking_note_change(booking_id: UUID, note_id: UUID, current_user: User = Depends(get_current_caregiver)) -> Any:
-    """A saved note is final: any edit or delete answers `409 entry_is_final` (nothing is looked up)."""
+def refuse_booking_note_change(booking_id: UUID, note_id: UUID, current_user: User = Depends(get_current_caregiver),
+                               db: Session = Depends(get_db)) -> Any:
+    """A saved note is final: any edit or delete answers `409 entry_is_final`. **Access comes first**: only the caregiver
+    assigned to the visit, and only while they may still read its notes (live, or 24 h after), gets the 409; anyone else gets the
+    404 every notes route gives. The note itself is never looked up."""
+    caregiver = db.query(Caregiver).filter(Caregiver.user_id == current_user.id).first()
+    booking = db.query(Booking).filter(Booking.id == booking_id, Booking.caregiver_id == caregiver.id).first() if caregiver else None
+    if booking is None or not visit_windows.can_read_notes(caregiver, booking, datetime.utcnow()):
+        raise voice_not_found()
     raise offline_entries.entry_is_final()
 
 

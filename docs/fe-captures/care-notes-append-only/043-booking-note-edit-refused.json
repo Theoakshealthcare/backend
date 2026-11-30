@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "PUT",
-    "path": "/api/v1/booking/notes/73ffea59-5a53-4bbc-a8c6-86d379332fba/81cbb0f4-e219-4a85-9b88-8c9f420aa147",
+    "path": "/api/v1/booking/notes/94755e6e-0cf0-4e8d-8b95-a7668e6ca690/2b6190bc-67f8-475e-b892-d0d34363e5c3",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "title": "x",

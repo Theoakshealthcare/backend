@@ -478,8 +478,11 @@ def add_observation(plan_id: UUID, body: ObservationIn, response: Response,
 
 @router.api_route("/care-plans/{plan_id}/observations/{observation_id}", methods=["PUT", "PATCH", "DELETE"],
                   include_in_schema=False)
-def refuse_observation_change(plan_id: UUID, observation_id: UUID, current_user: User = Depends(get_current_caregiver)) -> Any:
-    """Saved visit notes are final: any edit or delete answers `409 entry_is_final` (nothing is looked up)."""
+def refuse_observation_change(plan_id: UUID, observation_id: UUID, current_user: User = Depends(get_current_caregiver),
+                              db: Session = Depends(get_db)) -> Any:
+    """Saved visit notes are final: any edit or delete answers `409 entry_is_final`. **Access comes first**: a caregiver with no
+    access to this plan gets the same 404 as every other plan route (the note itself is never looked up)."""
+    _plan_access(db, _caregiver(db, current_user), plan_id, note_grace=True)
     raise offline.entry_is_final()
 
 

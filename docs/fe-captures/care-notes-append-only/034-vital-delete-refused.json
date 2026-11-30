@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "DELETE",
-    "path": "/api/v1/vitals/b61c0410-61da-4415-a05f-29ef84e19f77",
+    "path": "/api/v1/vitals/4791ae3d-d726-4d3e-a4d0-3d0bca838eca",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": null
   },

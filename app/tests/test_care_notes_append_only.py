@@ -386,3 +386,78 @@ def test_a_booking_note_written_inside_the_window_syncs_late_and_not_outside_it(
     assert client.post(note_url(booking), json=after, headers=h(cg)).status_code == 409
     replay = client.post(note_url(booking), json=late, headers=h(cg))
     assert replay.status_code == 200
+
+
+# --- authorization always wins over "this entry is final" ------------------------------------------------------------------------
+# A caregiver who may not see an entry must never learn whether it exists or is final: they get the route's own 404/403, not 409.
+
+GHOST = "00000000-0000-4000-8000-000000000999"
+
+
+def test_edit_or_delete_of_a_documentation_entry_by_someone_else_is_404_not_409(db, client):
+    owner, stranger = make_caregiver(db), make_caregiver(db)
+    _, booking = self_visit(db, owner)
+    saved = client.post(doc_url(booking), json={"body": TEXT}, headers=h(owner)).json()
+    for method in ("put", "patch", "delete"):
+        r = getattr(client, method)(f"{doc_url(booking)}/{saved['id']}", headers=h(stranger))
+        assert r.status_code == 404 and r.json()["detail"]["code"] == "not_found", method
+    # the owner, who may read it, is told it is final
+    assert client.delete(f"{doc_url(booking)}/{saved['id']}", headers=h(owner)).status_code == 409
+    # and once their reading window is over, they get the same 404 as every other route
+    completed(db, booking, ended_ago=timedelta(hours=30))
+    assert client.delete(f"{doc_url(booking)}/{saved['id']}", headers=h(owner)).status_code == 404
+
+
+def test_edit_or_delete_of_a_visit_note_by_a_caregiver_without_access_is_404_not_409(db, client):
+    nurse, _, _, plan = started_plan(client, db)
+    note = client.post(obs_url(plan["id"]), json={"body": TEXT}, headers=h(nurse)).json()
+    stranger = make_caregiver(db)
+    for method in ("put", "patch", "delete"):
+        r = getattr(client, method)(f"{obs_url(plan['id'])}/{note['id']}", headers=h(stranger))
+        assert r.status_code == 404, method
+    assert client.patch(f"{obs_url(plan['id'])}/{note['id']}", headers=h(nurse)).status_code == 409
+
+
+def test_edit_or_delete_of_a_typed_note_by_someone_else_is_404_not_409(db, client):
+    owner, stranger = make_caregiver(db), make_caregiver(db)
+    _, booking = self_visit(db, owner)
+    saved = client.post(note_url(booking), json=booking_note(), headers=h(owner)).json()
+    for method in ("put", "patch", "delete"):
+        assert getattr(client, method)(note_url(booking, saved["id"]), headers=h(stranger)).status_code == 404, method
+    assert client.delete(note_url(booking, saved["id"]), headers=h(owner)).status_code == 409
+
+
+def test_edit_or_delete_of_a_vital_is_403_404_or_409_in_that_order(db, client):
+    cg, stranger = make_caregiver(db), make_caregiver(db)
+    patient, _ = self_visit(db, cg)
+    saved = client.post(VITALS, json=vital_body(patient, cg.user), headers=h(cg)).json()
+    for method in ("put", "delete"):
+        kwargs = {} if method == "delete" else {"json": {"value": "90"}}
+        no_access = getattr(client, method)(f"{VITALS}{saved['id']}", headers=h(stranger), **kwargs)
+        assert no_access.status_code == 403 and no_access.json() == {"detail": "Access denied"}, method  # never "final"
+        assert getattr(client, method)(f"{VITALS}{GHOST}", headers=h(cg), **kwargs).status_code == 404, method
+        assert getattr(client, method)(f"{VITALS}{saved['id']}", headers=h(cg), **kwargs).status_code == 409, method
+
+
+# --- corrections: a reading is corrected by a NEW reading ---------------------------------------------------------------------------
+
+def test_a_correction_must_name_a_reading_of_the_same_patient_and_replays_cleanly(db, client):
+    cg = make_caregiver(db)
+    patient, _ = self_visit(db, cg)
+    other_patient, _ = self_visit(db, cg)
+    first = client.post(VITALS, json=vital_body(patient, cg.user), headers=h(cg)).json()
+    foreign = client.post(VITALS, json=vital_body(other_patient, cg.user), headers=h(cg)).json()
+
+    wrong = client.post(VITALS, json=vital_body(patient, cg.user, value="90", corrects_vital_id=foreign["id"]), headers=h(cg))
+    assert wrong.status_code == 422 and wrong.json()["detail"]["code"] == "correction_target_invalid"
+    ghost = client.post(VITALS, json=vital_body(patient, cg.user, value="90", corrects_vital_id=GHOST), headers=h(cg))
+    assert ghost.status_code == 422
+
+    fix = vital_body(patient, cg.user, value="90", corrects_vital_id=first["id"], client_entry_id=ENTRY)
+    made = client.post(VITALS, json=fix, headers=h(cg))
+    assert made.status_code == 200 and made.json()["corrects_vital_id"] == first["id"]
+    replay = client.post(VITALS, json=fix, headers=h(cg))  # a retry of the correction: its target is superseded by it, still fine
+    assert replay.status_code == 200 and replay.json()["id"] == made.json()["id"]
+    assert db.query(PatientVital).filter_by(patient_id=patient.id).count() == 2
+    listed = {v["id"]: v for v in client.get(f"{VITALS}{patient.id}", headers=h(cg)).json()}
+    assert listed[first["id"]]["superseded"] is True and listed[made.json()["id"]]["superseded"] is False

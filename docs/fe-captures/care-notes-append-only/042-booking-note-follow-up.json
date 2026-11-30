@@ -1,29 +1,29 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/booking/notes/73ffea59-5a53-4bbc-a8c6-86d379332fba/create",
+    "path": "/api/v1/booking/notes/94755e6e-0cf0-4e8d-8b95-a7668e6ca690/create",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "title": "Placeholder follow-up",
       "content": "Placeholder: and took a short walk.",
-      "addendum_to_id": "81cbb0f4-e219-4a85-9b88-8c9f420aa147"
+      "addendum_to_id": "2b6190bc-67f8-475e-b892-d0d34363e5c3"
     }
   },
   "response": {
     "status_code": 200,
     "body": {
-      "id": "8dad89dd-034f-48fe-80fd-758707a78c61",
-      "booking_id": "73ffea59-5a53-4bbc-a8c6-86d379332fba",
-      "caregiver_id": "f484620a-a129-4c48-aeef-95fc56ebd00a",
+      "id": "8c986c6d-5696-43d2-9eac-6633b526cb1f",
+      "booking_id": "94755e6e-0cf0-4e8d-8b95-a7668e6ca690",
+      "caregiver_id": "c3ee63e1-ae29-44b3-850c-9f67c044edea",
       "title": "Placeholder follow-up",
       "content": "Placeholder: and took a short walk.",
       "audio_transcript": null,
       "ai_summary": null,
       "ai_keywords": null,
       "ai_recommendations": null,
-      "created_at": "2026-11-30T00:27:43.222188",
+      "created_at": "2026-11-30T09:46:48.663613",
       "client_created_at": null,
-      "addendum_to_id": "81cbb0f4-e219-4a85-9b88-8c9f420aa147"
+      "addendum_to_id": "2b6190bc-67f8-475e-b892-d0d34363e5c3"
     }
   }
 }

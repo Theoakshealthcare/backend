@@ -125,6 +125,16 @@ def test_capture(db, client):
     _save("033-vital-edit-refused.json", client.put(f"/api/v1/vitals/{made.json()['id']}", json={"value": "90"}, headers=h(cg)), "PUT",
           {"value": "90"})
     _save("034-vital-delete-refused.json", client.delete(f"/api/v1/vitals/{made.json()['id']}", headers=h(cg)), "DELETE")
+    fix = {**real, "value": "130", "client_entry_id": "ffffffff-0000-4000-8000-0000000000ff", "corrects_vital_id": made.json()["id"]}
+    _save("035-vital-correction.json", client.post("/api/v1/vitals/", json=fix, headers=h(cg)), "POST",
+          {**fix, "recorded_by_user_id": "<CAREGIVER_USER_ID>", "corrects_vital_id": "<ID OF THE READING BEING CORRECTED>"},
+          note="A correction is a NEW reading: rated on its own (`flag` is High for 130 bpm), `corrects_vital_id` names the earlier one.")
+    _save("036-vital-correction-again-refused.json", client.post("/api/v1/vitals/", json={**real, "value": "131", "client_entry_id": "ffffffff-0000-4000-8000-0000000000f0",
+                                                                                 "corrects_vital_id": made.json()["id"]}, headers=h(cg)),
+          "POST", {**real, "value": "131", "recorded_by_user_id": "<CAREGIVER_USER_ID>", "corrects_vital_id": "<ID ALREADY CORRECTED>"},
+          note="The reading was already corrected once.")
+    _save("037-vital-list-with-superseded.json", client.get(f"/api/v1/vitals/{patient.id}", headers=h(cg)),
+          note="The corrected reading stays on the record with `superseded: true`; the correction has `superseded: false`.")
     assert v_booking is not None
 
     # --- typed booking notes (title and content) -----------------------------------------------------------------------

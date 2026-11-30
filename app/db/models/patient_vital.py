@@ -32,6 +32,8 @@ class PatientVital(Base):
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow, server_default=text("(now() at time zone 'utc')"))
     client_entry_id = Column(UUID(as_uuid=True), nullable=True)  # the phone's idempotency key (offline retries)
     client_created_at = Column(DateTime, nullable=True)  # the phone's clock when the reading was written (audit only)
+    # A correction is a NEW reading that points at the one it supersedes; the earlier reading stays on the record, unchanged.
+    corrects_vital_id = Column(UUID(as_uuid=True), ForeignKey("patient_vitals.id"), nullable=True)
 
     patient = relationship("Patient", backref="vitals")
     recorder = relationship("User")

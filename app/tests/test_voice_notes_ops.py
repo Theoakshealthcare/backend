@@ -58,7 +58,7 @@ def test_33_global_daily_audio_budget(db, client, voice, monkeypatch):
     assert code_of(send_audio(client, other_cg, third)) == "transcription_unavailable"
 
 
-def test_33_the_kill_switch_stops_new_work_but_not_reads_or_deletes(db, client, voice, monkeypatch):
+def test_33_the_kill_switch_stops_new_work_but_not_reads_or_discards_and_a_saved_note_stays_final(db, client, voice, monkeypatch):
     cg, _, booking = visit(db)
     note_id = ready_note(client, voice, cg, booking)
     other = create(client, cg, booking, client_request_id="00000000-0000-4000-8000-000000000d01").json()["id"]
@@ -69,7 +69,12 @@ def test_33_the_kill_switch_stops_new_work_but_not_reads_or_deletes(db, client, 
     assert get_note(client, cg, note_id).status_code == 200
     assert client.get(f"{BASE}/visits/{booking.id}/voice-notes", headers=h(cg)).status_code == 200
     assert save(client, cg, note_id).status_code == 200
-    assert client.delete(f"{BASE}/voice-notes/{note_id}", headers=h(cg)).status_code == 204
+    # the caregiver can still discard what they have NOT saved, switch on or off ...
+    assert client.delete(f"{BASE}/voice-notes/{other}", headers=h(cg)).status_code == 204
+    # ... but a SAVED note is care documentation: the caregiver who wrote it cannot delete it (the PDF's General Note 2). Erasure
+    # of a patient's data and the retention purge do not go through this route, so privacy deletes are not affected.
+    refused = client.delete(f"{BASE}/voice-notes/{note_id}", headers=h(cg))
+    assert refused.status_code == 409 and code_of(refused) == "entry_is_final"
 
 
 def test_a_down_audio_store_commits_nothing_and_a_down_queue_fails_the_note_as_retryable(db, client, voice):

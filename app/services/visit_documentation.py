@@ -124,6 +124,15 @@ def add_document(db: Session, caregiver: Caregiver, booking_id: UUID, body: str,
     return _out(doc), True
 
 
+def require_readable(db: Session, caregiver: Caregiver, booking_id: UUID, now: Optional[datetime] = None) -> Booking:
+    """404 unless this is the caller's own visit and they may still read its entries (the same gate as ``list_own``)."""
+    now = now or datetime.utcnow()
+    booking = _owned_booking(db, caregiver, booking_id)
+    if booking is None or not visit_windows.can_read_notes(caregiver, booking, now):
+        raise _not_found()
+    return booking
+
+
 def list_own(db: Session, caregiver: Caregiver, booking_id: UUID, now: Optional[datetime] = None) -> Dict[str, Any]:
     """The caller's own entries for the visit, newest first, with whether they can add one now and until when."""
     now = now or datetime.utcnow()

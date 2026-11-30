@@ -68,8 +68,12 @@ def add_documentation(booking_id: UUID, body: DocumentIn, response: Response,
 
 @router.api_route("/bookings/{booking_id}/documentation/{entry_id}", methods=["PUT", "PATCH", "DELETE"],
                   include_in_schema=False)
-def refuse_documentation_change(booking_id: UUID, entry_id: UUID, current_user: User = Depends(get_current_caregiver)) -> Any:
-    """Saved documentation is final: any edit or delete answers `409 entry_is_final` (never looked up, so it reveals nothing)."""
+def refuse_documentation_change(booking_id: UUID, entry_id: UUID, current_user: User = Depends(get_current_caregiver),
+                                db: Session = Depends(get_db)) -> Any:
+    """Saved documentation is final: any edit or delete answers `409 entry_is_final`. **Access comes first**: a caregiver who
+    cannot read this visit's entries (not theirs, or the reading window is over) gets the same 404 as every other route and never
+    learns whether an entry exists or is final. The entry itself is never looked up."""
+    svc.require_readable(db, _caregiver(db, current_user), booking_id)
     raise offline.entry_is_final()
 
 
