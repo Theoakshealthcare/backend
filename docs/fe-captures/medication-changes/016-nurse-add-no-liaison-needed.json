@@ -1,0 +1,36 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/caregiver/care-plans/e52697fe-f6dc-4107-b790-9a34845974ac/medications",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "name": "Placeholder medicine B",
+      "frequency": "once_daily",
+      "start_date": "2026-11-29"
+    }
+  },
+  "response": {
+    "status_code": 201,
+    "body": {
+      "medication": {
+        "id": "f01e91bc-094f-477d-8ddf-3db8c4057d78",
+        "name": "Placeholder medicine B",
+        "strength": null,
+        "dose_amount": null,
+        "dose_unit": null,
+        "route": null,
+        "reason": null,
+        "prescribed_by": null,
+        "note": null,
+        "frequency": "once_daily",
+        "times_of_day": [],
+        "start_date": "2026-11-29",
+        "end_date": null,
+        "status": "active",
+        "stopped_at": null
+      },
+      "plan_version": 5
+    }
+  },
+  "note": "A nurse is not asked for `supervisor_confirmed`."
+}

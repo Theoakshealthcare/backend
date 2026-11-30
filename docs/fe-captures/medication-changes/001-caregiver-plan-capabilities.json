@@ -1,0 +1,62 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/caregiver/care-plans/e52697fe-f6dc-4107-b790-9a34845974ac",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "body": {
+      "id": "e52697fe-f6dc-4107-b790-9a34845974ac",
+      "version": 1,
+      "status": "active",
+      "booking_id": "d047043f-eeb0-4d61-a52c-414c76b9c9ac",
+      "client": {
+        "full_name": "Placeholder Client",
+        "age": 71,
+        "gender": "female"
+      },
+      "diagnosis": "Placeholder diagnosis alpha",
+      "risk_level": "high",
+      "start_date": "2026-10-28",
+      "duration_days": 30,
+      "review_every_days": 14,
+      "review_due_on": "2026-11-11",
+      "template": null,
+      "author": {
+        "name": "Placeholder Nurse Ngozi",
+        "kind": "caregiver"
+      },
+      "allergies": [
+        "Placeholder allergen beta"
+      ],
+      "special_instructions": [
+        "Placeholder instruction gamma"
+      ],
+      "goals": [
+        {
+          "id": "d0496da5-5898-4929-a28d-5b33a1b8c0bb",
+          "title": "Placeholder goal delta",
+          "target": "Placeholder target epsilon",
+          "frequency": "daily",
+          "status": "active"
+        }
+      ],
+      "medications": [],
+      "tasks": [],
+      "capabilities": {
+        "can_edit_plan": false,
+        "can_edit_medications": true,
+        "can_stop_medications": false,
+        "medication_supervisor_required": true,
+        "can_tick_tasks": true,
+        "can_add_observation": true
+      },
+      "observations_close_at": null,
+      "created_at": "2026-11-29T22:39:13.139311",
+      "updated_at": "2026-11-29T22:39:13.139315"
+    }
+  },
+  "note": "A caregiver without the nurse skill: `can_edit_medications` true, `can_stop_medications` false, `medication_supervisor_required` true. Trimmed to the fields that matter here is NOT done: this is the whole body."
+}

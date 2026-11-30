@@ -258,6 +258,12 @@ class Settings(BaseSettings):
     # based and never come from a model, and the handover PDF has no step that sends answers to an outside AI service
     # (that is a legal question, E4). When on, the text is returned with ai_review_status PENDING_CLINICIAN_REVIEW.
     FALLGUARD_AI_ADVICE_ENABLED: bool = False
+    # Medication background check (clinician pack s2): an AI scan of a plan's medicines for drug-drug interactions and dose
+    # inconsistencies. OFF by default: switching it on sends medicine names, strengths, doses and frequencies (never the
+    # patient's name, date of birth, diagnosis or notes) to an outside AI service, which is the owner's privacy decision. When
+    # off nothing leaves the server and no check row is written. Output is advisory text for a clinician and never blocks a save.
+    MEDICATION_AI_CHECK_ENABLED: bool = False
+    MEDICATION_AI_CHECK_PROVIDER: str = "gemini"
 
     # AI voice notes (docs/plans/2026-11-07-ai-note-transcription.md section 10). Off until the owner switches it on: the
     # switch is the kill switch too. Every limit has a default so a missing line never stops the app booting.

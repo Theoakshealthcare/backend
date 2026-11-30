@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/caregiver/care-plan-medications/c8537e4b-bb66-4e54-bc5c-167a974d8c29/stop",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "expected_version": 3
+    }
+  },
+  "response": {
+    "status_code": 403,
+    "body": {
+      "detail": {
+        "code": "not_a_nurse",
+        "message": "Only nurses can create or change a care plan."
+      }
+    }
+  },
+  "note": "Stopping stays nurse-only."
+}

@@ -23,7 +23,8 @@ MAX_MEDICATIONS, MAX_MEDICATION_TIMES = 40, 12
 # wording is for clinical sign-off; change it here and nowhere else.
 MEDICATION_NOTICE = (
     "This is a record of what the prescriber ordered. Oakly does not check doses or interactions and does not remind "
-    "anyone to give medicines. Follow the prescriber's instructions."
+    "anyone to give medicines. Follow the prescriber's instructions. For a question about a medicine, call the family doctor "
+    "or the designated doctor."
 )
 
 Diagnosis = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
@@ -196,14 +197,20 @@ class MedicationFields(BaseModel):
         return _check_times(times)
 
 
+SUPERVISOR_FIELD = Field(None, description="A caregiver who is not a nurse must send `true`: their statement that they liaised "
+                                           "with the Clinical/Nursing Supervisor about this change. Nurses and admins omit it.")
+
+
 class MedicationCreate(MedicationFields):
     expected_version: Optional[int] = Field(None, ge=1, description="Optional: adding never overwrites anything.")
+    supervisor_confirmed: Optional[bool] = SUPERVISOR_FIELD
 
 
 class MedicationPatch(BaseModel):
     """Only the fields sent change. Every optional field accepts null to clear it. A stopped medication cannot be edited:
     record a new one."""
     expected_version: int = Field(ge=1)
+    supervisor_confirmed: Optional[bool] = SUPERVISOR_FIELD
     name: Optional[MedicationName] = None
     strength: Optional[MedicationShort] = None
     dose_amount: Optional[MedicationShort] = None
@@ -295,8 +302,12 @@ class MedicationWriteResult(BaseModel):
 class Capabilities(BaseModel):
     can_edit_plan: bool = Field(description="A nurse (or any caregiver, for a plan made from a caregiver-usable template such as "
                                             "Elderly), the plan is active, and the visit is live.")
-    can_edit_medications: bool = Field(description="A nurse, the plan is active, and the visit is live. A caregiver who is "
-                                                   "not a nurse can edit an Elderly-template plan but not its medicines.")
+    can_edit_medications: bool = Field(description="Add and edit medicines: any caregiver with a live visit for this client "
+                                                   "while the plan is active. A caregiver who is not a nurse must also send "
+                                                   "`supervisor_confirmed: true` with each write.")
+    can_stop_medications: bool = Field(description="Stop a medicine: a nurse only (the plan is active and the visit is live).")
+    medication_supervisor_required: bool = Field(description="true for a caregiver who is not a nurse: the app must ask them to "
+                                                             "confirm they liaised with the Clinical/Nursing Supervisor.")
     can_tick_tasks: bool = Field(description="The plan is active and the caller has a visit for this client in progress.")
     can_add_observation: bool = Field(description="Same rule as `can_tick_tasks`, plus: the assigned nurse for the 2 hours "
                                                   "after the visit (`observations_close_at` says when it closes).")

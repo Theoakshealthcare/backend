@@ -1,0 +1,30 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/caregiver/care-plans/e52697fe-f6dc-4107-b790-9a34845974ac/medications",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "name": "Placeholder medicine A",
+      "strength": "500 mg",
+      "dose_amount": "1",
+      "dose_unit": "tablet",
+      "route": "oral",
+      "frequency": "twice_daily",
+      "times_of_day": [
+        "08:00",
+        "20:00"
+      ],
+      "start_date": "2026-11-29"
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "body": {
+      "detail": {
+        "code": "supervisor_liaison_required",
+        "message": "Medicines are recorded in liaison with the Clinical/Nursing Supervisor. Confirm you have spoken to them (supervisor_confirmed: true)."
+      }
+    }
+  },
+  "note": "A non-nurse caregiver who does not send `supervisor_confirmed: true`."
+}

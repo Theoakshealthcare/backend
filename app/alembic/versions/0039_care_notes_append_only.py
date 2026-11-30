@@ -1,7 +1,7 @@
 """Care notes: append-only follow-ups and offline sync (client idempotency key, device time, addendum link, vitals created_at).
 
 Revision ID: 0039_care_notes_append_only
-Revises: 0035_care_alerts
+Revises: 0036_medication_history
 Create Date: 2026-11-30
 
 Adds, to ``visit_documentation``, ``care_plan_observations``, ``booking_notes`` and ``patient_vitals``: ``client_entry_id`` (the phone's idempotency
@@ -10,7 +10,7 @@ phone's clock when the entry was written, audit only). The three note tables als
 the note it continues). ``patient_vitals`` gets ``created_at``, the server's clock (it only had the client-supplied
 ``recorded_at``); existing rows are backfilled from ``recorded_at``.
 
-The number 0039 was reserved for this slice; the current single head on develop is 0035, so ``down_revision`` points there and the
+The number 0039 was reserved for this slice; the current single head on develop is 0036, so ``down_revision`` points there and the
 lead re-points the chain when 0036 / 0037 / 0038 merge. No test may name this revision as THE head.
 
 Downgrade drops the new columns and indexes (idempotency keys, device times and addendum links are lost; the notes stay).
@@ -22,7 +22,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 revision: str = '0039_care_notes_append_only'
-down_revision: Union[str, None] = '0035_care_alerts'
+down_revision: Union[str, None] = '0036_medication_history'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
