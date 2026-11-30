@@ -4,6 +4,8 @@ This covers all three repos: `backend` (FastAPI), `patient` (Expo), and `caregiv
 
 **Remotes (2026-10-12):** `innocent98` GitHub Actions is billing-blocked, so backend PRs and CI now run on `Theoakshealthcare/backend` (remote `oakly`); `origin` is resynced after each work spree.
 
+**Update (2026-11-30, specialist providers; branch `feature/specialist-providers`, migration `0040` (on `0039`; the lead re-points the chain); [SOP](../sop/2026-11-30-specialist-providers.md) with the per-role audit; [FE guide](../fe-integration-guide-specialist-providers.md), live-captured):** doctors, physiotherapists, nutritionists / dietitians (one type, label "Nutritionist / Dietitian") and carers can join, be approved per role and be matched. A licence document is tied to a role (issuing body, number), the licence rule is per GRANTED role and owner-editable (`/admin/provider-roles`; a carer needs none by default, **owner to confirm**), the admin can filter by requested role / granted skill and sees a licence checklist and a per-specialty summary, the caregiver app can name its roles. The specialist catalogue rows (from 60 min, 30-minute steps, nutritionist from 30) have no price and are not offered; unpriced stays "not bookable on its own". **Open:** per-role specialization lists (G1), matching score noise (G3), ratings (G4), owner decisions on licence wording and prices; app and console are the monorepo PR; device check pending.
+
 **Update (2026-11-30, append-only care notes and offline sync; branch `feature/care-notes-append-only`, migration `0039` (re-point at merge); [SOP](../sop/2026-11-30-care-notes-append-only-offline.md); [FE guide](../fe-integration-guide-care-notes-append-only.md), live-captured):** care documentation is final once saved (`409 entry_is_final` on edit/delete for own documentation, visit notes, vitals and saved voice notes); follow-ups link to the entry they continue (`addendum_to_id`); `client_entry_id` / `Idempotency-Key` make a retry return the stored entry; an entry the phone wrote inside the note window is accepted when it syncs late (72 h bound). **Open:** real-phone airplane-mode test, the owner's call on unticking tasks and the 72 h bound, voice notes are not queued offline, medication change notes (PR #93) and plan edits are not covered. Open PR, not merged.
 
 **Update (2026-11-30, care packages: design + slice 1 catalogue/selection/pricing/quote; branch `feature/care-packages-catalogue`, migration `0038` (points at `0037`; the lead re-points when 0036/0037 merge); [design](../plans/2026-11-30-care-packages.md), [SOP](../sop/2026-11-30-care-packages-catalogue.md), [FE guide](../fe-integration-guide-patient-care-packages.md), live-captured; section 20):** the owner's Care Services Document pricing model is designed end to end and its read side is built: five seeded catalogue tables (9 plans at the PDF's monthly prices, 2 add-ons, 3 upfront discounts, 24 tasks, 33 conditions), a pure `select_family` (tasks + conditions to carer / nurse / combo), a pure `price_package` (kobo, term, add-ons, flat per-order discount at 3/6/9 months), `GET /packages/catalogue` and `POST /packages/quote`. **No order, payment, staffing or visit exists yet.** The daily hours (one 4-hour visit a day, 30 days) are a configurable placeholder the owner will confirm. Provider pay is decided (a share of the package price, design section 8).
@@ -574,6 +576,23 @@ Owner decisions 2026-11-08: a service with no price stays hidden; every service 
   - [ ] Caregiver module, admin console (version registry, flags, kill switch, go-live lock), monitors, analytics, hardening
 - [ ] Server enforcement of the caregiver name lock
 - [x] 2 h grace for care-plan observations (owner said yes 2026-11-25; assigned nurse only; built in 1a)
+
+## 21. Specialist providers (doctor, physiotherapist, nutritionist / dietitian, carer, nurse) — 🟡 backend built and PR open (`feature/specialist-providers`, migration `0040`); app and console PR open (monorepo `feature/specialist-providers-app`); nothing merged, no device check ([SOP](../sop/2026-11-30-specialist-providers.md))
+Owner decision 2026-11-30: specialists become real platform providers; care packages create their visits as child bookings.
+- [x] Audit of the whole path per role (SOP table); every gap listed
+- [x] Label: one type `nutritionist`, "Nutritionist / Dietitian" (no new DB value)
+- [x] Licence document tied to a role, with issuing body and number (`caregiver_documents`, `0040`)
+- [x] Licence rule per granted role; owner-editable per role (`provider_role_rules`, `GET`/`PUT /admin/provider-roles`); carer: none by default
+- [x] Granting a licensed role to an approved provider needs its verified licence
+- [x] Admin API: `requested_role` / `skill` filters, `licence_checklist` on the detail, `GET /admin/caregivers/specialties`
+- [x] Caregiver API: `roles` on home, `GET /caregiver/documents`, licence wording on `form-options`, upload fields
+- [x] Catalogue rows for doctor / physiotherapist / nutritionist (from 60 min, 30-minute steps, nutritionist from 30), unpriced and off; unpriced = "not bookable on its own" proven for all three
+- [x] Live captures and FE guide
+- [ ] Caregiver app: role-aware onboarding copy, per-role licence upload, documents screen, role labels (monorepo PR open)
+- [ ] Admin console: roles filter, licence checklist per role, approved providers per specialty, role rules page (monorepo PR open)
+- [ ] Owner decisions: licence wording per role, carer licence yes/no, standalone prices, visit lengths
+- [ ] G1 per-role specialization / service-area lists; G3 skill-based ranking; G5 per-role suspension; ratings (none exist)
+- [ ] Real-device pass: a specialist joins, is approved, is offered a package child booking and does a visit
 
 ## 20. Care packages (Care Services Document: monthly packages, specialist visits, add-ons) — 🔵 designed 2026-11-30, slice 1 built (PR open); everything else planned ([design](../plans/2026-11-30-care-packages.md) section 12 has sizes and the owner questions)
 - [x] Design document: data model, order/slot/visit state machines, selection pseudocode, pricing maths with worked examples, staffing and matching, caregiver pay, admin screens, API list, failure modes, migration plan, open questions with defaults (2026-11-30)

@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/booking/preview",
+    "query": null,
+    "auth": null,
+    "body": {
+      "service_type": "physiotherapist",
+      "duration_hours": 1
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "body": {
+      "detail": {
+        "code": "service_unavailable",
+        "message": "This service is not available right now. Please choose another service."
+      }
+    }
+  },
+  "note": "No price: a clear refusal, never a zero price."
+}

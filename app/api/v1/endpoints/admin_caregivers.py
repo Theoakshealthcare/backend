@@ -15,6 +15,7 @@ from app.db.models.user import User
 from app.schemas.admin_caregiver import (
     ApplicationDetail,
     ApplicationList,
+    SpecialtiesOut,
     BackgroundCheckDecision,
     DocumentDecision,
     IdentityDecision,
@@ -36,6 +37,7 @@ from app.services.email import send_caregiver_decision_email
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
+Role = Literal["nurse", "doctor", "physiotherapist", "caregiver", "nutritionist"]
 ListStatus = Literal["incomplete", "under_review", "changes_requested", "approved", "rejected", "suspended"]
 IdentityFilter = Literal["needs_review", "stuck", "failed"]  # the buckets kyc_admin.queue_condition knows
 
@@ -98,12 +100,23 @@ def _summary(cg: Caregiver) -> Dict[str, Any]:
 def list_applications(
     profile_status: ListStatus = "under_review",
     identity: Optional[IdentityFilter] = None,
+    requested_role: Optional[Role] = Query(None, description="Only applicants who asked to apply as this role"),
+    skill: Optional[Role] = Query(None, description="Only caregivers an admin has granted this skill (with profile_status=approved: the approved providers of a specialty)"),
     limit: int = Query(25, ge=1, le=100),
     offset: int = Query(0, ge=0),
     _admin: AdminUser = Depends(require_permission("caregivers.read")),
     service: CaregiverApprovalService = Depends(get_service),
 ) -> Any:
-    return service.list_applications(profile_status, limit, offset, identity)
+    return service.list_applications(profile_status, limit, offset, identity, requested_role, skill)
+
+
+@router.get("/specialties", response_model=SpecialtiesOut)
+def specialties(
+    _admin: AdminUser = Depends(require_permission("caregivers.read")),
+    service: CaregiverApprovalService = Depends(get_service),
+) -> Any:
+    """Approved providers per role, how many can be matched now, and applications asking for it."""
+    return service.specialties()
 
 
 @router.post("/documents/{doc_id}/decision")

@@ -22,7 +22,7 @@ SERVICE_LABELS: Dict[str, str] = {
     "caregiver": "Caregiver",
     "physiotherapist": "Physiotherapist",
     "doctor": "Doctor home visit",
-    "nutritionist": "Nutritionist",
+    "nutritionist": "Nutritionist / Dietitian",
 }
 
 # The city list is a setting; these tables only say how a served city is stored on a booking and where the

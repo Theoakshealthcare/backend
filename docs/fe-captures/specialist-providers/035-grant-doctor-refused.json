@@ -1,0 +1,25 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/admin/caregivers/ce41fe23-04b9-4731-83b6-df2fdc42297c/skills",
+    "query": null,
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "skills": [
+        {
+          "service_type": "physiotherapist"
+        },
+        {
+          "service_type": "doctor"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "body": {
+      "detail": "A verified licence is needed before granting: Doctor (Medical practising licence)"
+    }
+  },
+  "note": "An approved provider cannot be given a licensed role without its verified licence."
+}

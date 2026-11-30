@@ -1,0 +1,18 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/admin/caregivers/a9446207-4f20-4570-a9f9-45c4c7e5016a/approve",
+    "query": null,
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "body": {
+      "id": "a9446207-4f20-4570-a9f9-45c4c7e5016a",
+      "profile_status": "approved",
+      "identity_verification_status": "verified",
+      "background_check_status": "cleared"
+    }
+  }
+}

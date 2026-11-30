@@ -1,0 +1,39 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/caregivers",
+    "query": "profile_status=under_review&requested_role=doctor",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "body": {
+      "items": [
+        {
+          "id": "767fcabb-e176-44a3-aad6-2f66ff1c4b0d",
+          "full_name": "Placeholder Applicant",
+          "state": "Lagos",
+          "specialization": "nurse",
+          "years_of_experience": 5,
+          "submitted_at": "2026-11-30T09:45:49.861755",
+          "age_in_days": 0,
+          "document_count": 0,
+          "identity_verification_status": "pending",
+          "background_check_status": "pending",
+          "profile_status": "under_review",
+          "requested_skills": [
+            "doctor"
+          ],
+          "skills": []
+        }
+      ],
+      "total": 1,
+      "limit": 25,
+      "offset": 0,
+      "needs_review_count": 0,
+      "stuck_count": 0
+    }
+  },
+  "note": "Applicants who asked to apply as a doctor."
+}

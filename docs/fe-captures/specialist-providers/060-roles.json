@@ -1,0 +1,44 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/provider-roles",
+    "query": null,
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "body": [
+      {
+        "service_type": "nurse",
+        "label": "Nurse",
+        "licence_required": true,
+        "licence_label": "Nursing practising licence"
+      },
+      {
+        "service_type": "doctor",
+        "label": "Doctor",
+        "licence_required": true,
+        "licence_label": "Medical practising licence"
+      },
+      {
+        "service_type": "physiotherapist",
+        "label": "Physiotherapist",
+        "licence_required": true,
+        "licence_label": "Physiotherapy practising licence"
+      },
+      {
+        "service_type": "caregiver",
+        "label": "Caregiver",
+        "licence_required": false,
+        "licence_label": "Care certificate or reference (optional)"
+      },
+      {
+        "service_type": "nutritionist",
+        "label": "Nutritionist / Dietitian",
+        "licence_required": true,
+        "licence_label": "Dietetics / nutrition practising licence"
+      }
+    ]
+  }
+}

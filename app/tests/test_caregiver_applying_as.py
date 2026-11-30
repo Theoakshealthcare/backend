@@ -130,13 +130,13 @@ def test_the_database_rejects_a_role_outside_the_five(db):
 
 def test_form_options_lists_the_five_roles_with_labels(client):
     body = client.get("/api/v1/caregiver/form-options").json()
-    assert body["roles"] == [
-        {"value": "nurse", "label": "Nurse"},
-        {"value": "doctor", "label": "Doctor"},
-        {"value": "physiotherapist", "label": "Physiotherapist"},
-        {"value": "caregiver", "label": "Caregiver"},
-        {"value": "nutritionist", "label": "Nutritionist"},
-    ]
+    assert [(r["value"], r["label"]) for r in body["roles"]] == [
+        ("nurse", "Nurse"),
+        ("doctor", "Doctor"),
+        ("physiotherapist", "Physiotherapist"),
+        ("caregiver", "Caregiver"),
+        ("nutritionist", "Nutritionist / Dietitian"),
+    ]  # each role also carries its licence wording (test_specialist_providers.py)
     assert {"specializations", "service_areas", "work_hours", "states"} <= set(body)  # the rest is unchanged
 
 

@@ -1,0 +1,26 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/booking/services",
+    "query": null,
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "body": {
+      "services": [
+        {
+          "service_type": "nurse",
+          "display_name": "Nurse visit",
+          "mode": "home",
+          "min_minutes": 60,
+          "step_minutes": 30,
+          "max_minutes": 1440,
+          "live_in_minutes": 1440
+        }
+      ]
+    }
+  },
+  "note": "Only the nurse: the specialists have no price and are not enabled."
+}

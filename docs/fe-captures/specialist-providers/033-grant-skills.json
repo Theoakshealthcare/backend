@@ -1,0 +1,26 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/admin/caregivers/ce41fe23-04b9-4731-83b6-df2fdc42297c/skills",
+    "query": null,
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "skills": [
+        {
+          "service_type": "physiotherapist"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "body": {
+      "skills": [
+        {
+          "service_type": "physiotherapist",
+          "sub_specialty": null
+        }
+      ]
+    }
+  }
+}
