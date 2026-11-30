@@ -4,6 +4,8 @@ This covers all three repos: `backend` (FastAPI), `patient` (Expo), and `caregiv
 
 **Remotes (2026-10-12):** `innocent98` GitHub Actions is billing-blocked, so backend PRs and CI now run on `Theoakshealthcare/backend` (remote `oakly`); `origin` is resynced after each work spree.
 
+**Update (2026-11-30, care packages: design + slice 1 catalogue/selection/pricing/quote; branch `feature/care-packages-catalogue`, migration `0038` (points at `0035`; the lead re-points when 0036/0037 merge); [design](../plans/2026-11-30-care-packages.md), [SOP](../sop/2026-11-30-care-packages-catalogue.md), [FE guide](../fe-integration-guide-patient-care-packages.md), live-captured; section 20):** the owner's Care Services Document pricing model is designed end to end and its read side is built: five seeded catalogue tables (9 plans at the PDF's monthly prices, 2 add-ons, 3 upfront discounts, 24 tasks, 33 conditions), a pure `select_family` (tasks + conditions to carer / nurse / combo), a pure `price_package` (kobo, term, add-ons, flat per-order discount at 3/6/9 months), `GET /packages/catalogue` and `POST /packages/quote`. **No order, payment, staffing or visit exists yet.** Owner decisions needed before slices 4 and 6: what a slot delivers per day, and caregiver pay per slot.
+
 **Update (2026-11-29, vitals are read-only for the patient; branch `feature/patient-vitals-readonly`, no migration; [SOP](../sop/2026-11-29-vitals-patient-read-only.md); [FE guide](../fe-integration-guide-patient-vitals-readonly.md), live-captured):** `POST/PUT/DELETE /vitals` answer 403 `Vitals are recorded by your caregiver during a visit.` for a patient (user feedback from the Android phone test); caregivers on an in-progress visit or with a grant still record exactly as before (caregiver app unchanged); reads stay open to the patient. Open as a PR, not merged. Same day, patient app (monorepo `feature/patient-vitals-readonly-gps`): Vitals tab read-only, and the booking location read reworked (last known first, Balanced then Low, plain errors, Open settings); **device check needed** on the owner's Android phone after the next build (steps in the monorepo SOP `2026-11-29-patient-booking-location-gps.md`).
 
 **Update (2026-11-25, care templates, caregiver own-documentation space, nurse 2 h note window; branch `feature/care-templates-docs-space`, migration `0031`; [SOP](../sop/2026-11-25-care-templates-docs-space.md); [FE guide](../fe-integration-guide-care-templates-docs-space.md)):** four templates carry the clinician-approved text (version 2), the Elderly template is usable by any caregiver (medicines stay nurse-only), a private `visit_documentation` space exists with an audited admin read (console: Clinical > Caregiver documentation), and the assigned nurse can add care-plan notes for 2 h after the visit. Open PRs, not merged; templates stay `pending` clinical review until signed off in the admin API.
@@ -567,6 +569,24 @@ Owner decisions 2026-11-08: a service with no price stays hidden; every service 
   - [ ] Caregiver module, admin console (version registry, flags, kill switch, go-live lock), monitors, analytics, hardening
 - [ ] Server enforcement of the caregiver name lock
 - [x] 2 h grace for care-plan observations (owner said yes 2026-11-25; assigned nurse only; built in 1a)
+
+## 20. Care packages (Care Services Document: monthly packages, specialist visits, add-ons) — 🔵 designed 2026-11-30, slice 1 built (PR open); everything else planned ([design](../plans/2026-11-30-care-packages.md) section 12 has sizes and the owner questions)
+- [x] Design document: data model, order/slot/visit state machines, selection pseudocode, pricing maths with worked examples, staffing and matching, caregiver pay, admin screens, API list, failure modes, migration plan, open questions with defaults (2026-11-30)
+- [x] Slice 1: catalogue tables seeded from the PDF (migration `0038`), pure family selection, pure package pricing with the 3/6/9-month discount, `GET /packages/catalogue`, `POST /packages/quote`, FE guide live-captured ([SOP](../sop/2026-11-30-care-packages-catalogue.md)); PR open, not merged
+  - [x] `care_package_plans` (9), `_addons` (2), `_term_discounts` (3), `_tasks` (24), `_conditions` (33, twelve combo triggers)
+  - [x] `select_family` with named rules (`mixed_without_condition`, `condition_alone_promotes_to_combo`), exhaustive unit tests
+  - [x] `price_package` (integer kobo, flat per-order discount, boundaries 1/2/3/5/6/8/9/12 pinned)
+  - [x] Config: `CARE_PACKAGE_VIP_WHATSAPP`, `CARE_PACKAGE_MAX_TERM_MONTHS`, `CARE_PACKAGE_MIXED_NO_CONDITION_FAMILY`
+- [ ] Slice 2: admin catalogue edit (plans, add-ons, discounts, tasks, conditions), audited; small, money-config, own PR
+- [ ] Slice 3: orders and payment (`POST /packages/orders`, pay-link, settlement, expiry, reads); no staffing; money, own PR
+- [ ] Slice 4a/4b: staffing (one child booking per provider slot per month, dispatch integration, admin assign, drop-out and refund guards). **Blocked on the owner: what does a slot deliver per day?**
+- [ ] Slice 5: specialist visits (`care_package_visits`, admin schedules and records, patient read)
+- [ ] Slice 6: monthly rollover, pre-assignment, caregiver pay per slot. **Blocked on the owner: pay basis (Basic-tier price vs the package price), equal vs weighted slots**
+- [ ] Slice 7: renewal order and pay-link, reminders (no auto-debit)
+- [ ] Slice 8: patient/admin cancel mid-term, pro-rated refund, void children
+- [ ] Patient app: questionnaire (tasks, conditions, no provider category), tiers, term and add-ons, checkout, My package (monorepo, several PRs)
+- [ ] Admin console: catalogue, orders, slots, visits queue
+- [ ] Caregiver app: slot offer card, package badge
 
 ## Backlog / upcoming
 - [ ] **Founder decisions** for WhatsApp (PRD §16, D1–D11) and the Admin Console (PRD §14, A1–A10), including caregiver payout share, city pricing and the refund approval limit

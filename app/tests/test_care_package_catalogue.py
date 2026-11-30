@@ -257,6 +257,8 @@ def test_the_quote_applies_the_discount_boundaries(db, client, term, discount):
 
 @pytest.mark.parametrize("body, code", [
     ({"task_codes": ["laundry"], "condition_codes": ["gout"]}, "unknown_condition"),
+    ({"task_codes": []}, "no_tasks_selected"),
+    ({"task_codes": [], "condition_codes": ["stroke"]}, "no_tasks_selected"),
     ({"task_codes": ["wizardry"]}, "unknown_task"),
     ({"task_codes": ["stroke"]}, "unknown_task"),
     ({"task_codes": ["laundry"], "addon_codes": ["spa_day"]}, "unknown_addon"),
@@ -271,7 +273,7 @@ def test_quote_refusals_are_422_with_a_stable_code(db, client, body, code):
 
 
 def test_a_malformed_body_is_422(db, client):
-    for body in ({}, {"task_codes": []}, {"task_codes": ["laundry"], "term_months": "6"},
+    for body in ({}, {"task_codes": ["laundry"], "term_months": "6"},
                  {"task_codes": ["laundry"], "term_months": 1.5}, {"task_codes": ["laundry"], "extra": 1},
                  {"task_codes": "laundry"}):
         assert quote(client, db, **body).status_code == 422

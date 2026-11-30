@@ -1,0 +1,158 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/quote",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "task_codes": [
+        "laundry"
+      ],
+      "tier": "basic",
+      "term_months": 9
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "family": "carer",
+      "family_display_name": "Carers",
+      "selection_rule": "carer_only",
+      "selection_message": "The tasks you chose are done by carers, so we matched you with the Carers package.",
+      "carer_task_codes": [
+        "laundry"
+      ],
+      "nurse_task_codes": [],
+      "trigger_conditions": [],
+      "term_months": 9,
+      "addons": [],
+      "options": [
+        {
+          "plan": {
+            "tier": "basic",
+            "display_name": "Carers Basic",
+            "monthly_price_kobo": 17000000,
+            "providers": [
+              {
+                "kind": "carer",
+                "count": 2
+              }
+            ],
+            "monthly_visits": [],
+            "summary": "2 carers"
+          },
+          "price": {
+            "term_months": 9,
+            "monthly_package_kobo": 17000000,
+            "monthly_addons_kobo": 0,
+            "monthly_total_kobo": 17000000,
+            "subtotal_kobo": 153000000,
+            "discount_kobo": 1500000,
+            "total_kobo": 151500000
+          }
+        },
+        {
+          "plan": {
+            "tier": "gold",
+            "display_name": "Carers Gold",
+            "monthly_price_kobo": 22000000,
+            "providers": [
+              {
+                "kind": "carer",
+                "count": 2
+              }
+            ],
+            "monthly_visits": [
+              {
+                "kinds": [
+                  "dietitian",
+                  "physiotherapist"
+                ],
+                "count": 1,
+                "choose_one": true
+              }
+            ],
+            "summary": "2 carers + 1 dietitian or physiotherapist visit a month"
+          },
+          "price": {
+            "term_months": 9,
+            "monthly_package_kobo": 22000000,
+            "monthly_addons_kobo": 0,
+            "monthly_total_kobo": 22000000,
+            "subtotal_kobo": 198000000,
+            "discount_kobo": 1500000,
+            "total_kobo": 196500000
+          }
+        },
+        {
+          "plan": {
+            "tier": "premium",
+            "display_name": "Carers Premium",
+            "monthly_price_kobo": 27000000,
+            "providers": [
+              {
+                "kind": "carer",
+                "count": 2
+              }
+            ],
+            "monthly_visits": [
+              {
+                "kinds": [
+                  "dietitian"
+                ],
+                "count": 1,
+                "choose_one": false
+              },
+              {
+                "kinds": [
+                  "physiotherapist"
+                ],
+                "count": 1,
+                "choose_one": false
+              }
+            ],
+            "summary": "2 carers + 1 dietitian visit + 1 physiotherapist visit a month"
+          },
+          "price": {
+            "term_months": 9,
+            "monthly_package_kobo": 27000000,
+            "monthly_addons_kobo": 0,
+            "monthly_total_kobo": 27000000,
+            "subtotal_kobo": 243000000,
+            "discount_kobo": 1500000,
+            "total_kobo": 241500000
+          }
+        }
+      ],
+      "selected": {
+        "plan": {
+          "tier": "basic",
+          "display_name": "Carers Basic",
+          "monthly_price_kobo": 17000000,
+          "providers": [
+            {
+              "kind": "carer",
+              "count": 2
+            }
+          ],
+          "monthly_visits": [],
+          "summary": "2 carers"
+        },
+        "price": {
+          "term_months": 9,
+          "monthly_package_kobo": 17000000,
+          "monthly_addons_kobo": 0,
+          "monthly_total_kobo": 17000000,
+          "subtotal_kobo": 153000000,
+          "discount_kobo": 1500000,
+          "total_kobo": 151500000
+        }
+      },
+      "choices_required": [],
+      "final_price_at_checkout": false
+    }
+  },
+  "note": "Discount boundary: none below 3 months, N5,000 at 3, N15,000 from 9."
+}

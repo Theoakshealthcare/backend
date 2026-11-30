@@ -1,0 +1,26 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/quote",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "task_codes": [
+        "laundry"
+      ],
+      "term_months": 13
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "invalid_term",
+        "message": "term_months must be a whole number from 1 to 12"
+      }
+    }
+  },
+  "note": "At most 12 months."
+}

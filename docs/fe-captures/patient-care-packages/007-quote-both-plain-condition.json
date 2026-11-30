@@ -1,0 +1,139 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/quote",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "task_codes": [
+        "bathing_grooming",
+        "injections_iv"
+      ],
+      "condition_codes": [
+        "diabetes"
+      ]
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "family": "nurse",
+      "family_display_name": "Nurses",
+      "selection_rule": "both_no_condition_nurse",
+      "selection_message": "You chose tasks for both carers and nurses. Nurses can do both, so we matched you with the Nurses package.",
+      "carer_task_codes": [
+        "bathing_grooming"
+      ],
+      "nurse_task_codes": [
+        "injections_iv"
+      ],
+      "trigger_conditions": [],
+      "term_months": 1,
+      "addons": [],
+      "options": [
+        {
+          "plan": {
+            "tier": "basic",
+            "display_name": "Nurses Basic",
+            "monthly_price_kobo": 27000000,
+            "providers": [
+              {
+                "kind": "nurse",
+                "count": 2
+              }
+            ],
+            "monthly_visits": [],
+            "summary": "2 nurses"
+          },
+          "price": {
+            "term_months": 1,
+            "monthly_package_kobo": 27000000,
+            "monthly_addons_kobo": 0,
+            "monthly_total_kobo": 27000000,
+            "subtotal_kobo": 27000000,
+            "discount_kobo": 0,
+            "total_kobo": 27000000
+          }
+        },
+        {
+          "plan": {
+            "tier": "gold",
+            "display_name": "Nurses Gold",
+            "monthly_price_kobo": 29000000,
+            "providers": [
+              {
+                "kind": "nurse",
+                "count": 2
+              }
+            ],
+            "monthly_visits": [
+              {
+                "kinds": [
+                  "nutritionist",
+                  "physiotherapist"
+                ],
+                "count": 1,
+                "choose_one": true
+              }
+            ],
+            "summary": "2 nurses + 1 nutritionist or physiotherapist visit a month"
+          },
+          "price": {
+            "term_months": 1,
+            "monthly_package_kobo": 29000000,
+            "monthly_addons_kobo": 0,
+            "monthly_total_kobo": 29000000,
+            "subtotal_kobo": 29000000,
+            "discount_kobo": 0,
+            "total_kobo": 29000000
+          }
+        },
+        {
+          "plan": {
+            "tier": "premium",
+            "display_name": "Nurses Premium",
+            "monthly_price_kobo": 37600000,
+            "providers": [
+              {
+                "kind": "nurse",
+                "count": 2
+              }
+            ],
+            "monthly_visits": [
+              {
+                "kinds": [
+                  "nutritionist"
+                ],
+                "count": 1,
+                "choose_one": false
+              },
+              {
+                "kinds": [
+                  "physiotherapist"
+                ],
+                "count": 1,
+                "choose_one": false
+              }
+            ],
+            "summary": "2 nurses + 1 nutritionist visit + 1 physiotherapist visit a month"
+          },
+          "price": {
+            "term_months": 1,
+            "monthly_package_kobo": 37600000,
+            "monthly_addons_kobo": 0,
+            "monthly_total_kobo": 37600000,
+            "subtotal_kobo": 37600000,
+            "discount_kobo": 0,
+            "total_kobo": 37600000
+          }
+        }
+      ],
+      "selected": null,
+      "choices_required": [],
+      "final_price_at_checkout": false
+    }
+  },
+  "note": "A condition that is not one of the twelve triggers changes nothing."
+}

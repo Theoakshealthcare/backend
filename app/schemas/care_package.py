@@ -77,7 +77,7 @@ class CatalogueOut(BaseModel):
 class QuoteIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    task_codes: List[str] = Field(min_length=1, max_length=40, description="codes from `tasks` in the catalogue")
+    task_codes: List[str] = Field(max_length=40, description="codes from `tasks` in the catalogue; an empty list is `422 no_tasks_selected`")
     condition_codes: List[str] = Field(default_factory=list, max_length=40,
                                        description="codes from `conditions`; leave empty when the patient skips the step")
     term_months: StrictInt = Field(default=1, description="paid upfront; 1 to `max_term_months`")
