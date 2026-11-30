@@ -1,0 +1,25 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/quote",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "task_codes": [
+        "wizardry"
+      ]
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "unknown_task",
+        "message": "Unknown task: wizardry"
+      }
+    }
+  },
+  "note": "A task code the catalogue does not have."
+}

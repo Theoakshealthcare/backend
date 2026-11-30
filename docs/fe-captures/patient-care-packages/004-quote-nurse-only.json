@@ -1,0 +1,187 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/quote",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "task_codes": [
+        "wound_dressing",
+        "vital_signs"
+      ],
+      "tier": "gold",
+      "term_months": 1
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "family": "nurse",
+      "family_display_name": "Nurses",
+      "selection_rule": "nurse_only",
+      "selection_message": "The tasks you chose are done by nurses, so we matched you with the Nurses package.",
+      "carer_task_codes": [],
+      "nurse_task_codes": [
+        "wound_dressing",
+        "vital_signs"
+      ],
+      "trigger_conditions": [],
+      "term_months": 1,
+      "addons": [],
+      "options": [
+        {
+          "plan": {
+            "tier": "basic",
+            "display_name": "Nurses Basic",
+            "monthly_price_kobo": 27000000,
+            "providers": [
+              {
+                "kind": "nurse",
+                "count": 2,
+                "visit_minutes": 240,
+                "visit_days_per_month": 30
+              }
+            ],
+            "monthly_visits": [],
+            "summary": "2 nurses"
+          },
+          "price": {
+            "term_months": 1,
+            "monthly_package_kobo": 27000000,
+            "monthly_addons_kobo": 0,
+            "monthly_total_kobo": 27000000,
+            "subtotal_kobo": 27000000,
+            "discount_kobo": 0,
+            "total_kobo": 27000000
+          }
+        },
+        {
+          "plan": {
+            "tier": "gold",
+            "display_name": "Nurses Gold",
+            "monthly_price_kobo": 29000000,
+            "providers": [
+              {
+                "kind": "nurse",
+                "count": 2,
+                "visit_minutes": 240,
+                "visit_days_per_month": 30
+              }
+            ],
+            "monthly_visits": [
+              {
+                "kinds": [
+                  "nutritionist",
+                  "physiotherapist"
+                ],
+                "count": 1,
+                "choose_one": true
+              }
+            ],
+            "summary": "2 nurses + 1 nutritionist/dietitian or physiotherapist visit a month"
+          },
+          "price": {
+            "term_months": 1,
+            "monthly_package_kobo": 29000000,
+            "monthly_addons_kobo": 0,
+            "monthly_total_kobo": 29000000,
+            "subtotal_kobo": 29000000,
+            "discount_kobo": 0,
+            "total_kobo": 29000000
+          }
+        },
+        {
+          "plan": {
+            "tier": "premium",
+            "display_name": "Nurses Premium",
+            "monthly_price_kobo": 37600000,
+            "providers": [
+              {
+                "kind": "nurse",
+                "count": 2,
+                "visit_minutes": 240,
+                "visit_days_per_month": 30
+              }
+            ],
+            "monthly_visits": [
+              {
+                "kinds": [
+                  "nutritionist"
+                ],
+                "count": 1,
+                "choose_one": false
+              },
+              {
+                "kinds": [
+                  "physiotherapist"
+                ],
+                "count": 1,
+                "choose_one": false
+              }
+            ],
+            "summary": "2 nurses + 1 nutritionist/dietitian visit + 1 physiotherapist visit a month"
+          },
+          "price": {
+            "term_months": 1,
+            "monthly_package_kobo": 37600000,
+            "monthly_addons_kobo": 0,
+            "monthly_total_kobo": 37600000,
+            "subtotal_kobo": 37600000,
+            "discount_kobo": 0,
+            "total_kobo": 37600000
+          }
+        }
+      ],
+      "selected": {
+        "plan": {
+          "tier": "gold",
+          "display_name": "Nurses Gold",
+          "monthly_price_kobo": 29000000,
+          "providers": [
+            {
+              "kind": "nurse",
+              "count": 2,
+              "visit_minutes": 240,
+              "visit_days_per_month": 30
+            }
+          ],
+          "monthly_visits": [
+            {
+              "kinds": [
+                "nutritionist",
+                "physiotherapist"
+              ],
+              "count": 1,
+              "choose_one": true
+            }
+          ],
+          "summary": "2 nurses + 1 nutritionist/dietitian or physiotherapist visit a month"
+        },
+        "price": {
+          "term_months": 1,
+          "monthly_package_kobo": 29000000,
+          "monthly_addons_kobo": 0,
+          "monthly_total_kobo": 29000000,
+          "subtotal_kobo": 29000000,
+          "discount_kobo": 0,
+          "total_kobo": 29000000
+        }
+      },
+      "choices_required": [
+        {
+          "kinds": [
+            "nutritionist",
+            "physiotherapist"
+          ],
+          "count": 1,
+          "choose_one": true
+        }
+      ],
+      "schedule_confirmed": false,
+      "final_price_at_checkout": false
+    }
+  },
+  "note": "Only nurse tasks: the Nurses family; `selected` is the Gold option."
+}

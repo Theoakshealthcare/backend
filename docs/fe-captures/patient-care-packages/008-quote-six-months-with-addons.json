@@ -1,0 +1,197 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/quote",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "task_codes": [
+        "laundry"
+      ],
+      "tier": "premium",
+      "term_months": 6,
+      "addon_codes": [
+        "doctor_visit",
+        "nurse_visit"
+      ]
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "family": "carer",
+      "family_display_name": "Carers",
+      "selection_rule": "carer_only",
+      "selection_message": "The tasks you chose are done by carers, so we matched you with the Carers package.",
+      "carer_task_codes": [
+        "laundry"
+      ],
+      "nurse_task_codes": [],
+      "trigger_conditions": [],
+      "term_months": 6,
+      "addons": [
+        {
+          "code": "doctor_visit",
+          "display_name": "Monthly doctor visit",
+          "monthly_price_kobo": 5000000
+        },
+        {
+          "code": "nurse_visit",
+          "display_name": "Monthly nurse visit",
+          "monthly_price_kobo": 3000000
+        }
+      ],
+      "options": [
+        {
+          "plan": {
+            "tier": "basic",
+            "display_name": "Carers Basic",
+            "monthly_price_kobo": 17000000,
+            "providers": [
+              {
+                "kind": "carer",
+                "count": 2,
+                "visit_minutes": 240,
+                "visit_days_per_month": 30
+              }
+            ],
+            "monthly_visits": [],
+            "summary": "2 carers"
+          },
+          "price": {
+            "term_months": 6,
+            "monthly_package_kobo": 17000000,
+            "monthly_addons_kobo": 8000000,
+            "monthly_total_kobo": 25000000,
+            "subtotal_kobo": 150000000,
+            "discount_kobo": 1000000,
+            "total_kobo": 149000000
+          }
+        },
+        {
+          "plan": {
+            "tier": "gold",
+            "display_name": "Carers Gold",
+            "monthly_price_kobo": 22000000,
+            "providers": [
+              {
+                "kind": "carer",
+                "count": 2,
+                "visit_minutes": 240,
+                "visit_days_per_month": 30
+              }
+            ],
+            "monthly_visits": [
+              {
+                "kinds": [
+                  "nutritionist",
+                  "physiotherapist"
+                ],
+                "count": 1,
+                "choose_one": true
+              }
+            ],
+            "summary": "2 carers + 1 nutritionist/dietitian or physiotherapist visit a month"
+          },
+          "price": {
+            "term_months": 6,
+            "monthly_package_kobo": 22000000,
+            "monthly_addons_kobo": 8000000,
+            "monthly_total_kobo": 30000000,
+            "subtotal_kobo": 180000000,
+            "discount_kobo": 1000000,
+            "total_kobo": 179000000
+          }
+        },
+        {
+          "plan": {
+            "tier": "premium",
+            "display_name": "Carers Premium",
+            "monthly_price_kobo": 27000000,
+            "providers": [
+              {
+                "kind": "carer",
+                "count": 2,
+                "visit_minutes": 240,
+                "visit_days_per_month": 30
+              }
+            ],
+            "monthly_visits": [
+              {
+                "kinds": [
+                  "nutritionist"
+                ],
+                "count": 1,
+                "choose_one": false
+              },
+              {
+                "kinds": [
+                  "physiotherapist"
+                ],
+                "count": 1,
+                "choose_one": false
+              }
+            ],
+            "summary": "2 carers + 1 nutritionist/dietitian visit + 1 physiotherapist visit a month"
+          },
+          "price": {
+            "term_months": 6,
+            "monthly_package_kobo": 27000000,
+            "monthly_addons_kobo": 8000000,
+            "monthly_total_kobo": 35000000,
+            "subtotal_kobo": 210000000,
+            "discount_kobo": 1000000,
+            "total_kobo": 209000000
+          }
+        }
+      ],
+      "selected": {
+        "plan": {
+          "tier": "premium",
+          "display_name": "Carers Premium",
+          "monthly_price_kobo": 27000000,
+          "providers": [
+            {
+              "kind": "carer",
+              "count": 2,
+              "visit_minutes": 240,
+              "visit_days_per_month": 30
+            }
+          ],
+          "monthly_visits": [
+            {
+              "kinds": [
+                "nutritionist"
+              ],
+              "count": 1,
+              "choose_one": false
+            },
+            {
+              "kinds": [
+                "physiotherapist"
+              ],
+              "count": 1,
+              "choose_one": false
+            }
+          ],
+          "summary": "2 carers + 1 nutritionist/dietitian visit + 1 physiotherapist visit a month"
+        },
+        "price": {
+          "term_months": 6,
+          "monthly_package_kobo": 27000000,
+          "monthly_addons_kobo": 8000000,
+          "monthly_total_kobo": 35000000,
+          "subtotal_kobo": 210000000,
+          "discount_kobo": 1000000,
+          "total_kobo": 209000000
+        }
+      },
+      "choices_required": [],
+      "schedule_confirmed": false,
+      "final_price_at_checkout": false
+    }
+  },
+  "note": "Carers Premium for 6 months with both add-ons: (270,000 + 50,000 + 30,000) x 6 less the N10,000 discount, in kobo."
+}

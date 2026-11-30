@@ -1,0 +1,28 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/quote",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "task_codes": [
+        "laundry"
+      ],
+      "condition_codes": [
+        "gout"
+      ]
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "unknown_condition",
+        "message": "Unknown condition: gout"
+      }
+    }
+  },
+  "note": "Refused with `detail = {code, message}`."
+}

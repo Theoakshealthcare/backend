@@ -1,0 +1,556 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/packages/catalogue",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "families": [
+        {
+          "family": "carer",
+          "display_name": "Carers",
+          "plans": [
+            {
+              "tier": "basic",
+              "display_name": "Carers Basic",
+              "monthly_price_kobo": 17000000,
+              "providers": [
+                {
+                  "kind": "carer",
+                  "count": 2,
+                  "visit_minutes": 240,
+                  "visit_days_per_month": 30
+                }
+              ],
+              "monthly_visits": [],
+              "summary": "2 carers"
+            },
+            {
+              "tier": "gold",
+              "display_name": "Carers Gold",
+              "monthly_price_kobo": 22000000,
+              "providers": [
+                {
+                  "kind": "carer",
+                  "count": 2,
+                  "visit_minutes": 240,
+                  "visit_days_per_month": 30
+                }
+              ],
+              "monthly_visits": [
+                {
+                  "kinds": [
+                    "nutritionist",
+                    "physiotherapist"
+                  ],
+                  "count": 1,
+                  "choose_one": true
+                }
+              ],
+              "summary": "2 carers + 1 nutritionist/dietitian or physiotherapist visit a month"
+            },
+            {
+              "tier": "premium",
+              "display_name": "Carers Premium",
+              "monthly_price_kobo": 27000000,
+              "providers": [
+                {
+                  "kind": "carer",
+                  "count": 2,
+                  "visit_minutes": 240,
+                  "visit_days_per_month": 30
+                }
+              ],
+              "monthly_visits": [
+                {
+                  "kinds": [
+                    "nutritionist"
+                  ],
+                  "count": 1,
+                  "choose_one": false
+                },
+                {
+                  "kinds": [
+                    "physiotherapist"
+                  ],
+                  "count": 1,
+                  "choose_one": false
+                }
+              ],
+              "summary": "2 carers + 1 nutritionist/dietitian visit + 1 physiotherapist visit a month"
+            }
+          ]
+        },
+        {
+          "family": "nurse",
+          "display_name": "Nurses",
+          "plans": [
+            {
+              "tier": "basic",
+              "display_name": "Nurses Basic",
+              "monthly_price_kobo": 27000000,
+              "providers": [
+                {
+                  "kind": "nurse",
+                  "count": 2,
+                  "visit_minutes": 240,
+                  "visit_days_per_month": 30
+                }
+              ],
+              "monthly_visits": [],
+              "summary": "2 nurses"
+            },
+            {
+              "tier": "gold",
+              "display_name": "Nurses Gold",
+              "monthly_price_kobo": 29000000,
+              "providers": [
+                {
+                  "kind": "nurse",
+                  "count": 2,
+                  "visit_minutes": 240,
+                  "visit_days_per_month": 30
+                }
+              ],
+              "monthly_visits": [
+                {
+                  "kinds": [
+                    "nutritionist",
+                    "physiotherapist"
+                  ],
+                  "count": 1,
+                  "choose_one": true
+                }
+              ],
+              "summary": "2 nurses + 1 nutritionist/dietitian or physiotherapist visit a month"
+            },
+            {
+              "tier": "premium",
+              "display_name": "Nurses Premium",
+              "monthly_price_kobo": 37600000,
+              "providers": [
+                {
+                  "kind": "nurse",
+                  "count": 2,
+                  "visit_minutes": 240,
+                  "visit_days_per_month": 30
+                }
+              ],
+              "monthly_visits": [
+                {
+                  "kinds": [
+                    "nutritionist"
+                  ],
+                  "count": 1,
+                  "choose_one": false
+                },
+                {
+                  "kinds": [
+                    "physiotherapist"
+                  ],
+                  "count": 1,
+                  "choose_one": false
+                }
+              ],
+              "summary": "2 nurses + 1 nutritionist/dietitian visit + 1 physiotherapist visit a month"
+            }
+          ]
+        },
+        {
+          "family": "combo",
+          "display_name": "Nurses and carers (Combo)",
+          "plans": [
+            {
+              "tier": "basic",
+              "display_name": "Combo Basic",
+              "monthly_price_kobo": 39500000,
+              "providers": [
+                {
+                  "kind": "nurse",
+                  "count": 2,
+                  "visit_minutes": 240,
+                  "visit_days_per_month": 30
+                },
+                {
+                  "kind": "carer",
+                  "count": 2,
+                  "visit_minutes": 240,
+                  "visit_days_per_month": 30
+                }
+              ],
+              "monthly_visits": [],
+              "summary": "2 nurses + 2 carers"
+            },
+            {
+              "tier": "gold",
+              "display_name": "Combo Gold",
+              "monthly_price_kobo": 43000000,
+              "providers": [
+                {
+                  "kind": "nurse",
+                  "count": 2,
+                  "visit_minutes": 240,
+                  "visit_days_per_month": 30
+                },
+                {
+                  "kind": "carer",
+                  "count": 2,
+                  "visit_minutes": 240,
+                  "visit_days_per_month": 30
+                }
+              ],
+              "monthly_visits": [
+                {
+                  "kinds": [
+                    "nutritionist"
+                  ],
+                  "count": 1,
+                  "choose_one": false
+                }
+              ],
+              "summary": "2 nurses + 2 carers + 1 nutritionist/dietitian visit a month"
+            },
+            {
+              "tier": "premium",
+              "display_name": "Combo Premium",
+              "monthly_price_kobo": 48500000,
+              "providers": [
+                {
+                  "kind": "nurse",
+                  "count": 2,
+                  "visit_minutes": 240,
+                  "visit_days_per_month": 30
+                },
+                {
+                  "kind": "carer",
+                  "count": 2,
+                  "visit_minutes": 240,
+                  "visit_days_per_month": 30
+                }
+              ],
+              "monthly_visits": [
+                {
+                  "kinds": [
+                    "nutritionist"
+                  ],
+                  "count": 2,
+                  "choose_one": false
+                },
+                {
+                  "kinds": [
+                    "physiotherapist"
+                  ],
+                  "count": 2,
+                  "choose_one": false
+                }
+              ],
+              "summary": "2 nurses + 2 carers + 2 nutritionist/dietitian visits + 2 physiotherapist visits a month"
+            }
+          ]
+        }
+      ],
+      "tasks": {
+        "carer": [
+          {
+            "code": "bathing_grooming",
+            "label": "Bathing and grooming assistance"
+          },
+          {
+            "code": "toileting",
+            "label": "Toileting"
+          },
+          {
+            "code": "incontinence_care",
+            "label": "Incontinence care"
+          },
+          {
+            "code": "bed_wheelchair_transfer",
+            "label": "Bed-to-wheelchair transfer"
+          },
+          {
+            "code": "walking_assistance",
+            "label": "Walking assistance"
+          },
+          {
+            "code": "companionship",
+            "label": "Friendly companionship"
+          },
+          {
+            "code": "meal_preparation_feeding",
+            "label": "Meal preparation and feeding"
+          },
+          {
+            "code": "light_cleaning",
+            "label": "Light cleaning and tidying"
+          },
+          {
+            "code": "laundry",
+            "label": "Laundry services"
+          },
+          {
+            "code": "medication_reminder",
+            "label": "Medication reminder"
+          },
+          {
+            "code": "grocery_shopping",
+            "label": "Grocery shopping"
+          },
+          {
+            "code": "accompany_patient",
+            "label": "Accompany patient around"
+          }
+        ],
+        "nurse": [
+          {
+            "code": "injections_iv",
+            "label": "Administer injections and IV fluids"
+          },
+          {
+            "code": "medication_management",
+            "label": "Medication management"
+          },
+          {
+            "code": "vital_signs",
+            "label": "Checking vital signs (blood pressure, temperature, heart rate, etc.)"
+          },
+          {
+            "code": "blood_sugar_monitoring",
+            "label": "Blood sugar monitoring"
+          },
+          {
+            "code": "wound_dressing",
+            "label": "Wound dressing"
+          },
+          {
+            "code": "infection_management",
+            "label": "Infection management"
+          },
+          {
+            "code": "post_surgical_care",
+            "label": "Post-surgical care"
+          },
+          {
+            "code": "emergency_care_response",
+            "label": "Emergency care response"
+          },
+          {
+            "code": "hospital_escort",
+            "label": "Hospital escort"
+          },
+          {
+            "code": "catheter_care",
+            "label": "Catheter care and management"
+          },
+          {
+            "code": "tube_feeding_assist",
+            "label": "Assist with tube feeding"
+          },
+          {
+            "code": "health_education",
+            "label": "Health education"
+          }
+        ]
+      },
+      "conditions": [
+        {
+          "code": "diabetes",
+          "label": "Diabetes"
+        },
+        {
+          "code": "hypertension",
+          "label": "Hypertension"
+        },
+        {
+          "code": "stroke",
+          "label": "Stroke"
+        },
+        {
+          "code": "arthritis",
+          "label": "Arthritis"
+        },
+        {
+          "code": "asthma",
+          "label": "Asthma"
+        },
+        {
+          "code": "copd",
+          "label": "COPD"
+        },
+        {
+          "code": "cataract",
+          "label": "Cataract"
+        },
+        {
+          "code": "glaucoma",
+          "label": "Glaucoma"
+        },
+        {
+          "code": "diabetic_wound",
+          "label": "Diabetes wound"
+        },
+        {
+          "code": "post_surgery_pain",
+          "label": "Post-surgery pain management"
+        },
+        {
+          "code": "cancer",
+          "label": "Cancer"
+        },
+        {
+          "code": "urinary_incontinence",
+          "label": "Urinary incontinence"
+        },
+        {
+          "code": "fecal_incontinence",
+          "label": "Fecal incontinence"
+        },
+        {
+          "code": "dementia",
+          "label": "Dementia"
+        },
+        {
+          "code": "alzheimers",
+          "label": "Alzheimer's disease"
+        },
+        {
+          "code": "multiple_sclerosis",
+          "label": "Multiple sclerosis"
+        },
+        {
+          "code": "tuberculosis",
+          "label": "Tuberculosis"
+        },
+        {
+          "code": "malaria",
+          "label": "Malaria"
+        },
+        {
+          "code": "fracture",
+          "label": "Fracture"
+        },
+        {
+          "code": "hip_replacement",
+          "label": "Hip replacement"
+        },
+        {
+          "code": "osteoporosis",
+          "label": "Osteoporosis"
+        },
+        {
+          "code": "pneumonia",
+          "label": "Pneumonia"
+        },
+        {
+          "code": "urtis",
+          "label": "URTIs"
+        },
+        {
+          "code": "hepatitis",
+          "label": "Hepatitis"
+        },
+        {
+          "code": "jaundice",
+          "label": "Jaundice"
+        },
+        {
+          "code": "epilepsy",
+          "label": "Epilepsy"
+        },
+        {
+          "code": "sickle_cell_crisis",
+          "label": "Sickle-cell crisis"
+        },
+        {
+          "code": "measles",
+          "label": "Measles"
+        },
+        {
+          "code": "conjunctivitis",
+          "label": "Conjunctivitis"
+        },
+        {
+          "code": "diarrhoea",
+          "label": "Diarrhoea"
+        },
+        {
+          "code": "dehydration",
+          "label": "Dehydration"
+        },
+        {
+          "code": "fever",
+          "label": "Fever"
+        },
+        {
+          "code": "minor_injuries",
+          "label": "Minor injuries"
+        }
+      ],
+      "addons": [
+        {
+          "code": "doctor_visit",
+          "display_name": "Monthly doctor visit",
+          "monthly_price_kobo": 5000000,
+          "families": [
+            "carer",
+            "nurse",
+            "combo"
+          ]
+        },
+        {
+          "code": "nurse_visit",
+          "display_name": "Monthly nurse visit",
+          "monthly_price_kobo": 3000000,
+          "families": [
+            "carer"
+          ]
+        }
+      ],
+      "term_discounts": [
+        {
+          "min_months": 3,
+          "discount_kobo": 500000
+        },
+        {
+          "min_months": 6,
+          "discount_kobo": 1000000
+        },
+        {
+          "min_months": 9,
+          "discount_kobo": 1500000
+        }
+      ],
+      "schedule_confirmed": false,
+      "visit_kinds": [
+        {
+          "kind": "nutritionist",
+          "label": "Nutritionist / Dietitian"
+        },
+        {
+          "kind": "physiotherapist",
+          "label": "Physiotherapist"
+        },
+        {
+          "kind": "doctor",
+          "label": "Doctor"
+        },
+        {
+          "kind": "nurse",
+          "label": "Nurse"
+        }
+      ],
+      "max_term_months": 12,
+      "vip": {
+        "display_name": "Custom VIP subscription",
+        "whatsapp_number": "+353830266153",
+        "whatsapp_url": "https://wa.me/353830266153"
+      }
+    }
+  },
+  "note": "Everything the questionnaire and the package screen need: three families with their tiers (monthly prices in kobo), the 12 carer and 12 nurse tasks, the 33 conditions, the monthly add-ons, the upfront-term discounts and the VIP WhatsApp contact. The app never chooses a provider category."
+}

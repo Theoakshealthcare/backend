@@ -29,6 +29,7 @@ os.environ.setdefault("ENVIRONMENT", "test")
 _container = None
 _TEMPLATE_SEED = []
 _CATALOG_SEED = []
+_PACKAGE_SEEDS = []  # (table, rows): the care package catalogue is seeded by its migration too
 if os.environ.get("TEST_DATABASE_URL"):
     os.environ["DATABASE_URL"] = os.environ["TEST_DATABASE_URL"]
 else:
@@ -44,6 +45,8 @@ from sqlalchemy import text  # noqa: E402
 
 import app.db.models  # noqa: E402,F401  (registers every model on Base.metadata)
 from app.db.base import Base  # noqa: E402
+from app.db.models.care_package import (  # noqa: E402
+    CarePackageAddon, CarePackageCondition, CarePackagePlan, CarePackageTask, CarePackageTermDiscount)
 from app.db.models.care_plan import CarePlanTemplate  # noqa: E402
 from app.db.models.service_catalog import ServiceCatalog  # noqa: E402
 from app.db.session import SessionLocal, engine  # noqa: E402
@@ -72,6 +75,9 @@ def _schema():
         _TEMPLATE_SEED[:] = [dict(r._mapping) for r in conn.execute(CarePlanTemplate.__table__.select())]
         # service_catalog is seeded by its migration the same way (and updated_by -> admin_users reaches it by CASCADE)
         _CATALOG_SEED[:] = [dict(r._mapping) for r in conn.execute(ServiceCatalog.__table__.select())]
+        _PACKAGE_SEEDS[:] = [
+            (m.__table__, [dict(r._mapping) for r in conn.execute(m.__table__.select())])
+            for m in (CarePackagePlan, CarePackageAddon, CarePackageTermDiscount, CarePackageTask, CarePackageCondition)]
     yield
 
 
@@ -92,6 +98,9 @@ def _clean_tables(_schema):
             conn.execute(CarePlanTemplate.__table__.insert(), _TEMPLATE_SEED)
         if _CATALOG_SEED:
             conn.execute(ServiceCatalog.__table__.insert(), _CATALOG_SEED)
+        for table, rows in _PACKAGE_SEEDS:
+            if rows:
+                conn.execute(table.insert(), rows)
 
 
 @pytest.fixture(autouse=True)
