@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/admin/provider-roles/wizard",
+    "query": null,
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "licence_required": true,
+      "licence_label": "Care certificate",
+      "reason": "Placeholder: owner decision"
+    }
+  },
+  "response": {
+    "status_code": 404,
+    "body": {
+      "detail": "Unknown role"
+    }
+  }
+}

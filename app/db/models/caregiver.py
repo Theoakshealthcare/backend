@@ -91,6 +91,12 @@ class Caregiver(Base):
 
 class CaregiverDocument(Base):
     __tablename__ = "caregiver_documents"
+    __table_args__ = (
+        CheckConstraint(
+            "service_type IS NULL OR service_type IN ('nurse','doctor','physiotherapist','caregiver','nutritionist')",
+            name="ck_caregiver_documents_service_type",
+        ),
+    )
     
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     caregiver_id = Column(UUID(as_uuid=True), ForeignKey("caregivers.id"), nullable=False)
@@ -112,6 +118,12 @@ class CaregiverDocument(Base):
     rejection_reason = Column(Text, nullable=True)
     expires_on = Column(Date, nullable=True)
 
+    # Which role a licence document is for (a SERVICE_TYPES value). NULL = unspecified: a legacy upload, or one made by an
+    # app build that does not send it; such a licence counts for every role the caregiver is granted (see provider_roles).
+    service_type = Column(String, nullable=True)
+    issuing_body = Column(String, nullable=True)  # who issued it, as the caregiver typed it; the platform keeps no list of bodies
+    reference_number = Column(String, nullable=True)  # the licence / certificate number, as typed
+
     # Relationship
     caregiver = relationship("Caregiver", back_populates="documents")
 
@@ -123,7 +135,7 @@ SERVICE_TYPE_LABELS = {
     "doctor": "Doctor",
     "physiotherapist": "Physiotherapist",
     "caregiver": "Caregiver",
-    "nutritionist": "Nutritionist",
+    "nutritionist": "Nutritionist / Dietitian",
 }
 
 

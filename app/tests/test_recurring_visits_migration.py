@@ -10,7 +10,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.tests.test_dropout_migration import _run, scratch  # noqa: F401  (scratch is a fixture)
 
-BEFORE, THIS = "0038_care_package_catalogue", "0041_recurring_visits"
+BEFORE, THIS = "0040_specialist_providers", "0041_recurring_visits"
 
 
 def test_the_revision_chains_and_there_is_one_head():

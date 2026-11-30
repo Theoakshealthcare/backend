@@ -17,7 +17,7 @@ from app.db.models.audit import AdminAuditLog
 from app.db.models.booking import Booking, BookingStatus
 from app.db.models.user import User
 from app.db.models.caregiver import SERVICE_TYPE_LABELS, Caregiver, CaregiverDocument, CaregiverSkill
-from app.services import kyc_admin
+from app.services import kyc_admin, provider_roles
 from app.services.audit import AuditService
 
 PROFILE_STATUSES = (
@@ -71,7 +71,9 @@ class CaregiverApprovalService:
 
     # --- reads ---------------------------------------------------------------
 
-    def list_applications(self, profile_status: str, limit: int, offset: int, identity: Optional[str] = None) -> Dict[str, Any]:
+    def list_applications(self, profile_status: str, limit: int, offset: int, identity: Optional[str] = None,
+                          requested_role: Optional[str] = None, skill: Optional[str] = None) -> Dict[str, Any]:
+        """``requested_role``: the caregiver asked to apply as it ("I apply as"). ``skill``: an admin has granted it."""
         doc_counts = (
             self.db.query(CaregiverDocument.caregiver_id, func.count(CaregiverDocument.id).label("n"))
             .group_by(CaregiverDocument.caregiver_id)
@@ -80,6 +82,11 @@ class CaregiverApprovalService:
         conditions = [Caregiver.profile_status == profile_status]
         if identity is not None:
             conditions.append(kyc_admin.queue_condition(identity))
+        if requested_role is not None:
+            conditions.append(Caregiver.applying_as.any(requested_role))
+        if skill is not None:
+            conditions.append(self.db.query(CaregiverSkill.id).filter(
+                CaregiverSkill.caregiver_id == Caregiver.id, CaregiverSkill.service_type == skill).exists())
         total = self.db.query(Caregiver).filter(*conditions).count()
         submitted = func.coalesce(Caregiver.consent_date, Caregiver.created_at)
         rows = (
@@ -92,6 +99,11 @@ class CaregiverApprovalService:
             .all()
         )
         now = datetime.utcnow()
+        skills_by_cg: Dict[Any, List[str]] = {}
+        for caregiver_id, service_type in self.db.query(CaregiverSkill.caregiver_id, CaregiverSkill.service_type).filter(
+                CaregiverSkill.caregiver_id.in_([cg.id for cg, _ in rows])).order_by(CaregiverSkill.service_type):
+            if service_type not in skills_by_cg.setdefault(caregiver_id, []):
+                skills_by_cg[caregiver_id].append(service_type)
         items = []
         for cg, count in rows:
             when = cg.consent_date or cg.created_at
@@ -107,9 +119,34 @@ class CaregiverApprovalService:
                 "identity_verification_status": cg.identity_verification_status,
                 "background_check_status": cg.background_check_status,
                 "profile_status": cg.profile_status,
+                "requested_skills": list(cg.applying_as or []),
+                "skills": skills_by_cg.get(cg.id, []),
             })
         return {"items": items, "total": total, "limit": limit, "offset": offset,
                 **kyc_admin.queue_counts(self.db, profile_status)}
+
+    def specialties(self, now: Optional[datetime] = None) -> Dict[str, Any]:
+        """Per role: approved providers, how many can be matched right now, and applications asking for it."""
+        from datetime import timedelta
+        from app.core.config import settings
+        from app.db.models.booking import CaregiverLocation
+        now = now or datetime.utcnow()
+        usable_after = now - timedelta(hours=settings.AVAILABLE_LOCATION_MAX_HOURS)
+        out = []
+        for service_type, label in SERVICE_TYPE_LABELS.items():
+            has_skill = self.db.query(CaregiverSkill.id).filter(
+                CaregiverSkill.caregiver_id == Caregiver.id, CaregiverSkill.service_type == service_type).exists()
+            approved = self.db.query(func.count(Caregiver.id)).filter(
+                Caregiver.profile_status == "approved", Caregiver.suspended_at.is_(None), has_skill).scalar()
+            available = self.db.query(func.count(Caregiver.id)).join(
+                CaregiverLocation, CaregiverLocation.caregiver_id == Caregiver.id).filter(
+                Caregiver.profile_status == "approved", Caregiver.suspended_at.is_(None), has_skill,
+                CaregiverLocation.is_available.is_(True), CaregiverLocation.updated_at >= usable_after).scalar()
+            applications = self.db.query(func.count(Caregiver.id)).filter(
+                Caregiver.profile_status == "under_review", Caregiver.applying_as.any(service_type)).scalar()
+            out.append({"service_type": service_type, "label": label, "approved": approved,
+                        "available_now": available, "applications": applications})
+        return {"specialties": out}
 
     def get_detail(self, caregiver_id: UUID, admin_user_id: UUID, request: Request) -> Dict[str, Any]:
         cg = self.db.get(Caregiver, caregiver_id)
@@ -156,6 +193,9 @@ class CaregiverApprovalService:
                     "verification_status": d.verification_status,
                     "rejection_reason": d.rejection_reason,
                     "expires_on": d.expires_on,
+                    "service_type": d.service_type,
+                    "issuing_body": d.issuing_body,
+                    "reference_number": d.reference_number,
                     "uploaded_at": d.uploaded_at,
                     "verified_at": d.verified_at,
                     "reviewed_by": d.reviewed_by,
@@ -182,6 +222,8 @@ class CaregiverApprovalService:
             "skills": [{"service_type": s.service_type, "sub_specialty": s.sub_specialty} for s in skills],
             # What the caregiver asked for ("I apply as"); display only, grants nothing (see set_skills).
             "requested_skills": list(cg.applying_as or []),
+            # One line per requested or granted role: is a licence needed, what is it called, where does it stand.
+            "licence_checklist": provider_roles.checklist(self.db, cg, skills),
             "audit_history": [
                 {
                     "id": h.id, "action": h.action, "admin_user_id": h.admin_user_id,
@@ -336,6 +378,15 @@ class CaregiverApprovalService:
                 raise InvalidInput(f"duplicate skill: {s['service_type']} / {s.get('sub_specialty')}")
             seen.add(key)
         existing = self.db.query(CaregiverSkill).filter(CaregiverSkill.caregiver_id == cg.id).all()
+        if cg.profile_status == "approved":
+            # An approved provider is matched at once, so a role that needs a licence cannot be added without a verified one
+            # (before approval the same rule is checked by approve).
+            added = sorted({s["service_type"] for s in skills} - {e.service_type for e in existing})
+            lacking = provider_roles.missing_licence_for_roles(self.db, cg, added)
+            if lacking:
+                rules = provider_roles.rules(self.db)
+                raise InvalidInput("A verified licence is needed before granting: " + ", ".join(
+                    f"{rules[r].label} ({rules[r].licence_label})" for r in lacking))
         before = [{"service_type": e.service_type, "sub_specialty": e.sub_specialty} for e in existing]
         for e in existing:
             self.db.delete(e)
@@ -362,15 +413,9 @@ class CaregiverApprovalService:
         unmet: List[Dict[str, str]] = []
         if check_state and cg.profile_status != "under_review":
             unmet.append(_unmet("INVALID_STATE", f"Application is '{cg.profile_status}', not 'under_review'"))
-        licences = (
-            self.db.query(CaregiverDocument)
-            .filter(CaregiverDocument.caregiver_id == cg.id, CaregiverDocument.document_type == "license")
-            .all()
-        )
-        if not any(d.verification_status == "verified" for d in licences):
-            unmet.append(_unmet("LICENSE_NOT_VERIFIED", "At least one licence document must be verified"))
-        if any(d.verification_status == "pending" for d in licences):
-            unmet.append(_unmet("LICENSE_PENDING", "A licence document is still pending review"))
+        # Licences are asked per GRANTED role (a carer needs none by default; the owner can change it per role).
+        for item in provider_roles.unmet_licences(self.db, cg):
+            unmet.append(_unmet(item["code"], item["message"]))
         if cg.identity_verification_status != "verified":
             unmet.append(_unmet("IDENTITY_NOT_VERIFIED", "Identity must be verified"))
         if cg.background_check_status != "cleared":

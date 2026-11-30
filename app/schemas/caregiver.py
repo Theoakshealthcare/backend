@@ -51,6 +51,9 @@ class DocumentUploadResponse(BaseModel):
     file_path: str
     verification_status: str
     uploaded_at: datetime
+    service_type: Optional[ApplyingAsRole] = None  # the role a licence is for; null = unspecified
+    issuing_body: Optional[str] = None
+    reference_number: Optional[str] = None
 
     class Config:
         from_attributes = True
@@ -115,6 +118,11 @@ class VerificationStatusOut(BaseModel):
 class RoleOption(BaseModel):
     value: ApplyingAsRole
     label: str
+    # What this role must show to be approved. The wording is generic (the owner edits it); the platform names no regulator.
+    licence_required: bool = False
+    licence_label: Optional[str] = None  # e.g. "Physiotherapy practising licence"
+    issuing_body_label: Optional[str] = None  # the label of the free-text "who issued it" field
+    reference_number_label: Optional[str] = None  # the label of the free-text licence number field
 
 
 class FormOptionsOut(BaseModel):
@@ -249,3 +257,32 @@ class CaregiverBankAccountOut(BaseModel):
 class CaregiverBankAccountUpdate(BaseModel):
     bank_code: str = Field(min_length=1, max_length=20)  # from GET /caregiver/banks
     account_number: str = Field(min_length=1, max_length=20)
+
+
+class MyDocumentOut(BaseModel):
+    id: uuid.UUID
+    document_type: str
+    document_name: str
+    service_type: Optional[ApplyingAsRole] = None
+    issuing_body: Optional[str] = None
+    reference_number: Optional[str] = None
+    verification_status: str  # pending | verified | rejected
+    rejection_reason: Optional[str] = None
+    uploaded_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class MyRequirementOut(BaseModel):
+    service_type: ApplyingAsRole
+    label: str
+    licence_required: bool
+    licence_label: str
+    status: Literal["verified", "pending", "rejected", "missing", "not_required"]
+
+
+class MyDocumentsOut(BaseModel):
+    """The caregiver's own uploads and, per role they apply as, whether a licence is asked for and where it stands."""
+    documents: List[MyDocumentOut]
+    requirements: List[MyRequirementOut]

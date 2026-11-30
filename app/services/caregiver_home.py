@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.money import kobo_to_naira
 from app.db.models.booking import Booking, BookingNotification, BookingStatus, CaregiverLocation, PaymentStatus
-from app.db.models.caregiver import Caregiver, CaregiverWallet
+from app.db.models.caregiver import SERVICE_TYPE_LABELS, SERVICE_TYPES, Caregiver, CaregiverSkill, CaregiverWallet
 from app.db.models.patient import Patient
 from app.services import visit_days
 from app.services.care_plan_access import is_care_plan_author
@@ -88,6 +88,12 @@ def _visit(booking: Booking, patient: Optional[Patient], db: Optional[Session] =
     return visit
 
 
+def _granted_roles(db: Session, caregiver: Caregiver) -> List[Dict[str, str]]:
+    """The roles an admin has confirmed, in the platform's order, so the app can name the caregiver's job correctly."""
+    held = {row[0] for row in db.query(CaregiverSkill.service_type).filter(CaregiverSkill.caregiver_id == caregiver.id)}
+    return [{"service_type": t, "label": SERVICE_TYPE_LABELS[t]} for t in SERVICE_TYPES if t in held]
+
+
 def build_home(db: Session, caregiver: Caregiver, now: Optional[datetime] = None) -> Dict[str, Any]:
     now = now or datetime.utcnow()
     _, tomorrow_start = _local_day_bounds_utc(now)
@@ -159,5 +165,6 @@ def build_home(db: Session, caregiver: Caregiver, now: Optional[datetime] = None
         "open_offers": offers,
         "wallet_balance_naira": float(kobo_to_naira(wallet.balance or 0)) if wallet else 0.0,
         "can_author_care_plans": is_care_plan_author(db, caregiver),
+        "roles": _granted_roles(db, caregiver),
         "currency": "NGN",
     }

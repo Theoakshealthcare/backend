@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta
-from typing import Any, Dict, List, Union
+from typing import Any, Dict, List, Optional, Union
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status, UploadFile, File, Form, Query
@@ -21,6 +21,7 @@ from app.schemas.caregiver import (
     CaregiverProfileStep2,
     CaregiverConsentData,
     DocumentUploadResponse,
+    MyDocumentsOut,
     IdentityVerificationResponse,
     SpecializationOptions,
     IdentityVerificationClientEventRequest,
@@ -40,7 +41,7 @@ from app.services.kyc_availability import ProviderAvailability, get_provider_ava
 from app.services.kyc_caregiver import CaregiverIdentityService, KycError
 from app.services import bank_accounts, booking_policy, payouts
 from app.services import earnings as earnings_service
-from app.db.models.caregiver import EARNING_TYPES, CaregiverWallet, CaregiverTransaction, CaregiverBankAccount, Caregiver, CaregiverDocument
+from app.db.models.caregiver import SERVICE_TYPES, EARNING_TYPES, CaregiverWallet, CaregiverTransaction, CaregiverBankAccount, Caregiver, CaregiverDocument
 
 router = APIRouter()
 
@@ -124,16 +125,24 @@ def update_profile_step2(
 def upload_document(
     file: UploadFile = File(...),
     document_type: str = Form(...),
+    service_type: Optional[str] = Form(None, description="The role a licence is for (nurse, doctor, physiotherapist, caregiver, nutritionist)"),
+    issuing_body: Optional[str] = Form(None, max_length=120, description="Who issued it, as typed"),
+    reference_number: Optional[str] = Form(None, max_length=80, description="The licence or certificate number, as typed"),
     current_user: User = Depends(get_current_user),
     caregiver_service: CaregiverService = Depends(get_caregiver_service),
 ) -> Any:
-    """Upload caregiver document (license, certification, etc.)"""
+    """Upload caregiver document (license, certification, etc.). A licence should say which role it is for."""
     if current_user.user_type != "caregiver":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Access denied. Caregiver account required."
         )
     
+    if service_type is not None and service_type not in SERVICE_TYPES:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Unknown role for this document")
+    issuing_body = (issuing_body or "").strip() or None
+    reference_number = (reference_number or "").strip() or None
+
     # Validate file type
     allowed_types = ["application/pdf", "image/jpeg", "image/png", "image/jpg"]
     if file.content_type not in allowed_types:
@@ -150,13 +159,28 @@ def upload_document(
         )
     
     try:
-        document = caregiver_service.upload_document(current_user.id, file, document_type)
+        document = caregiver_service.upload_document(
+            current_user.id, file, document_type, service_type, issuing_body, reference_number)
         return document
     except ValueError as e:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(e)
         )
+
+
+@router.get("/documents", response_model=MyDocumentsOut)
+def list_my_documents(
+    current_user: User = Depends(get_current_user),
+    caregiver_service: CaregiverService = Depends(get_caregiver_service),
+) -> Any:
+    """The caregiver's own uploads (with the reviewer's decision) and, per role they apply as, the licence asked for."""
+    if current_user.user_type != "caregiver":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied. Caregiver account required.")
+    caregiver = caregiver_service.get_caregiver_by_user_id(current_user.id)
+    if not caregiver:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Caregiver profile not found")
+    return caregiver_service.my_documents(caregiver)
 
 
 @router.get("/documents/{document_id}/file")
@@ -245,9 +269,9 @@ def get_verification_status(
 
 
 @router.get("/form-options", response_model=FormOptionsOut)
-def get_form_options() -> Any:
-    """Get form options for dropdowns (specializations, service areas, etc.)"""
-    return CaregiverService.get_form_options()
+def get_form_options(db: Session = Depends(get_db)) -> Any:
+    """Get form options for dropdowns (specializations, service areas, etc.). Each role says what licence it asks for."""
+    return CaregiverService.get_form_options(db)
 
 
 def _identity_service(db: Session = Depends(get_db),

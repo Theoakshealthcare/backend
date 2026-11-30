@@ -20,7 +20,7 @@ from app.schemas.caregiver import (
     CaregiverConsentData
 )
 from app.core.config import settings
-from app.services import admin_notify
+from app.services import admin_notify, provider_roles
 
 
 NIGERIAN_STATES = [
@@ -95,7 +95,8 @@ class CaregiverService:
         self.db.refresh(caregiver)
         return caregiver
 
-    def upload_document(self, user_id: UUID, file: UploadFile, document_type: str) -> CaregiverDocument:
+    def upload_document(self, user_id: UUID, file: UploadFile, document_type: str, service_type: Optional[str] = None,
+                        issuing_body: Optional[str] = None, reference_number: Optional[str] = None) -> CaregiverDocument:
         # FOR UPDATE on the caregiver row: serialises with an admin's approve, which checks the
         # licence documents under the same lock (so a new pending licence can't slip in mid-approve).
         caregiver = (
@@ -119,10 +120,18 @@ class CaregiverService:
         content = file.file.read()
         file_path.write_bytes(content)
 
+        # A licence says which role it is for. When the app does not say (an older build) and the caregiver applies as ONE
+        # role, that is the role; otherwise it stays unspecified and counts for every role they are granted.
+        if service_type is None and document_type == provider_roles.LICENCE_DOCUMENT_TYPE and len(caregiver.applying_as or []) == 1:
+            service_type = caregiver.applying_as[0]
+
         # Create document record
         document = CaregiverDocument(
             caregiver_id=caregiver.id,
             document_type=document_type,
+            service_type=service_type,
+            issuing_body=issuing_body,
+            reference_number=reference_number,
             document_name=file.filename,
             file_path=key,
             file_size=len(content),
@@ -177,10 +186,27 @@ class CaregiverService:
 
         return status
 
-    @staticmethod
-    def get_form_options() -> Dict[str, Any]:
+    def my_documents(self, caregiver: Caregiver) -> Dict[str, Any]:
+        docs = (self.db.query(CaregiverDocument).filter(CaregiverDocument.caregiver_id == caregiver.id)
+                .order_by(CaregiverDocument.uploaded_at.desc()).all())
+        wanted = set(caregiver.applying_as or [])
         return {
-            "roles": [{"value": t, "label": SERVICE_TYPE_LABELS[t]} for t in SERVICE_TYPES],
+            "documents": docs,
+            "requirements": [
+                {k: item[k] for k in ("service_type", "label", "licence_required", "licence_label", "status")}
+                for item in provider_roles.checklist(self.db, caregiver) if item["service_type"] in wanted],
+        }
+
+    @staticmethod
+    def get_form_options(db: Optional[Session] = None) -> Dict[str, Any]:
+        role_rules = provider_roles.rules(db) if db is not None else None
+        return {
+            "roles": [
+                {"value": t, "label": SERVICE_TYPE_LABELS[t],
+                 **({"licence_required": role_rules[t].licence_required, "licence_label": role_rules[t].licence_label,
+                     "issuing_body_label": provider_roles.ISSUING_BODY_LABEL,
+                     "reference_number_label": provider_roles.REFERENCE_NUMBER_LABEL} if role_rules else {})}
+                for t in SERVICE_TYPES],
             "specializations": [
                 "Elderly Care",
                 "Disability Support",

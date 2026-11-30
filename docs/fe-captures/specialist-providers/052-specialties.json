@@ -1,0 +1,51 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/caregivers/specialties",
+    "query": null,
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "body": {
+      "specialties": [
+        {
+          "service_type": "nurse",
+          "label": "Nurse",
+          "approved": 0,
+          "available_now": 0,
+          "applications": 0
+        },
+        {
+          "service_type": "doctor",
+          "label": "Doctor",
+          "approved": 0,
+          "available_now": 0,
+          "applications": 1
+        },
+        {
+          "service_type": "physiotherapist",
+          "label": "Physiotherapist",
+          "approved": 1,
+          "available_now": 1,
+          "applications": 0
+        },
+        {
+          "service_type": "caregiver",
+          "label": "Caregiver",
+          "approved": 1,
+          "available_now": 0,
+          "applications": 0
+        },
+        {
+          "service_type": "nutritionist",
+          "label": "Nutritionist / Dietitian",
+          "approved": 0,
+          "available_now": 0,
+          "applications": 0
+        }
+      ]
+    }
+  }
+}

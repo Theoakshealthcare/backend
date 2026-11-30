@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/caregiver/care-plans/2572439e-c4e6-43ff-940c-b5b507c2540b/observations",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "body": "Placeholder: no device time, after the visit."
+    }
+  },
+  "response": {
+    "status_code": 404,
+    "body": {
+      "detail": "Care plan not found"
+    }
+  },
+  "note": "No device time and the grace is over: the same 404 as any lost access."
+}

@@ -246,18 +246,7 @@ Nothing in the response says *why* the line moved: the condition is never return
 
 ## 6. Editing and listing
 
-Editing a value re-rates it:
-
-<!-- capture: 014-update-heart-rate-re-rated.json response.body path=flag -->
-```json
-{
-  "status": "high",
-  "label": "High",
-  "reason": "Heart rate above 100 bpm. Tell the family or the patient's doctor for a medical review.",
-  "emergency": false,
-  "message": null
-}
-```
+**A saved reading cannot be edited or deleted** (since 2026-11-30, [care notes append-only](fe-integration-guide-care-notes-append-only.md)): `PUT` and `DELETE /vitals/{id}` answer `409 entry_is_final`. A correction is a new reading, which gets its own flag. The earlier "editing re-rates" behaviour is gone.
 
 The list is newest first, and each row carries its own flag (two rows trimmed):
 

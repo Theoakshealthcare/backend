@@ -1,0 +1,24 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/caregiver/documents/upload",
+    "query": null,
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "body": {
+      "id": "081f24b2-80fc-4784-a8b1-7ef54a12fcce",
+      "document_type": "license",
+      "document_name": "licence.pdf",
+      "file_path": "caregivers/ce41fe23-04b9-4731-83b6-df2fdc42297c/documents/8f5bfb34-5a4c-4a4f-8af4-2b72deee6886.pdf",
+      "verification_status": "pending",
+      "uploaded_at": "2026-11-30T09:45:47.489432",
+      "service_type": "physiotherapist",
+      "issuing_body": "Placeholder Council",
+      "reference_number": "PL-0000"
+    }
+  },
+  "note": "multipart/form-data: file, document_type=license, service_type, issuing_body, reference_number."
+}

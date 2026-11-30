@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Query, Response, BackgroundTasks
+from fastapi import APIRouter, Depends, Header, HTTPException, status, Query, Response, BackgroundTasks
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from typing import List, Optional
 from uuid import UUID
@@ -10,11 +11,11 @@ from app.db.models.user import User
 from app.db.models.patient import Patient
 from app.db.models.caregiver import Caregiver
 from app.db.models.patient_vital import PatientVital
-from app.schemas.patient_vital import PatientVitalCreate, PatientVitalUpdate, PatientVitalResponse
+from app.schemas.patient_vital import PatientVitalCreate, PatientVitalResponse
 from app.services.patient_vital import PatientVitalService
 from app.services.care_alerts import on_vital_recorded
+from app.services import offline_entries as offline
 from app.services.vital_flags import patient_context, vital_response
-from app.services.vital_rules import VitalRuleError, check_notes, check_reading
 from app.services.gemini import GeminiService, gemini_service
 from app.services.patient_caregiver_access import PatientCaregiverAccessService
 from app.services.vitals_access import caregiver_can_access_vitals
@@ -59,19 +60,79 @@ def refuse_patient_write(current_user: User) -> None:
 
 
 # --- Create Vital ---
-@router.post("/", response_model=PatientVitalResponse)
+def _same_reading(row: PatientVital, data: PatientVitalCreate) -> bool:
+    return (row.patient_id == data.patient_id and row.vital_type == data.vital_type and row.value == data.value
+            and row.unit == data.unit and (row.notes or None) == (data.notes or None)
+            and row.corrects_vital_id == data.corrects_vital_id)
+
+
+CORRECTION_INVALID = {"code": "correction_target_invalid",
+                      "message": "The reading you are correcting was not found, or it has already been corrected."}
+
+
+def _superseded_ids(db: Session, ids: List[UUID]) -> set:
+    """Which of these readings a later reading corrects."""
+    if not ids:
+        return set()
+    return {i for (i,) in db.query(PatientVital.corrects_vital_id).filter(PatientVital.corrects_vital_id.in_(ids))}
+
+
+@router.post("/", response_model=PatientVitalResponse,
+             responses={200: {"description": "This `client_entry_id` was already saved: the stored reading, nothing new."},
+                        409: {"description": "`client_entry_id_reused`: the id was used for a different reading."}})
 def create_vital(
     vital_data: PatientVitalCreate,
+    response: Response,
+    idempotency_key: Optional[str] = Header(None, alias="Idempotency-Key"),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     service: PatientVitalService = Depends(get_vital_service),
 ):
+    """Record a reading. `client_entry_id` (or the `Idempotency-Key` header) makes a retry from the phone's offline queue return
+    the stored reading (200) instead of a second one. A reading is final once saved (`PUT` / `DELETE` below answer 409): to
+    correct one, record a NEW reading with `corrects_vital_id`. The new reading is rated on its own (and can raise its own
+    alert); the earlier one stays on the record with `superseded: true`."""
     refuse_patient_write(current_user)
     if not can_access_vitals(current_user, vital_data.patient_id, db):
         raise HTTPException(status_code=403, detail="Access denied")
-    vital = service.create_vital(vital_data)
+    if vital_data.corrects_vital_id is not None:
+        target = service.get_vital(vital_data.corrects_vital_id)
+        if (target is None or target.patient_id != vital_data.patient_id
+                or _superseded_ids(db, [target.id])) and not _is_replay(db, current_user, vital_data, idempotency_key):
+            raise HTTPException(status_code=422, detail=CORRECTION_INVALID)
+    entry_id = offline.resolve_entry_id(vital_data.client_entry_id, idempotency_key)
+    vital_data.client_entry_id = entry_id
+    if entry_id is not None:
+        if vital_data.recorded_by_user_id != current_user.id:
+            raise HTTPException(status_code=403, detail="Access denied")
+        existing = _find_by_entry(db, current_user, entry_id)
+        if existing is not None:
+            if not _same_reading(existing, vital_data):
+                raise offline.id_reused()
+            response.status_code = status.HTTP_200_OK
+            return vital_response(existing, patient_context(db, existing.patient_id), bool(_superseded_ids(db, [existing.id])))
+    try:
+        vital = service.create_vital(vital_data)
+    except IntegrityError:
+        db.rollback()
+        winner = _find_by_entry(db, current_user, entry_id) if entry_id is not None else None
+        if winner is None:
+            raise
+        response.status_code = status.HTTP_200_OK
+        return vital_response(winner, patient_context(db, winner.patient_id), bool(_superseded_ids(db, [winner.id])))
     on_vital_recorded(vital.id)  # after the commit; never raises (care alerts, slice 1c)
     return vital_response(vital, patient_context(db, vital.patient_id))
+
+
+def _is_replay(db: Session, current_user: User, data: PatientVitalCreate, header: Optional[str]) -> bool:
+    """A retry of a correction that already went through: its target is by now superseded (by it), which must not refuse it."""
+    entry_id = offline.resolve_entry_id(data.client_entry_id, header)
+    return entry_id is not None and _find_by_entry(db, current_user, entry_id) is not None
+
+
+def _find_by_entry(db: Session, current_user: User, entry_id: UUID) -> Optional[PatientVital]:
+    return (db.query(PatientVital).filter(PatientVital.recorded_by_user_id == current_user.id,
+                                          PatientVital.client_entry_id == entry_id).first())
 
 # --- List Vitals ---
 @router.get("/{patient_id}", response_model=List[PatientVitalResponse])
@@ -86,55 +147,33 @@ def list_vitals(
     if not can_access_vitals(current_user, patient_id, db):
         raise HTTPException(status_code=403, detail="Access denied")
     context = patient_context(db, patient_id)  # once per list, not per reading
-    return [vital_response(v, context) for v in service.get_vitals(patient_id, start, end)]
+    readings = service.get_vitals(patient_id, start, end)
+    superseded = _superseded_ids(db, [v.id for v in readings])
+    return [vital_response(v, context, v.id in superseded) for v in readings]
 
-# --- Update Vital ---
-@router.put("/{vital_id}", response_model=PatientVitalResponse)
-def update_vital(
-    vital_id: UUID,
-    update_data: PatientVitalUpdate,
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
-    service: PatientVitalService = Depends(get_vital_service),
-):
+# --- Edit / delete a reading: refused. A saved reading is final; a correction is a NEW reading (`corrects_vital_id`). ---
+def _refuse_change(vital_id: UUID, current_user: User, db: Session, service: PatientVitalService) -> None:
+    """Authorization first, always: a patient gets 403, an unknown reading 404, a caregiver without access 403. Only a caregiver
+    who may see this reading learns that it is final."""
     refuse_patient_write(current_user)
     vital = service.get_vital(vital_id)
     if not vital:
         raise HTTPException(status_code=404, detail="Vital not found")
     if not can_access_vitals(current_user, vital.patient_id, db):
         raise HTTPException(status_code=403, detail="Access denied")
-    changes = update_data.model_dump(exclude_unset=True)
-    try:
-        if {"vital_type", "value", "unit"} & changes.keys():  # an edit of notes alone never re-judges an old row
-            clean = check_reading(changes.get("vital_type", vital.vital_type), changes.get("value", vital.value),
-                                  changes.get("unit", vital.unit))
-            for key, cleaned in zip(("vital_type", "value", "unit"), clean):
-                if key in changes:
-                    setattr(update_data, key, cleaned)
-        check_notes(changes.get("notes"))
-    except VitalRuleError as exc:
-        raise HTTPException(status_code=422, detail=[{"type": "vital_invalid", "loc": ["body"], "msg": str(exc)}])
-    updated = service.update_vital(vital_id, update_data)
-    if {"vital_type", "value", "unit"} & changes.keys():  # a note edit alone never re-judges the reading
-        on_vital_recorded(updated.id)
-    return vital_response(updated, patient_context(db, updated.patient_id))
+    raise offline.entry_is_final()
 
-# --- Delete Vital ---
-@router.delete("/{vital_id}", response_model=dict)
-def delete_vital(
-    vital_id: UUID,
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
-    service: PatientVitalService = Depends(get_vital_service),
-):
-    refuse_patient_write(current_user)
-    vital = service.get_vital(vital_id)
-    if not vital:
-        raise HTTPException(status_code=404, detail="Vital not found")
-    if not can_access_vitals(current_user, vital.patient_id, db):
-        raise HTTPException(status_code=403, detail="Access denied")
-    service.delete_vital(vital_id)
-    return {"ok": True}
+
+@router.put("/{vital_id}", response_model=dict, responses={409: {"description": "`entry_is_final`."}})
+def update_vital(vital_id: UUID, current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
+                 service: PatientVitalService = Depends(get_vital_service)):
+    _refuse_change(vital_id, current_user, db, service)
+
+
+@router.delete("/{vital_id}", response_model=dict, responses={409: {"description": "`entry_is_final`."}})
+def delete_vital(vital_id: UUID, current_user: User = Depends(get_current_user), db: Session = Depends(get_db),
+                 service: PatientVitalService = Depends(get_vital_service)):
+    _refuse_change(vital_id, current_user, db, service)
 
 # --- Download Vitals as CSV ---
 @router.get("/{patient_id}/download")

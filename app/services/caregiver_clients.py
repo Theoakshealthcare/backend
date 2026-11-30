@@ -10,7 +10,8 @@ from datetime import date
 from typing import Any, Dict, List, Optional
 from uuid import UUID
 
-from sqlalchemy.orm import Session
+from sqlalchemy import exists
+from sqlalchemy.orm import Session, aliased
 
 from app.db.models.booking import Booking, BookingStatus
 from app.db.models.care import CareRecipient
@@ -69,9 +70,11 @@ def _medical_history(db: Session, patient: Patient) -> Optional[Dict[str, Any]]:
 
 
 def _latest_vitals(db: Session, patient_id: UUID) -> List[Dict[str, Any]]:
+    Corrected = aliased(PatientVital)  # noqa: N806
     rows = (
         db.query(PatientVital)
-        .filter(PatientVital.patient_id == patient_id, PatientVital.recorded_at.isnot(None))
+        .filter(PatientVital.patient_id == patient_id, PatientVital.recorded_at.isnot(None),
+                ~exists().where(Corrected.corrects_vital_id == PatientVital.id))  # a corrected reading is no longer the latest
         .distinct(PatientVital.vital_type)
         .order_by(PatientVital.vital_type, PatientVital.recorded_at.desc())
         .all()

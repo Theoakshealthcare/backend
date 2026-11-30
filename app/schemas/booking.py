@@ -565,6 +565,10 @@ class BookingNoteCreate(BaseModel):
     content: Optional[str] = None
     audio_transcript: Optional[str] = None
     audio_file_url: Optional[str] = None
+    # Offline support (care notes append-only slice): see app/services/offline_entries.py.
+    client_entry_id: Optional[uuid.UUID] = None  # the phone's idempotency key; a retry returns the stored note (200)
+    client_created_at: Optional[datetime] = None  # the phone's clock when it was written (audit; judges a late sync)
+    addendum_to_id: Optional[uuid.UUID] = None  # make this a follow-up to one of your earlier notes on this visit
 
 
 class BookingNoteResponse(BaseModel):
@@ -577,7 +581,9 @@ class BookingNoteResponse(BaseModel):
     ai_summary: Optional[str] = None
     ai_keywords: Optional[List[str]] = None
     ai_recommendations: Optional[str] = None
-    created_at: datetime
+    created_at: datetime  # the server's clock: authoritative
+    client_created_at: Optional[datetime] = None
+    addendum_to_id: Optional[uuid.UUID] = None
 
     class Config:
         from_attributes = True

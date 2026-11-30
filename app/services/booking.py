@@ -822,7 +822,8 @@ class BookingService:
 
     async def create_booking_note(self, booking_id: UUID, caregiver_id: UUID, 
                                 title: str, content: str = None, 
-                                audio_transcript: str = None) -> BookingNote:
+                                audio_transcript: str = None, client_entry_id: UUID = None,
+                                client_created_at: datetime = None, addendum_to_id: UUID = None) -> BookingNote:
         """Create a booking note with AI analysis"""
         
         # Get booking details for context
@@ -833,7 +834,10 @@ class BookingService:
             caregiver_id=caregiver_id,
             title=title,
             content=content,
-            audio_transcript=audio_transcript
+            audio_transcript=audio_transcript,
+            client_entry_id=client_entry_id,
+            client_created_at=client_created_at,
+            addendum_to_id=addendum_to_id,
         )
         
         # If we have audio transcript, analyze it with AI

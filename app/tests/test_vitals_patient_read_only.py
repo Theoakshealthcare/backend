@@ -61,14 +61,16 @@ def test_a_patient_gets_the_refusal_even_for_a_reading_that_does_not_exist(db, c
     assert client.delete(f"{URL}{ghost}", headers=auth_headers(patient.user)).status_code == 403
 
 
-def test_a_caregiver_on_a_visit_still_creates_edits_and_deletes(db, client):
+def test_a_caregiver_on_a_visit_creates_but_can_no_longer_edit_or_delete(db, client):
     patient, caregiver = make_patient(db), make_caregiver(db)
     vital_id = _recorded_by_caregiver(db, client, patient, caregiver)
     headers = auth_headers(caregiver.user)
 
     put = client.put(f"{URL}{vital_id}", json={"value": "90"}, headers=headers)
-    assert put.status_code == 200 and put.json()["value"] == "90"
-    assert client.delete(f"{URL}{vital_id}", headers=headers).status_code == 200
+    assert put.status_code == 409 and put.json()["detail"]["code"] == "entry_is_final"
+    delete = client.delete(f"{URL}{vital_id}", headers=headers)
+    assert delete.status_code == 409 and delete.json()["detail"]["code"] == "entry_is_final"
+    assert client.get(f"{URL}{patient.id}", headers=headers).json()[0]["value"] == "84"  # untouched
 
 
 def test_a_patient_still_reads_the_list_the_report_and_sees_the_badge(db, client):
