@@ -67,8 +67,7 @@ def _local_day_bounds_utc(now: datetime) -> tuple[datetime, datetime]:
 
 
 def _visit(booking: Booking, patient: Optional[Patient], db: Optional[Session] = None) -> Dict[str, Any]:
-    series = booking.recurrence is not None
-    return {
+    visit = {
         "id": booking.id,
         "booking_code": booking.booking_code,
         "service_type": booking.service_type,
@@ -82,9 +81,11 @@ def _visit(booking: Booking, patient: Optional[Patient], db: Optional[Session] =
         "patient_address": booking.patient_address,
         "patient_city": booking.patient_city,
         "patient_state": booking.patient_state,
-        "recurrence": booking.recurrence,
-        "visit_day": visit_days.summary(db, booking) if series and db is not None else None,
     }
+    if booking.recurrence is not None:  # a recurring booking only: an ordinary visit's dict is exactly what it always was
+        visit["recurrence"] = booking.recurrence
+        visit["visit_day"] = visit_days.summary(db, booking) if db is not None else None
+    return visit
 
 
 def build_home(db: Session, caregiver: Caregiver, now: Optional[datetime] = None) -> Dict[str, Any]:
@@ -135,7 +136,7 @@ def build_home(db: Session, caregiver: Caregiver, now: Optional[datetime] = None
         )
         # Minimal on purpose: an offer is not yet this caregiver's job, so no patient details.
         offers = [
-            {
+            {**{
                 "booking_id": b.id,
                 "service_type": b.service_type,
                 "scheduled_date": b.scheduled_date,
@@ -145,8 +146,7 @@ def build_home(db: Session, caregiver: Caregiver, now: Optional[datetime] = None
                 "area": b.patient_city,
                 "state": b.patient_state,
                 "offered_at": n.created_at,
-                "recurrence": b.recurrence,
-            }
+            }, **({"recurrence": b.recurrence} if b.recurrence is not None else {})}
             for n, b in rows
         ]
 
