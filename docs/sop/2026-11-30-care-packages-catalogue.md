@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **What shipped** | Five seeded catalogue tables (migration `0038`), a pure `select_family`, a pure `price_package`, `GET /packages/catalogue` and `POST /packages/quote` for the patient app. **Read-only: no order, payment, staffing, visit or renewal.** The whole feature is designed in [the design document](../plans/2026-11-30-care-packages.md), which also lists the later slices. |
-| **Branch / PR** | `feature/care-packages-catalogue`, PR against `develop` (not merged). `0038` points at `0036`, the head on develop when last updated; the open PR #95 holds `0037`, so **the lead re-points `down_revision` when it merges**. |
+| **Branch / PR** | `feature/care-packages-catalogue`, PR against `develop` (not merged). `0038` points at `0037_fallguard_consent`, the single head on develop when last updated; **the lead re-points `down_revision` if another migration merges first**. |
 | **Owner inputs** | `Care-Services-Document.pdf` (3 pages), and, 2026-11-30, verbally: prices are per month; add-ons are a monthly doctor visit N50,000 and a monthly nurse visit N30,000; build exactly as the PDF says. |
 
 ## Why
