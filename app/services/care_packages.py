@@ -5,6 +5,7 @@ refuses what the catalogue does not offer, and shapes the answers the patient ap
 """
 
 from dataclasses import dataclass
+from datetime import date, timedelta
 from typing import Any, Dict, List, Optional, Sequence
 
 from sqlalchemy.orm import Session
@@ -15,6 +16,7 @@ from app.db.models.care_package import (
 from app.services.care_package_pricing import DiscountTier, PackagePrice, PricingError, price_package
 from app.services.care_package_selection import (
     FAMILY_COMBO, Selection, SelectionCatalogue, SelectionError, SelectionRules, select_family)
+from app.services.visit_days import expand
 
 FAMILY_NAMES = {"carer": "Carers", "nurse": "Nurses", "combo": "Nurses and carers (Combo)"}
 FAMILY_ORDER = ("carer", "nurse", "combo")
@@ -71,12 +73,47 @@ def plan_summary(plan: CarePackagePlan) -> str:
     return f"{people} + {visits} a month" if visits else people
 
 
+# A Monday: the reference start the advertised day count is measured from (the owner's figure: 22 weekdays in 30 days).
+_REFERENCE_MONDAY = date(2026, 1, 5)
+_WEEKDAYS = [0, 1, 2, 3, 4]
+
+
+def slot_minutes(slot: Dict[str, Any]) -> int:
+    return int(slot.get("visit_minutes") or settings.CARE_PACKAGE_SLOT_VISIT_MINUTES)
+
+
+def slot_term_days(slot: Dict[str, Any]) -> int:
+    """The number of calendar days the slot's pattern runs over: the entry's own ``visit_days`` or the config term."""
+    return int(slot.get("visit_days") or settings.CARE_PACKAGE_SLOT_VISIT_DAYS)
+
+
+def slot_recurrence(slot: Dict[str, Any], start_date: date, start_local: str, tz: Optional[str] = None) -> Dict[str, Any]:
+    """The recurrence recipe ``visit_days.expand`` reads for one slot starting on ``start_date``: the configured pattern
+    (``weekdays`` is Monday to Friday, ``daily`` every day) over ``slot_term_days`` calendar days, one visit of ``slot_minutes``
+    a day. Pure; the caller (the order's staffing, a later slice) adds nothing but the booking."""
+    spec: Dict[str, Any] = {
+        "pattern": settings.CARE_PACKAGE_SLOT_PATTERN, "start_date": start_date.isoformat(),
+        "end_date": (start_date + timedelta(days=slot_term_days(slot) - 1)).isoformat(),
+        "minutes_per_day": slot_minutes(slot), "start_local": start_local}
+    if spec["pattern"] == "weekdays":
+        spec["weekdays"] = list(_WEEKDAYS)
+    if tz:
+        spec["tz"] = tz
+    return spec
+
+
+def slot_visit_days(slot: Dict[str, Any]) -> int:
+    """How many visit days a month the slot advertises: the days the pattern selects in its term, counted from a Monday
+    (30 days of ``weekdays`` is 22). A real start date can give a day or two fewer; the recipe above is what runs."""
+    return len(expand(slot_recurrence(slot, _REFERENCE_MONDAY, "09:00", "UTC")))
+
+
 def slot_out(slot: Dict[str, Any]) -> Dict[str, Any]:
-    """One provider slot with its schedule: the entry's own ``visit_minutes`` / ``visit_days`` when the plan sets them, else the
-    config placeholder (``CARE_PACKAGE_SLOT_VISIT_MINUTES`` / ``_DAYS``): one visit of that length on each of that many days a month."""
-    return {"kind": slot["kind"], "count": slot["count"],
-            "visit_minutes": int(slot.get("visit_minutes") or settings.CARE_PACKAGE_SLOT_VISIT_MINUTES),
-            "visit_days_per_month": int(slot.get("visit_days") or settings.CARE_PACKAGE_SLOT_VISIT_DAYS)}
+    """One provider slot with its schedule: the owner's default (``CARE_PACKAGE_SLOT_VISIT_MINUTES`` on each day of
+    ``CARE_PACKAGE_SLOT_PATTERN`` over ``CARE_PACKAGE_SLOT_VISIT_DAYS`` days), unless the plan's own entry sets
+    ``visit_minutes`` / ``visit_days``."""
+    return {"kind": slot["kind"], "count": slot["count"], "visit_minutes": slot_minutes(slot),
+            "visit_pattern": settings.CARE_PACKAGE_SLOT_PATTERN, "visit_days_per_month": slot_visit_days(slot)}
 
 
 def plan_out(plan: CarePackagePlan) -> Dict[str, Any]:
