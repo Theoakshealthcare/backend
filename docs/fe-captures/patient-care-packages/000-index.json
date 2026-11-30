@@ -1,0 +1,112 @@
+{
+  "generated_by": "scripts/capture_care_package_quote.py",
+  "run_tag": "aa183d",
+  "captured_at": "2026-11-30T00:30:10.320046Z",
+  "captures": [
+    {
+      "file": "001-catalogue.json",
+      "label": "catalogue",
+      "status": 200
+    },
+    {
+      "file": "002-catalogue-no-token.json",
+      "label": "catalogue-no-token",
+      "status": 401
+    },
+    {
+      "file": "003-quote-carer-only.json",
+      "label": "quote-carer-only",
+      "status": 200
+    },
+    {
+      "file": "004-quote-nurse-only.json",
+      "label": "quote-nurse-only",
+      "status": 200
+    },
+    {
+      "file": "005-quote-combo-special-condition.json",
+      "label": "quote-combo-special-condition",
+      "status": 200
+    },
+    {
+      "file": "006-quote-both-no-condition.json",
+      "label": "quote-both-no-condition",
+      "status": 200
+    },
+    {
+      "file": "007-quote-both-plain-condition.json",
+      "label": "quote-both-plain-condition",
+      "status": 200
+    },
+    {
+      "file": "008-quote-six-months-with-addons.json",
+      "label": "quote-six-months-with-addons",
+      "status": 200
+    },
+    {
+      "file": "009-quote-term-2-months.json",
+      "label": "quote-term-2-months",
+      "status": 200
+    },
+    {
+      "file": "010-quote-term-3-months.json",
+      "label": "quote-term-3-months",
+      "status": 200
+    },
+    {
+      "file": "011-quote-term-9-months.json",
+      "label": "quote-term-9-months",
+      "status": 200
+    },
+    {
+      "file": "012-error-no-tasks.json",
+      "label": "error-no-tasks",
+      "status": 422
+    },
+    {
+      "file": "013-error-unknown-task.json",
+      "label": "error-unknown-task",
+      "status": 422
+    },
+    {
+      "file": "014-error-unknown-condition.json",
+      "label": "error-unknown-condition",
+      "status": 422
+    },
+    {
+      "file": "015-error-nurse-addon-on-nurse-family.json",
+      "label": "error-nurse-addon-on-nurse-family",
+      "status": 422
+    },
+    {
+      "file": "016-error-unknown-addon.json",
+      "label": "error-unknown-addon",
+      "status": 422
+    },
+    {
+      "file": "017-error-unknown-tier.json",
+      "label": "error-unknown-tier",
+      "status": 422
+    },
+    {
+      "file": "018-error-term-13.json",
+      "label": "error-term-13",
+      "status": 422
+    },
+    {
+      "file": "019-error-term-0.json",
+      "label": "error-term-0",
+      "status": 422
+    },
+    {
+      "file": "020-error-body-validation.json",
+      "label": "error-body-validation",
+      "status": 422
+    },
+    {
+      "file": "021-quote-no-token.json",
+      "label": "quote-no-token",
+      "status": 401
+    }
+  ]
+}
