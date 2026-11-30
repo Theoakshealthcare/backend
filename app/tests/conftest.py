@@ -47,6 +47,7 @@ import app.db.models  # noqa: E402,F401  (registers every model on Base.metadata
 from app.db.base import Base  # noqa: E402
 from app.db.models.care_package import (  # noqa: E402
     CarePackageAddon, CarePackageCondition, CarePackagePlan, CarePackageTask, CarePackageTermDiscount)
+from app.db.models.care_package_order import CarePackagePayWeight  # noqa: E402
 from app.db.models.care_plan import CarePlanTemplate  # noqa: E402
 from app.db.models.service_catalog import ServiceCatalog  # noqa: E402
 from app.db.session import SessionLocal, engine  # noqa: E402
@@ -77,7 +78,8 @@ def _schema():
         _CATALOG_SEED[:] = [dict(r._mapping) for r in conn.execute(ServiceCatalog.__table__.select())]
         _PACKAGE_SEEDS[:] = [
             (m.__table__, [dict(r._mapping) for r in conn.execute(m.__table__.select())])
-            for m in (CarePackagePlan, CarePackageAddon, CarePackageTermDiscount, CarePackageTask, CarePackageCondition)]
+            for m in (CarePackagePlan, CarePackageAddon, CarePackageTermDiscount, CarePackageTask, CarePackageCondition,
+                      CarePackagePayWeight)]
     yield
 
 

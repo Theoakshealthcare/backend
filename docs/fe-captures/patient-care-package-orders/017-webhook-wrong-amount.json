@@ -1,0 +1,24 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/payment/paystack/webhook",
+    "auth": "x-paystack-signature: <HMAC-SHA512 of the raw body with the Paystack secret>",
+    "body": {
+      "event": "charge.success",
+      "data": {
+        "reference": "PKG_YWQ2PQP7_d2ba5200",
+        "amount": 16999999,
+        "status": "success"
+      }
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {},
+    "body": {
+      "status": "success",
+      "message": "Webhook processed successfully"
+    }
+  },
+  "note": "A charge for the wrong amount: the order is NOT marked paid. SIMULATED: the event is sent by this script, signed like Paystack signs it."
+}

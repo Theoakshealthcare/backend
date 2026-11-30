@@ -1,0 +1,144 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/packages/orders?limit=20&offset=0",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "f9207833-31bd-4540-bb47-1f80d9d0c1de",
+          "order_code": "PKG-WOP07PIZ",
+          "status": "pending_payment",
+          "payment_status": "pending",
+          "family": "carer",
+          "tier": "gold",
+          "plan": {
+            "display_name": "Carers Gold",
+            "provider_slots": [
+              {
+                "kind": "carer",
+                "count": 2
+              }
+            ],
+            "monthly_visits": [
+              {
+                "count": 1,
+                "kinds": [
+                  "nutritionist",
+                  "physiotherapist"
+                ]
+              }
+            ]
+          },
+          "term_months": 6,
+          "starts_on": "2026-12-07",
+          "ends_on": "2027-06-06",
+          "price": {
+            "monthly_package_kobo": 22000000,
+            "monthly_addons_kobo": 5000000,
+            "subtotal_kobo": 162000000,
+            "discount_kobo": 1000000,
+            "total_kobo": 161000000
+          },
+          "addons": [
+            {
+              "code": "doctor_visit",
+              "display_name": "Monthly doctor visit",
+              "visit_kind": "doctor",
+              "monthly_price_kobo": 5000000
+            }
+          ],
+          "task_codes": [
+            "bathing_grooming",
+            "laundry"
+          ],
+          "condition_codes": [
+            "diabetes"
+          ],
+          "specialist_choices": [
+            {
+              "kind": "physiotherapist",
+              "kinds": [
+                "nutritionist",
+                "physiotherapist"
+              ]
+            }
+          ],
+          "patient_address": "12 Placeholder Street, Ikeja",
+          "patient_latitude": 6.6018,
+          "patient_longitude": 3.3515,
+          "patient_city": "Lagos",
+          "patient_state": "Lagos",
+          "booking_for": "Myself",
+          "paystack_reference": "PKG_WOP07PIZ_d2ba5200",
+          "payment_url": "https://checkout.paystack.com/ac_4d5688cac432",
+          "payment_access_code": "ac_4d5688cac432",
+          "payment_expires_at": "2026-12-01T14:30:54.643494",
+          "paid_at": null,
+          "paid_kobo": null,
+          "refund_required": false,
+          "created_at": "2026-11-30T14:30:54.652447"
+        },
+        {
+          "id": "cfa04dde-c167-4925-9ab3-f587c81edd67",
+          "order_code": "PKG-YWQ2PQP7",
+          "status": "pending_payment",
+          "payment_status": "pending",
+          "family": "carer",
+          "tier": "basic",
+          "plan": {
+            "display_name": "Carers Basic",
+            "provider_slots": [
+              {
+                "kind": "carer",
+                "count": 2
+              }
+            ],
+            "monthly_visits": []
+          },
+          "term_months": 1,
+          "starts_on": "2026-12-01",
+          "ends_on": "2026-12-31",
+          "price": {
+            "monthly_package_kobo": 17000000,
+            "monthly_addons_kobo": 0,
+            "subtotal_kobo": 17000000,
+            "discount_kobo": 0,
+            "total_kobo": 17000000
+          },
+          "addons": [],
+          "task_codes": [
+            "bathing_grooming",
+            "laundry"
+          ],
+          "condition_codes": [],
+          "specialist_choices": [],
+          "patient_address": "12 Placeholder Street, Ikeja",
+          "patient_latitude": 6.6018,
+          "patient_longitude": 3.3515,
+          "patient_city": "Lagos",
+          "patient_state": "Lagos",
+          "booking_for": "Myself",
+          "paystack_reference": "PKG_YWQ2PQP7_d2ba5200",
+          "payment_url": "https://checkout.paystack.com/ac_cf987293dafa",
+          "payment_access_code": "ac_cf987293dafa",
+          "payment_expires_at": "2026-12-01T14:30:54.578819",
+          "paid_at": null,
+          "paid_kobo": null,
+          "refund_required": false,
+          "created_at": "2026-11-30T14:30:54.601331"
+        }
+      ],
+      "total": 2,
+      "limit": 20,
+      "offset": 0
+    }
+  }
+}

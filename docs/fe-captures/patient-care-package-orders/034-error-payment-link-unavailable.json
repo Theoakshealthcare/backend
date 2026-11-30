@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/orders/1ded0bb8-d100-41f3-aacd-9a91c3f7728a/payment-link",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 503,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "payment_link_unavailable",
+        "message": "We could not prepare your payment link right now. Please try again in a moment."
+      }
+    }
+  },
+  "note": "SIMULATED: Paystack still refuses."
+}

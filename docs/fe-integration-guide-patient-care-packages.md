@@ -13,7 +13,7 @@ The owner's *Care Services Document* replaces "pick a provider category and hour
 
 **The patient never chooses the family.** They tick tasks (12 carer tasks, 12 nurse tasks) and, optionally, conditions; the **server** decides the family and returns it. Remove the old "which kind of caregiver" step (the PDF's step 8).
 
-**This slice is read-only.** There is no way to buy a package yet: no order, no payment. Build the questionnaire result and the package/price screen against these two calls; the checkout call arrives in a later slice.
+**The two calls in this guide are read-only.** Buying a package (the order and its payment) is a separate guide: [care packages, orders and payment](fe-integration-guide-patient-care-package-orders.md). Build the questionnaire result and the package/price screen against these two calls, then the checkout against the order calls.
 
 | Call | Use it for |
 |---|---|
@@ -665,4 +665,5 @@ There is no state to poll: both calls are pure reads. Re-call `quote` whenever t
 | `package_unavailable` (an admin disables a whole family) | **not captured live** (needs an admin edit; the admin endpoint is slice 2); verified by `test_care_package_catalogue.py`, message copied from the code |
 | Boundaries 4, 5, 7, 8, 10 to 12 months | verified by the unit tests, not captured |
 | The `mixed_without_condition = combo` configuration | verified by tests only (the default, `nurse`, is what is captured) |
-| Anything about ordering, payment, staffing, visits, renewal | **does not exist yet** (later slices) |
+| Ordering and payment | see the [orders guide](fe-integration-guide-patient-care-package-orders.md) |
+| Anything about staffing, visits, renewal, cancel, refund | **does not exist yet** (later slices) |

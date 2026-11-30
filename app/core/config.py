@@ -207,6 +207,7 @@ class Settings(BaseSettings):
     # subscription; it may change, so it is config. Digits only after the plus sign.
     CARE_PACKAGE_VIP_WHATSAPP: str = "+353830266153"
     CARE_PACKAGE_MAX_TERM_MONTHS: int = 12  # a package is paid upfront for 1..this many months
+    CARE_PACKAGE_PAYMENT_WINDOW_HOURS: int = 24  # an unpaid package order expires this long after it was made
     # Selection rule for a patient who picked BOTH carer and nurse tasks but no special condition: the PDF offers the
     # Combo only with a condition, so the default is the nurse family (a nurse can do personal care too).
     CARE_PACKAGE_MIXED_NO_CONDITION_FAMILY: Literal["nurse", "combo"] = "nurse"

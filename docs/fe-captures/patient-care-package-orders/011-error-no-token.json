@@ -1,0 +1,34 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/orders",
+    "auth": null,
+    "body": {
+      "idempotency_key": "df1d15f27cdb4f2080c441334e028c15",
+      "task_codes": [
+        "bathing_grooming",
+        "laundry"
+      ],
+      "condition_codes": [],
+      "term_months": 1,
+      "tier": "basic",
+      "addon_codes": [],
+      "specialist_choices": [],
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_latitude": 6.6018,
+      "patient_longitude": 3.3515,
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself"
+    }
+  },
+  "response": {
+    "status_code": 401,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": "Not authenticated"
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/packages/orders/624180d9-04a6-4f8d-b23f-92578f16262b",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "624180d9-04a6-4f8d-b23f-92578f16262b",
+      "order_code": "PKG-VOXGFMG5",
+      "patient_id": "d2ba5200-fc09-4fdf-a69e-09334d706a98",
+      "patient_name": "Placeholder Patient A",
+      "family": "carer",
+      "tier": "basic",
+      "term_months": 1,
+      "total_kobo": 17000000,
+      "status": "pending_payment",
+      "payment_status": "pending",
+      "paid_at": null,
+      "refund_required": false,
+      "created_at": "2026-11-30T14:30:55.560609",
+      "plan": {
+        "display_name": "Carers Basic",
+        "provider_slots": [
+          {
+            "kind": "carer",
+            "count": 2
+          }
+        ],
+        "monthly_visits": []
+      },
+      "starts_on": "2026-12-01",
+      "ends_on": "2026-12-31",
+      "price": {
+        "monthly_package_kobo": 17000000,
+        "monthly_addons_kobo": 0,
+        "subtotal_kobo": 17000000,
+        "discount_kobo": 0,
+        "total_kobo": 17000000
+      },
+      "addons": [],
+      "task_codes": [
+        "laundry"
+      ],
+      "specialist_choices": [],
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself",
+      "paystack_reference": "PKG_VOXGFMG5_d2ba5200",
+      "payment_expires_at": "2026-12-01T14:30:55.555328",
+      "paid_kobo": null,
+      "paystack_fee_kobo": null,
+      "payment_failure_reason": "Amount mismatch: expected 17000000 kobo, paystack reported 100",
+      "refund_required_reason": null,
+      "pay_terms": {
+        "monthly": {
+          "units": [
+            {
+              "kind": "carer",
+              "unit": "slot",
+              "weight": "1.000",
+              "ordinal": 1,
+              "provider_pay_kobo": 6800000
+            },
+            {
+              "kind": "carer",
+              "unit": "slot",
+              "weight": "1.000",
+              "ordinal": 2,
+              "provider_pay_kobo": 6800000
+            }
+          ],
+          "pool_kobo": 13600000,
+          "package_kobo": 17000000,
+          "platform_kobo": 3400000
+        },
+        "weights": {
+          "carer": "1.000",
+          "nurse": "1.000",
+          "doctor": "1.000",
+          "nutritionist": "1.000",
+          "physiotherapist": "1.000"
+        },
+        "cut_percent": 20,
+        "addon_visits": []
+      },
+      "idempotency_key": "72cdf500ca6d43b1b56d7e7fde521131"
+    }
+  },
+  "note": "An order whose charge arrived for the wrong amount (the webhook is not captured here; see `webhook-wrong-amount`): still `pending`, with the reason in `payment_failure_reason`."
+}
