@@ -1,7 +1,7 @@
 import json
 import logging
 import os
-from typing import Annotated, Any, Dict, List, Optional, Union
+from typing import Annotated, Any, Dict, List, Literal, Optional, Union
 from urllib.parse import urlsplit
 
 from pydantic import AnyHttpUrl, EmailStr, model_validator, validator
@@ -201,6 +201,13 @@ class Settings(BaseSettings):
             return [i.strip() for i in v.split(",") if i.strip()]
         return v
     ADMIN_TOTP_ISSUER: str = "Oakly Admin"
+    # Care packages (docs/plans/2026-11-30-care-packages.md). The VIP number is the owner's WhatsApp line for the custom
+    # subscription; it may change, so it is config. Digits only after the plus sign.
+    CARE_PACKAGE_VIP_WHATSAPP: str = "+353830266153"
+    CARE_PACKAGE_MAX_TERM_MONTHS: int = 12  # a package is paid upfront for 1..this many months
+    # Selection rule for a patient who picked BOTH carer and nurse tasks but no special condition: the PDF offers the
+    # Combo only with a condition, so the default is the nurse family (a nurse can do personal care too).
+    CARE_PACKAGE_MIXED_NO_CONDITION_FAMILY: Literal["nurse", "combo"] = "nurse"
     # WhatsApp patient channel (Meta Cloud API). See docs/sop/2026-10-06-whatsapp-foundations.md.
     # An empty app secret or verify token makes the webhook refuse every request (fail closed).
     WHATSAPP_PHONE_NUMBER_ID: str = ""
