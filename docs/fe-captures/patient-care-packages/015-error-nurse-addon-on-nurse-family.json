@@ -1,0 +1,28 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/quote",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "task_codes": [
+        "wound_dressing"
+      ],
+      "addon_codes": [
+        "nurse_visit"
+      ]
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "addon_not_available",
+        "message": "Monthly nurse visit is not available with this package."
+      }
+    }
+  },
+  "note": "The nurse-visit add-on is for the Carers family only."
+}

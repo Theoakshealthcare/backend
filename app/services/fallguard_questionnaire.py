@@ -23,6 +23,8 @@ def load_json(name: str) -> Dict[str, Any]:
 
 QUESTIONNAIRE: Dict[str, Any] = load_json("questionnaire_v2_0.json")
 CONTENT: Dict[str, Any] = load_json("content_v2_0.json")
+# The consent wording (screen S4) is data too: DRAFT until legal approves it, replaced by editing the file and bumping text_version.
+CONSENT_TEXT: Dict[str, Any] = load_json("consent_text.json")
 QUESTIONNAIRE_VERSION: str = QUESTIONNAIRE["questionnaire_version"]
 CONTENT_VERSION: str = CONTENT["content_version"]
 ITEMS: Dict[str, Dict[str, Any]] = {i["id"]: i for i in QUESTIONNAIRE["items"]}
@@ -86,4 +88,10 @@ def config_view(lang: str = LANG) -> Dict[str, Any]:
         "red_flags": red_flags_view(lang),
         "messages": CONTENT["messages"],
         "welcome": CONTENT["welcome"],
+        # One plain sentence per gate-reason code, restating the person's own answers (shown on the result screen before the
+        # top factors). DRAFT: see gate_reasons_status. A code missing here is shown as nothing, never as the raw code.
+        "gate_reasons": CONTENT["gate_reasons"]["sentences"],
+        "gate_reasons_status": CONTENT["gate_reasons"]["status"],
+        "consent_text_version": CONSENT_TEXT["text_version"],
+        "consent_text_status": CONSENT_TEXT["status"],
     }

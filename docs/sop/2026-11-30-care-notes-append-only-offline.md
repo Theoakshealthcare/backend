@@ -4,7 +4,7 @@
 |---|---|
 | **What shipped** | Every care entry a caregiver writes is final once saved (edit and delete answer `409 entry_is_final`); a follow-up note can link to the entry it continues; every entry carries the server's `created_at` plus the phone's `client_created_at`; the three write routes a phone can queue (own documentation, visit notes, vitals) accept `client_entry_id` / `Idempotency-Key` so a retry returns the stored entry; an entry written on the phone inside the note window is accepted when it syncs after the window closed. |
 | **Branch / PR** | backend `feature/care-notes-append-only` (PR to `develop`). Monorepo side: `feature/care-notes-append-only-offline`. Not merged: waits for the owner's "merge #N" and green CI. |
-| **Migration** | `0039_care_notes_append_only` (`down_revision` = `0036_medication_history`, the single head of `develop` after #93). **The lead re-points the chain at merge time** (open PRs hold 0036 and 0037, a catalogue slice may take 0038). No test names this revision as the head. |
+| **Migration** | `0039_care_notes_append_only` (`down_revision` = `0038_care_package_catalogue`, the single head of `develop` after #97). **The lead re-points the chain at merge time** (open PRs hold 0036 and 0037, a catalogue slice may take 0038). No test names this revision as the head. |
 | **FE guide** | [`docs/fe-integration-guide-care-notes-append-only.md`](../fe-integration-guide-care-notes-append-only.md), rendered from `docs/fe-captures/care-notes-append-only/` (checked in CI). |
 
 ## Why

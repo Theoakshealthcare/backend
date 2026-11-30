@@ -1,7 +1,7 @@
 import json
 import logging
 import os
-from typing import Annotated, Any, Dict, List, Optional, Union
+from typing import Annotated, Any, Dict, List, Literal, Optional, Union
 from urllib.parse import urlsplit
 
 from pydantic import AnyHttpUrl, EmailStr, model_validator, validator
@@ -202,6 +202,20 @@ class Settings(BaseSettings):
             return [i.strip() for i in v.split(",") if i.strip()]
         return v
     ADMIN_TOTP_ISSUER: str = "Oakly Admin"
+    # Care packages (docs/plans/2026-11-30-care-packages.md). The VIP number is the owner's WhatsApp line for the custom
+    # subscription; it may change, so it is config. Digits only after the plus sign.
+    CARE_PACKAGE_VIP_WHATSAPP: str = "+353830266153"
+    CARE_PACKAGE_MAX_TERM_MONTHS: int = 12  # a package is paid upfront for 1..this many months
+    # Selection rule for a patient who picked BOTH carer and nurse tasks but no special condition: the PDF offers the
+    # Combo only with a condition, so the default is the nurse family (a nurse can do personal care too).
+    CARE_PACKAGE_MIXED_NO_CONDITION_FAMILY: Literal["nurse", "combo"] = "nurse"
+    # PLACEHOLDER the owner has not confirmed (the PDF gives no hours): each carer or nurse slot of a package delivers ONE visit of
+    # this many minutes every day for this many days a month. A plan may override either for one provider kind with
+    # ``visit_minutes`` / ``visit_days`` in its ``provider_slots`` entry (data, no code change). Flip
+    # CARE_PACKAGE_SLOT_SCHEDULE_CONFIRMED once the owner confirms, so the apps stop calling it provisional.
+    CARE_PACKAGE_SLOT_VISIT_MINUTES: int = 240
+    CARE_PACKAGE_SLOT_VISIT_DAYS: int = 30
+    CARE_PACKAGE_SLOT_SCHEDULE_CONFIRMED: bool = False
     # WhatsApp patient channel (Meta Cloud API). See docs/sop/2026-10-06-whatsapp-foundations.md.
     # An empty app secret or verify token makes the webhook refuse every request (fail closed).
     WHATSAPP_PHONE_NUMBER_ID: str = ""
@@ -258,6 +272,10 @@ class Settings(BaseSettings):
     # based and never come from a model, and the handover PDF has no step that sends answers to an outside AI service
     # (that is a legal question, E4). When on, the text is returned with ai_review_status PENDING_CLINICIAN_REVIEW.
     FALLGUARD_AI_ADVICE_ENABLED: bool = False
+    # FallGuard consent: how many years an assessment is kept. This is the handover PDF's ``retention.assessment_years``; the PDF
+    # leaves the value to legal (E4), so this number is a PLACEHOLDER. It is the only source of the years the consent text states
+    # ({retention_years}) and is stored on each SERVICE consent row. Change it only together with a new consent text version.
+    FALLGUARD_ASSESSMENT_RETENTION_YEARS: int = 7
     # Medication background check (clinician pack s2): an AI scan of a plan's medicines for drug-drug interactions and dose
     # inconsistencies. OFF by default: switching it on sends medicine names, strengths, doses and frequencies (never the
     # patient's name, date of birth, diagnosis or notes) to an outside AI service, which is the owner's privacy decision. When

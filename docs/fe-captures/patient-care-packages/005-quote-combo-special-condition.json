@@ -1,0 +1,207 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/quote",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "task_codes": [
+        "bathing_grooming",
+        "injections_iv"
+      ],
+      "condition_codes": [
+        "stroke",
+        "diabetes"
+      ],
+      "tier": "gold",
+      "term_months": 3
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "family": "combo",
+      "family_display_name": "Nurses and carers (Combo)",
+      "selection_rule": "both_with_special_condition",
+      "selection_message": "You chose tasks for both carers and nurses and a condition that needs both, so we matched you with the Combo package.",
+      "carer_task_codes": [
+        "bathing_grooming"
+      ],
+      "nurse_task_codes": [
+        "injections_iv"
+      ],
+      "trigger_conditions": [
+        "stroke"
+      ],
+      "term_months": 3,
+      "addons": [],
+      "options": [
+        {
+          "plan": {
+            "tier": "basic",
+            "display_name": "Combo Basic",
+            "monthly_price_kobo": 39500000,
+            "providers": [
+              {
+                "kind": "nurse",
+                "count": 2,
+                "visit_minutes": 240,
+                "visit_days_per_month": 30
+              },
+              {
+                "kind": "carer",
+                "count": 2,
+                "visit_minutes": 240,
+                "visit_days_per_month": 30
+              }
+            ],
+            "monthly_visits": [],
+            "summary": "2 nurses + 2 carers"
+          },
+          "price": {
+            "term_months": 3,
+            "monthly_package_kobo": 39500000,
+            "monthly_addons_kobo": 0,
+            "monthly_total_kobo": 39500000,
+            "subtotal_kobo": 118500000,
+            "discount_kobo": 500000,
+            "total_kobo": 118000000
+          }
+        },
+        {
+          "plan": {
+            "tier": "gold",
+            "display_name": "Combo Gold",
+            "monthly_price_kobo": 43000000,
+            "providers": [
+              {
+                "kind": "nurse",
+                "count": 2,
+                "visit_minutes": 240,
+                "visit_days_per_month": 30
+              },
+              {
+                "kind": "carer",
+                "count": 2,
+                "visit_minutes": 240,
+                "visit_days_per_month": 30
+              }
+            ],
+            "monthly_visits": [
+              {
+                "kinds": [
+                  "nutritionist"
+                ],
+                "count": 1,
+                "choose_one": false
+              }
+            ],
+            "summary": "2 nurses + 2 carers + 1 nutritionist/dietitian visit a month"
+          },
+          "price": {
+            "term_months": 3,
+            "monthly_package_kobo": 43000000,
+            "monthly_addons_kobo": 0,
+            "monthly_total_kobo": 43000000,
+            "subtotal_kobo": 129000000,
+            "discount_kobo": 500000,
+            "total_kobo": 128500000
+          }
+        },
+        {
+          "plan": {
+            "tier": "premium",
+            "display_name": "Combo Premium",
+            "monthly_price_kobo": 48500000,
+            "providers": [
+              {
+                "kind": "nurse",
+                "count": 2,
+                "visit_minutes": 240,
+                "visit_days_per_month": 30
+              },
+              {
+                "kind": "carer",
+                "count": 2,
+                "visit_minutes": 240,
+                "visit_days_per_month": 30
+              }
+            ],
+            "monthly_visits": [
+              {
+                "kinds": [
+                  "nutritionist"
+                ],
+                "count": 2,
+                "choose_one": false
+              },
+              {
+                "kinds": [
+                  "physiotherapist"
+                ],
+                "count": 2,
+                "choose_one": false
+              }
+            ],
+            "summary": "2 nurses + 2 carers + 2 nutritionist/dietitian visits + 2 physiotherapist visits a month"
+          },
+          "price": {
+            "term_months": 3,
+            "monthly_package_kobo": 48500000,
+            "monthly_addons_kobo": 0,
+            "monthly_total_kobo": 48500000,
+            "subtotal_kobo": 145500000,
+            "discount_kobo": 500000,
+            "total_kobo": 145000000
+          }
+        }
+      ],
+      "selected": {
+        "plan": {
+          "tier": "gold",
+          "display_name": "Combo Gold",
+          "monthly_price_kobo": 43000000,
+          "providers": [
+            {
+              "kind": "nurse",
+              "count": 2,
+              "visit_minutes": 240,
+              "visit_days_per_month": 30
+            },
+            {
+              "kind": "carer",
+              "count": 2,
+              "visit_minutes": 240,
+              "visit_days_per_month": 30
+            }
+          ],
+          "monthly_visits": [
+            {
+              "kinds": [
+                "nutritionist"
+              ],
+              "count": 1,
+              "choose_one": false
+            }
+          ],
+          "summary": "2 nurses + 2 carers + 1 nutritionist/dietitian visit a month"
+        },
+        "price": {
+          "term_months": 3,
+          "monthly_package_kobo": 43000000,
+          "monthly_addons_kobo": 0,
+          "monthly_total_kobo": 43000000,
+          "subtotal_kobo": 129000000,
+          "discount_kobo": 500000,
+          "total_kobo": 128500000
+        }
+      },
+      "choices_required": [],
+      "schedule_confirmed": false,
+      "final_price_at_checkout": true
+    }
+  },
+  "note": "Both categories and a special condition (stroke): the Combo. `final_price_at_checkout` is true, `choices_required` lists the either/or visit the patient must choose at checkout."
+}

@@ -1334,7 +1334,20 @@
         "welcome.1": "Falls are common, and often preventable. Every year about 684,000 people die from falls worldwide, and about 37.3 million falls need medical care. More than 8 in 10 of these deaths happen in low- and middle-income countries (WHO, 2021).",
         "welcome.2": "Who is most at risk. People over 60 have the most serious falls. Balance, muscle strength, eyesight, medicines, health conditions and your home all play a part.",
         "welcome.3": "What happens next. Answer a few short questions (about {minutes} minutes). You will see your result straight away, with steps you can take. If you ever feel unwell after a fall, get medical help first."
-      }
+      },
+      "gate_reasons": {
+        "GATE_H_FALLS_2PLUS": "You told us you have fallen two or more times in the last 12 months.",
+        "GATE_H_INJURY": "You told us a fall caused an injury that needed medical care.",
+        "GATE_H_COULD_NOT_GET_UP": "You told us you could not get up after a fall without help, or lay on the floor for a long time.",
+        "GATE_H_FAINTING": "You told us you have fainted, blacked out, or nearly done so in the last 12 months.",
+        "GATE_H_FALL_PLUS_OFTEN_UNSTEADY": "You told us you have fallen and often feel unsteady when standing or walking.",
+        "GATE_I_ONE_FALL": "You told us you have fallen once in the last 12 months.",
+        "GATE_I_UNSTEADY": "You told us you sometimes or often feel unsteady when standing or walking.",
+        "GATE_I_WORRY": "You told us you worry a lot about falling."
+      },
+      "gate_reasons_status": "PENDING_CLINICIAN_REVIEW",
+      "consent_text_version": "consent-v0.1-draft",
+      "consent_text_status": "DRAFT_PENDING_LEGAL_APPROVAL"
     }
   },
   "note": "Versions, items, the red-flag items, the fixed messages and the emergency number."
