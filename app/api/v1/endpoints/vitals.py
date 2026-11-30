@@ -241,7 +241,9 @@ async def get_vitals_insights(
 ):
     if not can_access_vitals(current_user, patient_id, db):
         raise HTTPException(status_code=403, detail="Access denied")
-    vitals = service.get_vitals(patient_id)
+    all_readings = service.get_vitals(patient_id)
+    superseded = service.superseded_ids(all_readings)
+    vitals = [v for v in all_readings if v.id not in superseded]  # a corrected reading is not evidence for the insights
     vitals_data = [
         {
             "type": v.vital_type,

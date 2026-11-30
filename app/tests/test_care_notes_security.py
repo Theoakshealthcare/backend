@@ -412,3 +412,41 @@ def test_two_corrections_that_both_pass_the_check_cannot_both_be_saved(db, clien
     lost = client.post(VITALS, json=vital_body(patient, nurse.user, value="85", corrects_vital_id=first["id"]), headers=h(nurse))
     assert lost.status_code == 422 and lost.json()["detail"]["code"] == "correction_target_invalid"  # the index, mapped
     assert db.query(PatientVital).filter(PatientVital.corrects_vital_id == first["id"]).count() == 1
+
+
+# --- exports: superseded readings are marked in the CSV and left out of the insights ---------------------------------------------------
+
+def test_the_csv_marks_superseded_readings(db, client):
+    import csv
+    import io
+
+    patient, nurse, _ = two_caregivers_on_one_patient(db)
+    first = client.post(VITALS, json=vital_body(patient, nurse.user, value="72"), headers=h(nurse)).json()
+    fix = client.post(VITALS, json=vital_body(patient, nurse.user, value="80", corrects_vital_id=first["id"]), headers=h(nurse)).json()
+    r = client.get(f"{VITALS}{patient.id}/download", headers=h(nurse))
+    assert r.status_code == 200
+    rows = {row["id"]: row for row in csv.DictReader(io.StringIO(r.text))}
+    assert rows[first["id"]]["superseded"] == "true" and rows[fix["id"]]["superseded"] == "false"
+    assert list(csv.reader(io.StringIO(r.text)))[0][-1] == "superseded"
+
+
+def test_the_insights_input_leaves_out_superseded_readings(db, client):
+    from app.api.v1.endpoints import vitals as endpoint
+
+    seen = {}
+
+    class FakeGemini:
+        async def analyze_vitals(self, data):
+            seen["data"] = data
+            return {"ok": True}
+
+    client.app.dependency_overrides[endpoint.get_gemini_service] = lambda: FakeGemini()
+    try:
+        patient, nurse, _ = two_caregivers_on_one_patient(db)
+        first = client.post(VITALS, json=vital_body(patient, nurse.user, value="72"), headers=h(nurse)).json()
+        client.post(VITALS, json=vital_body(patient, nurse.user, value="80", corrects_vital_id=first["id"]), headers=h(nurse))
+        r = client.get(f"{VITALS}{patient.id}/insights", headers=h(nurse))
+    finally:
+        client.app.dependency_overrides.pop(endpoint.get_gemini_service, None)
+    assert r.status_code == 200
+    assert [v["value"] for v in seen["data"]] == ["80"]  # the corrected 72 is not evidence
