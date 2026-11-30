@@ -1,15 +1,16 @@
 """Specialist providers: role-specific licence documents, owner-editable role rules, visit lengths for the specialist services.
 
 Revision ID: 0040_specialist_providers
-Revises: 0035_care_alerts
+Revises: 0036_medication_history
 Create Date: 2026-11-30
 
 * ``caregiver_documents`` gains ``service_type`` (which role a licence is for; NULL = unspecified, a legacy upload that counts
   for every role), ``issuing_body`` and ``reference_number`` (both free text, as typed; the platform keeps no list of bodies).
 * ``provider_role_rules``: an owner override of the licence requirement and its wording per role. EMPTY by default (the defaults
   are in code, ``app/services/provider_roles.py``), so nothing is seeded.
-* ``service_catalog``: doctor, physiotherapist and nutritionist get a visit of 60 to 120 minutes in 30-minute steps (the
-  nutritionist keeps the 30-minute shortest booking the owner set in 0027) and their package names. NO price is set and none is enabled: they stay "not bookable on their own" so a care package can create
+* ``service_catalog``: doctor, physiotherapist and nutritionist get the 30-minute step, a 60-minute shortest visit (the
+  nutritionist keeps the 30-minute shortest booking the owner set in 0027) and their package names. The maximum stays
+  1440: no cap the owner never chose, so pricing and enabling one later never silently shortens it. NO price is set and none is enabled: they stay "not bookable on their own" so a care package can create
   their visits. The nurse row is untouched (it is the hourly service). Rows are upserted so a database without them still ends
   with them. An admin can change every value afterwards.
 
@@ -25,7 +26,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 revision: str = '0040_specialist_providers'
-down_revision: Union[str, None] = '0035_care_alerts'
+down_revision: Union[str, None] = '0036_medication_history'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
@@ -68,9 +69,9 @@ def upgrade() -> None:
         conn.execute(sa.text(
             "INSERT INTO service_catalog (id, service_type, enabled, display_name, mode, min_minutes, step_minutes, "
             "max_minutes, sort_order, created_at, updated_at) "
-            "VALUES (:id, :st, false, :name, 'home', :min, 30, 120, :ord, :now, :now) "
+            "VALUES (:id, :st, false, :name, 'home', :min, 30, 1440, :ord, :now, :now) "
             "ON CONFLICT (service_type) DO UPDATE SET display_name = :name, min_minutes = :min, step_minutes = 30, "
-            "max_minutes = 120, updated_at = :now"),
+            "max_minutes = 1440, updated_at = :now"),
             {"id": uuid.uuid4(), "st": service_type, "name": name, "ord": order, "min": minimum, "now": now})
 
 

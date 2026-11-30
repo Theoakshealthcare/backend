@@ -127,4 +127,4 @@ def test_capture(db, client):
     _save("081-preview-physio.json", client.post(f"{API}/booking/preview", json=pbody), auth=None, body=pbody,
           note="No price: a clear refusal, never a zero price.")
     _save("082-admin-catalogue.json", client.get(f"{API}/admin/service-catalog", headers=ah),
-          note="The specialist rows: priced false, bookable false, a 60-120 minute visit in 30-minute steps.")
+          note="The specialist rows: priced false, bookable false, a 60-minute shortest visit in 30-minute steps, maximum unchanged.")

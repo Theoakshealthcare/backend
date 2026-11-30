@@ -16,6 +16,9 @@ API = "/api/v1"
 # test_every_guarded_route_is_listed fails when a route is added or re-guarded without updating this.
 ADMIN_ONLY = {
     ("GET", f"{API}/admin/caregivers"): "caregivers.read",
+    ("GET", f"{API}/admin/caregivers/specialties"): "caregivers.read",
+    ("GET", f"{API}/admin/provider-roles"): "caregivers.read",
+    ("PUT", f"{API}/admin/provider-roles/{{service_type}}"): "caregivers.approve",
     ("GET", f"{API}/admin/caregivers/{{caregiver_id}}"): "caregivers.read",
     ("POST", f"{API}/admin/caregivers/documents/{{doc_id}}/decision"): "caregivers.approve",
     ("POST", f"{API}/admin/caregivers/{{caregiver_id}}/identity-decision"): "caregivers.approve",
@@ -92,6 +95,7 @@ ADMIN_ONLY = {
     ("GET", f"{API}/admin/care-plans"): "careplans.read",
     ("GET", f"{API}/admin/care-plans/{{plan_id}}"): "careplans.read",
     ("GET", f"{API}/admin/care-plans/{{plan_id}}/observations"): "careplans.read",
+    ("GET", f"{API}/admin/care-plans/{{plan_id}}/medication-record"): "careplans.read",
     ("GET", f"{API}/admin/care-plan-templates"): "careplans.read",
     ("GET", f"{API}/admin/visit-documentation"): "careplans.read",
     ("GET", f"{API}/admin/bookings/{{booking_id}}/voice-notes"): "clinical.read",

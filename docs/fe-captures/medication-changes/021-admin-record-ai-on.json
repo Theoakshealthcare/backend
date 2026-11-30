@@ -1,0 +1,238 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/care-plans/e52697fe-f6dc-4107-b790-9a34845974ac/medication-record",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "body": {
+      "plan_id": "e52697fe-f6dc-4107-b790-9a34845974ac",
+      "notice": "This is a record of what the prescriber ordered. Oakly does not check doses or interactions and does not remind anyone to give medicines. Follow the prescriber's instructions. For a question about a medicine, call the family doctor or the designated doctor.",
+      "ai_check_enabled": true,
+      "ai_check": {
+        "id": "5e71319b-1567-4ab6-ac16-a5080ef2cd9d",
+        "status": "flagged",
+        "provider": "gemini",
+        "medication_count": 1,
+        "findings": [
+          {
+            "kind": "interaction",
+            "medications": [
+              "Placeholder medicine A",
+              "Placeholder medicine B"
+            ],
+            "text": "Placeholder finding: these two medicines may interact."
+          }
+        ],
+        "label": "For clinician review. Automated and advisory: not a medical instruction, and it does not change any medicine.",
+        "checked_at": "2026-11-29T22:39:13.702957"
+      },
+      "history": [
+        {
+          "id": "c1a42fd4-beb5-477e-8480-6d6b62534ba9",
+          "medication_id": "f01e91bc-094f-477d-8ddf-3db8c4057d78",
+          "action": "add",
+          "actor": {
+            "type": "caregiver",
+            "id": "f6d2cd80-355c-437d-afaf-ea2c2c64610c",
+            "name": "Placeholder Nurse Ngozi"
+          },
+          "supervisor_confirmed": null,
+          "changed_fields": [
+            "name",
+            "strength",
+            "dose_amount",
+            "dose_unit",
+            "route",
+            "reason",
+            "prescribed_by",
+            "note",
+            "frequency",
+            "times_of_day",
+            "start_date",
+            "end_date"
+          ],
+          "before": null,
+          "after": {
+            "id": "f01e91bc-094f-477d-8ddf-3db8c4057d78",
+            "name": "Placeholder medicine B",
+            "strength": null,
+            "dose_amount": null,
+            "dose_unit": null,
+            "route": null,
+            "reason": null,
+            "prescribed_by": null,
+            "note": null,
+            "frequency": "once_daily",
+            "times_of_day": [],
+            "start_date": "2026-11-29",
+            "end_date": null,
+            "status": "active",
+            "stopped_at": null
+          },
+          "created_at": "2026-11-29T22:39:13.547492"
+        },
+        {
+          "id": "7b94c5ec-57b0-4663-95db-bbf56cd0e713",
+          "medication_id": "c8537e4b-bb66-4e54-bc5c-167a974d8c29",
+          "action": "stop",
+          "actor": {
+            "type": "caregiver",
+            "id": "f6d2cd80-355c-437d-afaf-ea2c2c64610c",
+            "name": "Placeholder Nurse Ngozi"
+          },
+          "supervisor_confirmed": null,
+          "changed_fields": [
+            "status"
+          ],
+          "before": {
+            "id": "c8537e4b-bb66-4e54-bc5c-167a974d8c29",
+            "name": "Placeholder medicine A",
+            "strength": "500 mg",
+            "dose_amount": "2",
+            "dose_unit": "tablet",
+            "route": "oral",
+            "reason": null,
+            "prescribed_by": null,
+            "note": null,
+            "frequency": "twice_daily",
+            "times_of_day": [
+              "08:00",
+              "20:00"
+            ],
+            "start_date": "2026-11-29",
+            "end_date": null,
+            "status": "active",
+            "stopped_at": null
+          },
+          "after": {
+            "id": "c8537e4b-bb66-4e54-bc5c-167a974d8c29",
+            "name": "Placeholder medicine A",
+            "strength": "500 mg",
+            "dose_amount": "2",
+            "dose_unit": "tablet",
+            "route": "oral",
+            "reason": null,
+            "prescribed_by": null,
+            "note": null,
+            "frequency": "twice_daily",
+            "times_of_day": [
+              "08:00",
+              "20:00"
+            ],
+            "start_date": "2026-11-29",
+            "end_date": null,
+            "status": "stopped",
+            "stopped_at": "2026-11-29T22:39:13.520649"
+          },
+          "created_at": "2026-11-29T22:39:13.522658"
+        },
+        {
+          "id": "24ab832e-28da-4152-b31b-07ec568d89b6",
+          "medication_id": "c8537e4b-bb66-4e54-bc5c-167a974d8c29",
+          "action": "update",
+          "actor": {
+            "type": "caregiver",
+            "id": "3df70e1d-336a-4dd7-8c9f-0db4cd996c12",
+            "name": "Placeholder Caregiver Chidi"
+          },
+          "supervisor_confirmed": true,
+          "changed_fields": [
+            "dose_amount"
+          ],
+          "before": {
+            "id": "c8537e4b-bb66-4e54-bc5c-167a974d8c29",
+            "name": "Placeholder medicine A",
+            "strength": "500 mg",
+            "dose_amount": "1",
+            "dose_unit": "tablet",
+            "route": "oral",
+            "reason": null,
+            "prescribed_by": null,
+            "note": null,
+            "frequency": "twice_daily",
+            "times_of_day": [
+              "08:00",
+              "20:00"
+            ],
+            "start_date": "2026-11-29",
+            "end_date": null,
+            "status": "active",
+            "stopped_at": null
+          },
+          "after": {
+            "id": "c8537e4b-bb66-4e54-bc5c-167a974d8c29",
+            "name": "Placeholder medicine A",
+            "strength": "500 mg",
+            "dose_amount": "2",
+            "dose_unit": "tablet",
+            "route": "oral",
+            "reason": null,
+            "prescribed_by": null,
+            "note": null,
+            "frequency": "twice_daily",
+            "times_of_day": [
+              "08:00",
+              "20:00"
+            ],
+            "start_date": "2026-11-29",
+            "end_date": null,
+            "status": "active",
+            "stopped_at": null
+          },
+          "created_at": "2026-11-29T22:39:13.502381"
+        },
+        {
+          "id": "d8c107c8-40b1-4def-9b0c-4a16103ce1ac",
+          "medication_id": "c8537e4b-bb66-4e54-bc5c-167a974d8c29",
+          "action": "add",
+          "actor": {
+            "type": "caregiver",
+            "id": "3df70e1d-336a-4dd7-8c9f-0db4cd996c12",
+            "name": "Placeholder Caregiver Chidi"
+          },
+          "supervisor_confirmed": true,
+          "changed_fields": [
+            "name",
+            "strength",
+            "dose_amount",
+            "dose_unit",
+            "route",
+            "reason",
+            "prescribed_by",
+            "note",
+            "frequency",
+            "times_of_day",
+            "start_date",
+            "end_date"
+          ],
+          "before": null,
+          "after": {
+            "id": "c8537e4b-bb66-4e54-bc5c-167a974d8c29",
+            "name": "Placeholder medicine A",
+            "strength": "500 mg",
+            "dose_amount": "1",
+            "dose_unit": "tablet",
+            "route": "oral",
+            "reason": null,
+            "prescribed_by": null,
+            "note": null,
+            "frequency": "twice_daily",
+            "times_of_day": [
+              "08:00",
+              "20:00"
+            ],
+            "start_date": "2026-11-29",
+            "end_date": null,
+            "status": "active",
+            "stopped_at": null
+          },
+          "created_at": "2026-11-29T22:39:13.479206"
+        }
+      ]
+    }
+  },
+  "note": "Setting on. NOT LIVE: the finding comes from a stand-in provider (no outside AI service is called in a capture); the shape is the real one."
+}

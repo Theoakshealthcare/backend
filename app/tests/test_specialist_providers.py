@@ -44,17 +44,17 @@ def unmet(r):
 # --- migration and the catalogue ------------------------------------------------------------------------------------------
 
 
-def test_0040_follows_0035_and_the_history_has_one_head():
+def test_0040_follows_0036_and_the_history_has_one_head():
     scripts = ScriptDirectory.from_config(Config("alembic.ini"))
-    assert scripts.get_revision("0040_specialist_providers").down_revision == "0035_care_alerts"
+    assert scripts.get_revision("0040_specialist_providers").down_revision == "0036_medication_history"
     assert len(scripts.get_heads()) == 1
 
 
 def test_specialist_rows_have_a_60_minute_default_visit_and_no_standalone_booking(db, client):
     rows = {r.service_type: r for r in db.query(ServiceCatalog)}
     for t in SPECIALIST_TYPES:
-        # the nutritionist keeps the 30-minute shortest booking the owner set in 0027; a 60-minute visit fits all three
-        assert (rows[t].min_minutes, rows[t].step_minutes, rows[t].max_minutes) == (30 if t == "nutritionist" else 60, 30, 120), t
+        # the nutritionist keeps the 30-minute shortest booking the owner set in 0027; a 60-minute visit fits all three; the maximum stays 1440 so pricing and enabling one later never caps it
+        assert (rows[t].min_minutes, rows[t].step_minutes, rows[t].max_minutes) == (30 if t == "nutritionist" else 60, 30, 1440), t
         assert rows[t].enabled is False
     assert rows["nutritionist"].display_name == "Nutritionist / Dietitian visit"
 
@@ -73,7 +73,7 @@ def test_even_switched_on_a_specialist_without_a_price_stays_not_bookable(db, cl
     make_prices(db, enable_services=False, multipliers={"nurse": 1.0})
     r = client.put("/api/v1/admin/service-catalog/physiotherapist", headers=auth_headers(admin), json=dict(
         enabled=True, display_name="Physiotherapy visit", mode="home", min_minutes=60, step_minutes=30,
-        max_minutes=120, sort_order=30))
+        max_minutes=1440, sort_order=30))
     assert r.status_code == 422 and r.json()["detail"]["code"] == "service_has_no_price"
     listing = {s["service_type"]: s for s in client.get("/api/v1/admin/service-catalog", headers=auth_headers(admin)).json()}
     assert listing["physiotherapist"]["bookable"] is False and listing["physiotherapist"]["priced"] is False

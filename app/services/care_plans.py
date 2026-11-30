@@ -24,7 +24,8 @@ from app.core.clock import local_today as _clock_local_today, utcnow
 from app.core.security import decrypt, encrypt
 from app.db.models.booking import BookingStatus
 from app.db.models.care_plan import (
-    CarePlan, CarePlanEvent, CarePlanGoal, CarePlanMedication, CarePlanObservation, CarePlanTask, CarePlanTemplate,
+    CarePlan, CarePlanEvent, CarePlanGoal, CarePlanMedication, CarePlanMedicationCheck, CarePlanMedicationRevision,
+    CarePlanObservation, CarePlanTask, CarePlanTemplate,
 )
 from app.db.models.admin import AdminUser
 from app.db.models.caregiver import Caregiver
@@ -244,7 +245,9 @@ def build_plan(db: Session, caregiver: Caregiver, access: PlanAccess, plan: Care
         **plan_core(db, plan, access.require_subject()), "booking_id": access.booking.id,
         # In the post-visit grace only a note may be added: no edit, no tick.
         "capabilities": {"can_edit_plan": not grace and can_edit(db, caregiver, plan),
-                         "can_edit_medications": not grace and plan.status == "active" and is_care_plan_author(db, caregiver),
+                         "can_edit_medications": not grace and plan.status == "active",
+                         "can_stop_medications": not grace and plan.status == "active" and is_care_plan_author(db, caregiver),
+                         "medication_supervisor_required": not is_care_plan_author(db, caregiver),
                          "can_tick_tasks": can_record_visit(access, plan),
                          "can_add_observation": can_record_visit(access, plan) or (grace and plan.status == "active")},
         "observations_close_at": visit_windows.ended_at(access.booking) + post_visit_note_grace() if grace else None,
@@ -629,5 +632,9 @@ def wipe_plans_for_subject(db: Session, *, patient_id: Optional[UUID] = None, re
             {"detail_encrypted": None}, synchronize_session=False)
         db.query(CarePlanObservation).filter(CarePlanObservation.plan_id == plan.id).update(
             {"body_encrypted": None}, synchronize_session=False)
+        db.query(CarePlanMedicationRevision).filter(CarePlanMedicationRevision.plan_id == plan.id).update(
+            {"before_encrypted": None, "after_encrypted": None}, synchronize_session=False)
+        db.query(CarePlanMedicationCheck).filter(CarePlanMedicationCheck.plan_id == plan.id).update(
+            {"findings_encrypted": None}, synchronize_session=False)
         record_event(db, plan.id, "system", None, "plan.erased", {})
     return len(plans)

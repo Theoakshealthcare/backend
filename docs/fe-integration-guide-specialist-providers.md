@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Backend work package** | branch `feature/specialist-providers`, migration `0040_specialist_providers` (on `0035_care_alerts`; the lead re-points the chain at merge); [SOP](sop/2026-11-30-specialist-providers.md) |
+| **Backend work package** | branch `feature/specialist-providers`, migration `0040_specialist_providers` (on `0036_medication_history`; the lead re-points the chain at merge); [SOP](sop/2026-11-30-specialist-providers.md) |
 | **Audience** | `apps/caregiver` (sign-up, documents, home), `apps/admin` (approval screen, filters, role rules). The patient app has **no change**: the specialist services are not offered for hourly booking. |
 | **Base URL** | local test harness; every path starts with `/api/v1` |
 | **Source of truth** | Every body below is **rendered from a capture** in [`docs/fe-captures/specialist-providers/`](fe-captures/specialist-providers/) written by `app/tests/test_capture_specialist_providers.py` (the real app and a real Postgres). Regenerate with `poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-specialist-providers.md docs/fe-captures/specialist-providers`. All data is fake. |
@@ -80,12 +80,12 @@ Show, under the "I apply as" choice, one **Upload** block per chosen role whose 
 <!-- capture: 020-upload-licence.json response.body -->
 ```json
 {
-  "id": "77bc717a-e26a-40c9-b4e4-cf6effb37a4a",
+  "id": "081f24b2-80fc-4784-a8b1-7ef54a12fcce",
   "document_type": "license",
   "document_name": "licence.pdf",
-  "file_path": "caregivers/c087417c-fc4d-47bd-9a79-d259955f2007/documents/fa6ef5a5-60d6-4e2e-bc15-5168d5013aa5.pdf",
+  "file_path": "caregivers/ce41fe23-04b9-4731-83b6-df2fdc42297c/documents/8f5bfb34-5a4c-4a4f-8af4-2b72deee6886.pdf",
   "verification_status": "pending",
-  "uploaded_at": "2026-11-30T00:22:23.006671",
+  "uploaded_at": "2026-11-30T09:45:47.489432",
   "service_type": "physiotherapist",
   "issuing_body": "Placeholder Council",
   "reference_number": "PL-0000"
@@ -122,7 +122,7 @@ An unknown `service_type`:
 {
   "documents": [
     {
-      "id": "77bc717a-e26a-40c9-b4e4-cf6effb37a4a",
+      "id": "081f24b2-80fc-4784-a8b1-7ef54a12fcce",
       "document_type": "license",
       "document_name": "licence.pdf",
       "service_type": "physiotherapist",
@@ -130,7 +130,7 @@ An unknown `service_type`:
       "reference_number": "PL-0000",
       "verification_status": "pending",
       "rejection_reason": null,
-      "uploaded_at": "2026-11-30T00:22:23.006671"
+      "uploaded_at": "2026-11-30T09:45:47.489432"
     }
   ],
   "requirements": [
@@ -189,7 +189,7 @@ An unknown `service_type`:
       "licence_label": "Physiotherapy practising licence",
       "status": "pending",
       "document_ids": [
-        "77bc717a-e26a-40c9-b4e4-cf6effb37a4a"
+        "081f24b2-80fc-4784-a8b1-7ef54a12fcce"
       ]
     },
     {
@@ -214,7 +214,7 @@ Approving with a licence still pending and no skill granted (the codes are the s
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/admin/caregivers/c087417c-fc4d-47bd-9a79-d259955f2007/approve",
+    "path": "/api/v1/admin/caregivers/ce41fe23-04b9-4731-83b6-df2fdc42297c/approve",
     "query": null,
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": null
@@ -249,7 +249,7 @@ After the licence is verified and the skill granted, approve succeeds:
 <!-- capture: 034-approve.json response.body -->
 ```json
 {
-  "id": "c087417c-fc4d-47bd-9a79-d259955f2007",
+  "id": "ce41fe23-04b9-4731-83b6-df2fdc42297c",
   "profile_status": "approved",
   "identity_verification_status": "verified",
   "background_check_status": "cleared"
@@ -261,7 +261,7 @@ A carer (no licence by default) is approved without one:
 <!-- capture: 040-carer-approve-no-licence.json response.body -->
 ```json
 {
-  "id": "76a3d589-e797-419d-8f87-57c4c5d60af0",
+  "id": "a9446207-4f20-4570-a9f9-45c4c7e5016a",
   "profile_status": "approved",
   "identity_verification_status": "verified",
   "background_check_status": "cleared"
@@ -275,7 +275,7 @@ A carer (no licence by default) is approved without one:
 {
   "request": {
     "method": "PUT",
-    "path": "/api/v1/admin/caregivers/c087417c-fc4d-47bd-9a79-d259955f2007/skills",
+    "path": "/api/v1/admin/caregivers/ce41fe23-04b9-4731-83b6-df2fdc42297c/skills",
     "query": null,
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
@@ -307,12 +307,12 @@ A carer (no licence by default) is approved without one:
 {
   "items": [
     {
-      "id": "deafb845-add2-40e5-a641-dbd88423bea1",
+      "id": "767fcabb-e176-44a3-aad6-2f66ff1c4b0d",
       "full_name": "Placeholder Applicant",
       "state": "Lagos",
       "specialization": "nurse",
       "years_of_experience": 5,
-      "submitted_at": "2026-11-30T00:22:23.935246",
+      "submitted_at": "2026-11-30T09:45:49.861755",
       "age_in_days": 0,
       "document_count": 0,
       "identity_verification_status": "pending",
@@ -337,12 +337,12 @@ A carer (no licence by default) is approved without one:
 {
   "items": [
     {
-      "id": "c087417c-fc4d-47bd-9a79-d259955f2007",
+      "id": "ce41fe23-04b9-4731-83b6-df2fdc42297c",
       "full_name": "Placeholder Physio",
       "state": "Lagos",
       "specialization": "nurse",
       "years_of_experience": 5,
-      "submitted_at": "2026-11-30T00:22:22.982381",
+      "submitted_at": "2026-11-30T09:45:47.384373",
       "age_in_days": 0,
       "document_count": 1,
       "identity_verification_status": "verified",
@@ -483,7 +483,7 @@ An unknown role is `404` with a string `detail`:
 
 ### 3.4 The specialist services are not bookable on their own
 
-The catalogue has doctor, physiotherapist and nutritionist rows (a 60 to 120 minute visit in 30-minute steps; the nutritionist from 30 minutes) with **no price and not enabled**. They exist so a care package can create their visits. The patient app's service list shows only what is enabled and priced:
+The catalogue has doctor, physiotherapist and nutritionist rows (a 60-minute shortest visit in 30-minute steps, the nutritionist from 30 minutes; the maximum is unchanged, 1440) with **no price and not enabled**. They exist so a care package can create their visits. The patient app's service list shows only what is enabled and priced:
 
 <!-- capture: 080-services-patient.json response.body -->
 ```json
@@ -495,7 +495,8 @@ The catalogue has doctor, physiotherapist and nutritionist rows (a 60 to 120 min
       "mode": "home",
       "min_minutes": 60,
       "step_minutes": 30,
-      "max_minutes": 1440
+      "max_minutes": 1440,
+      "live_in_minutes": 1440
     }
   ]
 }
@@ -544,7 +545,7 @@ In the admin catalogue those rows read `priced: false`, `bookable: false`; enabl
     "sort_order": 10,
     "priced": true,
     "bookable": true,
-    "updated_at": "2026-11-30T00:22:21.968571",
+    "updated_at": "2026-11-30T09:45:45.500073",
     "updated_by": null
   },
   {
@@ -554,11 +555,11 @@ In the admin catalogue those rows read `priced: false`, `bookable: false`; enabl
     "mode": "home",
     "min_minutes": 60,
     "step_minutes": 30,
-    "max_minutes": 120,
+    "max_minutes": 1440,
     "sort_order": 20,
     "priced": false,
     "bookable": false,
-    "updated_at": "2026-11-30T00:22:22.173611",
+    "updated_at": "2026-11-30T09:45:46.058211",
     "updated_by": null
   },
   {
@@ -568,11 +569,11 @@ In the admin catalogue those rows read `priced: false`, `bookable: false`; enabl
     "mode": "home",
     "min_minutes": 60,
     "step_minutes": 30,
-    "max_minutes": 120,
+    "max_minutes": 1440,
     "sort_order": 30,
     "priced": false,
     "bookable": false,
-    "updated_at": "2026-11-30T00:22:22.173611",
+    "updated_at": "2026-11-30T09:45:46.058211",
     "updated_by": null
   },
   {
@@ -586,7 +587,7 @@ In the admin catalogue those rows read `priced: false`, `bookable: false`; enabl
     "sort_order": 40,
     "priced": false,
     "bookable": false,
-    "updated_at": "2026-11-30T00:22:21.968571",
+    "updated_at": "2026-11-30T09:45:45.500073",
     "updated_by": null
   },
   {
@@ -596,11 +597,11 @@ In the admin catalogue those rows read `priced: false`, `bookable: false`; enabl
     "mode": "home",
     "min_minutes": 30,
     "step_minutes": 30,
-    "max_minutes": 120,
+    "max_minutes": 1440,
     "sort_order": 50,
     "priced": false,
     "bookable": false,
-    "updated_at": "2026-11-30T00:22:22.173611",
+    "updated_at": "2026-11-30T09:45:46.058211",
     "updated_by": null
   }
 ]

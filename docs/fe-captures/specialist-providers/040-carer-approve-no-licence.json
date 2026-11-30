@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/admin/caregivers/76a3d589-e797-419d-8f87-57c4c5d60af0/approve",
+    "path": "/api/v1/admin/caregivers/a9446207-4f20-4570-a9f9-45c4c7e5016a/approve",
     "query": null,
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": null
@@ -9,7 +9,7 @@
   "response": {
     "status_code": 200,
     "body": {
-      "id": "76a3d589-e797-419d-8f87-57c4c5d60af0",
+      "id": "a9446207-4f20-4570-a9f9-45c4c7e5016a",
       "profile_status": "approved",
       "identity_verification_status": "verified",
       "background_check_status": "cleared"

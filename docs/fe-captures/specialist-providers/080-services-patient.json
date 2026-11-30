@@ -16,7 +16,8 @@
           "mode": "home",
           "min_minutes": 60,
           "step_minutes": 30,
-          "max_minutes": 1440
+          "max_minutes": 1440,
+          "live_in_minutes": 1440
         }
       ]
     }
