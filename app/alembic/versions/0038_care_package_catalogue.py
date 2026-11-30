@@ -1,7 +1,7 @@
 """Care package catalogue: plans, add-ons, term discounts, tasks and conditions, seeded from the owner's Care Services Document.
 
 Revision ID: 0038_care_package_catalogue
-Revises: 0035_care_alerts
+Revises: 0036_medication_history
 Create Date: 2026-11-30
 
 Slice 1 of care packages (docs/plans/2026-11-30-care-packages.md). Five new tables, no change to an existing one. All money is
@@ -13,8 +13,7 @@ integer kobo and every price is PER MONTH. Seed (the PDF, verbatim apart from no
 * the 12 carer and 12 nurse tasks; 33 conditions (the PDF's 34 with "Diabetes" listed once), twelve of which route a mixed
   selection to the Combo.
 
-``down_revision`` is 0035, the single head on develop when this was written. Open PRs hold 0036 and 0037: the lead re-points
-this revision when they merge. Downgrade drops the five tables (the seed and any admin edits are lost; nothing depends on them yet).
+``down_revision`` is 0036, the single head on develop when this was last updated (the medications slice merged). Open PR 0037 (#95) merges next: the lead re-points this revision then. Downgrade drops the five tables (the seed and any admin edits are lost; nothing depends on them yet).
 """
 import uuid
 from datetime import datetime
@@ -25,7 +24,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 revision: str = '0038_care_package_catalogue'
-down_revision: Union[str, None] = '0035_care_alerts'
+down_revision: Union[str, None] = '0036_medication_history'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

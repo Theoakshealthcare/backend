@@ -101,3 +101,49 @@ class TemplateReviewIn(BaseModel):
     status: Literal["approved", "pending"] = Field(
         description="`approved` after a clinician has read the content; `pending` takes the approval back. Either way the "
                     "reviewer and time are recorded and the call is audited.")
+
+
+class MedicationActor(BaseModel):
+    type: Literal["caregiver", "admin", "system"]
+    id: Optional[UUID] = None
+    name: Optional[str] = Field(None, description="The caregiver's or admin's name; null for the system.")
+
+
+class MedicationRevisionOut(BaseModel):
+    id: UUID
+    medication_id: UUID
+    action: Literal["add", "update", "stop"]
+    actor: MedicationActor
+    supervisor_confirmed: Optional[bool] = Field(
+        None, description="A caregiver who is not a nurse states they liaised with the Clinical/Nursing Supervisor (true); "
+                          "null for a nurse or an admin. A statement, not a verified approval.")
+    changed_fields: List[str]
+    before: Optional[MedicationOut] = Field(None, description="null on an add.")
+    after: Optional[MedicationOut] = Field(None, description="The medicine as it stood after this write.")
+    created_at: datetime
+
+
+class MedicationFindingOut(BaseModel):
+    kind: Literal["interaction", "dose"]
+    medications: List[str]
+    text: str
+
+
+class MedicationCheckOut(BaseModel):
+    id: UUID
+    status: Literal["clear", "flagged"]
+    provider: str
+    medication_count: int
+    findings: List[MedicationFindingOut]
+    label: str = Field(description="Always shown with the findings: they are for clinician review.")
+    checked_at: datetime
+
+
+class MedicationRecordOut(BaseModel):
+    """The plan's medication notice, the change history (newest first) and, when the setting is on, the latest AI check."""
+    plan_id: UUID
+    notice: str = Field(description=MEDICATION_NOTICE)
+    ai_check_enabled: bool = Field(description="`MEDICATION_AI_CHECK_ENABLED`. When false nothing is sent to an AI service and "
+                                               "`ai_check` stays null.")
+    ai_check: Optional[MedicationCheckOut] = None
+    history: List[MedicationRevisionOut]

@@ -1,5 +1,8 @@
 # SOP: Care plans, slice B3 (medications)
 
+> **Updated 2026-11-29:** medicines are no longer nurse-only. Any caregiver with a live visit may add and edit (a non-nurse sends `supervisor_confirmed: true`); only a nurse may stop; every write keeps a before/after revision; the notice has a closing sentence about calling the family or designated doctor; `capabilities` gained `can_stop_medications` and `medication_supervisor_required`. Where this document says nurse-only for add and edit, [2026-11-29-medication-changes.md](2026-11-29-medication-changes.md) is current.
+
+
 | | |
 |---|---|
 | **Date** | 2026-10-28 |

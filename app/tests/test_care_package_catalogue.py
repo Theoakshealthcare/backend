@@ -15,7 +15,7 @@ from app.tests.factories import auth_headers, make_patient
 from app.tests.test_dropout_migration import _run, scratch  # noqa: F401  (scratch is a fixture)
 
 API = "/api/v1/packages"
-THIS, PREVIOUS = "0038_care_package_catalogue", "0035_care_alerts"
+THIS, PREVIOUS = "0038_care_package_catalogue", "0036_medication_history"
 NAIRA = 100
 TRIGGER_CODES = {"stroke", "dementia", "alzheimers", "multiple_sclerosis", "urinary_incontinence", "fecal_incontinence",
                  "cancer", "fracture", "sickle_cell_crisis", "cataract", "glaucoma", "copd"}
@@ -35,7 +35,7 @@ def _headers(db):
 
 
 # --- the migration ----------------------------------------------------------------------------------------------------------
-def test_the_migration_follows_0035_and_the_history_has_one_head():
+def test_the_migration_follows_0036_and_the_history_has_one_head():
     scripts = ScriptDirectory.from_config(Config("alembic.ini"))
     assert scripts.get_revision(THIS).down_revision == PREVIOUS and len(scripts.get_heads()) == 1
 

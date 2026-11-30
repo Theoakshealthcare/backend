@@ -256,7 +256,7 @@ Config (Settings, env): `CARE_PACKAGE_VIP_WHATSAPP` (slice 1), `CARE_PACKAGE_MAX
 
 ## 12. Migration plan and build order
 
-Migrations: slice 1 is `0038_care_package_catalogue` (five tables, seeded, downgrade drops them). Open PRs hold `0036` (#93) and `0037` (#95); `0038` points at `0035`, the head on `oakly/develop` today, and **the lead re-points `down_revision` when 0036/0037 merge**. No test names `0038` as THE head: they assert `down_revision` and `len(get_heads()) == 1`. Later migrations: slice 3 (orders), slice 4 (slots + `bookings.package_slot_id`), slice 5 (visits), numbered at merge time.
+Migrations: slice 1 is `0038_care_package_catalogue` (five tables, seeded, downgrade drops them). The medications slice (`0036`, #93) has merged and `0037` (#95) is open; `0038` points at `0036`, the head on `oakly/develop` today, and **the lead re-points `down_revision` when 0037 merges**. No test names `0038` as THE head: they assert `down_revision` and `len(get_heads()) == 1`. Later migrations: slice 3 (orders), slice 4 (slots + `bookings.package_slot_id`), slice 5 (visits), numbered at merge time.
 
 | # | Slice | Contents | Size | Money? |
 |---|---|---|---|---|

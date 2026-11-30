@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import BigInteger, Boolean, CheckConstraint, Column, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, Column, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import declared_attr
 
@@ -37,6 +37,7 @@ class CarePackagePlan(_Audited, Base):
     """
     __tablename__ = "care_package_plans"
     __table_args__ = (
+        UniqueConstraint("family", "tier", name="uq_care_package_plans_family_tier"),
         CheckConstraint("family IN ('carer','nurse','combo')", name="ck_care_package_plans_family"),
         CheckConstraint("tier IN ('basic','gold','premium')", name="ck_care_package_plans_tier"),
         CheckConstraint("monthly_price_kobo > 0", name="ck_care_package_plans_price"),
