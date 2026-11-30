@@ -50,6 +50,7 @@ COLUMNS = [
     EncryptedColumn("care_plan_medication_checks", "findings_encrypted", plaintext_fallback=False),
     EncryptedColumn("visit_voice_notes", "transcript_encrypted", plaintext_fallback=False),
     EncryptedColumn("visit_voice_notes", "summary_encrypted", plaintext_fallback=False),
+    EncryptedColumn("care_package_orders", "condition_codes_encrypted", plaintext_fallback=False),
 ]
 
 

@@ -1,0 +1,39 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/orders",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "idempotency_key": "aec9887dcc184ae4a1a9d6cb890b7cb7",
+      "task_codes": [
+        "bathing_grooming",
+        "laundry"
+      ],
+      "condition_codes": [],
+      "term_months": 1,
+      "tier": "basic",
+      "addon_codes": [],
+      "specialist_choices": [],
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_latitude": 6.6018,
+      "patient_longitude": 3.3515,
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself",
+      "starts_on": "2027-02-28"
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "invalid_start_date",
+        "message": "The start date must be between today and 60 days from today."
+      }
+    }
+  },
+  "note": "More than 60 days ahead."
+}

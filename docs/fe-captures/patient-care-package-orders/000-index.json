@@ -1,0 +1,228 @@
+{
+  "generated_by": "scripts/capture_care_package_orders.py",
+  "run_tag": "07db6f",
+  "captured_at": "2026-11-30T15:33:56.275130Z",
+  "paystack": "LOCAL FAKE (app/tests/fake_meta.py)",
+  "captures": [
+    {
+      "file": "001-create-carers-basic.json",
+      "label": "create-carers-basic",
+      "status": 201
+    },
+    {
+      "file": "002-create-replay-same-key.json",
+      "label": "create-replay-same-key",
+      "status": 200
+    },
+    {
+      "file": "003-error-key-reused.json",
+      "label": "error-key-reused",
+      "status": 409
+    },
+    {
+      "file": "004-error-price-changed.json",
+      "label": "error-price-changed",
+      "status": 409
+    },
+    {
+      "file": "005-create-gold-six-months-addon.json",
+      "label": "create-gold-six-months-addon",
+      "status": 201
+    },
+    {
+      "file": "006-error-choice-required.json",
+      "label": "error-choice-required",
+      "status": 422
+    },
+    {
+      "file": "007-error-unknown-task.json",
+      "label": "error-unknown-task",
+      "status": 422
+    },
+    {
+      "file": "008-error-start-date.json",
+      "label": "error-start-date",
+      "status": 422
+    },
+    {
+      "file": "009-error-extra-field.json",
+      "label": "error-extra-field",
+      "status": 422
+    },
+    {
+      "file": "010-error-caregiver-token.json",
+      "label": "error-caregiver-token",
+      "status": 403
+    },
+    {
+      "file": "011-error-no-token.json",
+      "label": "error-no-token",
+      "status": 401
+    },
+    {
+      "file": "012-get-order.json",
+      "label": "get-order",
+      "status": 200
+    },
+    {
+      "file": "013-list-orders.json",
+      "label": "list-orders",
+      "status": 200
+    },
+    {
+      "file": "014-error-other-patient-order.json",
+      "label": "error-other-patient-order",
+      "status": 404
+    },
+    {
+      "file": "015-payment-link.json",
+      "label": "payment-link",
+      "status": 200
+    },
+    {
+      "file": "016-verify-payment-pending.json",
+      "label": "verify-payment-pending",
+      "status": 200
+    },
+    {
+      "file": "017-webhook-wrong-amount.json",
+      "label": "webhook-wrong-amount",
+      "status": 200
+    },
+    {
+      "file": "018-get-order-after-wrong-amount.json",
+      "label": "get-order-after-wrong-amount",
+      "status": 200
+    },
+    {
+      "file": "019-webhook-wrong-currency.json",
+      "label": "webhook-wrong-currency",
+      "status": 200
+    },
+    {
+      "file": "020-webhook-paid.json",
+      "label": "webhook-paid",
+      "status": 200
+    },
+    {
+      "file": "021-get-order-paid.json",
+      "label": "get-order-paid",
+      "status": 200
+    },
+    {
+      "file": "022-webhook-replay.json",
+      "label": "webhook-replay",
+      "status": 200
+    },
+    {
+      "file": "023-get-order-after-replay.json",
+      "label": "get-order-after-replay",
+      "status": 200
+    },
+    {
+      "file": "024-verify-payment-already-paid.json",
+      "label": "verify-payment-already-paid",
+      "status": 200
+    },
+    {
+      "file": "025-error-payment-link-already-paid.json",
+      "label": "error-payment-link-already-paid",
+      "status": 409
+    },
+    {
+      "file": "026-verify-payment-settles.json",
+      "label": "verify-payment-settles",
+      "status": 200
+    },
+    {
+      "file": "027-error-payment-link-window-expired.json",
+      "label": "error-payment-link-window-expired",
+      "status": 409
+    },
+    {
+      "file": "028-sweep-expired.json",
+      "label": "sweep-expired",
+      "status": null
+    },
+    {
+      "file": "029-get-order-expired.json",
+      "label": "get-order-expired",
+      "status": 200
+    },
+    {
+      "file": "030-error-payment-link-expired.json",
+      "label": "error-payment-link-expired",
+      "status": 409
+    },
+    {
+      "file": "031-webhook-paid-after-expiry.json",
+      "label": "webhook-paid-after-expiry",
+      "status": 200
+    },
+    {
+      "file": "032-get-order-paid-after-expiry.json",
+      "label": "get-order-paid-after-expiry",
+      "status": 200
+    },
+    {
+      "file": "033-verify-payment-paid-after-expiry.json",
+      "label": "verify-payment-paid-after-expiry",
+      "status": 200
+    },
+    {
+      "file": "034-create-paystack-refuses.json",
+      "label": "create-paystack-refuses",
+      "status": 201
+    },
+    {
+      "file": "035-error-payment-link-unavailable.json",
+      "label": "error-payment-link-unavailable",
+      "status": 503
+    },
+    {
+      "file": "036-payment-link-after-recovery.json",
+      "label": "payment-link-after-recovery",
+      "status": 200
+    },
+    {
+      "file": "037-error-verify-paystack-unreachable.json",
+      "label": "error-verify-paystack-unreachable",
+      "status": 503
+    },
+    {
+      "file": "038-admin-list.json",
+      "label": "admin-list",
+      "status": 200
+    },
+    {
+      "file": "039-admin-list-refund-required.json",
+      "label": "admin-list-refund-required",
+      "status": 200
+    },
+    {
+      "file": "040-admin-detail.json",
+      "label": "admin-detail",
+      "status": 200
+    },
+    {
+      "file": "041-admin-detail-amount-mismatch.json",
+      "label": "admin-detail-amount-mismatch",
+      "status": 200
+    },
+    {
+      "file": "042-error-admin-forbidden.json",
+      "label": "error-admin-forbidden",
+      "status": 403
+    },
+    {
+      "file": "043-error-admin-patient-token.json",
+      "label": "error-admin-patient-token",
+      "status": 401
+    },
+    {
+      "file": "044-error-admin-no-token.json",
+      "label": "error-admin-no-token",
+      "status": 401
+    }
+  ]
+}

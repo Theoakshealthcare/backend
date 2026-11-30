@@ -1,0 +1,67 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/packages/orders?limit=3&offset=0",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "3f317969-490f-46f7-a1cf-92c39a07aa16",
+          "order_code": "PKG-ARFKGWTI",
+          "patient_id": "5491732f-5560-4f48-b8cf-f321315dfe3d",
+          "patient_name": "Placeholder Patient A",
+          "family": "carer",
+          "tier": "basic",
+          "term_months": 1,
+          "total_kobo": 17000000,
+          "status": "pending_payment",
+          "payment_status": "pending",
+          "paid_at": null,
+          "refund_required": false,
+          "created_at": "2026-11-30T15:33:55.996569"
+        },
+        {
+          "id": "2d13f7a7-a173-4760-a2c2-61bf7d60b745",
+          "order_code": "PKG-XTIX8EE2",
+          "patient_id": "5491732f-5560-4f48-b8cf-f321315dfe3d",
+          "patient_name": "Placeholder Patient A",
+          "family": "carer",
+          "tier": "basic",
+          "term_months": 1,
+          "total_kobo": 17000000,
+          "status": "expired",
+          "payment_status": "paid",
+          "paid_at": "2026-11-30T15:33:55.886324",
+          "refund_required": true,
+          "created_at": "2026-11-30T15:33:55.111497"
+        },
+        {
+          "id": "3f1dcdc1-8e7e-45ca-9724-f5adec24371e",
+          "order_code": "PKG-QBX05145",
+          "patient_id": "5491732f-5560-4f48-b8cf-f321315dfe3d",
+          "patient_name": "Placeholder Patient A",
+          "family": "carer",
+          "tier": "basic",
+          "term_months": 1,
+          "total_kobo": 17000000,
+          "status": "active",
+          "payment_status": "paid",
+          "paid_at": "2026-11-30T15:33:55.089471",
+          "refund_required": false,
+          "created_at": "2026-11-30T15:33:55.062188"
+        }
+      ],
+      "total": 7,
+      "limit": 3,
+      "offset": 0
+    }
+  },
+  "note": "A Support admin (`bookings.read`)."
+}

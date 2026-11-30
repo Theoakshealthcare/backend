@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "IN-PROCESS",
+    "path": "app.services.care_package_payment.expire_unpaid_orders",
+    "auth": null,
+    "body": null
+  },
+  "response": {
+    "status_code": null,
+    "headers": {},
+    "body": {
+      "expired": 1
+    }
+  },
+  "note": "The real expiry sweep (the worker runs it every five minutes), run in this process."
+}

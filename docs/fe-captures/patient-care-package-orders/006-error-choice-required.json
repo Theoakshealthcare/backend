@@ -1,0 +1,42 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/orders",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "idempotency_key": "2fdafd7199e14c4eb0cce7a480da4213",
+      "task_codes": [
+        "bathing_grooming",
+        "laundry"
+      ],
+      "condition_codes": [],
+      "term_months": 1,
+      "tier": "gold",
+      "addon_codes": [],
+      "specialist_choices": [],
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_latitude": 6.6018,
+      "patient_longitude": 3.3515,
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself"
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "choice_required",
+        "message": "Choose one of: nutritionist or physiotherapist.",
+        "kinds": [
+          "nutritionist",
+          "physiotherapist"
+        ]
+      }
+    }
+  },
+  "note": "Gold has an either/or specialist visit and the patient did not choose one."
+}

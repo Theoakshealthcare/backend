@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/orders/b5ff2233-53b6-4210-a3bd-5321c39fbc2b/payment-link",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "order_already_paid",
+        "message": "This order is already paid.",
+        "payment_status": "paid"
+      }
+    }
+  }
+}

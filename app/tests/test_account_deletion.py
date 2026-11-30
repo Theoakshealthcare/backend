@@ -26,6 +26,7 @@ from app.tests.factories import (
     make_patient, refresh_headers,
 )
 from app.tests.factories_whatsapp import make_contact
+from app.tests.fake_meta import fake_paystack  # noqa: F401,F811  (fixture)
 
 URL = "/api/v1/auth/profile"
 
@@ -820,3 +821,86 @@ def test_erasure_withdraws_the_identity_consent_only_if_it_was_given(db, client)
 def test_erasing_a_caregiver_with_no_kyc_history_still_works(db, client):
     cg = make_caregiver(db, approved=False)
     assert client.delete(URL, headers=auth_headers(cg.user)).status_code == 200
+
+
+# --- care package orders --------------------------------------------------------------------------------------------------------------
+def _order(client, patient, **kw):
+    payload = dict(idempotency_key=uuid.uuid4().hex, task_codes=["laundry"], condition_codes=["stroke"], term_months=1, tier="basic",
+                   patient_address="12 Placeholder Street, Ikeja", patient_latitude=6.6018, patient_longitude=3.3515,
+                   patient_city="Lagos", patient_state="Lagos", booking_for="Myself", **kw)
+    r = client.post("/api/v1/packages/orders", json=payload, headers=auth_headers(patient.user))
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+def _orders(db):
+    from app.db.models.care_package_order import CarePackageOrder
+
+    db.expire_all()
+    return {o.id: o for o in db.query(CarePackageOrder)}
+
+
+def _pay(db, order_id, **fields):
+    from app.db.models.care_package_order import CarePackageOrder
+
+    o = db.get(CarePackageOrder, uuid.UUID(order_id))
+    for k, v in fields.items():
+        setattr(o, k, v)
+    db.commit()
+
+
+def test_a_paid_care_package_that_has_not_ended_blocks_erasure(db, client, fake_paystack):
+    patient = make_patient(db)
+    order = _order(client, patient)
+    _pay(db, order["id"], status="active", payment_status="paid", paid_at=datetime.utcnow(), paid_kobo=17_000_000)
+    r = client.delete(URL, headers=auth_headers(patient.user))
+    assert r.status_code == 409 and "care package" in r.json()["detail"]
+    assert db.get(User, patient.user_id).is_active is True and next(iter(_orders(db).values())).patient_address is not None
+
+
+def test_a_payment_waiting_for_a_refund_decision_blocks_erasure(db, client, fake_paystack):
+    patient = make_patient(db)
+    order = _order(client, patient)
+    _pay(db, order["id"], status="expired", refund_required=True, refund_required_reason="payment_amount_mismatch")
+    r = client.delete(URL, headers=auth_headers(patient.user))
+    assert r.status_code == 409 and "refund" in r.json()["detail"]
+
+
+def test_orders_lose_their_location_tasks_and_conditions_but_keep_the_money(db, client, fake_paystack):
+    from datetime import timedelta
+
+    patient = make_patient(db)
+    ended = _order(client, patient)
+    _pay(db, ended["id"], status="active", payment_status="paid", paid_at=datetime.utcnow(), paid_kobo=17_000_000,
+         starts_on=datetime.utcnow().date() - timedelta(days=40), ends_on=datetime.utcnow().date() - timedelta(days=10))
+    expired = _order(client, patient)
+    _pay(db, expired["id"], status="expired")
+    r = client.delete(URL, headers=auth_headers(patient.user))
+    assert r.status_code == 200, r.text
+    for o in _orders(db).values():
+        assert (o.patient_address, o.patient_latitude, o.patient_longitude, o.condition_codes_encrypted) == (None, None, None, None)
+        assert o.task_codes == []
+        assert (o.total_kobo, o.pay_terms["cut_percent"], o.paystack_reference) == (17_000_000, 20, o.paystack_reference)  # the financial row stays
+    done = _orders(db)[uuid.UUID(ended["id"])]
+    assert (done.status, done.payment_status, done.paid_kobo) == ("active", "paid", 17_000_000)
+
+
+def test_an_unpaid_order_is_cancelled_and_a_late_payment_is_flagged_not_activated(db, client, fake_paystack):
+    import hashlib
+    import hmac
+    import json
+
+    from app.core.config import settings
+
+    patient = make_patient(db)
+    order = _order(client, patient)
+    assert client.delete(URL, headers=auth_headers(patient.user)).status_code == 200
+    stored = _orders(db)[uuid.UUID(order["id"])]
+    assert (stored.status, stored.payment_status, stored.patient_address, stored.task_codes) == ("cancelled", "pending", None, [])
+    body = json.dumps({"event": "charge.success", "data": {"reference": order["paystack_reference"], "amount": 17_000_000,
+                                                            "currency": "NGN", "status": "success"}}).encode()
+    sig = hmac.new(settings.PAYSTACK_SECRET_KEY.encode(), body, hashlib.sha512).hexdigest()
+    assert client.post("/api/v1/payment/paystack/webhook", content=body, headers={"x-paystack-signature": sig}).status_code == 200
+    late = _orders(db)[uuid.UUID(order["id"])]
+    assert (late.status, late.payment_status, late.refund_required, late.refund_required_reason) == (
+        "cancelled", "paid", True, "paid_after_cancellation")

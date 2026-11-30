@@ -10,7 +10,9 @@ from sqlalchemy.orm import Session
 from app.db.models.booking import PAID_STATES, Booking, BookingStatus, PaymentStatus
 from app.db.models.prescription import Prescription
 from app.db.session import SessionLocal
+from app.services import care_package_payment
 from app.services.booking_payment import settle_booking_payment
+from app.db.models.care_package_order import CarePackageOrder
 from app.services import payment_return_page, payouts, refunds
 from app.services.patient_wallet import PatientWalletService
 from app.services.paystack import PaystackService
@@ -50,6 +52,16 @@ def _process_event(payload: Dict[str, Any], event_data: Dict[str, Any], paystack
                     logger.error(f"Failed to process wallet deposit: {reference}")
                 return
 
+            if reference.startswith("PKG_"):  # a care package order: its own single settlement path
+                order = db.query(CarePackageOrder).filter(CarePackageOrder.paystack_reference == reference).first()
+                if order:
+                    outcome = care_package_payment.settle_order_payment(db, order.id, _paid_kobo(event_data),
+                                                                        fees_kobo=event_data.get("fees_kobo"),
+                                                                        currency=event_data.get("currency"))
+                    logger.info(f"Care package order payment {reference}: {outcome.value}")
+                db.rollback()
+                return
+
             booking = db.query(Booking).filter(Booking.paystack_reference == reference).first()
             if booking:
                 outcome = settle_booking_payment(db, booking.id, _paid_kobo(event_data),
@@ -85,6 +97,13 @@ def _process_event(payload: Dict[str, Any], event_data: Dict[str, Any], paystack
                     logger.info(f"Wallet deposit failure processed: {reference}")
                 else:
                     logger.error(f"Failed to process wallet deposit failure: {reference}")
+                return
+
+            if reference.startswith("PKG_"):  # a care package order: record why, never cancel it (the link can be tried again)
+                order = db.query(CarePackageOrder).filter(CarePackageOrder.paystack_reference == reference).first()
+                if order:
+                    care_package_payment.record_payment_failed(db, order.id, event_data.get("gateway_response"))
+                db.rollback()
                 return
 
             booking = (

@@ -1,0 +1,46 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/orders",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "idempotency_key": "98a74f95cfdb4f21a20d792786ff98e7",
+      "task_codes": [
+        "bathing_grooming",
+        "laundry"
+      ],
+      "condition_codes": [],
+      "term_months": 1,
+      "tier": "basic",
+      "addon_codes": [],
+      "specialist_choices": [],
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_latitude": 6.6018,
+      "patient_longitude": 3.3515,
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself",
+      "total_kobo": 1
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": [
+        {
+          "type": "extra_forbidden",
+          "loc": [
+            "body",
+            "total_kobo"
+          ],
+          "msg": "Extra inputs are not permitted",
+          "input": 1
+        }
+      ]
+    }
+  },
+  "note": "There is no price field: any field not listed is a plain FastAPI 422 (`detail` is a LIST)."
+}

@@ -1,8 +1,11 @@
 """Care packages: the patient-facing catalogue and quote (slice 1). Every amount is integer kobo and every plan price is per month."""
 
-from typing import List, Optional
+from datetime import date, datetime
+from typing import List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
+
+from app.schemas.booking import _CHANNELS_DESCRIPTION, PaymentChannels
 
 
 class ProviderSlotOut(BaseModel):
@@ -132,3 +135,157 @@ class QuoteOut(BaseModel):
         description="for the SELECTED tier: the either/or visits the patient must choose at checkout (empty when none)")
     schedule_confirmed: bool = Field(description="false while the daily hours in each plan's `providers` are a placeholder")
     final_price_at_checkout: bool = Field(description="true for the Combo: the price is confirmed at checkout")
+
+
+# --- orders (slice 3) -----------------------------------------------------------------------------------------------------------
+class SpecialistChoiceIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    kinds: List[str] = Field(min_length=2, max_length=5, description="the `kinds` of the either/or entry exactly as `choices_required` listed them")
+    kind: str = Field(description="the ONE kind the patient picked; must be one of `kinds`")
+
+
+class OrderCreateIn(BaseModel):
+    """What the patient app sends at checkout. The server re-prices everything: there is no price, patient or plan id here, and any
+    field not listed is a 422 (so a client can never send one)."""
+    model_config = ConfigDict(extra="forbid")
+
+    idempotency_key: str = Field(min_length=16, max_length=64, pattern=r"^[A-Za-z0-9_-]+$",
+                                 description="a random id the app makes once per checkout (a UUID is fine); sending the same key again returns the same order and never a second one")
+    task_codes: List[str] = Field(max_length=40, description="as in `POST /packages/quote`")
+    condition_codes: List[str] = Field(default_factory=list, max_length=40)
+    term_months: StrictInt = Field(default=1, description="1 to `max_term_months`")
+    addon_codes: List[str] = Field(default_factory=list, max_length=10)
+    tier: Literal["basic", "gold", "premium"] = Field(description="required here (the quote may leave it out)")
+    specialist_choices: List[SpecialistChoiceIn] = Field(default_factory=list, max_length=10,
+                                                         description="one entry per either/or visit in the quote's `choices_required`")
+    starts_on: Optional[date] = Field(None, description="the first day of the term; left out it is tomorrow (Lagos); at most 60 days ahead")
+    expected_total_kobo: Optional[StrictInt] = Field(
+        None, description="the total the patient was shown. Never used as the price: if it differs from the server's, nothing is created and the answer is 409 price_changed")
+    patient_address: str = Field(min_length=1, max_length=500, description="where the care happens")
+    patient_latitude: float = Field(ge=-90, le=90)
+    patient_longitude: float = Field(ge=-180, le=180)
+    patient_city: str = Field(min_length=1, max_length=100)
+    patient_state: str = Field(min_length=1, max_length=100)
+    booking_for: str = Field(min_length=1, max_length=100, examples=["Myself"])
+    channels: Optional[PaymentChannels] = Field(None, description=_CHANNELS_DESCRIPTION)
+
+
+class PaymentLinkIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    channels: Optional[PaymentChannels] = Field(None, description=_CHANNELS_DESCRIPTION)
+
+
+class OrderPlanOut(BaseModel):
+    display_name: str
+    provider_slots: List[dict] = Field(description="[{kind, count}] as sold")
+    monthly_visits: List[dict] = Field(description="[{kinds, count}] as sold")
+
+
+class OrderPriceOut(BaseModel):
+    monthly_package_kobo: int
+    monthly_addons_kobo: int
+    subtotal_kobo: int
+    discount_kobo: int
+    total_kobo: int = Field(description="what Paystack is asked to charge, and what is checked when the payment arrives")
+
+
+class OrderAddonOut(BaseModel):
+    code: str
+    display_name: str
+    visit_kind: str
+    monthly_price_kobo: int
+
+
+class OrderOut(BaseModel):
+    id: str
+    order_code: str = Field(examples=["PKG-7K2M9QXA"])
+    status: str = Field(description="pending_payment | active | completed | cancelled | expired")
+    payment_status: str = Field(description="pending | paid | failed")
+    family: str
+    tier: str
+    plan: OrderPlanOut
+    term_months: int
+    starts_on: date
+    ends_on: date
+    price: OrderPriceOut
+    addons: List[OrderAddonOut]
+    task_codes: List[str]
+    condition_codes: List[str]
+    specialist_choices: List[dict]
+    patient_address: Optional[str]
+    patient_latitude: Optional[float]
+    patient_longitude: Optional[float]
+    patient_city: str
+    patient_state: str
+    booking_for: str
+    paystack_reference: str
+    payment_url: Optional[str] = Field(description="the Paystack checkout link; present only while the order can still be paid")
+    payment_access_code: Optional[str]
+    payment_expires_at: datetime
+    paid_at: Optional[datetime]
+    paid_kobo: Optional[int]
+    refund_required: bool = Field(description="true when money arrived for an order that could not take it (expired): tell the patient support will contact them")
+    created_at: datetime
+
+
+class OrderCreatedOut(OrderOut):
+    payment_error: Optional[str] = Field(None, description="set when the order was created but Paystack would not start the payment: call `POST /packages/orders/{id}/payment-link` to try again")
+
+
+class OrderListOut(BaseModel):
+    items: List[OrderOut]
+    total: int
+    limit: int
+    offset: int
+
+
+class OrderVerifyOut(BaseModel):
+    outcome: str = Field(description="paid | already_paid | pending | amount_mismatch | paid_after_expiry")
+    order: OrderOut
+
+
+class AdminOrderRow(BaseModel):
+    id: str
+    order_code: str
+    patient_id: str
+    patient_name: Optional[str]
+    family: str
+    tier: str
+    term_months: int
+    total_kobo: int
+    status: str
+    payment_status: str
+    paid_at: Optional[datetime]
+    refund_required: bool
+    created_at: datetime
+
+
+class AdminOrderList(BaseModel):
+    items: List[AdminOrderRow]
+    total: int
+    limit: int
+    offset: int
+
+
+class AdminOrderDetail(AdminOrderRow):
+    plan: OrderPlanOut
+    starts_on: date
+    ends_on: date
+    price: OrderPriceOut
+    addons: List[OrderAddonOut]
+    task_codes: List[str]
+    specialist_choices: List[dict]
+    patient_address: Optional[str]
+    patient_city: str
+    patient_state: str
+    booking_for: str
+    paystack_reference: str
+    payment_expires_at: datetime
+    paid_kobo: Optional[int]
+    paystack_fee_kobo: Optional[int]
+    payment_failure_reason: Optional[str]
+    refund_required_reason: Optional[str]
+    pay_terms: dict = Field(description="the platform cut, the weights and each provider's computed monthly pay as snapshotted at creation")
+    idempotency_key: str

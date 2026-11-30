@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/packages/orders/b5ff2233-53b6-4210-a3bd-5321c39fbc2b",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "order_not_found",
+        "message": "We could not find that order."
+      }
+    }
+  },
+  "note": "Patient B asks for patient A's order: the same 404 as an id that does not exist."
+}

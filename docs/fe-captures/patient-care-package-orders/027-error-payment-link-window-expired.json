@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/orders/2d13f7a7-a173-4760-a2c2-61bf7d60b745/payment-link",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "payment_window_expired",
+        "message": "The time to pay for this order has run out. Please make a new order."
+      }
+    }
+  },
+  "note": "SIMULATED: the payment window was moved back in the database. Past it, before the sweep has run."
+}

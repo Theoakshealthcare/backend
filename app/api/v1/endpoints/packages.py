@@ -1,17 +1,22 @@
-"""Care packages for the patient app (slice 1): the catalogue and a quote. Read-only; there is no order or payment yet.
+"""Care packages for the patient app: the catalogue, a quote (slice 1) and the order with its payment (slice 3).
 
-Both need a signed-in app user (like ``GET /booking/services``). Every amount is integer kobo, every plan price is per month.
-``POST /packages/quote`` is a POST only because the selection is a list; it changes nothing (like ``POST /booking/preview``).
+The catalogue and the quote need a signed-in app user (like ``GET /booking/services``); the order endpoints need a patient. Every
+amount is integer kobo, every plan price is per month. ``POST /packages/quote`` is a POST only because the selection is a list; it
+changes nothing (like ``POST /booking/preview``). ``POST /packages/orders`` re-prices on the server and starts the Paystack payment.
 """
 
-from typing import Any
+from typing import Any, Optional
+from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user, get_db
+from app.api.deps import get_current_patient, get_current_user, get_db
 from app.db.models.user import User
-from app.schemas.care_package import CatalogueOut, QuoteIn, QuoteOut
+from app.schemas.care_package import (
+    CatalogueOut, OrderCreatedOut, OrderCreateIn, OrderListOut, OrderOut, OrderVerifyOut, PaymentLinkIn, QuoteIn, QuoteOut)
+from app.services import care_package_orders as orders
+from app.services import care_package_payment as payment
 from app.services import care_packages
 
 router = APIRouter()
@@ -38,3 +43,98 @@ def post_quote(body: QuoteIn, _user: User = Depends(get_current_user), db: Sessi
             addon_codes=body.addon_codes, tier=body.tier)
     except care_packages.QuoteError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail={"code": exc.code, "message": exc.message})
+
+
+# --- orders (slice 3) -----------------------------------------------------------------------------------------------------------
+def _http(exc: orders.OrderError) -> HTTPException:
+    return HTTPException(exc.status_code, detail={"code": exc.code, "message": exc.message, **exc.extra})
+
+
+_ORDER_ERRORS = {
+    404: {"description": "detail.code order_not_found (also for another patient's order) or patient_profile_not_found"},
+    409: {"description": "detail.code idempotency_key_reused, price_changed (detail.current_total_kobo), order_already_paid, "
+                         "order_not_payable, payment_window_expired, payment_link_in_progress or payment_under_review"},
+    422: {"description": "detail.code: the quote's codes (no_tasks_selected, unknown_task, unknown_condition, unknown_addon, "
+                         "addon_not_available, tier_unavailable, package_unavailable, invalid_term) or choice_required, invalid_choice, "
+                         "choice_not_needed, invalid_start_date; anything else in the body is a plain validation error"},
+    503: {"description": "detail.code payment_check_unavailable, payment_link_unavailable or pay_terms_unavailable; nothing changed, retry"},
+}
+
+
+@router.post(
+    "/orders", response_model=OrderCreatedOut, status_code=status.HTTP_201_CREATED, responses=_ORDER_ERRORS,
+    summary="Buy a care package: the server prices it, then starts the Paystack payment")
+def create_order(response: Response, body: OrderCreateIn, user: User = Depends(get_current_patient), db: Session = Depends(get_db)) -> Any:
+    """Re-prices the selection with the live catalogue (the same function as the quote), snapshots the price, term, discount,
+    add-ons, tasks, conditions, choices and the provider pay shares onto a new order, and returns it with `payment_url` (the
+    Paystack checkout). The order is `pending_payment` until the payment is confirmed (webhook, or `verify-payment`); unpaid after
+    `payment_expires_at` it expires. **201** for a new order, **200** when the same `idempotency_key` and request were already
+    made (the first order comes back, never a second). The body has no price and no patient: anything unlisted is a 422. If
+    `expected_total_kobo` is sent and is no longer the server's total: 409 `price_changed`, nothing created."""
+    try:
+        order, created = orders.create_order(db, user, body)
+        payment_error = payment.start_payment(db, order, body.channels) if created else None
+    except orders.OrderError as exc:
+        raise _http(exc)
+    if not created:
+        response.status_code = status.HTTP_200_OK
+    out = orders.view(order)
+    out["payment_error"] = payment_error
+    return out
+
+
+@router.get("/orders", response_model=OrderListOut, summary="My package orders, newest first")
+def list_orders(limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0),
+                user: User = Depends(get_current_patient), db: Session = Depends(get_db)) -> Any:
+    try:
+        items, total = orders.list_own(db, user, limit, offset)
+    except orders.OrderError as exc:
+        raise _http(exc)
+    return {"items": [orders.view(o) for o in items], "total": total, "limit": limit, "offset": offset}
+
+
+@router.get("/orders/{order_id}", response_model=OrderOut, responses={404: _ORDER_ERRORS[404]}, summary="One of my package orders")
+def get_order(order_id: UUID, user: User = Depends(get_current_patient), db: Session = Depends(get_db)) -> Any:
+    try:
+        return orders.view(orders.get_own(db, user, order_id))
+    except orders.OrderError as exc:
+        raise _http(exc)
+
+
+@router.post("/orders/{order_id}/payment-link", response_model=OrderOut, responses=_ORDER_ERRORS,
+             summary="Get the Pay now link of an order that is not paid yet")
+def get_payment_link(order_id: UUID, body: Optional[PaymentLinkIn] = Body(None), user: User = Depends(get_current_patient),
+                     db: Session = Depends(get_db)) -> Any:
+    """The checkout link of an unpaid order, so it survives an app restart (read `payment_url`). Paystack is asked first whether
+    the order was already paid (a late webhook): if so it is settled and the answer is 409 `order_already_paid`. The order keeps its
+    one Paystack reference, so Paystack can charge it only once. `channels` only applies when the server has to make a new link."""
+    try:
+        order = payment.issue_link(db, user, order_id, channels=body.channels if body else None)
+    except orders.OrderError as exc:
+        raise _http(exc)
+    db.refresh(order)
+    return orders.view(order)
+
+
+@router.post("/orders/{order_id}/verify-payment", response_model=OrderVerifyOut, responses=_ORDER_ERRORS,
+             summary="Ask Paystack whether the order was paid, and settle it if so (the reconcile call)")
+def verify_payment(order_id: UUID, user: User = Depends(get_current_patient), db: Session = Depends(get_db)) -> Any:
+    """Call this when the patient returns from the checkout page. The same settlement the webhook runs, so calling it after the
+    webhook, or twice, changes nothing. `outcome`: `paid` (settled now), `already_paid`, `pending` (not paid yet), `paid_after_expiry`
+    (money arrived after the order expired: support will contact the patient) or `amount_mismatch` (a manual review)."""
+    try:
+        order = orders.get_own(db, user, order_id)
+        was_paid = order.payment_status == orders.PAYMENT_PAID
+        db.rollback()
+        settled = None if was_paid else payment.verify_and_settle(db, order_id)
+    except orders.OrderError as exc:
+        raise _http(exc)
+    if settled == payment.SettleOutcome.UNREACHABLE:
+        raise _http(orders.OrderError(503, "payment_check_unavailable",
+                                      "We could not check your payment with our payment provider. Please try again in a moment."))
+    db.expire_all()
+    order = orders.get_own(db, user, order_id)
+    outcome = {None: "already_paid" if was_paid else "pending", payment.SettleOutcome.PAID: "paid",
+               payment.SettleOutcome.ALREADY_PAID: "already_paid", payment.SettleOutcome.AMOUNT_MISMATCH: "amount_mismatch",
+               payment.SettleOutcome.PAID_NOT_ACTIVATED: "paid_after_expiry", payment.SettleOutcome.NOT_FOUND: "pending"}[settled]
+    return {"outcome": outcome, "order": orders.view(order)}

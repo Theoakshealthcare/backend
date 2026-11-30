@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/orders/3f317969-490f-46f7-a1cf-92c39a07aa16/verify-payment",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 503,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "payment_check_unavailable",
+        "message": "We could not check your payment with our payment provider. Please try again in a moment."
+      }
+    }
+  },
+  "note": "SIMULATED: the fake Paystack is offline. Not knowing is never treated as unpaid."
+}

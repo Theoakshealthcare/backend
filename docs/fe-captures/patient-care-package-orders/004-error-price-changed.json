@@ -1,0 +1,41 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/orders",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "idempotency_key": "c9d587b9d10148a1a7a56a31742167f0",
+      "task_codes": [
+        "bathing_grooming",
+        "laundry"
+      ],
+      "condition_codes": [],
+      "term_months": 1,
+      "tier": "basic",
+      "addon_codes": [],
+      "specialist_choices": [],
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_latitude": 6.6018,
+      "patient_longitude": 3.3515,
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself",
+      "expected_total_kobo": 16000000
+    }
+  },
+  "response": {
+    "status_code": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "price_changed",
+        "message": "The price changed since you last saw it. Please review the new total.",
+        "current_total_kobo": 17000000,
+        "expected_total_kobo": 16000000
+      }
+    }
+  },
+  "note": "`expected_total_kobo` is not the server's total (the price changed since the quote): nothing is created."
+}

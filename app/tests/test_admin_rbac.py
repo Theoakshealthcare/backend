@@ -41,6 +41,8 @@ ADMIN_ONLY = {
     ("POST", f"{API}/admin/bookings/{{booking_id}}/confirm-address"): "bookings.address",
     ("POST", f"{API}/admin/bookings/{{booking_id}}/no-show"): "bookings.dispatch",
     ("POST", f"{API}/admin/bookings/{{booking_id}}/correct-status"): "bookings.correct_status",
+    ("GET", f"{API}/admin/packages/orders"): "bookings.read",
+    ("GET", f"{API}/admin/packages/orders/{{order_id}}"): "bookings.read",
     ("GET", f"{API}/admin/booking-policy"): "bookings.read",
     ("PATCH", f"{API}/admin/booking-policy"): "settings.write",
     ("GET", f"{API}/admin/service-catalog"): "bookings.read",
