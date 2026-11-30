@@ -1,7 +1,7 @@
 """Care package orders: ``care_package_orders`` and ``care_package_pay_weights`` (seeded 1.0 each).
 
-Revision ID: 0042_care_package_orders
-Revises: 0041_recurring_visits
+Revision ID: 0043_care_package_orders
+Revises: 0042_vital_superseded_once
 Create Date: 2026-11-30
 
 Slice 3 of the care-packages build (design: ``docs/plans/2026-11-30-care-packages.md`` sections 3.2, 4, 6, 8). Two new tables and
@@ -21,8 +21,8 @@ from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
-revision: str = '0042_care_package_orders'
-down_revision: Union[str, None] = '0041_recurring_visits'
+revision: str = '0043_care_package_orders'
+down_revision: Union[str, None] = '0042_vital_superseded_once'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

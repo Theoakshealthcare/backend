@@ -1,26 +1,26 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/caregiver/care-plans/2572439e-c4e6-43ff-940c-b5b507c2540b/observations",
+    "path": "/api/v1/caregiver/care-plans/371f8417-7ad2-4e1e-8527-dd1997eada94/observations",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "body": "Placeholder: written offline during the visit, synced later.",
       "client_entry_id": "eeeeeeee-0000-4000-8000-00000000000e",
-      "client_created_at": "2026-11-30T03:31:47Z"
+      "client_created_at": "2026-11-30T06:53:09Z"
     }
   },
   "response": {
     "status_code": 201,
     "body": {
-      "id": "c91ac5f1-1ef2-443a-a6b3-a9613d82685e",
+      "id": "c759a7f4-626e-4f53-8ae0-27260adfa5d8",
       "category": "observation",
       "body": "Placeholder: written offline during the visit, synced later.",
       "author": {
         "name": "Test Caregiver",
         "kind": "caregiver"
       },
-      "created_at": "2026-11-30T09:46:47.501182",
-      "client_created_at": "2026-11-30T03:31:47",
+      "created_at": "2026-11-30T13:08:09.412975",
+      "client_created_at": "2026-11-30T06:53:09",
       "addendum_to_id": null
     }
   },

@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 from app.db.models.booking import BookingStatus
-from app.tests.care_plan_helpers import BASE, h, self_visit, started_plan
+from app.tests.care_plan_helpers import BASE, colleague, h, self_visit, started_plan
 from app.tests.factories import make_caregiver
 
 pytestmark = pytest.mark.skipif(not os.environ.get("CAPTURE_CARE_NOTES"), reason="capture run only")
@@ -55,6 +55,11 @@ def test_capture(db, client):
                     note="First send: 201. `created_at` is the server's clock; `client_created_at` is what the phone sent.")
     _save("002-documentation-replay.json", client.post(doc, json=first, headers=h(cg)), "POST", first,
           note="The same request again (a retry from the offline queue): 200 and the same entry. Nothing new is written.")
+    skewed = {"body": "Placeholder: the phone clock is two days ahead.", "client_entry_id": "aaaaaaaa-0000-4000-8000-0000000000a2",
+              "client_created_at": iso(datetime.utcnow() + timedelta(days=2))}
+    _save("013-documentation-device-time-implausible.json", client.post(doc, json=skewed, headers=h(cg)), "POST", skewed,
+          note="Visit in progress, phone clock far ahead: the entry is SAVED (a note is never lost over a clock), `client_created_at` "
+               "comes back null because the server does not believe it, and `created_at` is the server's time.")
     other = {**first, "body": "Placeholder: a different text under the same id."}
     _save("003-documentation-id-reused.json", client.post(doc, json=other, headers=h(cg)), "POST", other)
     follow = {"body": "Placeholder: and later drank a glass of water.", "client_entry_id": ENTRY_B,
@@ -135,6 +140,17 @@ def test_capture(db, client):
           note="The reading was already corrected once.")
     _save("037-vital-list-with-superseded.json", client.get(f"/api/v1/vitals/{patient.id}", headers=h(cg)),
           note="The corrected reading stays on the record with `superseded: true`; the correction has `superseded: false`.")
+    # a colleague with access to the same patient cannot supersede this caregiver's reading: it is saved as an independent one
+    helper = colleague(db, patient)
+    by_helper = {"patient_id": str(patient.id), "recorded_by_user_id": str(helper.user_id), "vital_type": "heart_rate", "value": "60",
+                 "unit": "bpm", "client_entry_id": "ffffffff-0000-4000-8000-0000000000a1", "corrects_vital_id": fix["corrects_vital_id"]}
+    _save("038-vital-correction-by-someone-else-not-applied.json", client.post("/api/v1/vitals/", json=by_helper, headers=h(helper)), "POST",
+          {**by_helper, "recorded_by_user_id": "<COLLEAGUE_USER_ID>", "corrects_vital_id": "<ID OF A READING SOMEONE ELSE RECORDED>"},
+          note="Only the person who recorded a reading may correct it. Anyone else gets 200 with `corrects_vital_id: null` and "
+               "`correction_not_applied: true`: a NEW, independent reading. The earlier one is unchanged and still counts.")
+    forged = {**by_helper, "recorded_by_user_id": str(cg.user_id), "client_entry_id": None}
+    _save("039-vital-recorded-in-another-name-refused.json", client.post("/api/v1/vitals/", json=forged, headers=h(helper)), "POST",
+          {**forged, "recorded_by_user_id": "<SOMEONE ELSE'S USER ID>"}, note="`recorded_by_user_id` must be the caller's own id.")
     assert v_booking is not None
 
     # --- typed booking notes (title and content) -----------------------------------------------------------------------

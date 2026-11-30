@@ -1,4 +1,4 @@
-"""0042_care_package_orders: the two tables, the seeded weights, the checks that guard the money columns, and a clean round trip."""
+"""0043_care_package_orders: the two tables, the seeded weights, the checks that guard the money columns, and a clean round trip."""
 
 import uuid
 
@@ -11,7 +11,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.tests.test_dropout_migration import _run, scratch  # noqa: F401  (scratch is a fixture)
 
-BEFORE, THIS = "0041_recurring_visits", "0042_care_package_orders"
+BEFORE, THIS = "0042_vital_superseded_once", "0043_care_package_orders"
 KINDS = {"carer", "nurse", "nutritionist", "physiotherapist", "doctor"}
 
 

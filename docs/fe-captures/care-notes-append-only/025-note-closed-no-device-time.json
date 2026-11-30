@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/caregiver/care-plans/2572439e-c4e6-43ff-940c-b5b507c2540b/observations",
+    "path": "/api/v1/caregiver/care-plans/371f8417-7ad2-4e1e-8527-dd1997eada94/observations",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "body": "Placeholder: no device time, after the visit."

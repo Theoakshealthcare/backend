@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "PATCH",
-    "path": "/api/v1/caregiver/care-plans/2572439e-c4e6-43ff-940c-b5b507c2540b/observations/c2e0ed61-f7f6-4d59-b224-c70848c6f2fd",
+    "path": "/api/v1/caregiver/care-plans/371f8417-7ad2-4e1e-8527-dd1997eada94/observations/178fb3bb-5cff-4111-9ed5-93a30e5203a0",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "body": "x"

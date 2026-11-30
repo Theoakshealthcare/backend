@@ -394,3 +394,24 @@ def test_key_rotation_reaches_the_order_conditions_and_the_order_still_reads(db,
     assert report.rotated == 1 and report.unreadable == 0
     again = client.get(f"{API}/orders/{out['id']}", headers=auth_headers(patient.user))
     assert again.status_code == 200 and again.json()["condition_codes"] == ["stroke", "diabetes"]
+
+
+# --- the resolved slot schedule is part of what was sold ------------------------------------------------------------------------------
+def test_the_resolved_slot_schedule_is_snapshotted_and_a_later_setting_change_does_not_move_it(db, client, patient, fake_paystack, monkeypatch):
+    from app.core.config import settings
+
+    out = place(client, patient.user, body(tier="gold", specialist_choices=[{"kinds": ["nutritionist", "physiotherapist"], "kind": "nutritionist"}])).json()
+    sold = {"pattern": "weekdays", "confirmed": False,
+            "slots": [{"kind": "carer", "count": 2, "visit_minutes": 240, "term_days": 30, "visit_days": 22}]}
+    db.expire_all()
+    assert db.get(CarePackageOrder, uuid.UUID(out["id"])).plan_snapshot["slot_schedule"] == sold
+    monkeypatch.setattr(settings, "CARE_PACKAGE_SLOT_PATTERN", "daily")
+    monkeypatch.setattr(settings, "CARE_PACKAGE_SLOT_VISIT_MINUTES", 360)
+    monkeypatch.setattr(settings, "CARE_PACKAGE_SLOT_SCHEDULE_CONFIRMED", True)
+    client.get(f"{API}/orders/{out['id']}", headers=auth_headers(patient.user))  # reading it again changes nothing
+    db.expire_all()
+    assert db.get(CarePackageOrder, uuid.UUID(out["id"])).plan_snapshot["slot_schedule"] == sold
+    later = place(client, patient.user, body(tier="gold", specialist_choices=[{"kinds": ["nutritionist", "physiotherapist"], "kind": "nutritionist"}])).json()
+    db.expire_all()
+    assert db.get(CarePackageOrder, uuid.UUID(later["id"])).plan_snapshot["slot_schedule"] == {
+        "pattern": "daily", "confirmed": True, "slots": [{"kind": "carer", "count": 2, "visit_minutes": 360, "term_days": 30, "visit_days": 30}]}

@@ -138,6 +138,17 @@ def _pay_terms(db: Session, plan: CarePackagePlan, monthly_package_kobo: int, re
             "addon_visits": addon_visits}
 
 
+def slot_schedule(plan: CarePackagePlan) -> Dict[str, Any]:
+    """The schedule of each provider slot as it is RESOLVED today (the settings of the slot-schedule work, plus any per-plan override):
+    the pattern, the minutes of a visit, the term in calendar days and the visit days that gives. Copied onto the order so that
+    changing ``CARE_PACKAGE_SLOT_PATTERN`` (or the minutes or days) later never changes an order already sold; staffing (slice 4)
+    builds each slot's recurrence from this, not from the live settings."""
+    return {"pattern": settings.CARE_PACKAGE_SLOT_PATTERN, "confirmed": settings.CARE_PACKAGE_SLOT_SCHEDULE_CONFIRMED,
+            "slots": [{"kind": s["kind"], "count": s["count"], "visit_minutes": care_packages.slot_minutes(s),
+                       "term_days": care_packages.slot_term_days(s), "visit_days": care_packages.slot_visit_days(s)}
+                      for s in plan.provider_slots]}
+
+
 def _order_code(db: Session) -> str:
     while True:
         code = "PKG-" + "".join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(8))
@@ -191,7 +202,7 @@ def create_order(db: Session, user: User, body: OrderCreateIn, now: Optional[dat
     order = CarePackageOrder(
         order_code=code, patient_id=patient.id, plan_id=plan.id, family=plan.family, tier=plan.tier,
         plan_snapshot={"display_name": plan.display_name, "provider_slots": plan.provider_slots,
-                       "monthly_visits": plan.monthly_visits},
+                       "monthly_visits": plan.monthly_visits, "slot_schedule": slot_schedule(plan)},
         term_months=body.term_months, starts_on=starts_on, ends_on=ends_on,
         monthly_package_kobo=price["monthly_package_kobo"],
         addons=addons,

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Backend work package** | branch `feature/care-package-orders`, migration `0042`, slice 3 of care packages; [design](plans/2026-11-30-care-packages.md) (sections 3.2, 4, 6, 8, 12), [SOP](sop/2026-11-30-care-package-orders.md). Slice 1 (catalogue, quote) is [its own guide](fe-integration-guide-patient-care-packages.md) |
+| **Backend work package** | branch `feature/care-package-orders`, migration `0043`, slice 3 of care packages; [design](plans/2026-11-30-care-packages.md) (sections 3.2, 4, 6, 8, 12), [SOP](sop/2026-11-30-care-package-orders.md). Slice 1 (catalogue, quote) is [its own guide](fe-integration-guide-patient-care-packages.md) |
 | **Audience** | `apps/patient` (checkout, "My packages"). The admin console reads orders (section 8); the caregiver app is not touched |
 | **Base URL** | every path starts with `/api/v1`; every call needs `Authorization: Bearer <access token>` of a signed-in **patient** (a caregiver token is `403`) |
 | **Source of truth** | Every body below is copied from a capture in [`docs/fe-captures/patient-care-package-orders/`](fe-captures/patient-care-package-orders/), written by `scripts/capture_care_package_orders.py` against the running API and Postgres. **Paystack was a local fake** (see the verification table). `render_fe_guide --check` in CI fails if this file drifts from the captures. Long bodies are trimmed with `first=` / `keys=` and say so. IDs, codes and the start date change on every capture run; the personal data is placeholder |

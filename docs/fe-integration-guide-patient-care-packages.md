@@ -40,7 +40,8 @@ No request body. Response **200**, in parts (each part below is a top-level key 
             "kind": "carer",
             "count": 2,
             "visit_minutes": 240,
-            "visit_days_per_month": 30
+            "visit_pattern": "weekdays",
+            "visit_days_per_month": 22
           }
         ],
         "monthly_visits": [],
@@ -55,7 +56,8 @@ No request body. Response **200**, in parts (each part below is a top-level key 
             "kind": "carer",
             "count": 2,
             "visit_minutes": 240,
-            "visit_days_per_month": 30
+            "visit_pattern": "weekdays",
+            "visit_days_per_month": 22
           }
         ],
         "monthly_visits": [
@@ -79,7 +81,8 @@ No request body. Response **200**, in parts (each part below is a top-level key 
             "kind": "carer",
             "count": 2,
             "visit_minutes": 240,
-            "visit_days_per_month": 30
+            "visit_pattern": "weekdays",
+            "visit_days_per_month": 22
           }
         ],
         "monthly_visits": [
@@ -215,7 +218,7 @@ The task and condition lists are trimmed to two items here; the real lists have 
 
 `tasks.nurse` has the same shape as `tasks.carer`; `max_term_months` is a top-level integer (`12`).
 
-**The daily hours are a PLACEHOLDER the owner has not confirmed.** The PDF does not say how many hours a carer or nurse works. Until the owner confirms, each provider in `providers` makes **one visit of `visit_minutes` (240, four hours) on each of `visit_days_per_month` (30) days a month**, and the top-level `schedule_confirmed` is `false` (it is also in every quote response). While it is `false`: show the hours as provisional ("about 4 hours a day, to be confirmed"), never as a promise, and take them from these fields, do not hard-code them: they are configurable and a plan can override them for one provider kind without an app release. When `schedule_confirmed` becomes `true` the numbers are final.
+**The schedule is the owner's default and is still PROVISIONAL.** The PDF does not say how many hours a carer or nurse works; the owner's default is **one visit of `visit_minutes` (240, four hours) on each weekday (`visit_pattern` is `weekdays`, Monday to Friday) of a 30-day term, `visit_days_per_month` (22) visit days**. `visit_pattern` can also be `daily` (every day; then `visit_days_per_month` is 30). The top-level `schedule_confirmed` is `false` (it is also in every quote response) until the owner confirms. While it is `false`: show the hours as provisional ("about 4 hours a weekday, to be confirmed"), never as a promise, and take every number and the pattern from these fields, do not hard-code them: they are configurable and a plan can override them for one provider kind without an app release. When `schedule_confirmed` becomes `true` the numbers are final.
 
 Without a token: **401**.
 
@@ -285,7 +288,8 @@ and `options` (trimmed to the first entry; there is one per enabled tier, in the
           "kind": "carer",
           "count": 2,
           "visit_minutes": 240,
-          "visit_days_per_month": 30
+          "visit_pattern": "weekdays",
+          "visit_days_per_month": 22
         }
       ],
       "monthly_visits": [],
@@ -335,7 +339,8 @@ and `options` (trimmed to the first entry; there is one per enabled tier, in the
           "kind": "nurse",
           "count": 2,
           "visit_minutes": 240,
-          "visit_days_per_month": 30
+          "visit_pattern": "weekdays",
+          "visit_days_per_month": 22
         }
       ],
       "monthly_visits": [
@@ -477,7 +482,8 @@ Carers Premium, six months, both add-ons:
           "kind": "carer",
           "count": 2,
           "visit_minutes": 240,
-          "visit_days_per_month": 30
+          "visit_pattern": "weekdays",
+          "visit_days_per_month": 22
         }
       ],
       "monthly_visits": [
@@ -656,7 +662,7 @@ There is no state to poll: both calls are pure reads. Re-call `quote` whenever t
 | Behaviour | Status |
 |---|---|
 | Catalogue shape, prices, tasks, conditions, add-ons, discounts, visit kinds, VIP block | verified live (capture 001) |
-| The placeholder schedule (`visit_minutes` 240, `visit_days_per_month` 30, `schedule_confirmed` false) on the catalogue and the quote | verified live (captures 001, 003); the config overrides (per kind, and `schedule_confirmed: true`) are verified by tests only |
+| The default schedule (`visit_minutes` 240, `visit_pattern` weekdays, `visit_days_per_month` 22, `schedule_confirmed` false) on the catalogue and the quote | verified live (captures 001, 003); the config overrides (per kind, and `schedule_confirmed: true`) are verified by tests only |
 | 401 without a token on both endpoints | verified live (captures 002, 021) |
 | Carer-only, nurse-only, both + condition, both without condition, non-trigger condition | verified live (captures 003 to 007) |
 | Term, add-on and discount arithmetic, boundaries 2 / 3 / 9 | verified live (captures 008 to 011) |

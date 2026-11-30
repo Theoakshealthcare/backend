@@ -11,8 +11,9 @@ from app.schemas.booking import _CHANNELS_DESCRIPTION, PaymentChannels
 class ProviderSlotOut(BaseModel):
     kind: str = Field(examples=["carer"], description="'carer' or 'nurse': who is matched")
     count: int = Field(examples=[2])
-    visit_minutes: int = Field(examples=[240], description="PLACEHOLDER until `schedule_confirmed`: each provider makes one visit of this length each day")
-    visit_days_per_month: int = Field(examples=[30], description="PLACEHOLDER until `schedule_confirmed`: on this many days a month")
+    visit_minutes: int = Field(examples=[240], description="PROVISIONAL until `schedule_confirmed`: each provider makes one visit of this length on each visit day")
+    visit_pattern: str = Field(examples=["weekdays"], description="'weekdays' (Monday to Friday) or 'daily': which days the visits fall on")
+    visit_days_per_month: int = Field(examples=[22], description="PROVISIONAL until `schedule_confirmed`: how many visit days a month the pattern gives (22 for weekdays, 30 for daily)")
 
 
 class MonthlyVisitOut(BaseModel):

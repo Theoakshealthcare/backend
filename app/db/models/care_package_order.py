@@ -58,7 +58,7 @@ class CarePackageOrder(Base):
     plan_id = Column(UUID(as_uuid=True), ForeignKey("care_package_plans.id", ondelete="RESTRICT"), nullable=False)
     family = Column(String, nullable=False)  # copied from the plan: a later plan edit changes nothing
     tier = Column(String, nullable=False)
-    plan_snapshot = Column(JSONB, nullable=False)  # {display_name, provider_slots, monthly_visits} as sold
+    plan_snapshot = Column(JSONB, nullable=False)  # {display_name, provider_slots, monthly_visits, slot_schedule} as sold
     term_months = Column(Integer, nullable=False)
     starts_on = Column(Date, nullable=False)
     ends_on = Column(Date, nullable=False)

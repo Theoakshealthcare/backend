@@ -17,6 +17,8 @@ class PatientVital(Base):
         # An offline retry carries the same client_entry_id: one reading per (recorder, id), so a replay never duplicates it.
         Index("uq_patient_vitals_client_entry", "recorded_by_user_id", "client_entry_id", unique=True,
               postgresql_where=text("client_entry_id IS NOT NULL")),
+        # A reading is superseded at most once: two corrections of the same reading cannot both be saved (migration 0042).
+        Index("uq_patient_vitals_corrects", "corrects_vital_id", unique=True, postgresql_where=text("corrects_vital_id IS NOT NULL")),
     )
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
