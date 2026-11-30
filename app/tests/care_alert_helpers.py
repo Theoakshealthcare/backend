@@ -16,7 +16,8 @@ from app.db.models.consent import Consent
 from app.db.models.push_token import PushToken
 from app.services import admin_notify, care_alert_delivery
 from app.services import email as email_service
-from app.tests.factories import auth_headers, make_patient, make_user
+from app.tests.factories import make_patient, make_user
+from app.tests.vitals_helpers import caregiver_headers, visiting_caregiver
 
 VITALS = "/api/v1/vitals/"
 ADMIN_ALERTS = "/api/v1/admin/care-alerts"
@@ -94,13 +95,14 @@ def patient_with_family(db, *, first_name="Ada", consent=True, **family):
 
 
 def post_reading(client, patient, vital_type, value, unit, notes=None, recorded_at=None):
-    payload = {"patient_id": str(patient.id), "recorded_by_user_id": str(patient.user_id), "vital_type": vital_type,
-               "value": value, "unit": unit, "source": "manual"}
+    """A reading as production takes it now: written by the caregiver on a visit with the patient (a patient only reads vitals)."""
+    payload = {"patient_id": str(patient.id), "recorded_by_user_id": str(visiting_caregiver(patient).user_id),
+               "vital_type": vital_type, "value": value, "unit": unit, "source": "manual"}
     if notes is not None:
         payload["notes"] = notes
     if recorded_at is not None:
         payload["recorded_at"] = recorded_at.isoformat()
-    return client.post(VITALS, json=payload, headers=auth_headers(patient.user))
+    return client.post(VITALS, json=payload, headers=caregiver_headers(patient))
 
 
 # --- plans and ticks, built in the database so a test can pick the date -------------------------------------------------

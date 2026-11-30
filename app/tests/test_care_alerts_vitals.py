@@ -15,6 +15,7 @@ from app.tests.care_alert_helpers import (  # noqa: F401  (outbox is a fixture)
 )
 from app.tests.factories import make_admin, make_patient
 from app.tests.fakes import expo  # noqa: F401
+from app.tests.vitals_helpers import caregiver_headers
 
 
 def alerts(db):
@@ -71,9 +72,9 @@ def test_a_reading_cannot_be_edited_into_range_so_the_only_way_to_a_new_alert_is
     """Append-only (General Note 2): a saved reading is final. A correction is a new reading, which is judged on its own."""
     patient = make_patient(db)
     vital_id = post_reading(client, patient, "heart_rate", "72", "bpm").json()["id"]
-    from app.tests.factories import auth_headers
-    headers = auth_headers(patient.user)
-    assert client.put(f"/api/v1/vitals/{vital_id}", json={"value": "120"}, headers=headers).status_code == 403  # a patient never writes
+    headers = caregiver_headers(patient)
+    refused = client.put(f"/api/v1/vitals/{vital_id}", json={"value": "120"}, headers=headers)
+    assert refused.status_code == 409 and refused.json()["detail"]["code"] == "entry_is_final"
     assert alerts(db) == []
 
 
