@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/consents",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "decisions": [
+        {
+          "consent_type": "SERVICE",
+          "granted": true
+        }
+      ],
+      "text_version": "consent-v0.1-draft",
+      "given_by_role": "FAMILY"
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "fallguard_proxy_confirmation_required",
+        "message": "Confirm that you are answering for someone else.",
+        "fields": {
+          "proxy_attested": "required"
+        }
+      }
+    }
+  },
+  "note": "Someone answering for the patient must tick the proxy line (`proxy_attested`)."
+}

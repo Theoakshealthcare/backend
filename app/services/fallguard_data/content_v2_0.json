@@ -1,6 +1,6 @@
 {
  "content_version": "2.0.0",
- "source": "Oakly FallGuard v2.0 Developer Handover Package (handover v1.0, 10 November 2026): section 6 (Urgent text), section 7 (recommendation catalogue), section 10 (welcome text), Appendix C (default messages). Copied verbatim.",
+ "source": "Oakly FallGuard v2.0 Developer Handover Package (handover v1.0, 10 November 2026): section 6 (Urgent text), section 7 (recommendation catalogue), section 10 (welcome text), Appendix C (default messages). Copied verbatim, except \"gate_reasons\", which is DRAFT text written for the owner (see its own status).",
  "sign_off_status": "PENDING_CLINICAL_LEAD_SIGN_OFF",
  "sign_off_note": "Appendix E of the PDF has a blank clinical-lead sign-off table. Any change to this wording needs the clinical lead (E3). Nothing here is AI-generated: every string is the PDF's own default English text.",
  "emergency_number": {
@@ -8,6 +8,20 @@
   "note": "112 is the PDF's default. Operations must supply a verified per-state list before launch (E4); none is configured."
  },
  "assessment_minutes": 8,
+ "gate_reasons": {
+  "status": "PENDING_CLINICIAN_REVIEW",
+  "note": "DRAFT. The handover PDF says the result screen shows the gate reasons in words but supplies no sentences. These only restate the person's own answers (no new clinical claim). The clinical lead approves or replaces them; replacing them is a data change, not a code change. The app shows no gate reason, never a raw code, for a code missing here.",
+  "sentences": {
+   "GATE_H_FALLS_2PLUS": "You told us you have fallen two or more times in the last 12 months.",
+   "GATE_H_INJURY": "You told us a fall caused an injury that needed medical care.",
+   "GATE_H_COULD_NOT_GET_UP": "You told us you could not get up after a fall without help, or lay on the floor for a long time.",
+   "GATE_H_FAINTING": "You told us you have fainted, blacked out, or nearly done so in the last 12 months.",
+   "GATE_H_FALL_PLUS_OFTEN_UNSTEADY": "You told us you have fallen and often feel unsteady when standing or walking.",
+   "GATE_I_ONE_FALL": "You told us you have fallen once in the last 12 months.",
+   "GATE_I_UNSTEADY": "You told us you sometimes or often feel unsteady when standing or walking.",
+   "GATE_I_WORRY": "You told us you worry a lot about falling."
+  }
+ },
  "messages": {
   "result.low": "Lower risk right now. Your answers suggest a lower risk of falling right now. Falls can still happen, so here is how to stay steady and protect yourself.",
   "result.intermediate": "Some factors raise your risk. You have some factors that raise your risk of falling. The steps below can reduce it.",

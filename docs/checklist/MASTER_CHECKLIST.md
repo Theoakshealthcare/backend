@@ -564,9 +564,10 @@ Owner decisions 2026-11-08: a service with no price stays hidden; every service 
 - [ ] FallGuard v2.0 (replaces the 24-question screener):
   - [x] Backend scoring and config, branch `feature/fallguard-v2-scoring`, PR open, not merged (2026-11-25): questionnaire JSON, pure scoring library, recommendation catalogue, immutable versioned results (`0033`), `/questions`, `/config`, `/submit`, `/history`, 10 per hour limit, 503 `SCORING_UNAVAILABLE`, old seed script and admin editor retired ([SOP](../sop/2026-11-25-fallguard-v2-backend.md), [FE guide](../fe-integration-guide-patient-fallguard.md))
   - [x] Appendix E sign-off: the owner signed off FallGuard v2.0 on 2026-11-29 and said it can launch (the PDF names the clinical lead as signer; [SOP](../sop/2026-11-25-fallguard-v2-backend.md), open question 1)
-  - [ ] Still open: a sentence per gate-reason code, per-state emergency numbers, content version number, the outside AI service stays OFF (SOP open questions 2, 3, 6, 7)
+  - [ ] Still open: the clinical lead approves the DRAFT gate-reason sentences (served by `/config` since 2026-11-29), per-state emergency numbers, content version number, the outside AI service stays OFF (SOP open questions 2, 3, 6, 7)
   - [ ] Patient app screens (after the backend is reviewed)
-  - [ ] Red-flag events endpoint, consent, access grants, override, Part D clinical tests, care plans, recommendation flags
+  - [x] Consent (S4) and gate-reason sentences, DRAFT text (2026-11-29, branch `feature/fallguard-consent`, migration `0037`, PR open, not merged): `GET`/`POST /fallguard/consents`, append-only `fg_consent`, `submit` refused without an active SERVICE consent (SR-10), SHARING guard ready (no sharing route yet), RESEARCH_TRAINING flag only; **legal approves the consent text and the retention period (placeholder 7 years); the clinical lead approves the gate sentences** ([SOP](../sop/2026-11-29-fallguard-consent-gate-reasons.md), [FE guide](../fe-integration-guide-patient-fallguard.md)). Patient-app side: monorepo `feature/fallguard-consent-app`, stacked on #80
+  - [ ] Red-flag events endpoint, 'Alert my carer' (must use the SHARING guard), access grants, override, Part D clinical tests, care plans, recommendation flags
   - [ ] Check-ins, reassessment reminders, PDF export
   - [ ] Caregiver module, admin console (version registry, flags, kill switch, go-live lock), monitors, analytics, hardening
 - [ ] Server enforcement of the caregiver name lock

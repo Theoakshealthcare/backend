@@ -8,8 +8,10 @@ from app.db.models.patient import Patient
 from app.schemas.fallguard import (
     FallGuardAssessmentCreate,
     FallGuardAssessmentResponse,
+    FallGuardConsentRecord,
     FallGuardQuestionResponse,
 )
+from app.services.fallguard_consent import ConsentError, FallGuardConsentService, consent_view
 from app.services.fallguard import (
     FallGuardService,
     FallGuardSubmissionError,
@@ -43,8 +45,48 @@ def get_config(lang: str = Query("en", description="Only English exists today; e
     return config_view()
 
 
+# Patient: the consent text (screen S4) and where the patient stands on each of the three consents
+def _own_patient(service_db: Session, current_user) -> Patient:
+    db_patient = service_db.query(Patient).filter(Patient.user_id == current_user.id).first()
+    if not db_patient:
+        raise HTTPException(status_code=404, detail="Patient not found")
+    return db_patient
+
+
+@router.get("/consents")
+def get_consents(current_user=Depends(get_current_patient), db: Session = Depends(get_db)) -> Dict[str, Any]:
+    return consent_view(db, _own_patient(db, current_user).id)
+
+
+_CONSENT_ERRORS = {
+    409: {"description": "detail.code fallguard_consent_text_outdated: the text changed; fetch GET /consents and ask again"},
+    422: {"description": "detail.code fallguard_invalid_consent, fallguard_invalid_role or fallguard_proxy_confirmation_required"},
+}
+
+
+# Patient: record or withdraw consents (PDF POST /consents). A withdrawal is allowed at any time and is never refused.
+@router.post("/consents", responses=_CONSENT_ERRORS)
+def post_consents(data: FallGuardConsentRecord, current_user=Depends(get_current_patient),
+                  db: Session = Depends(get_db)) -> Dict[str, Any]:
+    patient = _own_patient(db, current_user)
+    try:
+        FallGuardConsentService(db).record(
+            patient_id=patient.id, decisions=[d.model_dump() for d in data.decisions], text_version=data.text_version,
+            given_by_role=data.given_by_role, proxy_attested=data.proxy_attested, user_id=current_user.id)
+        db.commit()
+    except ConsentError as exc:
+        db.rollback()
+        detail: Dict[str, Any] = {"code": exc.code, "message": exc.message}
+        if exc.fields:
+            detail["fields"] = exc.fields
+        raise HTTPException(status_code=exc.http_status, detail=detail)
+    return consent_view(db, patient.id)
+
+
 # Patient: submit assessment
 _SUBMIT_ERRORS = {
+    403: {"description": "detail.code fallguard_consent_required (fields.consent_type SERVICE, fields.reason missing, withdrawn "
+                         "or outdated): show the consent screen (S4), then submit again"},
     422: {"description": "detail = {code, message[, question_id][, fields]}; code is one of fallguard_no_answers, "
                          "fallguard_duplicate_question, fallguard_unknown_question, fallguard_invalid_option, "
                          "fallguard_missing_required, fallguard_date_of_birth_required, fallguard_invalid_date_of_birth, "

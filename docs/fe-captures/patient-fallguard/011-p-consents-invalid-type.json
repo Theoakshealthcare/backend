@@ -1,0 +1,28 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/consents",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "decisions": [
+        {
+          "consent_type": "MARKETING",
+          "granted": true
+        }
+      ],
+      "text_version": "consent-v0.1-draft"
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "fallguard_invalid_consent",
+        "message": "Send each consent type once: SERVICE, SHARING, RESEARCH_TRAINING."
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "PUT",
-    "path": "/api/v1/fallguard/admin/question/c3c83f10-bbe3-4115-b42f-c98a782e5137",
+    "path": "/api/v1/fallguard/admin/question/81d2725a-ecac-45c0-825f-39587228e5ec",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {}
   },
