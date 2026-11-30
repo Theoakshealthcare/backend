@@ -96,6 +96,18 @@ def plausible_client_time(booking: Optional[Booking], client_created_at: Optiona
     return written
 
 
+def clamp_recorded_at(recorded_at: Optional[datetime], now: datetime) -> datetime:
+    """The time a reading is filed under (``recorded_at``), never the phone's say-so alone.
+
+    ``recorded_at`` orders "latest" and decides how fresh a reading is for the care alerts, so a phone must not be able to put a
+    reading in the future (it would sit on top of every real reading) or far in the past. A claimed time is kept only if it is
+    plausible (``plausible_client_time``: not ahead of the server beyond the skew, not older than ``NOTES_OFFLINE_MAX_AGE_HOURS``)
+    and is then capped at the server's ``now`` (a clock a few minutes fast is the skew allowance, not the future). Anything else,
+    or no time, becomes the server's ``now``."""
+    written = plausible_client_time(None, recorded_at, now)
+    return now if written is None else min(written, now)
+
+
 def late_entry_allowed(caregiver: Caregiver, booking: Booking, client_created_at: Optional[datetime], now: datetime, *,
                        after_end_ok: bool = True) -> bool:
     """May an entry written on the phone at ``client_created_at`` be accepted although the window is closed now?

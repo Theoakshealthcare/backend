@@ -292,3 +292,123 @@ def test_a_recurring_day_in_progress_drops_a_phone_time_before_that_days_start(d
     assert early.status_code == 200 and early.json()["client_created_at"] is None
     fine = client.post(url, headers=h(cg), json={"title": "Placeholder", "content": "y", "client_created_at": iso(start + timedelta(minutes=5))})
     assert fine.json()["client_created_at"] is not None
+
+
+# --- recorded_at: the phone cannot order or age a reading --------------------------------------------------------------------------
+
+def _stored(db, reading_id):
+    return db.get(PatientVital, reading_id)
+
+
+def test_a_future_recorded_at_cannot_sit_on_top_of_the_real_latest_reading(db, client):
+    patient, nurse, other = two_caregivers_on_one_patient(db)
+    critical = client.post(VITALS, json=vital_body(patient, nurse.user, value="190"), headers=h(nurse)).json()
+    far = client.post(VITALS, json=vital_body(patient, other.user, value="60", recorded_at=iso(datetime.utcnow() + timedelta(days=30000))),
+                      headers=h(other))
+    assert far.status_code == 200
+    row = _stored(db, far.json()["id"])
+    assert row.recorded_at <= row.created_at  # filed under the server's time
+    ordered = [v["id"] for v in client.get(f"{VITALS}{patient.id}", headers=h(nurse)).json()]
+    assert ordered == [far.json()["id"], critical["id"]]  # the newer arrival is first, but only by arriving later
+    # and the client profile's "latest" per type is the later arrival, not a date in 2099
+    from app.services.caregiver_clients import _latest_vitals
+
+    assert [v["value"] for v in _latest_vitals(db, patient.id)] == ["60"]
+
+
+def test_a_stale_pre_existing_future_row_still_cannot_win_latest(db, client):
+    patient, nurse, other = two_caregivers_on_one_patient(db)
+    critical = client.post(VITALS, json=vital_body(patient, nurse.user, value="190"), headers=h(nurse)).json()
+    legacy = PatientVital(patient_id=patient.id, recorded_by_user_id=other.user.id, vital_type="heart_rate", value="60", unit="bpm",
+                          recorded_at=datetime(2099, 1, 1))
+    db.add(legacy)
+    db.commit()
+    from app.services.caregiver_clients import _latest_vitals
+
+    assert [v["value"] for v in _latest_vitals(db, patient.id)] == ["60"]  # ordered by arrival (least of the two), the later arrival wins
+    assert critical["id"] != str(legacy.id)  # (the point is the 2099 row sorts by when it arrived, not by 2099)
+    ordered = [v["id"] for v in client.get(f"{VITALS}{patient.id}", headers=h(nurse)).json()]
+    assert ordered[0] == str(legacy.id)  # it arrived last; had it sorted on 2099 it would be first for ever after
+
+
+def test_a_past_recorded_at_beyond_the_offline_limit_is_filed_as_now(db, client):
+    patient, nurse, _ = two_caregivers_on_one_patient(db)
+    before = datetime.utcnow()
+    r = client.post(VITALS, json=vital_body(patient, nurse.user, recorded_at=iso(datetime.utcnow() - timedelta(days=10))), headers=h(nurse))
+    row = _stored(db, r.json()["id"])
+    assert row.recorded_at >= before - timedelta(seconds=1)
+
+
+def test_a_recent_backfill_inside_the_limit_keeps_its_time(db, client):
+    patient, nurse, _ = two_caregivers_on_one_patient(db)
+    wrote = datetime.utcnow() - timedelta(hours=5)
+    r = client.post(VITALS, json=vital_body(patient, nurse.user, recorded_at=iso(wrote)), headers=h(nurse))
+    assert _stored(db, r.json()["id"]).recorded_at == wrote.replace(microsecond=0)
+
+
+def test_a_missing_recorded_at_is_the_servers_time(db, client):
+    patient, nurse, _ = two_caregivers_on_one_patient(db)
+    r = client.post(VITALS, json=vital_body(patient, nurse.user), headers=h(nurse))
+    assert _stored(db, r.json()["id"]).recorded_at is not None
+
+
+def test_recorded_at_with_an_offset_is_compared_in_utc_at_the_skew_edge(db, client):
+    patient, nurse, _ = two_caregivers_on_one_patient(db)
+    from datetime import timezone
+
+    def at(minutes_ahead):  # an instant `minutes_ahead` ahead of the server, written in +01:00
+        instant = datetime.now(timezone.utc) + timedelta(minutes=minutes_ahead)
+        return instant.astimezone(timezone(timedelta(hours=1))).replace(microsecond=0).isoformat()
+
+    inside = client.post(VITALS, json=vital_body(patient, nurse.user, value="70", recorded_at=at(8)), headers=h(nurse))  # skew is 10
+    outside = client.post(VITALS, json=vital_body(patient, nurse.user, value="71", recorded_at=at(13)), headers=h(nurse))
+    assert inside.status_code == 200 and outside.status_code == 200
+    for r in (inside, outside):
+        row = _stored(db, r.json()["id"])
+        assert row.recorded_at <= row.created_at + timedelta(seconds=1)  # never filed in the future, either way
+    # an offset that would LOOK 59 minutes in the past if read as naive UTC, but is the same instant: not treated as old or odd
+    same_instant = client.post(VITALS, json=vital_body(patient, nurse.user, value="72", recorded_at=at(0)), headers=h(nurse))
+    assert same_instant.status_code == 200
+
+
+def test_a_far_future_reading_is_fresh_for_the_care_alerts(db, client):
+    # alert freshness for a reading comes from a recorded_at that is now bounded: a future date is filed as "now", so it is fresh
+    patient, nurse, other = two_caregivers_on_one_patient(db)
+    r = client.post(VITALS, json=vital_body(patient, other.user, value="190", recorded_at=iso(datetime.utcnow() + timedelta(days=3))),
+                    headers=h(other))
+    from app.db.models.care_alert import CareAlert
+
+    row = _stored(db, r.json()["id"])
+    assert row.recorded_at <= datetime.utcnow() + timedelta(seconds=1)
+    assert db.query(CareAlert).filter(CareAlert.vital_id == row.id).count() == 1  # a critical 190 bpm raised its alert, not aged out
+
+
+# --- a reading is superseded at most once, even under a race ------------------------------------------------------------------------
+
+def test_a_second_correction_of_the_same_reading_is_refused(db, client):
+    patient, nurse, _ = two_caregivers_on_one_patient(db)
+    first = client.post(VITALS, json=vital_body(patient, nurse.user), headers=h(nurse)).json()
+    one = client.post(VITALS, json=vital_body(patient, nurse.user, value="80", corrects_vital_id=first["id"]), headers=h(nurse))
+    two = client.post(VITALS, json=vital_body(patient, nurse.user, value="85", corrects_vital_id=first["id"]), headers=h(nurse))
+    assert one.status_code == 200 and two.status_code == 422 and two.json()["detail"]["code"] == "correction_target_invalid"
+    assert db.query(PatientVital).filter(PatientVital.corrects_vital_id == first["id"]).count() == 1
+
+
+def test_two_corrections_that_both_pass_the_check_cannot_both_be_saved(db, client, monkeypatch):
+    from app.api.v1.endpoints import vitals as endpoint
+
+    patient, nurse, _ = two_caregivers_on_one_patient(db)
+    first = client.post(VITALS, json=vital_body(patient, nurse.user), headers=h(nurse)).json()
+    won = client.post(VITALS, json=vital_body(patient, nurse.user, value="80", corrects_vital_id=first["id"]), headers=h(nurse))
+    assert won.status_code == 200
+    real = endpoint._superseded_ids
+    calls = {"n": 0}
+
+    def blind_the_first_check(db_, ids):  # the loser's check ran before the winner committed
+        calls["n"] += 1
+        return set() if calls["n"] == 1 else real(db_, ids)
+
+    monkeypatch.setattr(endpoint, "_superseded_ids", blind_the_first_check)
+    lost = client.post(VITALS, json=vital_body(patient, nurse.user, value="85", corrects_vital_id=first["id"]), headers=h(nurse))
+    assert lost.status_code == 422 and lost.json()["detail"]["code"] == "correction_target_invalid"  # the index, mapped
+    assert db.query(PatientVital).filter(PatientVital.corrects_vital_id == first["id"]).count() == 1

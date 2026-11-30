@@ -2,7 +2,8 @@
 
 | | |
 |---|---|
-| **What shipped** | Two defects from the automated security review of #99, fixed: (1) any caregiver with access to a patient could supersede (hide) another person's vital reading; (2) a wrong or malicious phone clock could be stored as a claim and, with a closed visit, used to write into it. Branch `fix/care-notes-security`, PR against `develop` (number in the PR list). No migration. |
+| **What shipped** | Two defects from the automated security review of #99, fixed: (1) any caregiver with access to a patient could supersede (hide) another person's vital reading; (2) a wrong or malicious phone clock could be stored as a claim and, with a closed visit, used to write into it. Branch `fix/care-notes-security`, PR against `develop` (number in the PR list). Migration `0042_vital_superseded_once` (a unique partial index; one head, after 0041). |
+| **Opus review round 1 (2026-11-30)** | Added: `recorded_at` is clamped like the device time (`offline_entries.clamp_recorded_at`: kept only if not ahead beyond the skew and not older than 72 h, then capped at the server's now; else the server's now), "latest" orders by `LEAST(recorded_at, created_at)` (also protects a row stored earlier with a future date), and a reading is superseded at most once, enforced by the unique partial index `uq_patient_vitals_corrects` (migration `0042`); the loser of a race gets the same `422 correction_target_invalid` as the check. **Residual, stated plainly:** a backfill inside the 72 h limit keeps its time (that is what an offline sync is), so a reading backdated by more than `CARE_ALERT_VITAL_MAX_AGE_MINUTES` (6 h) still raises no alert; it is listed with its flag and counts as latest. |
 | **Date** | 2026-11-30 |
 | **Builds on** | `2026-11-30-care-notes-append-only-offline.md` (#99). That SOP's vitals and late-sync rows now point here. |
 
@@ -49,7 +50,7 @@
 
 ## Operate / roll back
 
-No migration, no new setting (`NOTES_OFFLINE_MAX_AGE_HOURS`, `NOTES_CLIENT_CLOCK_SKEW_MINUTES` unchanged). Revert the PR to roll back. Clients that ignore `correction_not_applied` keep working (it is additive); they just do not tell the caregiver their reading did not replace the other.
+Migration `0042` (drop the index to roll back; downgrade does it). No new setting (`NOTES_OFFLINE_MAX_AGE_HOURS`, `NOTES_CLIENT_CLOCK_SKEW_MINUTES` unchanged). Revert the PR to roll back. Clients that ignore `correction_not_applied` keep working (it is additive); they just do not tell the caregiver their reading did not replace the other.
 
 ## Follow-ups
 
@@ -59,3 +60,4 @@ No migration, no new setting (`NOTES_OFFLINE_MAX_AGE_HOURS`, `NOTES_CLIENT_CLOCK
 * Review the medication in-place edit rule with the owner.
 
 * Ledger note (2026-11-30): backend #101 and app #87 merged with develop/main after recurring visits (#100) landed; the clock rule is day-aware for recurring bookings (test `test_a_recurring_booking_note_is_judged_by_its_day_row_not_the_current_days_start`); no migration (head stays 0041).
+* **Not built, by decision (review round 1):** (4) an audited admin path to supersede a vital: `can_access_vitals` returns False for admins, so an admin cannot supersede today (it fails closed). (5) Colleagues can still add follow-ups to another person's care-plan observation; that stays allowed. The app must show the **author** on every follow-up so it never reads as an amendment by the original author (app follow-up, see the app SOP).

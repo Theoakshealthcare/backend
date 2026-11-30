@@ -131,7 +131,9 @@ def create_vital(
     not_applied = _correction_target(db, current_user, vital_data, idempotency_key, service)
     entry_id = offline.resolve_entry_id(vital_data.client_entry_id, idempotency_key)
     vital_data.client_entry_id = entry_id
-    vital_data.client_created_at = offline.plausible_client_time(None, vital_data.client_created_at, datetime.utcnow())
+    now = datetime.utcnow()
+    vital_data.client_created_at = offline.plausible_client_time(None, vital_data.client_created_at, now)
+    vital_data.recorded_at = offline.clamp_recorded_at(vital_data.recorded_at, now)  # ordering and alert freshness: never the phone's say-so
     if entry_id is not None:
         existing = _find_by_entry(db, current_user, entry_id)
         if existing is not None:
@@ -145,6 +147,9 @@ def create_vital(
         db.rollback()
         winner = _find_by_entry(db, current_user, entry_id) if entry_id is not None else None
         if winner is None:
+            if vital_data.corrects_vital_id is not None and _superseded_ids(db, [vital_data.corrects_vital_id]):
+                # Two corrections of the same reading raced: the unique index let one in. The loser is told what the check says.
+                raise HTTPException(status_code=422, detail=CORRECTION_INVALID)
             raise
         response.status_code = status.HTTP_200_OK
         return _created(db, winner, not_applied)

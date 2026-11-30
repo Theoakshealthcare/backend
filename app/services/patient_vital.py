@@ -1,3 +1,4 @@
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from app.db.models.patient_vital import PatientVital
 from app.schemas.patient_vital import PatientVitalCreate, PatientVitalUpdate
@@ -24,7 +25,7 @@ class PatientVitalService:
             query = query.filter(PatientVital.recorded_at >= start)
         if end:
             query = query.filter(PatientVital.recorded_at <= end)
-        return query.order_by(PatientVital.recorded_at.desc()).all()
+        return query.order_by(func.least(PatientVital.recorded_at, PatientVital.created_at).desc()).all()  # never later than it arrived
 
     def get_vital(self, vital_id: UUID) -> Optional[PatientVital]:
         return self.db.query(PatientVital).filter(PatientVital.id == vital_id).first()
