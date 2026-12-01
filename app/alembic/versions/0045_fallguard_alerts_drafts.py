@@ -1,7 +1,7 @@
 """FallGuard red-flag events, server drafts and 'Alert my carer', plus an Idempotency-Key on submit.
 
 Revision ID: 0045_fallguard_alerts_drafts
-Revises: 0043_care_package_orders
+Revises: 0044_care_package_slots
 Create Date: 2026-12-01
 
 Three new tables (handover PDF section 9) and two nullable columns, nothing destructive:
@@ -13,8 +13,8 @@ Three new tables (handover PDF section 9) and two nullable columns, nothing dest
 * ``fallguard_assessments.idempotency_key`` and ``request_hash`` (nullable) with a partial unique index per patient. The result columns'
   immutability trigger (0033) only guards the scoring columns, so these insert-time columns need no change to it.
 
-Chain: ``down_revision`` points at the head of develop when this was written; the package-staffing migration (0044) may land first, in
-which case re-point it so ``alembic heads`` stays single. No test names this revision as THE head.
+Chain: ``down_revision`` points at the head of develop when this was written (0044, care package slots). If another migration merges
+first, re-point it so ``alembic heads`` stays single. No test names this revision as THE head.
 
 Downgrade drops the three tables and the two columns: every red-flag event, draft and carer-alert record is lost.
 """
@@ -25,7 +25,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 revision: str = '0045_fallguard_alerts_drafts'
-down_revision: Union[str, None] = '0043_care_package_orders'
+down_revision: Union[str, None] = '0044_care_package_slots'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

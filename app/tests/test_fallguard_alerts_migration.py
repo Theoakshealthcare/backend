@@ -9,7 +9,7 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from app.tests.test_dropout_migration import _run, scratch  # noqa: F401  (scratch is a fixture)
 
-THIS, PREVIOUS = "0045_fallguard_alerts_drafts", "0043_care_package_orders"
+THIS, PREVIOUS = "0045_fallguard_alerts_drafts", "0044_care_package_slots"
 USER, PATIENT = "00000000-0000-0000-0000-00000000d001", "00000000-0000-0000-0000-00000000d002"
 TABLES = {"fg_red_flag_event", "fg_assessment_draft", "fg_carer_alert"}
 

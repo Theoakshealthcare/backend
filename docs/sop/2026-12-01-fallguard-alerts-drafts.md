@@ -42,7 +42,7 @@ One read-only Opus review of the diff (code only). Two real findings, both fixed
 
 ## What's involved
 
-- Migration `app/alembic/versions/0045_fallguard_alerts_drafts.py` (on `0043_care_package_orders`; **re-point `down_revision` if the package-staffing 0044 merges first**, the tests assert `down_revision` and `len(get_heads()) == 1`, never "is the head").
+- Migration `app/alembic/versions/0045_fallguard_alerts_drafts.py` (on `0044_care_package_slots`, the develop head when this was opened; **re-point `down_revision` if another migration merges first**, the tests assert `down_revision` and `len(get_heads()) == 1`, never "is the head").
 - Models `app/db/models/fallguard.py` (`FallGuardRedFlagEvent`, `FallGuardDraft`, `FallGuardCarerAlert`, two columns on `FallGuardAssessment`), `app/db/models/__init__.py`.
 - Services `fallguard_errors.py` (the shared refusal and the key parser; `FallGuardSubmissionError` moved here and is re-exported from `fallguard.py`), `fallguard_red_flags.py`, `fallguard_carer_alert.py`, `fallguard_drafts.py`, `fallguard.py` (submit key, draft delete, `get_patient_assessment`), `account_erasure.py` (draft deleted).
 - API `app/api/v1/endpoints/fallguard.py`, `app/schemas/fallguard.py`; worker `app/worker.py` (`fallguard_draft_purge_job`, cron once a day) and `test_worker.py`.
@@ -54,7 +54,7 @@ One read-only Opus review of the diff (code only). Two real findings, both fixed
 - Deploy: run `0045` (three new tables, one function and trigger, two nullable columns; nothing is seeded) and restart the worker so the purge cron registers. Nothing to configure. Mail is not involved; the push uses the existing Expo settings.
 - **The carer's push needs a registered device.** A carer with no device token makes the alert a 502 for that patient; the app says so.
 - Tune: the four settings above.
-- Roll back: `alembic downgrade 0043_care_package_orders` drops the three tables and the two columns (every red-flag event, draft and alert record is lost). The app build that does not call the new routes is unaffected.
+- Roll back: `alembic downgrade 0044_care_package_slots` drops the three tables and the two columns (every red-flag event, draft and alert record is lost). The app build that does not call the new routes is unaffected.
 
 ## Questions for the owner and the clinical lead
 
