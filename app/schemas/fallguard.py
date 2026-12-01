@@ -129,5 +129,5 @@ class FallGuardDraftSave(BaseModel):
     date_of_birth: Optional[date] = None
     answers: List[FallGuardAnswerInput] = Field(
         default_factory=list, description="Every answer so far, red-flag items R1 to R7 included (true or false).")
-    step: Optional[str] = Field(default=None, description="The item the person is on (an id such as A3, or a screen name).")
+    step: Optional[str] = Field(default=None, description="Where the person is, as the app names it: a screen (dob, redflags, review) or item:<id> such as item:A3. Up to 24 characters of A-Z a-z 0-9 _ . : -.")
     trail: List[str] = Field(default_factory=list, description="The steps already passed, in order, so Back works.")

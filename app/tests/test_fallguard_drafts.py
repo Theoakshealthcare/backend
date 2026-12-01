@@ -17,7 +17,7 @@ VERSION = questionnaire.QUESTIONNAIRE_VERSION
 BODY = {"questionnaire_version": VERSION, "date_of_birth": "1950-01-31",
         "answers": [{"question_id": "A1", "answer": 1}, {"question_id": "A7", "answer": 1},
                     {"question_id": "R1", "answer": True}, {"question_id": "B8", "answer": ["DIABETES"]}],
-        "step": "A5", "trail": ["dob", "A1", "A2", "A3", "A4"]}
+        "step": "item:A5", "trail": ["dob", "item:A1", "item:A2", "item:A3", "item:A4"]}
 
 
 @pytest.fixture(autouse=True)
@@ -45,7 +45,7 @@ def test_save_then_read_it_back_exactly(client, patient):
     assert saved.status_code == 200, saved.text
     got = get(client, patient.user).json()
     assert got["answers"] == BODY["answers"] and got["date_of_birth"] == "1950-01-31"
-    assert got["step"] == "A5" and got["trail"] == BODY["trail"] and got["questionnaire_version"] == VERSION
+    assert got["step"] == "item:A5" and got["trail"] == BODY["trail"] and got["questionnaire_version"] == VERSION
     assert got["compatible"] is True and got["expires_at"] > got["updated_at"]
 
 
@@ -56,7 +56,7 @@ def test_nothing_saved_is_a_404_the_app_can_read(client, patient):
 
 def test_each_save_replaces_the_last_and_there_is_one_draft_per_patient(client, db, patient):
     put(client, patient.user)
-    later = {**BODY, "answers": BODY["answers"][:1], "step": "A2"}
+    later = {**BODY, "answers": BODY["answers"][:1], "step": "item:A2"}
     put(client, patient.user, later)
     assert get(client, patient.user).json()["answers"] == later["answers"]
     assert db.query(FallGuardDraft).filter(FallGuardDraft.patient_id == patient.id).count() == 1

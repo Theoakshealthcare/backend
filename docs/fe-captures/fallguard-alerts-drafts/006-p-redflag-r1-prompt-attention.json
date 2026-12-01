@@ -17,7 +17,7 @@
       "content-type": "application/json"
     },
     "body": {
-      "id": "4de20fb0-98e5-47bd-9e19-d631327a2e6d",
+      "id": "9a6dafd9-f0e1-411c-a7e1-8b978e291213",
       "client_event_id": null,
       "triggered": [
         "R1"
@@ -25,8 +25,8 @@
       "urgent": false,
       "prompt_attention": true,
       "action": "DISMISSED",
-      "occurred_at": "2026-12-01T16:02:13.939642",
-      "recorded_at": "2026-12-01T16:02:13.939642",
+      "occurred_at": "2026-12-01T16:14:11.141654",
+      "recorded_at": "2026-12-01T16:14:11.141654",
       "replayed": false
     }
   },

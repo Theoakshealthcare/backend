@@ -9,7 +9,7 @@
         "R2"
       ],
       "action": "CALL_TAPPED",
-      "client_event_id": "b889b59c-20b2-45ad-8872-79f00748c436"
+      "client_event_id": "172b9051-66bd-423b-a765-c00d1f74ed57"
     }
   },
   "response": {
@@ -18,8 +18,8 @@
       "content-type": "application/json"
     },
     "body": {
-      "id": "8100cde2-b145-4d00-b800-ea5ba33dc66a",
-      "client_event_id": "b889b59c-20b2-45ad-8872-79f00748c436",
+      "id": "ca584176-c953-4cf2-9bab-0295007cbb65",
+      "client_event_id": "172b9051-66bd-423b-a765-c00d1f74ed57",
       "triggered": [
         "R2",
         "R3"
@@ -27,8 +27,8 @@
       "urgent": true,
       "prompt_attention": false,
       "action": "CALL_TAPPED",
-      "occurred_at": "2026-12-01T16:00:12.905288",
-      "recorded_at": "2026-12-01T16:02:13.019374",
+      "occurred_at": "2026-12-01T16:12:11.108894",
+      "recorded_at": "2026-12-01T16:14:11.115238",
       "replayed": true
     }
   },

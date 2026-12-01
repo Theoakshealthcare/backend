@@ -5,12 +5,12 @@
     "auth": null,
     "body": [
       {
-        "to": "ExponentPushToken[placeholder-live-2fc88a]",
+        "to": "ExponentPushToken[placeholder-live-1423cd]",
         "title": "Oakly",
         "body": "Please check on Placeholder now.",
         "data": {
           "type": "check_in_request",
-          "booking_id": "160c7fd4-fee2-4a58-bac4-9abb59e12d3c"
+          "booking_id": "323056c5-f1da-4c3f-9581-78b746fa5fb4"
         },
         "sound": "default",
         "priority": "high"

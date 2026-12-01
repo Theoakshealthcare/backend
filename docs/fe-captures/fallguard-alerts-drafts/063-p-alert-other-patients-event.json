@@ -4,7 +4,7 @@
     "path": "/api/v1/fallguard/alert-carer",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
-      "red_flag_event_id": "f837f15f-9cb4-4a30-aede-97b554d771a2"
+      "red_flag_event_id": "a53228e1-92c2-4be9-b8b1-7ed3ee0a7942"
     }
   },
   "response": {

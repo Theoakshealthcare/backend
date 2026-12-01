@@ -139,12 +139,12 @@
       "content-type": "application/json"
     },
     "body": {
-      "id": "e69657aa-2578-4715-994c-68b391cc1ede",
-      "patient_id": "eb3d6df3-21cb-48ba-8f33-0b96e869072e",
+      "id": "f521698a-e5e3-406d-93d7-60eaecec2c76",
+      "patient_id": "db4d6e88-6c38-4391-85ea-fef454719327",
       "total_score": 18,
       "ai_summary": null,
       "ai_recommendations": null,
-      "created_at": "2026-12-01T16:02:28.719128",
+      "created_at": "2026-12-01T16:14:11.377481",
       "answers": [
         {
           "question_id": "A1",

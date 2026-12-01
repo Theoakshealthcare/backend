@@ -16,16 +16,16 @@
       "content-type": "application/json"
     },
     "body": {
-      "id": "a0e2ef05-c6d5-480a-aa83-d522993ee0c0",
-      "client_event_id": "f7aa7a0d-b24f-4be0-ad90-086266d964fb",
+      "id": "804b7155-862b-4d81-b2a7-feafa3410fd2",
+      "client_event_id": "8dbcad43-4dcd-41ef-8a6f-a94aae0c4880",
       "triggered": [
         "R5"
       ],
       "urgent": true,
       "prompt_attention": false,
       "action": "DISMISSED",
-      "occurred_at": "2026-12-01T16:02:15.593691",
-      "recorded_at": "2026-12-01T16:02:15.593691",
+      "occurred_at": "2026-12-01T16:14:11.163297",
+      "recorded_at": "2026-12-01T16:14:11.163297",
       "replayed": false
     }
   },

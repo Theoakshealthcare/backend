@@ -1,7 +1,7 @@
 {
   "generated_by": "scripts/capture_fallguard_alerts_drafts.py",
-  "run_tag": "2fc88a",
-  "captured_at": "2026-12-01T16:02:43.124627Z",
+  "run_tag": "1423cd",
+  "captured_at": "2026-12-01T16:14:12.048717Z",
   "captures": [
     {
       "file": "001-setup-carer-push-token.json",

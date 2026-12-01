@@ -33,7 +33,7 @@ MAX_ANSWERS = 60  # 34 items plus 7 red flags is the most a real assessment has
 MAX_TRAIL = 120
 MAX_TEXT = 500  # a C7 free-text entry
 MAX_LIST = 40
-_STEP = re.compile(r"^[A-Za-z0-9_.-]{1,24}$")
+_STEP = re.compile(r"^[A-Za-z0-9_.:-]{1,24}$")  # the app's step ids: "dob", "item:A3", "redflags", "review"
 
 
 def _bad(message: str, **fields: str) -> FallGuardSubmissionError:

@@ -4,7 +4,7 @@
     "path": "/api/v1/fallguard/alert-carer",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
-      "red_flag_event_id": "f837f15f-9cb4-4a30-aede-97b554d771a2"
+      "red_flag_event_id": "a53228e1-92c2-4be9-b8b1-7ed3ee0a7942"
     }
   },
   "response": {
@@ -13,11 +13,11 @@
       "content-type": "application/json"
     },
     "body": {
-      "id": "b50b965f-207a-47aa-8ba1-771fa0ec9cf3",
+      "id": "44b1efe7-ab80-43e0-bc5f-19ed16f6dba8",
       "status": "SENT",
       "carers_notified": 1,
       "delivered": true,
-      "requested_at": "2026-12-01T16:02:37.509853",
+      "requested_at": "2026-12-01T16:14:11.505823",
       "replayed": false
     }
   },

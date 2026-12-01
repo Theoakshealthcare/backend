@@ -53,16 +53,16 @@ Body: `triggered` (the R-items answered yes; empty only for the help button), `c
     "R2"
   ],
   "action": "CALL_TAPPED",
-  "client_event_id": "b889b59c-20b2-45ad-8872-79f00748c436",
-  "occurred_at": "2026-12-01T16:00:12.905288Z"
+  "client_event_id": "172b9051-66bd-423b-a765-c00d1f74ed57",
+  "occurred_at": "2026-12-01T16:12:11.108894Z"
 }
 ```
 
 <!-- capture: 003-p-redflag-urgent.json response.body -->
 ```json
 {
-  "id": "8100cde2-b145-4d00-b800-ea5ba33dc66a",
-  "client_event_id": "b889b59c-20b2-45ad-8872-79f00748c436",
+  "id": "ca584176-c953-4cf2-9bab-0295007cbb65",
+  "client_event_id": "172b9051-66bd-423b-a765-c00d1f74ed57",
   "triggered": [
     "R2",
     "R3"
@@ -70,8 +70,8 @@ Body: `triggered` (the R-items answered yes; empty only for the help button), `c
   "urgent": true,
   "prompt_attention": false,
   "action": "CALL_TAPPED",
-  "occurred_at": "2026-12-01T16:00:12.905288",
-  "recorded_at": "2026-12-01T16:02:13.019374",
+  "occurred_at": "2026-12-01T16:12:11.108894",
+  "recorded_at": "2026-12-01T16:14:11.115238",
   "replayed": false
 }
 ```
@@ -93,7 +93,7 @@ Body: `triggered` (the R-items answered yes; empty only for the help button), `c
         "R2"
       ],
       "action": "CALL_TAPPED",
-      "client_event_id": "b889b59c-20b2-45ad-8872-79f00748c436"
+      "client_event_id": "172b9051-66bd-423b-a765-c00d1f74ed57"
     }
   },
   "response": {
@@ -102,8 +102,8 @@ Body: `triggered` (the R-items answered yes; empty only for the help button), `c
       "content-type": "application/json"
     },
     "body": {
-      "id": "8100cde2-b145-4d00-b800-ea5ba33dc66a",
-      "client_event_id": "b889b59c-20b2-45ad-8872-79f00748c436",
+      "id": "ca584176-c953-4cf2-9bab-0295007cbb65",
+      "client_event_id": "172b9051-66bd-423b-a765-c00d1f74ed57",
       "triggered": [
         "R2",
         "R3"
@@ -111,8 +111,8 @@ Body: `triggered` (the R-items answered yes; empty only for the help button), `c
       "urgent": true,
       "prompt_attention": false,
       "action": "CALL_TAPPED",
-      "occurred_at": "2026-12-01T16:00:12.905288",
-      "recorded_at": "2026-12-01T16:02:13.019374",
+      "occurred_at": "2026-12-01T16:12:11.108894",
+      "recorded_at": "2026-12-01T16:14:11.115238",
       "replayed": true
     }
   }
@@ -301,18 +301,18 @@ SHARING is on, but the patient has no booking with a carer that is current or st
 <!-- capture: 054-p-alert-sent.json request.body -->
 ```json
 {
-  "red_flag_event_id": "f837f15f-9cb4-4a30-aede-97b554d771a2"
+  "red_flag_event_id": "a53228e1-92c2-4be9-b8b1-7ed3ee0a7942"
 }
 ```
 
 <!-- capture: 054-p-alert-sent.json response.body -->
 ```json
 {
-  "id": "b50b965f-207a-47aa-8ba1-771fa0ec9cf3",
+  "id": "44b1efe7-ab80-43e0-bc5f-19ed16f6dba8",
   "status": "SENT",
   "carers_notified": 1,
   "delivered": true,
-  "requested_at": "2026-12-01T16:02:37.509853",
+  "requested_at": "2026-12-01T16:14:11.505823",
   "replayed": false
 }
 ```
@@ -324,11 +324,11 @@ The same key again returns the **same alert** with `replayed: true` and sends no
 <!-- capture: 056-p-alert-replay.json response.body -->
 ```json
 {
-  "id": "b50b965f-207a-47aa-8ba1-771fa0ec9cf3",
+  "id": "44b1efe7-ab80-43e0-bc5f-19ed16f6dba8",
   "status": "SENT",
   "carers_notified": 1,
   "delivered": true,
-  "requested_at": "2026-12-01T16:02:37.509853",
+  "requested_at": "2026-12-01T16:14:11.505823",
   "replayed": true
 }
 ```
@@ -385,12 +385,12 @@ What the carer's phone is sent, exactly (the fake push receiver's record of what
 ```json
 [
   {
-    "to": "ExponentPushToken[placeholder-live-2fc88a]",
+    "to": "ExponentPushToken[placeholder-live-1423cd]",
     "title": "Oakly",
     "body": "Please check on Placeholder now.",
     "data": {
       "type": "check_in_request",
-      "booking_id": "160c7fd4-fee2-4a58-bac4-9abb59e12d3c"
+      "booking_id": "323056c5-f1da-4c3f-9581-78b746fa5fb4"
     },
     "sound": "default",
     "priority": "high"
@@ -430,7 +430,7 @@ Every alert that passed the consent check leaves one append-only row (who was to
 
 One draft per patient, saved **after every answer**, readable on any phone. The app still keeps its own local copy for offline use; the server copy is how a reinstall or a new phone resumes. **Each save replaces the whole draft** (send everything every time; there is no merge).
 
-The body mirrors the runner's state: `answers` (every answer so far, **red-flag items included** as `true`/`false`), `date_of_birth`, `step` (the item the person is on), `trail` (the steps already passed, so Back works), and `questionnaire_version` (from `GET /config`).
+The body mirrors the runner's state: `answers` (every answer so far, **red-flag items included** as `true`/`false`), `date_of_birth`, `step` (where the person is, in the app's own names: `dob`, `item:A5`, `redflags`, `review`; up to 24 characters of letters, digits and `_ . : -`), `trail` (the steps already passed, so Back works), and `questionnaire_version` (from `GET /config`).
 
 ### 5.1 Save and read
 
@@ -459,13 +459,13 @@ The body mirrors the runner's state: `answers` (every answer so far, **red-flag 
       ]
     }
   ],
-  "step": "A5",
+  "step": "item:A5",
   "trail": [
     "dob",
-    "A1",
-    "A2",
-    "A3",
-    "A4"
+    "item:A1",
+    "item:A2",
+    "item:A3",
+    "item:A4"
   ]
 }
 ```
@@ -496,16 +496,16 @@ The body mirrors the runner's state: `answers` (every answer so far, **red-flag 
       ]
     }
   ],
-  "step": "A5",
+  "step": "item:A5",
   "trail": [
     "dob",
-    "A1",
-    "A2",
-    "A3",
-    "A4"
+    "item:A1",
+    "item:A2",
+    "item:A3",
+    "item:A4"
   ],
-  "updated_at": "2026-12-01T16:02:21.817741",
-  "expires_at": "2026-12-31T16:02:21.817741"
+  "updated_at": "2026-12-01T16:14:11.287888",
+  "expires_at": "2026-12-31T16:14:11.287888"
 }
 ```
 
@@ -597,9 +597,9 @@ Limits (not captured; asserted in `app/tests/test_fallguard_drafts.py`): at most
 <!-- capture: 045-p-result-by-id.json response.body keys=id,total_score,created_at,questionnaire_version,algorithm_version,content_version -->
 ```json
 {
-  "id": "e69657aa-2578-4715-994c-68b391cc1ede",
+  "id": "f521698a-e5e3-406d-93d7-60eaecec2c76",
   "total_score": 18,
-  "created_at": "2026-12-01T16:02:28.719128",
+  "created_at": "2026-12-01T16:14:11.377481",
   "questionnaire_version": "2.0.0",
   "algorithm_version": "2.0.0",
   "content_version": "2.0.0"

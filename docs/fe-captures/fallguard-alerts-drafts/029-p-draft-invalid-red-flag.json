@@ -12,13 +12,13 @@
           "answer": "yes"
         }
       ],
-      "step": "A5",
+      "step": "item:A5",
       "trail": [
         "dob",
-        "A1",
-        "A2",
-        "A3",
-        "A4"
+        "item:A1",
+        "item:A2",
+        "item:A3",
+        "item:A4"
       ]
     }
   },

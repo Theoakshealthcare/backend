@@ -109,7 +109,7 @@ def run(args) -> None:
     draft = {"questionnaire_version": qv, "date_of_birth": "1946-05-20",
              "answers": [{"question_id": "A1", "answer": 1}, {"question_id": "A7", "answer": 1},
                          {"question_id": "R1", "answer": True}, {"question_id": "B8", "answer": ["DIABETES"]}],
-             "step": "A5", "trail": ["dob", "A1", "A2", "A3", "A4"]}
+             "step": "item:A5", "trail": ["dob", "item:A1", "item:A2", "item:A3", "item:A4"]}
     rec.call("p-draft-get-empty", "GET", f"{API}/draft", token=tp, expect=404, note="Nothing saved yet.")
     rec.call("p-draft-put-without-consent", "PUT", f"{API}/draft", token=tp, expect=403, json_body=draft,
              note="Saving health answers on the server needs the SERVICE consent: same 403 as submit.")
@@ -127,7 +127,7 @@ def run(args) -> None:
              note="Saved after an answer. The whole draft is sent every time; each save replaces the last.")
     rec.call("p-draft-get", "GET", f"{API}/draft", token=tp, note="Read back on any device.")
     rec.call("p-draft-put-replace", "PUT", f"{API}/draft", token=tp,
-             json_body={**draft, "answers": draft["answers"][:2], "step": "A2", "trail": ["dob", "A1"]},
+             json_body={**draft, "answers": draft["answers"][:2], "step": "item:A2", "trail": ["dob", "item:A1"]},
              note="A second save replaces the first (here the person went back).")
     rec.call("p-draft-invalid-derived-item", "PUT", f"{API}/draft", token=tp, expect=422,
              json_body={**draft, "answers": [{"question_id": "B1", "answer": 1}]})

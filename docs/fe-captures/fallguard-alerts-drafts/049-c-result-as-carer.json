@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "path": "/api/v1/fallguard/assessments/e69657aa-2578-4715-994c-68b391cc1ede/result",
+    "path": "/api/v1/fallguard/assessments/f521698a-e5e3-406d-93d7-60eaecec2c76/result",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": null
   },

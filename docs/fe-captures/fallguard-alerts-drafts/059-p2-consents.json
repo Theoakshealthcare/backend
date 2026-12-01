@@ -71,7 +71,7 @@
           "active": true,
           "text_version": "consent-v0.1-draft",
           "given_by_role": "CLIENT",
-          "recorded_at": "2026-12-01T16:02:38.936676"
+          "recorded_at": "2026-12-01T16:14:11.527344"
         },
         {
           "type": "SHARING",
@@ -79,7 +79,7 @@
           "active": true,
           "text_version": "consent-v0.1-draft",
           "given_by_role": "CLIENT",
-          "recorded_at": "2026-12-01T16:02:38.936687"
+          "recorded_at": "2026-12-01T16:14:11.527350"
         },
         {
           "type": "RESEARCH_TRAINING",
