@@ -36,7 +36,7 @@ from app.core.client_ip import client_ip
 from app.core.config import settings
 from app.db.models.caregiver import Caregiver, CaregiverBankAccount
 from app.db.models.payout import CaregiverBankEvent
-from app.services import admin_notify, earnings
+from app.services import admin_notify, bank_notify, earnings
 from app.services.audit import AuditService
 from app.services.kyc_matching import name_tokens
 from app.services.paystack import PaystackService
@@ -325,4 +325,21 @@ def review_name(db: Session, caregiver_id, *, approve: bool, admin_id, reason: s
     except Exception:
         db.rollback()
         raise
+    _tell_caregiver(db, caregiver_id, approve)
     return account
+
+
+def _tell_caregiver(db: Session, caregiver_id, approved: bool) -> None:
+    """After the commit: push and e-mail the caregiver about the decision. A second decision on the same account never gets here
+    (``review_name`` refuses it as not pending), so a caregiver is told once. Best effort: never raises, never fails the decision."""
+    try:
+        row = db.query(Caregiver.user_id, Caregiver.email, Caregiver.full_name).filter(Caregiver.id == caregiver_id).first()
+        if row is not None:
+            bank_notify.deliver(db, kind=bank_notify.APPROVED if approved else bank_notify.REJECTED, user_id=row.user_id,
+                                email=row.email, full_name=row.full_name or "")
+    except Exception:  # noqa: BLE001
+        logger.warning("bank decision notice failed for caregiver=%s", caregiver_id, exc_info=True)
+        try:
+            db.rollback()
+        except Exception:  # noqa: BLE001
+            pass
