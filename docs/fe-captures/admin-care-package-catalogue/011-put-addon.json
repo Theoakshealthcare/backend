@@ -1,0 +1,43 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/admin/packages/addons/nurse_visit",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "display_name": "Monthly nurse visit",
+      "description": null,
+      "monthly_price_kobo": 3500000,
+      "families": [
+        "nurse",
+        "carer"
+      ],
+      "enabled": true,
+      "sort_order": 2,
+      "version": "f69a0caf8121e79b",
+      "reason": "Nurse visit add-on up to N35,000; also offered with Nurses"
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "version": "e028f8fd838523c6",
+      "updated_at": "2026-12-01T17:53:28.243028",
+      "updated_by_name": "Placeholder Admin",
+      "code": "nurse_visit",
+      "display_name": "Monthly nurse visit",
+      "description": null,
+      "visit_kind": "nurse",
+      "monthly_price_kobo": 3500000,
+      "families": [
+        "carer",
+        "nurse"
+      ],
+      "enabled": true,
+      "sort_order": 2
+    }
+  },
+  "note": "`families` is stored in one fixed order (carer, nurse, combo) whatever order it was sent in."
+}

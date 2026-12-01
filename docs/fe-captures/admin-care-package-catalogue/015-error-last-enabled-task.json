@@ -1,0 +1,27 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/admin/packages/tasks/laundry",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "label": "Laundry and ironing",
+      "enabled": false,
+      "sort_order": 9,
+      "version": "e9146b22ae9f0a72",
+      "reason": "Last one"
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "last_enabled_task",
+        "message": "At least one carer task must stay on, or patients cannot choose a package. Turn on another carer task first."
+      }
+    }
+  },
+  "note": "Every other carer task is switched off (the capture did that first), so this one cannot go."
+}

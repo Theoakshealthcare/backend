@@ -1,0 +1,31 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/admin/packages/plans/31c860cf-4162-4fc5-b6b8-9f8ab7b0a53c",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "display_name": "Carers Gold",
+      "description": null,
+      "monthly_price_kobo": 17000000,
+      "enabled": true,
+      "sort_order": 2,
+      "version": "b3e9b4ad49769a77",
+      "reason": "Typo test"
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "price_order",
+        "message": "Carers Gold must cost more than Carers Basic (N180,000 a month). A higher tier costs more, and at the same tier Carers cost less than Nurses and Nurses less than the Combo.",
+        "dearer": "Carers Gold",
+        "cheaper": "Carers Basic"
+      }
+    }
+  },
+  "note": "Carers Gold must cost more than Carers Basic (and at one tier carers < nurses < combo)."
+}

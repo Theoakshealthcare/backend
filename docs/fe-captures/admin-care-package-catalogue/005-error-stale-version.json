@@ -1,0 +1,30 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/admin/packages/plans/416b5d50-ce52-4f76-9788-3c94dd158767",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "display_name": "Carers Basic",
+      "description": null,
+      "monthly_price_kobo": 19000000,
+      "enabled": true,
+      "sort_order": 1,
+      "version": "157637c205f97f65",
+      "reason": "Somebody else, same starting version"
+    }
+  },
+  "response": {
+    "status_code": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "stale_version",
+        "message": "Somebody changed this after you opened it. Reload it and make your change again.",
+        "current_version": "206b15c1f9f87139"
+      }
+    }
+  },
+  "note": "Another admin edits from the same starting `version`: 409. Show the message, reload (`GET /catalogue`), let them re-apply. `current_version` is the version of what is stored now."
+}

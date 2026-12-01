@@ -239,7 +239,9 @@ Slice 1 (built): `GET /packages/catalogue`, `POST /packages/quote` (a POST becau
 
 Slice 3 (built, [SOP](../sop/2026-11-30-care-package-orders.md)): patient `POST /packages/orders`, `GET /packages/orders`, `GET /packages/orders/{id}`, `POST /packages/orders/{id}/payment-link`, `POST /packages/orders/{id}/verify-payment` (the reconcile call), admin `GET /admin/packages/orders[/{id}]` (`bookings.read`).
 
-Planned: patient `POST /packages/orders/{id}/renewal`, `POST /packages/orders/{id}/cancel`; admin `GET|PUT /admin/packages/plans/{id}`, `/addons/{code}`, `/discounts`, `POST /admin/packages/orders/{id}/slots/{slot_id}/assign`, `PUT /admin/packages/visits/{id}`, `POST /admin/packages/orders/{id}/cancel`; caregiver: child booking payloads gain `package: {order_code, month_index, months_total, provider_kind, term_start}`.
+Slice 2 (built, [SOP](../sop/2026-12-01-care-package-catalogue-admin.md)): admin `GET /admin/packages/catalogue`, `PUT /admin/packages/plans/{id}`, `/addons/{code}`, `/discounts`, `/tasks/{code}`, `/conditions/{code}`, `/pay-weights`, `POST /admin/packages/pay-weights/preview` (reads `bookings.read`, writes `pricing.write`).
+
+Planned: patient `POST /packages/orders/{id}/renewal`, `POST /packages/orders/{id}/cancel`; admin `POST /admin/packages/orders/{id}/slots/{slot_id}/assign`, `PUT /admin/packages/visits/{id}`, `POST /admin/packages/orders/{id}/cancel`; caregiver: child booking payloads gain `package: {order_code, month_index, months_total, provider_kind, term_start}`.
 
 Config (Settings, env): `CARE_PACKAGE_VIP_WHATSAPP` (slice 1), `CARE_PACKAGE_MAX_TERM_MONTHS` = 12 (slice 1), `CARE_PACKAGE_MIXED_NO_CONDITION_FAMILY` = `nurse` (slice 1); later `CARE_PACKAGE_RENEWAL_LEAD_DAYS` = 7, `CARE_PACKAGE_PAYMENT_WINDOW_HOURS`, `CARE_PACKAGE_STAFFING_GRACE_DAYS`.
 
