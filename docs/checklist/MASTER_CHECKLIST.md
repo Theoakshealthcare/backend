@@ -4,6 +4,8 @@ This covers all three repos: `backend` (FastAPI), `patient` (Expo), and `caregiv
 
 **Remotes (2026-10-12):** `innocent98` GitHub Actions is billing-blocked, so backend PRs and CI now run on `Theoakshealthcare/backend` (remote `oakly`); `origin` is resynced after each work spree.
 
+**Update (2026-12-01, care packages slice 2: admin catalogue and pay-weight editing; branch `feature/care-package-catalogue-admin`, no migration, no new permission; [SOP](../sop/2026-12-01-care-package-catalogue-admin.md), [FE guide](../fe-integration-guide-admin-care-package-catalogue.md), live-captured):** audited, versioned (409 `stale_version`) PUTs for plans, add-ons, the discount ladder, tasks, conditions and the five pay weights, `GET /admin/packages/catalogue`, and a pay-weights preview. Reads `bookings.read`, writes `pricing.write`. Orders already sold keep their price and pay shares (tested). Not verified on a real console.
+
 **Update (2026-12-01, caregiver package marker; branch `feature/caregiver-package-marker`, no migration; [SOP](../sop/2026-12-01-care-package-staffing.md) "Update", [FE guide](../fe-integration-guide-patient-care-package-staffing.md) section 3, live-captured against a LOCAL FAKE Paystack):** a nullable `package` object (`kind`, `slot_label`, `month_index`, `term_months`, `term_label`, `slots_needed`; no money or identity) on the caregiver new-requests list, the notification list's booking, the booking detail, the accept action's booking, the home `open_offers` and `today_visits` / `upcoming_visits` and the patient's own booking views, so the caregiver app can badge a package offer and an accepted package job without reading notification text. Not verified on a real device or app screen.
 
 **Update (2026-12-01, series reschedule; branch `feature/series-reschedule`, no migration; [SOP](../sop/2026-12-01-series-reschedule.md), [FE guide](../fe-integration-guide-patient-series-reschedule.md), live-captured; section 22):** a patient can move ONE visit day of a recurring booking (owner decision 2026-12-01): free more than 12 h before that day, 2 free moves per day, new time inside the booking's dates on a day without another visit and a time the assigned caregiver can make; the caregiver stays and is told; the price and earnings do not change; the whole series and a whole-series cancel stay with support. Open PR, not merged.
@@ -627,7 +629,12 @@ Owner decision 2026-11-30: specialists become real platform providers; care pack
   - [x] `select_family` with named rules (`mixed_without_condition`, `condition_alone_promotes_to_combo`), exhaustive unit tests
   - [x] `price_package` (integer kobo, flat per-order discount, boundaries 1/2/3/5/6/8/9/12 pinned)
   - [x] Config: `CARE_PACKAGE_VIP_WHATSAPP`, `CARE_PACKAGE_MAX_TERM_MONTHS`, `CARE_PACKAGE_MIXED_NO_CONDITION_FAMILY`
-- [ ] Slice 2: admin catalogue edit (plans, add-ons, discounts, tasks, conditions), audited; small, money-config, own PR
+- [x] Slice 2: admin catalogue edit (BUILT 2026-12-01, branch `feature/care-package-catalogue-admin`, no migration, PR open, not merged; [SOP](../sop/2026-12-01-care-package-catalogue-admin.md), [FE guide](../fe-integration-guide-admin-care-package-catalogue.md)): money-config, own PR
+  - [x] `GET /admin/packages/catalogue`; audited PUTs: plans, add-ons, discount ladder, tasks, conditions, pay weights (`bookings.read` / `pricing.write`)
+  - [x] `version` (409 `stale_version`), idempotent retries, tier and family price order, `last_enabled_task`, reason required for money
+  - [x] `POST /admin/packages/pay-weights/preview` (what proposed weights pay per plan)
+  - [x] Sold orders never change (test); RBAC matrix updated
+  - [ ] Console screens (slice B): BUILT, walked in a real browser, PR open `Theoakshealthcare/oaklycare-caregiver-mobile#97`, not merged, so not checked yet; needs this PR merged first
 - [ ] Slice 3: orders and payment (BUILT 2026-11-30, branch `feature/care-package-orders`, migration `0043`, PR open, not merged, so not checked yet; [SOP](../sop/2026-11-30-care-package-orders.md), [FE guide](../fe-integration-guide-patient-care-package-orders.md), captures against a LOCAL FAKE Paystack): no staffing; money, own PR
   - [x] `care_package_orders` + `care_package_pay_weights` (seeded 1.0), CHECKs on the money columns and the paid fields
   - [x] `POST /packages/orders`: server re-prices with the quote's function, snapshots price/term/discount/add-ons/tasks/conditions/picks/address, `expected_total_kobo` guard (`409 price_changed`), idempotency key (replay, reuse, race)
@@ -677,7 +684,7 @@ Owner decision 2026-11-30: specialists become real platform providers; care pack
 - [ ] Slice 7: renewal order and pay-link, reminders (no auto-debit)
 - [ ] Slice 8: patient/admin cancel mid-term, pro-rated refund, void children
 - [ ] Patient app: questionnaire (tasks, conditions, no provider category), tiers, term and add-ons, checkout, My package (monorepo, several PRs)
-- [ ] Admin console: catalogue, orders, slots, visits queue
+- [ ] Admin console: catalogue, orders, slots, visits queue (orders, staffing, catalogue and pay weights BUILT in `Theoakshealthcare/oaklycare-caregiver-mobile#97`, PR open; the visits queue waits for slice 5)
 - [ ] Caregiver app: slot offer card, package badge
 
 ## 21. Recurring visits (care-packages slice 4a-pre) — 🟡 backend built 2026-11-30, PR open, not merged; app screens in a separate PR

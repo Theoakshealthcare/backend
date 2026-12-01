@@ -1,0 +1,36 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/admin/packages/plans/416b5d50-ce52-4f76-9788-3c94dd158767",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "display_name": "Carers Basic",
+      "description": null,
+      "monthly_price_kobo": 180000.5,
+      "enabled": true,
+      "sort_order": 1,
+      "version": "206b15c1f9f87139",
+      "reason": "Owner raised the Carers Basic price"
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": [
+        {
+          "type": "int_type",
+          "loc": [
+            "body",
+            "monthly_price_kobo"
+          ],
+          "msg": "Input should be a valid integer",
+          "input": 180000.5
+        }
+      ]
+    }
+  },
+  "note": "A price must be a whole number of kobo. NOTE the shape: pydantic's own `detail` LIST (not `{code, message}`)."
+}
