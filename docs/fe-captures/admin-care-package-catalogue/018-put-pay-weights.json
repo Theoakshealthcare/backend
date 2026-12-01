@@ -1,0 +1,320 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/admin/packages/pay-weights",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "weights": {
+        "carer": "1",
+        "nurse": "1.5",
+        "nutritionist": "1",
+        "physiotherapist": "1",
+        "doctor": "2"
+      },
+      "version": "86173b81044b1e72",
+      "reason": "Nurses weigh 1.5, doctor visits 2"
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "version": "2924c8486f814b83",
+      "weights": [
+        {
+          "kind": "carer",
+          "label": "Carer",
+          "weight": "1.000"
+        },
+        {
+          "kind": "nurse",
+          "label": "Nurse",
+          "weight": "1.500"
+        },
+        {
+          "kind": "nutritionist",
+          "label": "Nutritionist / Dietitian",
+          "weight": "1.000"
+        },
+        {
+          "kind": "physiotherapist",
+          "label": "Physiotherapist",
+          "weight": "1.000"
+        },
+        {
+          "kind": "doctor",
+          "label": "Doctor",
+          "weight": "2.000"
+        }
+      ],
+      "cut_percent": 20,
+      "plan_shares": [
+        {
+          "plan_id": "416b5d50-ce52-4f76-9788-3c94dd158767",
+          "display_name": "Carers Basic",
+          "monthly_price_kobo": 18000000,
+          "choice": null,
+          "pool_kobo": 14400000,
+          "platform_kobo": 3600000,
+          "shares": [
+            {
+              "kind": "carer",
+              "label": "Carer",
+              "count": 2,
+              "each_kobo": 7200000
+            }
+          ]
+        },
+        {
+          "plan_id": "31c860cf-4162-4fc5-b6b8-9f8ab7b0a53c",
+          "display_name": "Carers Gold",
+          "monthly_price_kobo": 22000000,
+          "choice": "Nutritionist / Dietitian",
+          "pool_kobo": 17600000,
+          "platform_kobo": 4400002,
+          "shares": [
+            {
+              "kind": "carer",
+              "label": "Carer",
+              "count": 2,
+              "each_kobo": 5866666
+            },
+            {
+              "kind": "nutritionist",
+              "label": "Nutritionist / Dietitian",
+              "count": 1,
+              "each_kobo": 5866666
+            }
+          ]
+        },
+        {
+          "plan_id": "31c860cf-4162-4fc5-b6b8-9f8ab7b0a53c",
+          "display_name": "Carers Gold",
+          "monthly_price_kobo": 22000000,
+          "choice": "Physiotherapist",
+          "pool_kobo": 17600000,
+          "platform_kobo": 4400002,
+          "shares": [
+            {
+              "kind": "carer",
+              "label": "Carer",
+              "count": 2,
+              "each_kobo": 5866666
+            },
+            {
+              "kind": "physiotherapist",
+              "label": "Physiotherapist",
+              "count": 1,
+              "each_kobo": 5866666
+            }
+          ]
+        },
+        {
+          "plan_id": "48007d57-89e5-48d6-9df7-93a3d91f2334",
+          "display_name": "Carers Premium",
+          "monthly_price_kobo": 27000000,
+          "choice": null,
+          "pool_kobo": 21600000,
+          "platform_kobo": 5400000,
+          "shares": [
+            {
+              "kind": "carer",
+              "label": "Carer",
+              "count": 2,
+              "each_kobo": 5400000
+            },
+            {
+              "kind": "nutritionist",
+              "label": "Nutritionist / Dietitian",
+              "count": 1,
+              "each_kobo": 5400000
+            },
+            {
+              "kind": "physiotherapist",
+              "label": "Physiotherapist",
+              "count": 1,
+              "each_kobo": 5400000
+            }
+          ]
+        },
+        {
+          "plan_id": "bab7d209-9728-4af5-a386-7324f69239b7",
+          "display_name": "Nurses Basic",
+          "monthly_price_kobo": 27000000,
+          "choice": null,
+          "pool_kobo": 21600000,
+          "platform_kobo": 5400000,
+          "shares": [
+            {
+              "kind": "nurse",
+              "label": "Nurse",
+              "count": 2,
+              "each_kobo": 10800000
+            }
+          ]
+        },
+        {
+          "plan_id": "1a920a55-125f-4a0d-8300-930ecae3b396",
+          "display_name": "Nurses Gold",
+          "monthly_price_kobo": 29000000,
+          "choice": "Nutritionist / Dietitian",
+          "pool_kobo": 23200000,
+          "platform_kobo": 5800000,
+          "shares": [
+            {
+              "kind": "nurse",
+              "label": "Nurse",
+              "count": 2,
+              "each_kobo": 8700000
+            },
+            {
+              "kind": "nutritionist",
+              "label": "Nutritionist / Dietitian",
+              "count": 1,
+              "each_kobo": 5800000
+            }
+          ]
+        },
+        {
+          "plan_id": "1a920a55-125f-4a0d-8300-930ecae3b396",
+          "display_name": "Nurses Gold",
+          "monthly_price_kobo": 29000000,
+          "choice": "Physiotherapist",
+          "pool_kobo": 23200000,
+          "platform_kobo": 5800000,
+          "shares": [
+            {
+              "kind": "nurse",
+              "label": "Nurse",
+              "count": 2,
+              "each_kobo": 8700000
+            },
+            {
+              "kind": "physiotherapist",
+              "label": "Physiotherapist",
+              "count": 1,
+              "each_kobo": 5800000
+            }
+          ]
+        },
+        {
+          "plan_id": "3cb8ecc4-2a27-4973-b39b-0f0f903cd39a",
+          "display_name": "Nurses Premium",
+          "monthly_price_kobo": 37600000,
+          "choice": null,
+          "pool_kobo": 30080000,
+          "platform_kobo": 7520000,
+          "shares": [
+            {
+              "kind": "nurse",
+              "label": "Nurse",
+              "count": 2,
+              "each_kobo": 9024000
+            },
+            {
+              "kind": "nutritionist",
+              "label": "Nutritionist / Dietitian",
+              "count": 1,
+              "each_kobo": 6016000
+            },
+            {
+              "kind": "physiotherapist",
+              "label": "Physiotherapist",
+              "count": 1,
+              "each_kobo": 6016000
+            }
+          ]
+        },
+        {
+          "plan_id": "a6bd9b48-ea8c-4f1c-9df7-4c60597fcdc1",
+          "display_name": "Combo Basic",
+          "monthly_price_kobo": 39500000,
+          "choice": null,
+          "pool_kobo": 31600000,
+          "platform_kobo": 7900000,
+          "shares": [
+            {
+              "kind": "nurse",
+              "label": "Nurse",
+              "count": 2,
+              "each_kobo": 9480000
+            },
+            {
+              "kind": "carer",
+              "label": "Carer",
+              "count": 2,
+              "each_kobo": 6320000
+            }
+          ]
+        },
+        {
+          "plan_id": "07d1855d-22d7-49eb-b080-d96683f4e3e2",
+          "display_name": "Combo Gold",
+          "monthly_price_kobo": 43000000,
+          "choice": null,
+          "pool_kobo": 34400000,
+          "platform_kobo": 8600001,
+          "shares": [
+            {
+              "kind": "nurse",
+              "label": "Nurse",
+              "count": 2,
+              "each_kobo": 8600000
+            },
+            {
+              "kind": "carer",
+              "label": "Carer",
+              "count": 2,
+              "each_kobo": 5733333
+            },
+            {
+              "kind": "nutritionist",
+              "label": "Nutritionist / Dietitian",
+              "count": 1,
+              "each_kobo": 5733333
+            }
+          ]
+        },
+        {
+          "plan_id": "b5fbd646-8b2b-44b6-a9f2-86da37b1c811",
+          "display_name": "Combo Premium",
+          "monthly_price_kobo": 48500000,
+          "choice": null,
+          "pool_kobo": 38800000,
+          "platform_kobo": 9700002,
+          "shares": [
+            {
+              "kind": "nurse",
+              "label": "Nurse",
+              "count": 2,
+              "each_kobo": 6466666
+            },
+            {
+              "kind": "carer",
+              "label": "Carer",
+              "count": 2,
+              "each_kobo": 4311111
+            },
+            {
+              "kind": "nutritionist",
+              "label": "Nutritionist / Dietitian",
+              "count": 2,
+              "each_kobo": 4311111
+            },
+            {
+              "kind": "physiotherapist",
+              "label": "Physiotherapist",
+              "count": 2,
+              "each_kobo": 4311111
+            }
+          ]
+        }
+      ],
+      "updated_at": "2026-12-01T17:53:31.095557",
+      "updated_by_name": "Placeholder Admin"
+    }
+  },
+  "note": "All five weights at once. Applies to NEW orders only; an order keeps the weights it was priced with."
+}

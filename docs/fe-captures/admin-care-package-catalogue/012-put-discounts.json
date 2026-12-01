@@ -1,0 +1,52 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/admin/packages/discounts",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "tiers": [
+        {
+          "min_months": 3,
+          "discount_kobo": 500000
+        },
+        {
+          "min_months": 6,
+          "discount_kobo": 1200000
+        },
+        {
+          "min_months": 12,
+          "discount_kobo": 2500000
+        }
+      ],
+      "version": "81542a617d85090a",
+      "reason": "Bigger discount for 6 and 12 months"
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "version": "d9e78db2b55a67d5",
+      "tiers": [
+        {
+          "min_months": 3,
+          "discount_kobo": 500000
+        },
+        {
+          "min_months": 6,
+          "discount_kobo": 1200000
+        },
+        {
+          "min_months": 12,
+          "discount_kobo": 2500000
+        }
+      ],
+      "updated_at": "2026-12-01T17:53:28.325891",
+      "updated_by_name": "Placeholder Admin",
+      "max_term_months": 12
+    }
+  },
+  "note": "The whole ladder is replaced at once: 9 months is gone, 12 months is new. The largest `min_months` not above the term applies."
+}

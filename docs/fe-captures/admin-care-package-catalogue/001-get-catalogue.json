@@ -1,0 +1,1069 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/packages/catalogue",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "plans": [
+        {
+          "version": "157637c205f97f65",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "id": "416b5d50-ce52-4f76-9788-3c94dd158767",
+          "family": "carer",
+          "tier": "basic",
+          "display_name": "Carers Basic",
+          "description": null,
+          "monthly_price_kobo": 17000000,
+          "enabled": true,
+          "sort_order": 1,
+          "summary": "2 carers"
+        },
+        {
+          "version": "b3e9b4ad49769a77",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "id": "31c860cf-4162-4fc5-b6b8-9f8ab7b0a53c",
+          "family": "carer",
+          "tier": "gold",
+          "display_name": "Carers Gold",
+          "description": null,
+          "monthly_price_kobo": 22000000,
+          "enabled": true,
+          "sort_order": 2,
+          "summary": "2 carers + 1 nutritionist/dietitian or physiotherapist visit a month"
+        },
+        {
+          "version": "6f2145745d1e244c",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "id": "48007d57-89e5-48d6-9df7-93a3d91f2334",
+          "family": "carer",
+          "tier": "premium",
+          "display_name": "Carers Premium",
+          "description": null,
+          "monthly_price_kobo": 27000000,
+          "enabled": true,
+          "sort_order": 3,
+          "summary": "2 carers + 1 nutritionist/dietitian visit + 1 physiotherapist visit a month"
+        },
+        {
+          "version": "39a7b809934911dd",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "id": "bab7d209-9728-4af5-a386-7324f69239b7",
+          "family": "nurse",
+          "tier": "basic",
+          "display_name": "Nurses Basic",
+          "description": null,
+          "monthly_price_kobo": 27000000,
+          "enabled": true,
+          "sort_order": 4,
+          "summary": "2 nurses"
+        },
+        {
+          "version": "8fac1b7d81fa6e7d",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "id": "1a920a55-125f-4a0d-8300-930ecae3b396",
+          "family": "nurse",
+          "tier": "gold",
+          "display_name": "Nurses Gold",
+          "description": null,
+          "monthly_price_kobo": 29000000,
+          "enabled": true,
+          "sort_order": 5,
+          "summary": "2 nurses + 1 nutritionist/dietitian or physiotherapist visit a month"
+        },
+        {
+          "version": "8a3a27853e89de7c",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "id": "3cb8ecc4-2a27-4973-b39b-0f0f903cd39a",
+          "family": "nurse",
+          "tier": "premium",
+          "display_name": "Nurses Premium",
+          "description": null,
+          "monthly_price_kobo": 37600000,
+          "enabled": true,
+          "sort_order": 6,
+          "summary": "2 nurses + 1 nutritionist/dietitian visit + 1 physiotherapist visit a month"
+        },
+        {
+          "version": "d76d8073e5cf78bc",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "id": "a6bd9b48-ea8c-4f1c-9df7-4c60597fcdc1",
+          "family": "combo",
+          "tier": "basic",
+          "display_name": "Combo Basic",
+          "description": null,
+          "monthly_price_kobo": 39500000,
+          "enabled": true,
+          "sort_order": 7,
+          "summary": "2 nurses + 2 carers"
+        },
+        {
+          "version": "9597ed8b7ca299e3",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "id": "07d1855d-22d7-49eb-b080-d96683f4e3e2",
+          "family": "combo",
+          "tier": "gold",
+          "display_name": "Combo Gold",
+          "description": null,
+          "monthly_price_kobo": 43000000,
+          "enabled": true,
+          "sort_order": 8,
+          "summary": "2 nurses + 2 carers + 1 nutritionist/dietitian visit a month"
+        },
+        {
+          "version": "27244e21f5d49cac",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "id": "b5fbd646-8b2b-44b6-a9f2-86da37b1c811",
+          "family": "combo",
+          "tier": "premium",
+          "display_name": "Combo Premium",
+          "description": null,
+          "monthly_price_kobo": 48500000,
+          "enabled": true,
+          "sort_order": 9,
+          "summary": "2 nurses + 2 carers + 2 nutritionist/dietitian visits + 2 physiotherapist visits a month"
+        }
+      ],
+      "addons": [
+        {
+          "version": "c8f7f00bf2aea2e1",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "doctor_visit",
+          "display_name": "Monthly doctor visit",
+          "description": null,
+          "visit_kind": "doctor",
+          "monthly_price_kobo": 5000000,
+          "families": [
+            "carer",
+            "nurse",
+            "combo"
+          ],
+          "enabled": true,
+          "sort_order": 1
+        },
+        {
+          "version": "f69a0caf8121e79b",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "nurse_visit",
+          "display_name": "Monthly nurse visit",
+          "description": null,
+          "visit_kind": "nurse",
+          "monthly_price_kobo": 3000000,
+          "families": [
+            "carer"
+          ],
+          "enabled": true,
+          "sort_order": 2
+        }
+      ],
+      "discounts": {
+        "version": "81542a617d85090a",
+        "tiers": [
+          {
+            "min_months": 3,
+            "discount_kobo": 500000
+          },
+          {
+            "min_months": 6,
+            "discount_kobo": 1000000
+          },
+          {
+            "min_months": 9,
+            "discount_kobo": 1500000
+          }
+        ],
+        "updated_at": "2026-12-01T17:53:12.964166",
+        "updated_by_name": null,
+        "max_term_months": 12
+      },
+      "tasks": [
+        {
+          "version": "5c27e8f66da9c559",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "bathing_grooming",
+          "category": "carer",
+          "label": "Bathing and grooming assistance",
+          "enabled": true,
+          "sort_order": 1
+        },
+        {
+          "version": "aa516653d0ddc443",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "toileting",
+          "category": "carer",
+          "label": "Toileting",
+          "enabled": true,
+          "sort_order": 2
+        },
+        {
+          "version": "2108c1bc47a80158",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "incontinence_care",
+          "category": "carer",
+          "label": "Incontinence care",
+          "enabled": true,
+          "sort_order": 3
+        },
+        {
+          "version": "51ff9c37e80df876",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "bed_wheelchair_transfer",
+          "category": "carer",
+          "label": "Bed-to-wheelchair transfer",
+          "enabled": true,
+          "sort_order": 4
+        },
+        {
+          "version": "c04057d1df8e037f",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "walking_assistance",
+          "category": "carer",
+          "label": "Walking assistance",
+          "enabled": true,
+          "sort_order": 5
+        },
+        {
+          "version": "3c6e47933a6b0060",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "companionship",
+          "category": "carer",
+          "label": "Friendly companionship",
+          "enabled": true,
+          "sort_order": 6
+        },
+        {
+          "version": "fbdf6bb43229c23b",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "meal_preparation_feeding",
+          "category": "carer",
+          "label": "Meal preparation and feeding",
+          "enabled": true,
+          "sort_order": 7
+        },
+        {
+          "version": "d3ee9f2123149a26",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "light_cleaning",
+          "category": "carer",
+          "label": "Light cleaning and tidying",
+          "enabled": true,
+          "sort_order": 8
+        },
+        {
+          "version": "556e7ebc79f4be1c",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "laundry",
+          "category": "carer",
+          "label": "Laundry services",
+          "enabled": true,
+          "sort_order": 9
+        },
+        {
+          "version": "7fb97a78813f1410",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "medication_reminder",
+          "category": "carer",
+          "label": "Medication reminder",
+          "enabled": true,
+          "sort_order": 10
+        },
+        {
+          "version": "dc393dc79a5cf70f",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "grocery_shopping",
+          "category": "carer",
+          "label": "Grocery shopping",
+          "enabled": true,
+          "sort_order": 11
+        },
+        {
+          "version": "1924993f4132f3b5",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "accompany_patient",
+          "category": "carer",
+          "label": "Accompany patient around",
+          "enabled": true,
+          "sort_order": 12
+        },
+        {
+          "version": "57fb5c5fa8852153",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "injections_iv",
+          "category": "nurse",
+          "label": "Administer injections and IV fluids",
+          "enabled": true,
+          "sort_order": 1
+        },
+        {
+          "version": "9f1e28f8fbfcece3",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "medication_management",
+          "category": "nurse",
+          "label": "Medication management",
+          "enabled": true,
+          "sort_order": 2
+        },
+        {
+          "version": "b5b694626ffa392a",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "vital_signs",
+          "category": "nurse",
+          "label": "Checking vital signs (blood pressure, temperature, heart rate, etc.)",
+          "enabled": true,
+          "sort_order": 3
+        },
+        {
+          "version": "c679ebc535b9969e",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "blood_sugar_monitoring",
+          "category": "nurse",
+          "label": "Blood sugar monitoring",
+          "enabled": true,
+          "sort_order": 4
+        },
+        {
+          "version": "cbddc4319a009c14",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "wound_dressing",
+          "category": "nurse",
+          "label": "Wound dressing",
+          "enabled": true,
+          "sort_order": 5
+        },
+        {
+          "version": "f4e0f5c2bb52c70e",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "infection_management",
+          "category": "nurse",
+          "label": "Infection management",
+          "enabled": true,
+          "sort_order": 6
+        },
+        {
+          "version": "352f0936e373c39a",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "post_surgical_care",
+          "category": "nurse",
+          "label": "Post-surgical care",
+          "enabled": true,
+          "sort_order": 7
+        },
+        {
+          "version": "2cfa5f938b69a22b",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "emergency_care_response",
+          "category": "nurse",
+          "label": "Emergency care response",
+          "enabled": true,
+          "sort_order": 8
+        },
+        {
+          "version": "59a6850a2f2dee1f",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "hospital_escort",
+          "category": "nurse",
+          "label": "Hospital escort",
+          "enabled": true,
+          "sort_order": 9
+        },
+        {
+          "version": "b5cb285473214662",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "catheter_care",
+          "category": "nurse",
+          "label": "Catheter care and management",
+          "enabled": true,
+          "sort_order": 10
+        },
+        {
+          "version": "ccccd4d4684fb429",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "tube_feeding_assist",
+          "category": "nurse",
+          "label": "Assist with tube feeding",
+          "enabled": true,
+          "sort_order": 11
+        },
+        {
+          "version": "6c29d2442e3e3993",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "health_education",
+          "category": "nurse",
+          "label": "Health education",
+          "enabled": true,
+          "sort_order": 12
+        }
+      ],
+      "conditions": [
+        {
+          "version": "e16456f49f84003d",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "diabetes",
+          "label": "Diabetes",
+          "triggers_combo": false,
+          "enabled": true,
+          "sort_order": 1
+        },
+        {
+          "version": "7926210e16228913",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "hypertension",
+          "label": "Hypertension",
+          "triggers_combo": false,
+          "enabled": true,
+          "sort_order": 2
+        },
+        {
+          "version": "38a6e30f0c7b4fe7",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "stroke",
+          "label": "Stroke",
+          "triggers_combo": true,
+          "enabled": true,
+          "sort_order": 3
+        },
+        {
+          "version": "ee4c422da87dd5c4",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "arthritis",
+          "label": "Arthritis",
+          "triggers_combo": false,
+          "enabled": true,
+          "sort_order": 4
+        },
+        {
+          "version": "cb1c338ec2d8c3d3",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "asthma",
+          "label": "Asthma",
+          "triggers_combo": false,
+          "enabled": true,
+          "sort_order": 5
+        },
+        {
+          "version": "e26aeefdd36a8080",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "copd",
+          "label": "COPD",
+          "triggers_combo": true,
+          "enabled": true,
+          "sort_order": 6
+        },
+        {
+          "version": "fa183e700efcbb0d",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "cataract",
+          "label": "Cataract",
+          "triggers_combo": true,
+          "enabled": true,
+          "sort_order": 7
+        },
+        {
+          "version": "79de341140281b39",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "glaucoma",
+          "label": "Glaucoma",
+          "triggers_combo": true,
+          "enabled": true,
+          "sort_order": 8
+        },
+        {
+          "version": "046f296fbf43ceee",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "diabetic_wound",
+          "label": "Diabetes wound",
+          "triggers_combo": false,
+          "enabled": true,
+          "sort_order": 9
+        },
+        {
+          "version": "5302fbe577576a24",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "post_surgery_pain",
+          "label": "Post-surgery pain management",
+          "triggers_combo": false,
+          "enabled": true,
+          "sort_order": 10
+        },
+        {
+          "version": "8471fb3c29835069",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "cancer",
+          "label": "Cancer",
+          "triggers_combo": true,
+          "enabled": true,
+          "sort_order": 11
+        },
+        {
+          "version": "c2c2d582eadca3ab",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "urinary_incontinence",
+          "label": "Urinary incontinence",
+          "triggers_combo": true,
+          "enabled": true,
+          "sort_order": 12
+        },
+        {
+          "version": "e20776348d7152c3",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "fecal_incontinence",
+          "label": "Fecal incontinence",
+          "triggers_combo": true,
+          "enabled": true,
+          "sort_order": 13
+        },
+        {
+          "version": "8403f49992ac558d",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "dementia",
+          "label": "Dementia",
+          "triggers_combo": true,
+          "enabled": true,
+          "sort_order": 14
+        },
+        {
+          "version": "b0d9e4b1065eece7",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "alzheimers",
+          "label": "Alzheimer's disease",
+          "triggers_combo": true,
+          "enabled": true,
+          "sort_order": 15
+        },
+        {
+          "version": "82e63cccf343a028",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "multiple_sclerosis",
+          "label": "Multiple sclerosis",
+          "triggers_combo": true,
+          "enabled": true,
+          "sort_order": 16
+        },
+        {
+          "version": "fc2956ab0eaa26fc",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "tuberculosis",
+          "label": "Tuberculosis",
+          "triggers_combo": false,
+          "enabled": true,
+          "sort_order": 17
+        },
+        {
+          "version": "67fe6b181c0f3e5a",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "malaria",
+          "label": "Malaria",
+          "triggers_combo": false,
+          "enabled": true,
+          "sort_order": 18
+        },
+        {
+          "version": "d4d9d5c1b9584616",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "fracture",
+          "label": "Fracture",
+          "triggers_combo": true,
+          "enabled": true,
+          "sort_order": 19
+        },
+        {
+          "version": "5c3e52651ac4aa10",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "hip_replacement",
+          "label": "Hip replacement",
+          "triggers_combo": false,
+          "enabled": true,
+          "sort_order": 20
+        },
+        {
+          "version": "fcd51658c4a744e4",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "osteoporosis",
+          "label": "Osteoporosis",
+          "triggers_combo": false,
+          "enabled": true,
+          "sort_order": 21
+        },
+        {
+          "version": "4a9b35549833e939",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "pneumonia",
+          "label": "Pneumonia",
+          "triggers_combo": false,
+          "enabled": true,
+          "sort_order": 22
+        },
+        {
+          "version": "cb5557f7d1e22524",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "urtis",
+          "label": "URTIs",
+          "triggers_combo": false,
+          "enabled": true,
+          "sort_order": 23
+        },
+        {
+          "version": "6db1fedf5fdf0966",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "hepatitis",
+          "label": "Hepatitis",
+          "triggers_combo": false,
+          "enabled": true,
+          "sort_order": 24
+        },
+        {
+          "version": "7beb02e2bf0d39cc",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "jaundice",
+          "label": "Jaundice",
+          "triggers_combo": false,
+          "enabled": true,
+          "sort_order": 25
+        },
+        {
+          "version": "8191397f54cf25a2",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "epilepsy",
+          "label": "Epilepsy",
+          "triggers_combo": false,
+          "enabled": true,
+          "sort_order": 26
+        },
+        {
+          "version": "73d986bb569dfc82",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "sickle_cell_crisis",
+          "label": "Sickle-cell crisis",
+          "triggers_combo": true,
+          "enabled": true,
+          "sort_order": 27
+        },
+        {
+          "version": "8abcac9aaed6a1fc",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "measles",
+          "label": "Measles",
+          "triggers_combo": false,
+          "enabled": true,
+          "sort_order": 28
+        },
+        {
+          "version": "9c410f3004560843",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "conjunctivitis",
+          "label": "Conjunctivitis",
+          "triggers_combo": false,
+          "enabled": true,
+          "sort_order": 29
+        },
+        {
+          "version": "222ea7ef9927f302",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "diarrhoea",
+          "label": "Diarrhoea",
+          "triggers_combo": false,
+          "enabled": true,
+          "sort_order": 30
+        },
+        {
+          "version": "f876590ea31081fa",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "dehydration",
+          "label": "Dehydration",
+          "triggers_combo": false,
+          "enabled": true,
+          "sort_order": 31
+        },
+        {
+          "version": "783e14022bdfaeb6",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "fever",
+          "label": "Fever",
+          "triggers_combo": false,
+          "enabled": true,
+          "sort_order": 32
+        },
+        {
+          "version": "d86c3aab57e7b310",
+          "updated_at": "2026-12-01T17:53:12.964166",
+          "updated_by_name": null,
+          "code": "minor_injuries",
+          "label": "Minor injuries",
+          "triggers_combo": false,
+          "enabled": true,
+          "sort_order": 33
+        }
+      ],
+      "pay": {
+        "version": "86173b81044b1e72",
+        "weights": [
+          {
+            "kind": "carer",
+            "label": "Carer",
+            "weight": "1.000"
+          },
+          {
+            "kind": "nurse",
+            "label": "Nurse",
+            "weight": "1.000"
+          },
+          {
+            "kind": "nutritionist",
+            "label": "Nutritionist / Dietitian",
+            "weight": "1.000"
+          },
+          {
+            "kind": "physiotherapist",
+            "label": "Physiotherapist",
+            "weight": "1.000"
+          },
+          {
+            "kind": "doctor",
+            "label": "Doctor",
+            "weight": "1.000"
+          }
+        ],
+        "cut_percent": 20,
+        "plan_shares": [
+          {
+            "plan_id": "416b5d50-ce52-4f76-9788-3c94dd158767",
+            "display_name": "Carers Basic",
+            "monthly_price_kobo": 17000000,
+            "choice": null,
+            "pool_kobo": 13600000,
+            "platform_kobo": 3400000,
+            "shares": [
+              {
+                "kind": "carer",
+                "label": "Carer",
+                "count": 2,
+                "each_kobo": 6800000
+              }
+            ]
+          },
+          {
+            "plan_id": "31c860cf-4162-4fc5-b6b8-9f8ab7b0a53c",
+            "display_name": "Carers Gold",
+            "monthly_price_kobo": 22000000,
+            "choice": "Nutritionist / Dietitian",
+            "pool_kobo": 17600000,
+            "platform_kobo": 4400002,
+            "shares": [
+              {
+                "kind": "carer",
+                "label": "Carer",
+                "count": 2,
+                "each_kobo": 5866666
+              },
+              {
+                "kind": "nutritionist",
+                "label": "Nutritionist / Dietitian",
+                "count": 1,
+                "each_kobo": 5866666
+              }
+            ]
+          },
+          {
+            "plan_id": "31c860cf-4162-4fc5-b6b8-9f8ab7b0a53c",
+            "display_name": "Carers Gold",
+            "monthly_price_kobo": 22000000,
+            "choice": "Physiotherapist",
+            "pool_kobo": 17600000,
+            "platform_kobo": 4400002,
+            "shares": [
+              {
+                "kind": "carer",
+                "label": "Carer",
+                "count": 2,
+                "each_kobo": 5866666
+              },
+              {
+                "kind": "physiotherapist",
+                "label": "Physiotherapist",
+                "count": 1,
+                "each_kobo": 5866666
+              }
+            ]
+          },
+          {
+            "plan_id": "48007d57-89e5-48d6-9df7-93a3d91f2334",
+            "display_name": "Carers Premium",
+            "monthly_price_kobo": 27000000,
+            "choice": null,
+            "pool_kobo": 21600000,
+            "platform_kobo": 5400000,
+            "shares": [
+              {
+                "kind": "carer",
+                "label": "Carer",
+                "count": 2,
+                "each_kobo": 5400000
+              },
+              {
+                "kind": "nutritionist",
+                "label": "Nutritionist / Dietitian",
+                "count": 1,
+                "each_kobo": 5400000
+              },
+              {
+                "kind": "physiotherapist",
+                "label": "Physiotherapist",
+                "count": 1,
+                "each_kobo": 5400000
+              }
+            ]
+          },
+          {
+            "plan_id": "bab7d209-9728-4af5-a386-7324f69239b7",
+            "display_name": "Nurses Basic",
+            "monthly_price_kobo": 27000000,
+            "choice": null,
+            "pool_kobo": 21600000,
+            "platform_kobo": 5400000,
+            "shares": [
+              {
+                "kind": "nurse",
+                "label": "Nurse",
+                "count": 2,
+                "each_kobo": 10800000
+              }
+            ]
+          },
+          {
+            "plan_id": "1a920a55-125f-4a0d-8300-930ecae3b396",
+            "display_name": "Nurses Gold",
+            "monthly_price_kobo": 29000000,
+            "choice": "Nutritionist / Dietitian",
+            "pool_kobo": 23200000,
+            "platform_kobo": 5800001,
+            "shares": [
+              {
+                "kind": "nurse",
+                "label": "Nurse",
+                "count": 2,
+                "each_kobo": 7733333
+              },
+              {
+                "kind": "nutritionist",
+                "label": "Nutritionist / Dietitian",
+                "count": 1,
+                "each_kobo": 7733333
+              }
+            ]
+          },
+          {
+            "plan_id": "1a920a55-125f-4a0d-8300-930ecae3b396",
+            "display_name": "Nurses Gold",
+            "monthly_price_kobo": 29000000,
+            "choice": "Physiotherapist",
+            "pool_kobo": 23200000,
+            "platform_kobo": 5800001,
+            "shares": [
+              {
+                "kind": "nurse",
+                "label": "Nurse",
+                "count": 2,
+                "each_kobo": 7733333
+              },
+              {
+                "kind": "physiotherapist",
+                "label": "Physiotherapist",
+                "count": 1,
+                "each_kobo": 7733333
+              }
+            ]
+          },
+          {
+            "plan_id": "3cb8ecc4-2a27-4973-b39b-0f0f903cd39a",
+            "display_name": "Nurses Premium",
+            "monthly_price_kobo": 37600000,
+            "choice": null,
+            "pool_kobo": 30080000,
+            "platform_kobo": 7520000,
+            "shares": [
+              {
+                "kind": "nurse",
+                "label": "Nurse",
+                "count": 2,
+                "each_kobo": 7520000
+              },
+              {
+                "kind": "nutritionist",
+                "label": "Nutritionist / Dietitian",
+                "count": 1,
+                "each_kobo": 7520000
+              },
+              {
+                "kind": "physiotherapist",
+                "label": "Physiotherapist",
+                "count": 1,
+                "each_kobo": 7520000
+              }
+            ]
+          },
+          {
+            "plan_id": "a6bd9b48-ea8c-4f1c-9df7-4c60597fcdc1",
+            "display_name": "Combo Basic",
+            "monthly_price_kobo": 39500000,
+            "choice": null,
+            "pool_kobo": 31600000,
+            "platform_kobo": 7900000,
+            "shares": [
+              {
+                "kind": "nurse",
+                "label": "Nurse",
+                "count": 2,
+                "each_kobo": 7900000
+              },
+              {
+                "kind": "carer",
+                "label": "Carer",
+                "count": 2,
+                "each_kobo": 7900000
+              }
+            ]
+          },
+          {
+            "plan_id": "07d1855d-22d7-49eb-b080-d96683f4e3e2",
+            "display_name": "Combo Gold",
+            "monthly_price_kobo": 43000000,
+            "choice": null,
+            "pool_kobo": 34400000,
+            "platform_kobo": 8600000,
+            "shares": [
+              {
+                "kind": "nurse",
+                "label": "Nurse",
+                "count": 2,
+                "each_kobo": 6880000
+              },
+              {
+                "kind": "carer",
+                "label": "Carer",
+                "count": 2,
+                "each_kobo": 6880000
+              },
+              {
+                "kind": "nutritionist",
+                "label": "Nutritionist / Dietitian",
+                "count": 1,
+                "each_kobo": 6880000
+              }
+            ]
+          },
+          {
+            "plan_id": "b5fbd646-8b2b-44b6-a9f2-86da37b1c811",
+            "display_name": "Combo Premium",
+            "monthly_price_kobo": 48500000,
+            "choice": null,
+            "pool_kobo": 38800000,
+            "platform_kobo": 9700000,
+            "shares": [
+              {
+                "kind": "nurse",
+                "label": "Nurse",
+                "count": 2,
+                "each_kobo": 4850000
+              },
+              {
+                "kind": "carer",
+                "label": "Carer",
+                "count": 2,
+                "each_kobo": 4850000
+              },
+              {
+                "kind": "nutritionist",
+                "label": "Nutritionist / Dietitian",
+                "count": 2,
+                "each_kobo": 4850000
+              },
+              {
+                "kind": "physiotherapist",
+                "label": "Physiotherapist",
+                "count": 2,
+                "each_kobo": 4850000
+              }
+            ]
+          }
+        ],
+        "updated_at": "2026-12-01T17:53:13.198024",
+        "updated_by_name": null
+      },
+      "max_term_months": 12
+    }
+  },
+  "note": "Everything an admin can edit, including what is switched off, each part with the `version` to send back. A reader (`bookings.read`) gets the same body."
+}

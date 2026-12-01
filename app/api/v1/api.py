@@ -4,7 +4,7 @@ from app.api.v1.endpoints import auth, caregiver, booking, booking_settings, pay
 from app.api.v1.endpoints import auth, caregiver, booking, booking_settings, payment, prescription, vitals, fallguard, patient, admin_caregivers, devices, caregiver_app, whatsapp
 from app.api.v1.endpoints import kyc_webhook, kyc_widget, patient_notifications
 from app.api.v1.endpoints import booking_series
-from app.api.v1.endpoints import caregiver_voice_notes, patient_voice_notes, admin_voice_notes, admin_service_catalog, admin_care_alerts, admin_provider_roles, packages, admin_package_orders, admin_package_staffing, admin_package_visits
+from app.api.v1.endpoints import caregiver_voice_notes, patient_voice_notes, admin_voice_notes, admin_service_catalog, admin_care_alerts, admin_provider_roles, packages, admin_package_orders, admin_package_staffing, admin_package_visits, admin_package_catalogue
 
 api_router = APIRouter()
 api_router.include_router(auth.router, prefix="/auth", tags=["authentication"])
@@ -31,6 +31,7 @@ api_router.include_router(admin_caregivers.router, prefix="/admin/caregivers", t
 api_router.include_router(admin_package_orders.router, prefix="/admin/packages/orders", tags=["admin-care-packages"])
 api_router.include_router(admin_package_staffing.router, prefix="/admin/packages/staffing-queue", tags=["admin-care-packages"])
 api_router.include_router(admin_package_visits.router, prefix="/admin/packages/visits", tags=["admin-care-packages"])
+api_router.include_router(admin_package_catalogue.router, prefix="/admin/packages", tags=["admin-care-packages"])
 api_router.include_router(admin_bookings.router, prefix="/admin/bookings", tags=["admin-bookings"])
 api_router.include_router(admin_booking_policy.router, prefix="/admin/booking-policy", tags=["admin-booking-policy"])
 api_router.include_router(admin_service_catalog.router, prefix="/admin/service-catalog", tags=["admin-service-catalog"])

@@ -1,0 +1,26 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/admin/packages/plans/416b5d50-ce52-4f76-9788-3c94dd158767",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "display_name": "Carers Basic",
+      "description": null,
+      "monthly_price_kobo": 18000000,
+      "enabled": true,
+      "sort_order": 1,
+      "version": "206b15c1f9f87139",
+      "reason": "Owner raised the Carers Basic price"
+    }
+  },
+  "response": {
+    "status_code": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": "Access denied. Missing permission: pricing.write"
+    }
+  },
+  "note": "Writing needs `pricing.write` (Super Admin only today). `detail` is a plain string here (the console-wide permission shape)."
+}
