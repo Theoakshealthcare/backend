@@ -2,7 +2,7 @@ import uuid
 from datetime import date, datetime
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictInt
 
 
 class FallGuardOption(BaseModel):
@@ -99,3 +99,35 @@ class FallGuardConsentRecord(BaseModel):
     given_by_role: str = Field(default="CLIENT", description="Who is answering: CLIENT (me), FAMILY, CARER or NURSE")
     proxy_attested: bool = Field(
         default=False, description="true when the person ticked the proxy line; required unless given_by_role is CLIENT")
+
+
+class FallGuardRedFlagEventCreate(BaseModel):
+    """POST /fallguard/red-flag-events. Item ids only: no answer text, no free text, no date of birth."""
+    triggered: List[str] = Field(
+        default_factory=list, description="The red-flag items answered yes, from R1 to R7. Empty only for the 'I need help now' button.")
+    c5: Optional[StrictInt] = Field(
+        default=None, description="The answer to C5 (blood thinners: 0 no, 1 yes, 9 not sure), only so the server can work out "
+                                  "whether R1 alone is Urgent. It is not stored.")
+    action: Optional[str] = Field(default=None, description="What the person did: CALL_TAPPED, CARER_ALERTED or DISMISSED.")
+    occurred_at: Optional[datetime] = Field(
+        default=None, description="When the screen was shown, by the phone's clock (an offline event is sent later). Believed only "
+                                  "when plausible; otherwise the server's time is used.")
+    on_demand: bool = Field(default=False, description="true when the person opened the Urgent screen with 'I need help now'.")
+    client_event_id: Optional[uuid.UUID] = Field(
+        default=None, description="Minted once on the phone; a retry with the same id returns the stored event. "
+                                  "The Idempotency-Key header (a UUID) is accepted as a synonym; the body wins.")
+
+
+class FallGuardCarerAlertRequest(BaseModel):
+    red_flag_event_id: Optional[uuid.UUID] = Field(
+        default=None, description="The id of the red-flag event this alert belongs to, when there is one (audit link only).")
+
+
+class FallGuardDraftSave(BaseModel):
+    """PUT /fallguard/draft: the whole draft; each save replaces the last."""
+    questionnaire_version: str = Field(description="The questionnaire_version from /config the answers were given under.")
+    date_of_birth: Optional[date] = None
+    answers: List[FallGuardAnswerInput] = Field(
+        default_factory=list, description="Every answer so far, red-flag items R1 to R7 included (true or false).")
+    step: Optional[str] = Field(default=None, description="Where the person is, as the app names it: a screen (dob, redflags, review) or item:<id> such as item:A3. Up to 24 characters of A-Z a-z 0-9 _ . : -.")
+    trail: List[str] = Field(default_factory=list, description="The steps already passed, in order, so Back works.")

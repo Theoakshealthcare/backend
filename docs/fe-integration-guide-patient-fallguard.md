@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Backend work package** | branch `feature/fallguard-v2-scoring` (migration `0033_fallguard_v2_results`); consent and gate-reason sentences: branch `feature/fallguard-consent` (migration `0037_fallguard_consent`) |
-| **Audience** | `apps/patient` (FallGuard questionnaire, result, history). The caregiver module, red-flag events endpoint, PDF, check-ins and the admin console of the handover are **not built yet**. |
+| **Audience** | `apps/patient` (FallGuard questionnaire, result, history). The caregiver module, PDF, check-ins and the admin console of the handover are **not built yet**. Red-flag events, "Alert my carer", server drafts, result by id and the submit `Idempotency-Key` are in [their own guide](fe-integration-guide-fallguard-alerts-drafts.md). |
 | **Base URL** | `http://127.0.0.1:8000` for the local run; every path below starts with `/api/v1` |
 | **Source of truth** | Every request and response body, status code and error string below was **copied from a real response** captured by `scripts/capture_patient_fallguard.py` against the running API (patient and caregiver accounts registered through the endpoints, a throwaway Postgres migrated to head). The files are in [`docs/fe-captures/patient-fallguard/`](fe-captures/patient-fallguard/); each example names its file. Anything not exercised live is marked **[not live]**. |
 | **Spec** | "Oakly FallGuard v2.0 Developer Handover Package" (10 November 2026). It replaces the 24-question screener. |
@@ -746,7 +746,7 @@ The red-flag items R1 to R7 are sent in the same `answers` list as `true` or `fa
 }
 ```
 
-**The Urgent screen is not decided by this endpoint alone.** The handover requires the red-flag check, the Urgent screen and the "I need help now" button to work **with no network** (the app bundles them), so the app must evaluate R1 to R7 itself and show the Urgent screen immediately, then treat `result.urgent` from the server as confirmation. The same logic (the three bullets above) must be implemented in the app and kept in step with the server. There is no `red-flag-events` endpoint yet, so there is nowhere to send the offline event.
+**The Urgent screen is not decided by this endpoint alone.** The handover requires the red-flag check, the Urgent screen and the "I need help now" button to work **with no network** (the app bundles them), so the app must evaluate R1 to R7 itself and show the Urgent screen immediately, then treat `result.urgent` from the server as confirmation. The same logic (the three bullets above) must be implemented in the app and kept in step with the server. Record every Urgent display with `POST /red-flag-events`, and offer "Alert my carer" with `POST /alert-carer` (needs a SHARING consent): both are in [the alerts and drafts guide](fe-integration-guide-fallguard-alerts-drafts.md).
 
 ## 6. Admin list (read only)
 
@@ -771,7 +771,7 @@ The red-flag items R1 to R7 are sent in the same `answers` list as `true` or `fa
 5. **Never imply certainty.** The PDF bans "safe" as a verdict, "no risk", "you will not fall", "clinically validated", "predicts" and "diagnosis" in any string. Use the server's messages and the disclaimer text as given.
 6. **The recommendation text is clinical wording awaiting sign-off.** Do not edit it; it changes only through the clinical lead.
 7. **A 429 means wait, not retry now.** The limit is 10 submissions per hour per patient.
-8. **A double tap on Submit creates two assessments** (the PDF's `Idempotency-Key` header is not implemented yet); disable the button while the request is in flight.
+8. **Send an `Idempotency-Key` with every submit** (a retry then returns the first result, [guide](fe-integration-guide-fallguard-alerts-drafts.md) section 7) and still disable the button while the request is in flight. Without a key a double tap creates two assessments.
 9. **Never let a person into the questionnaire before SERVICE consent is active, and never rely on that alone.** Read `GET /consents`: when `can_use_fallguard` is false show S4. If `submit` still answers `403 fallguard_consent_required` (the text changed, or consent was withdrawn on another device), send the person to S4 and keep the answers on the device so nothing is lost.
 10. **Only SERVICE is required.** SHARING and RESEARCH_TRAINING default to off and must stay optional: the person can continue with them off, and saying no to research changes nothing about the result. Do not describe research as needed.
 11. **Show the consent text exactly as the server sends it** (the years of retention are already in it) with a link to read it again, and tell the person that withdrawing is possible any time in the FallGuard settings and that it ends their use of FallGuard.

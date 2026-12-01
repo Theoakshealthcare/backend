@@ -178,7 +178,7 @@ class Recorder:
             },
             "response": {
                 "status_code": r.status_code,
-                "headers": {k: v for k, v in r.headers.items() if k.lower() in ("content-type", "retry-after")},
+                "headers": {k: v for k, v in r.headers.items() if k.lower() in ("content-type", "retry-after", "idempotent-replay")},
                 "body": body,
             },
         }

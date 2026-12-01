@@ -1,0 +1,26 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/red-flag-events",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "triggered": [
+        "R4"
+      ],
+      "client_event_id": "172b9051-66bd-423b-a765-c00d1f74ed57"
+    }
+  },
+  "response": {
+    "status_code": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "idempotency_key_reused",
+        "message": "This event id was already used for a different event. Use a new id."
+      }
+    }
+  },
+  "note": "The same client_event_id for a different event."
+}

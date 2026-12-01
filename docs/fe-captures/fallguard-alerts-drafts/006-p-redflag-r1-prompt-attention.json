@@ -1,0 +1,34 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/red-flag-events",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "triggered": [
+        "R1"
+      ],
+      "c5": 0,
+      "action": "DISMISSED"
+    }
+  },
+  "response": {
+    "status_code": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "9a6dafd9-f0e1-411c-a7e1-8b978e291213",
+      "client_event_id": null,
+      "triggered": [
+        "R1"
+      ],
+      "urgent": false,
+      "prompt_attention": true,
+      "action": "DISMISSED",
+      "occurred_at": "2026-12-01T16:14:11.141654",
+      "recorded_at": "2026-12-01T16:14:11.141654",
+      "replayed": false
+    }
+  },
+  "note": "R1 yes with C5 = 0: not urgent, `prompt_attention` true. `c5` is used to decide and is not stored."
+}

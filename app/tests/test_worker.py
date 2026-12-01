@@ -17,7 +17,8 @@ def test_worker_settings_import_and_register_the_cron_jobs():
     assert names == {"expire_unpaid_bookings_job", "dispatch_tick_job", "whatsapp_events_job", "dropout_tick_job",
                      "earnings_release_job", "payout_batch_job", "payout_dispatch_job", "payout_reconcile_job",
                      "refund_dispatch_job", "refund_reconcile_job", "kyc_reconcile_job", "voice_note_sweep_job", "location_nudge_job",
-                     "care_alert_sweep_job", "visit_day_sweep_job", "expire_unpaid_orders_job", "staff_paid_orders_job"}
+                     "care_alert_sweep_job", "visit_day_sweep_job", "expire_unpaid_orders_job", "staff_paid_orders_job",
+                     "fallguard_draft_purge_job"}
     assert worker.WorkerSettings.redis_settings.host
     for cron_job in worker.WorkerSettings.cron_jobs:
         if cron_job.coroutine.__name__ == "earnings_release_job":
@@ -51,6 +52,9 @@ def test_worker_settings_import_and_register_the_cron_jobs():
             continue
         if cron_job.coroutine.__name__ == "care_alert_sweep_job":
             assert cron_job.minute == set(range(2, 60, 5)) and cron_job.second == 10  # every five minutes; a visit is judged once
+            continue
+        if cron_job.coroutine.__name__ == "fallguard_draft_purge_job":
+            assert (cron_job.hour, cron_job.minute, cron_job.second) == (2, 17, 5)  # once a day, off the busy minutes
             continue
         if cron_job.coroutine.__name__ == "location_nudge_job":
             assert cron_job.minute == {4, 19, 34, 49} and cron_job.second == 35  # quarter-hourly, off the other jobs' slots

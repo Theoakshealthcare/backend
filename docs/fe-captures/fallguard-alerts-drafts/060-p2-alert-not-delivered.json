@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/alert-carer",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 502,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "fallguard_alert_not_delivered",
+        "message": "We could not reach your carer. Call them, or call the emergency number."
+      }
+    }
+  },
+  "note": "A CURRENT booking (in progress), but the carer's only device token is dead (the fake Expo answers DeviceNotRegistered): 502 `fallguard_alert_not_delivered`. The app must tell the person to call the carer or the emergency number, never 'your carer was told'. This does not use up the 5-minute allowance."
+}

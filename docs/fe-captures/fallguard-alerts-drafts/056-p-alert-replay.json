@@ -1,0 +1,25 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/alert-carer",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "red_flag_event_id": "a53228e1-92c2-4be9-b8b1-7ed3ee0a7942"
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "44b1efe7-ab80-43e0-bc5f-19ed16f6dba8",
+      "status": "SENT",
+      "carers_notified": 1,
+      "delivered": true,
+      "requested_at": "2026-12-01T16:14:11.505823",
+      "replayed": true
+    }
+  },
+  "note": "The same key again (a retry): 200, `replayed: true`, nothing is sent a second time."
+}

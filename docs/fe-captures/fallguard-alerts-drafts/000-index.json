@@ -1,0 +1,342 @@
+{
+  "generated_by": "scripts/capture_fallguard_alerts_drafts.py",
+  "run_tag": "1423cd",
+  "captured_at": "2026-12-01T16:14:12.048717Z",
+  "captures": [
+    {
+      "file": "001-setup-carer-push-token.json",
+      "label": "setup-carer-push-token",
+      "status": 200
+    },
+    {
+      "file": "002-setup-carer2-push-token.json",
+      "label": "setup-carer2-push-token",
+      "status": 200
+    },
+    {
+      "file": "003-p-redflag-urgent.json",
+      "label": "p-redflag-urgent",
+      "status": 201
+    },
+    {
+      "file": "004-p-redflag-urgent-retry.json",
+      "label": "p-redflag-urgent-retry",
+      "status": 200
+    },
+    {
+      "file": "005-p-redflag-reused-id.json",
+      "label": "p-redflag-reused-id",
+      "status": 409
+    },
+    {
+      "file": "006-p-redflag-r1-prompt-attention.json",
+      "label": "p-redflag-r1-prompt-attention",
+      "status": 201
+    },
+    {
+      "file": "007-p-redflag-r1-unanswered-c5.json",
+      "label": "p-redflag-r1-unanswered-c5",
+      "status": 201
+    },
+    {
+      "file": "008-p-redflag-help-button.json",
+      "label": "p-redflag-help-button",
+      "status": 201
+    },
+    {
+      "file": "009-p-redflag-header-key.json",
+      "label": "p-redflag-header-key",
+      "status": 201
+    },
+    {
+      "file": "010-p-redflag-empty.json",
+      "label": "p-redflag-empty",
+      "status": 422
+    },
+    {
+      "file": "011-p-redflag-unknown-item.json",
+      "label": "p-redflag-unknown-item",
+      "status": 422
+    },
+    {
+      "file": "012-p-redflag-bad-action.json",
+      "label": "p-redflag-bad-action",
+      "status": 422
+    },
+    {
+      "file": "013-p-redflag-bad-c5.json",
+      "label": "p-redflag-bad-c5",
+      "status": 422
+    },
+    {
+      "file": "014-p-redflag-bad-header-key.json",
+      "label": "p-redflag-bad-header-key",
+      "status": 422
+    },
+    {
+      "file": "015-c-redflag-as-carer.json",
+      "label": "c-redflag-as-carer",
+      "status": 403
+    },
+    {
+      "file": "016-none-redflag-no-token.json",
+      "label": "none-redflag-no-token",
+      "status": 401
+    },
+    {
+      "file": "017-p-redflag-for-alert.json",
+      "label": "p-redflag-for-alert",
+      "status": 201
+    },
+    {
+      "file": "018-p-draft-get-empty.json",
+      "label": "p-draft-get-empty",
+      "status": 404
+    },
+    {
+      "file": "019-p-draft-put-without-consent.json",
+      "label": "p-draft-put-without-consent",
+      "status": 403
+    },
+    {
+      "file": "020-p-draft-delete-without-consent.json",
+      "label": "p-draft-delete-without-consent",
+      "status": 204
+    },
+    {
+      "file": "021-p-consents-get.json",
+      "label": "p-consents-get",
+      "status": 200
+    },
+    {
+      "file": "022-p-alert-without-any-consent.json",
+      "label": "p-alert-without-any-consent",
+      "status": 403
+    },
+    {
+      "file": "023-p-consents-service-only.json",
+      "label": "p-consents-service-only",
+      "status": 200
+    },
+    {
+      "file": "024-p-alert-service-consent-only.json",
+      "label": "p-alert-service-consent-only",
+      "status": 403
+    },
+    {
+      "file": "025-p-draft-put.json",
+      "label": "p-draft-put",
+      "status": 200
+    },
+    {
+      "file": "026-p-draft-get.json",
+      "label": "p-draft-get",
+      "status": 200
+    },
+    {
+      "file": "027-p-draft-put-replace.json",
+      "label": "p-draft-put-replace",
+      "status": 200
+    },
+    {
+      "file": "028-p-draft-invalid-derived-item.json",
+      "label": "p-draft-invalid-derived-item",
+      "status": 422
+    },
+    {
+      "file": "029-p-draft-invalid-red-flag.json",
+      "label": "p-draft-invalid-red-flag",
+      "status": 422
+    },
+    {
+      "file": "030-p-draft-invalid-step.json",
+      "label": "p-draft-invalid-step",
+      "status": 422
+    },
+    {
+      "file": "031-p-draft-invalid-version.json",
+      "label": "p-draft-invalid-version",
+      "status": 422
+    },
+    {
+      "file": "032-p-draft-malformed.json",
+      "label": "p-draft-malformed",
+      "status": 422
+    },
+    {
+      "file": "033-p2-draft-get-other-patient.json",
+      "label": "p2-draft-get-other-patient",
+      "status": 404
+    },
+    {
+      "file": "034-c-draft-as-carer.json",
+      "label": "c-draft-as-carer",
+      "status": 403
+    },
+    {
+      "file": "035-none-draft-no-token.json",
+      "label": "none-draft-no-token",
+      "status": 401
+    },
+    {
+      "file": "036-p-draft-discard.json",
+      "label": "p-draft-discard",
+      "status": 204
+    },
+    {
+      "file": "037-p-draft-discard-again.json",
+      "label": "p-draft-discard-again",
+      "status": 204
+    },
+    {
+      "file": "038-p-draft-get-after-discard.json",
+      "label": "p-draft-get-after-discard",
+      "status": 404
+    },
+    {
+      "file": "039-p-draft-put-before-submit.json",
+      "label": "p-draft-put-before-submit",
+      "status": 200
+    },
+    {
+      "file": "040-p-submit-with-key.json",
+      "label": "p-submit-with-key",
+      "status": 200
+    },
+    {
+      "file": "041-p-submit-retry-same-key.json",
+      "label": "p-submit-retry-same-key",
+      "status": 200
+    },
+    {
+      "file": "042-p-submit-key-reused.json",
+      "label": "p-submit-key-reused",
+      "status": 409
+    },
+    {
+      "file": "043-p-submit-malformed-key.json",
+      "label": "p-submit-malformed-key",
+      "status": 422
+    },
+    {
+      "file": "044-p-draft-get-after-submit.json",
+      "label": "p-draft-get-after-submit",
+      "status": 404
+    },
+    {
+      "file": "045-p-result-by-id.json",
+      "label": "p-result-by-id",
+      "status": 200
+    },
+    {
+      "file": "046-p2-result-other-patient.json",
+      "label": "p2-result-other-patient",
+      "status": 404
+    },
+    {
+      "file": "047-p-result-unknown-id.json",
+      "label": "p-result-unknown-id",
+      "status": 404
+    },
+    {
+      "file": "048-p-result-bad-id.json",
+      "label": "p-result-bad-id",
+      "status": 422
+    },
+    {
+      "file": "049-c-result-as-carer.json",
+      "label": "c-result-as-carer",
+      "status": 403
+    },
+    {
+      "file": "050-none-result-no-token.json",
+      "label": "none-result-no-token",
+      "status": 401
+    },
+    {
+      "file": "051-p-consents-grant-sharing.json",
+      "label": "p-consents-grant-sharing",
+      "status": 200
+    },
+    {
+      "file": "052-p-alert-no-carer.json",
+      "label": "p-alert-no-carer",
+      "status": 409
+    },
+    {
+      "file": "053-seed-booking-with-carer.json",
+      "label": "seed-booking-with-carer",
+      "status": null
+    },
+    {
+      "file": "054-p-alert-sent.json",
+      "label": "p-alert-sent",
+      "status": 200
+    },
+    {
+      "file": "055-expo-received-by-the-fake.json",
+      "label": "expo-received-by-the-fake",
+      "status": 200
+    },
+    {
+      "file": "056-p-alert-replay.json",
+      "label": "p-alert-replay",
+      "status": 200
+    },
+    {
+      "file": "057-p-alert-rate-limited.json",
+      "label": "p-alert-rate-limited",
+      "status": 429
+    },
+    {
+      "file": "058-db-audit-record-of-the-alert.json",
+      "label": "db-audit-record-of-the-alert",
+      "status": null
+    },
+    {
+      "file": "059-p2-consents.json",
+      "label": "p2-consents",
+      "status": 200
+    },
+    {
+      "file": "060-p2-alert-not-delivered.json",
+      "label": "p2-alert-not-delivered",
+      "status": 502
+    },
+    {
+      "file": "061-p-alert-bad-key.json",
+      "label": "p-alert-bad-key",
+      "status": 422
+    },
+    {
+      "file": "062-p-alert-unknown-event.json",
+      "label": "p-alert-unknown-event",
+      "status": 404
+    },
+    {
+      "file": "063-p-alert-other-patients-event.json",
+      "label": "p-alert-other-patients-event",
+      "status": 404
+    },
+    {
+      "file": "064-c-alert-as-carer.json",
+      "label": "c-alert-as-carer",
+      "status": 403
+    },
+    {
+      "file": "065-none-alert-no-token.json",
+      "label": "none-alert-no-token",
+      "status": 401
+    },
+    {
+      "file": "066-p-consents-withdraw-sharing.json",
+      "label": "p-consents-withdraw-sharing",
+      "status": 200
+    },
+    {
+      "file": "067-p-alert-after-withdrawal.json",
+      "label": "p-alert-after-withdrawal",
+      "status": 403
+    }
+  ]
+}

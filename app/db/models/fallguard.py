@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
-from sqlalchemy import CheckConstraint, Column, String, Integer, DateTime, ForeignKey, Boolean, Text, Index, event
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import CheckConstraint, Column, String, Integer, DateTime, ForeignKey, Boolean, Text, Index, event, text
+from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.orm import relationship
 from app.db.base import Base
 from app.core.security import encrypt, decrypt
@@ -22,6 +22,11 @@ class FallGuardQuestion(Base):
 
 class FallGuardAssessment(Base):
     __tablename__ = "fallguard_assessments"
+    __table_args__ = (
+        # One stored result per (patient, Idempotency-Key): a retry of a submit returns the first result (migration 0045).
+        Index("uq_fallguard_assessments_idempotency", "patient_id", "idempotency_key", unique=True,
+              postgresql_where=text("idempotency_key IS NOT NULL")),
+    )
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     patient_id = Column(UUID(as_uuid=True), ForeignKey("patients.id"), nullable=False)
     # v2.0: the Part B points total; NULL for an under-60 result (no score, no tier). v1 rows keep their old total.
@@ -41,6 +46,10 @@ class FallGuardAssessment(Base):
     result_encrypted = Column(Text, nullable=True)
     ai_summary_encrypted = Column(Text, nullable=True)
     ai_recommendations_encrypted = Column(Text, nullable=True)
+    # ``Idempotency-Key`` of the submit that stored this row, and a SHA-256 of what that request said (answers and the date of
+    # birth it carried), so the same key with a different body is refused instead of returning an unrelated result.
+    idempotency_key = Column(String(128), nullable=True)
+    request_hash = Column(String(64), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     answers = relationship("FallGuardAnswer", back_populates="assessment")
@@ -149,3 +158,92 @@ def _refuse_consent_update(mapper, connection, target):
 @event.listens_for(FallGuardConsent, "before_delete")
 def _refuse_consent_delete(mapper, connection, target):
     raise RuntimeError("fg_consent is append-only")
+
+
+FG_RED_FLAG_ACTIONS = ("CALL_TAPPED", "CARER_ALERTED", "DISMISSED")
+
+
+class FallGuardRedFlagEvent(Base):
+    """One display of the red-flag outcome (handover PDF section 6 and 9, ``fg_red_flag_event``): when, which of R1 to R7 were yes
+    (item ids only), whether it was Urgent, and what the person did. No answer text, no free text, no date of birth. The app queues
+    these offline and sends them later, so ``client_event_id`` makes a retry harmless and ``occurred_at`` is the moment on the
+    phone when the server can believe it (``recorded_at`` is always the server's)."""
+    __tablename__ = "fg_red_flag_event"
+    __table_args__ = (
+        CheckConstraint("action IS NULL OR action IN ('CALL_TAPPED', 'CARER_ALERTED', 'DISMISSED')",
+                        name="ck_fg_red_flag_event_action"),
+        Index("uq_fg_red_flag_event_client", "patient_id", "client_event_id", unique=True,
+              postgresql_where=text("client_event_id IS NOT NULL")),
+        Index("ix_fg_red_flag_event_patient_occurred", "patient_id", "occurred_at"),
+    )
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    patient_id = Column(UUID(as_uuid=True), ForeignKey("patients.id"), nullable=False)
+    client_event_id = Column(UUID(as_uuid=True), nullable=True)
+    triggered = Column(ARRAY(String), nullable=False)
+    urgent = Column(Boolean, nullable=False)
+    prompt_attention = Column(Boolean, nullable=False, default=False, server_default="false")
+    action = Column(String, nullable=True)
+    occurred_at = Column(DateTime, nullable=False)
+    recorded_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class FallGuardDraft(Base):
+    """The in-progress assessment of one patient (at most one: ``patient_id`` is unique), saved after every answer so a phone swap
+    or a reinstall does not lose it. The answers are sealed (Fernet) like a stored result and deleted on submit, on discard, and
+    ``expires_at`` (30 days after the last save, PDF section 17) by the purge. Nothing is scored here."""
+    __tablename__ = "fg_assessment_draft"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    patient_id = Column(UUID(as_uuid=True), ForeignKey("patients.id"), nullable=False, unique=True)
+    questionnaire_version = Column(String(20), nullable=False)
+    draft_encrypted = Column(Text, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    expires_at = Column(DateTime, nullable=False, index=True)
+
+    @property
+    def draft_json(self):
+        return json.loads(decrypt(self.draft_encrypted))
+
+    @draft_json.setter
+    def draft_json(self, value):
+        self.draft_encrypted = encrypt(json.dumps(value))
+
+
+FG_CARER_ALERT_OUTCOMES = ("SENT", "NOT_DELIVERED", "NO_CARER")
+
+
+class FallGuardCarerAlert(Base):
+    """The record of every 'Alert my carer' that got past the consent check: append-only (ORM and trigger refuse UPDATE and DELETE),
+    so it is both the rate-limit ledger and the audit trail of who was told and when. It holds ids, counts and times only: the
+    message sent is fixed and generic, and no health detail is stored here. ``SENT`` means the push provider accepted at least one
+    message; ``NOT_DELIVERED`` means carers were found but nothing was accepted (no device, provider down), which does not use up
+    the 5-minute allowance; ``NO_CARER`` means the patient has no current or next booking with a carer."""
+    __tablename__ = "fg_carer_alert"
+    __table_args__ = (
+        CheckConstraint("outcome IN ('SENT', 'NOT_DELIVERED', 'NO_CARER')", name="ck_fg_carer_alert_outcome"),
+        Index("uq_fg_carer_alert_idempotency", "patient_id", "idempotency_key", unique=True,
+              postgresql_where=text("idempotency_key IS NOT NULL AND outcome = 'SENT'")),
+        Index("ix_fg_carer_alert_patient_requested", "patient_id", "requested_at"),
+    )
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    patient_id = Column(UUID(as_uuid=True), ForeignKey("patients.id"), nullable=False)
+    outcome = Column(String, nullable=False)
+    idempotency_key = Column(String(128), nullable=True)
+    red_flag_event_id = Column(UUID(as_uuid=True), ForeignKey("fg_red_flag_event.id"), nullable=True)
+    booking_ids = Column(ARRAY(UUID(as_uuid=True)), nullable=False)
+    recipient_user_ids = Column(ARRAY(UUID(as_uuid=True)), nullable=False)
+    delivered_count = Column(Integer, nullable=False, default=0, server_default="0")
+    requested_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+@event.listens_for(FallGuardCarerAlert, "before_update")
+def _refuse_alert_update(mapper, connection, target):
+    raise RuntimeError("fg_carer_alert is append-only")
+
+
+@event.listens_for(FallGuardCarerAlert, "before_delete")
+def _refuse_alert_delete(mapper, connection, target):
+    raise RuntimeError("fg_carer_alert is append-only")

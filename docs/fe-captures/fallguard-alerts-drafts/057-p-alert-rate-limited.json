@@ -1,0 +1,25 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/alert-carer",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 429,
+    "headers": {
+      "retry-after": "300",
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "fallguard_alert_rate_limited",
+        "message": "Your carer was alerted a moment ago. Please wait before sending another.",
+        "fields": {
+          "retry_after_seconds": 300
+        }
+      }
+    }
+  },
+  "note": "A new request within 5 minutes of the last SENT alert: 429 with `fields.retry_after_seconds` and a Retry-After header."
+}

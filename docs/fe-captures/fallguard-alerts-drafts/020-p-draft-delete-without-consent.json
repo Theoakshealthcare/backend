@@ -1,0 +1,14 @@
+{
+  "request": {
+    "method": "DELETE",
+    "path": "/api/v1/fallguard/draft",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 204,
+    "headers": {},
+    "body": ""
+  },
+  "note": "Discarding never needs a consent: 204 even though there is nothing to delete."
+}

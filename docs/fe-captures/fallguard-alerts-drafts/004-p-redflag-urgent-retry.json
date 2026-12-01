@@ -1,0 +1,36 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/red-flag-events",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "triggered": [
+        "R3",
+        "R2"
+      ],
+      "action": "CALL_TAPPED",
+      "client_event_id": "172b9051-66bd-423b-a765-c00d1f74ed57"
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "ca584176-c953-4cf2-9bab-0295007cbb65",
+      "client_event_id": "172b9051-66bd-423b-a765-c00d1f74ed57",
+      "triggered": [
+        "R2",
+        "R3"
+      ],
+      "urgent": true,
+      "prompt_attention": false,
+      "action": "CALL_TAPPED",
+      "occurred_at": "2026-12-01T16:12:11.108894",
+      "recorded_at": "2026-12-01T16:14:11.115238",
+      "replayed": true
+    }
+  },
+  "note": "The offline queue sent the same event again: 200, `replayed: true`, the stored event, nothing new."
+}

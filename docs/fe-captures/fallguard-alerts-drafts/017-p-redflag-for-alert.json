@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/red-flag-events",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "triggered": [
+        "R2"
+      ],
+      "action": "CARER_ALERTED"
+    }
+  },
+  "response": {
+    "status_code": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "a53228e1-92c2-4be9-b8b1-7ed3ee0a7942",
+      "client_event_id": null,
+      "triggered": [
+        "R2"
+      ],
+      "urgent": true,
+      "prompt_attention": false,
+      "action": "CARER_ALERTED",
+      "occurred_at": "2026-12-01T16:14:11.231757",
+      "recorded_at": "2026-12-01T16:14:11.231757",
+      "replayed": false
+    }
+  },
+  "note": "The event the 'Alert my carer' call below points at."
+}

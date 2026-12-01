@@ -1,0 +1,50 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/fallguard/draft",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "questionnaire_version": "2.0.0",
+      "compatible": true,
+      "date_of_birth": "1946-05-20",
+      "answers": [
+        {
+          "question_id": "A1",
+          "answer": 1
+        },
+        {
+          "question_id": "A7",
+          "answer": 1
+        },
+        {
+          "question_id": "R1",
+          "answer": true
+        },
+        {
+          "question_id": "B8",
+          "answer": [
+            "DIABETES"
+          ]
+        }
+      ],
+      "step": "item:A5",
+      "trail": [
+        "dob",
+        "item:A1",
+        "item:A2",
+        "item:A3",
+        "item:A4"
+      ],
+      "updated_at": "2026-12-01T16:14:11.287888",
+      "expires_at": "2026-12-31T16:14:11.287888"
+    }
+  },
+  "note": "Read back on any device."
+}

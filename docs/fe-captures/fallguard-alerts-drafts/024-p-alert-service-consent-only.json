@@ -1,0 +1,26 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/alert-carer",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "fallguard_consent_required",
+        "message": "Sharing needs your agreement first.",
+        "fields": {
+          "consent_type": "SHARING",
+          "reason": "missing",
+          "text_version": "consent-v0.1-draft"
+        }
+      }
+    }
+  },
+  "note": "SERVICE alone does not open sharing: `fields.consent_type` is SHARING, `fields.reason` `missing`."
+}
