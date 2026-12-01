@@ -1,11 +1,11 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/admin/payouts/bank-reviews/ebe8699f-8d9e-49d3-87be-2ad3a582333c/reject",
+    "path": "/api/v1/admin/payouts/bank-reviews/dd04bd41-34ac-407d-9c04-f146798d4017/reject",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "reason": "Placeholder: the caregiver could not confirm this account",
-      "review_token": "195eec07f6a2bf9103a572efc385d424"
+      "review_token": "c7e8b67198ab07b5530a03b6ee53cc1d"
     }
   },
   "response": {
@@ -14,16 +14,16 @@
       "content-type": "application/json"
     },
     "body": {
-      "caregiver_id": "ebe8699f-8d9e-49d3-87be-2ad3a582333c",
+      "caregiver_id": "dd04bd41-34ac-407d-9c04-f146798d4017",
       "caregiver_name": "Placeholder Tosin",
       "account_name": "ANOTHER STRANGER NAME",
       "bank_name": "Placeholder Bank",
       "account_number": "******0012",
       "status": "rejected",
-      "balance_kobo": 0,
-      "submitted_at": "2026-11-25T17:13:31.252269",
-      "decided_at": "2026-11-25T17:13:31.295972",
-      "review_token": "195eec07f6a2bf9103a572efc385d424"
+      "balance_kobo": 1250000,
+      "submitted_at": "2026-12-01T15:38:43.009550",
+      "decided_at": "2026-12-01T15:38:43.522017",
+      "review_token": "c7e8b67198ab07b5530a03b6ee53cc1d"
     }
   }
 }

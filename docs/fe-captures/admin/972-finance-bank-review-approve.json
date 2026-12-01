@@ -1,11 +1,11 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/admin/payouts/bank-reviews/ebe8699f-8d9e-49d3-87be-2ad3a582333c/approve",
+    "path": "/api/v1/admin/payouts/bank-reviews/dd04bd41-34ac-407d-9c04-f146798d4017/approve",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "reason": "Placeholder: confirmed with the caregiver by phone",
-      "review_token": "dd74b5247e20c65a93c39d8cdfe044cc"
+      "review_token": "bd419449f55aac121a8a6434c791f4ee"
     }
   },
   "response": {
@@ -14,16 +14,16 @@
       "content-type": "application/json"
     },
     "body": {
-      "caregiver_id": "ebe8699f-8d9e-49d3-87be-2ad3a582333c",
+      "caregiver_id": "dd04bd41-34ac-407d-9c04-f146798d4017",
       "caregiver_name": "Placeholder Tosin",
       "account_name": "SAMPLE OTHERPERSON",
       "bank_name": "Placeholder Bank",
       "account_number": "******0011",
       "status": "approved",
-      "balance_kobo": 0,
-      "submitted_at": "2026-11-25T17:13:31.151399",
-      "decided_at": "2026-11-25T17:13:31.216489",
-      "review_token": "dd74b5247e20c65a93c39d8cdfe044cc"
+      "balance_kobo": 1250000,
+      "submitted_at": "2026-12-01T15:38:40.828666",
+      "decided_at": "2026-12-01T15:38:41.348574",
+      "review_token": "bd419449f55aac121a8a6434c791f4ee"
     }
   }
 }
