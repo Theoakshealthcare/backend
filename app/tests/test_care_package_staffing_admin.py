@@ -14,7 +14,7 @@ from app.db.session import SessionLocal
 from app.schemas.booking import BookingActionRequest
 from app.services import care_package_staffing as staffing
 from app.services import dispatch
-from app.services.booking import BookingService
+from app.services.booking import BookingActionForbidden, BookingService
 from app.tests.factories import auth_headers, make_admin, make_booking, make_caregiver, make_patient
 from app.tests.fake_meta import fake_paystack  # noqa: F401  (fixture)
 from app.tests.test_care_package_staffing import accept, candidate, child, paid_order, slots
@@ -224,3 +224,15 @@ def test_the_package_admin_reads_mask_the_patient_and_the_address_like_the_booki
     assert detail["patient_address"] == "12 Placeholder Street, Ikeja" and detail["address_visible"] is True
     assert [s["caregiver_name"] for s in detail["slots"] if s["caregiver_id"]] == [cg.full_name]
     assert client.get(f"{ADMIN}/packages/orders", headers=auth_headers(full)).json()["items"][0]["patient_name"] == "Adaeze Okafor"
+
+
+def test_a_caregiver_whose_skill_was_removed_after_the_offer_cannot_accept_the_slot(db, client, patient, fake_paystack):
+    cg = candidate(db)  # holds the caregiver skill and is offered both slots in wave 1
+    oid = paid_order(db, client, patient.user)
+    first = slots(db, oid)[0]
+    db.query(CaregiverSkill).filter_by(caregiver_id=cg.id).delete()
+    db.commit()
+    with pytest.raises(BookingActionForbidden) as exc:
+        accept(db, first.booking_id, cg.id)
+    assert exc.value.code == "package_skill_missing"
+    assert child(db, first).caregiver_id is None
