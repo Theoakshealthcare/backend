@@ -58,7 +58,9 @@ One read-only Opus review of the diff (reviewed against the merge-base). No IDOR
 
 5. (From the automated security review of the commit.) **A visit left "in progress" or "en route" for ever opened the client's result for ever** (the "current booking" test had no time bound). For clinician access it now counts only until 6 hours after its scheduled end (`VISIT_GRACE_HOURS`); "Alert my carer" is unchanged.
 
-Not changed: the recommendations of a reviewed result are recomputed with the **current** catalogue, not the one of the result's `content_version`, so after a catalogue change an old reviewed result would print the newer wording (see Follow-ups). The fixes were checked by their own tests and the full set of touched test files; **they were not sent for a second agent review** (cost; the changes are one column, one lock and three guards).
+A second Opus pass on the fixes found two small things, fixed with tests: a replayed review that had since been replaced was reported as the current one (the reply now says what the patient sees now), and a retry after the patient's note was erased was refused as a different review (it is judged on tier and reason then).
+
+Not changed: the recommendations of a reviewed result are recomputed with the **current** catalogue, not the one of the result's `content_version`, so after a catalogue change an old reviewed result would print the newer wording (see Follow-ups). The fixes were checked by their own tests and the full set of touched test files; a second Opus pass reviewed them (next paragraph).
 
 ## Follow-ups
 

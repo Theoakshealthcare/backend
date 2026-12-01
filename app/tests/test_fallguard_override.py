@@ -441,10 +441,23 @@ def test_a_retry_with_the_same_key_returns_the_first_review_even_after_someone_e
     again = client.post(f"{API}/assessments/{a.id}/override", json=good(), headers={**auth_headers(cg.user), **key})
     assert again.status_code == 200 and again.json()["replayed"] is True and again.json()["override"]["id"] == first.json()["override"]["id"]
     assert [r.new_tier for r in rows(db)] == ["HIGH", "INTERMEDIATE"]  # the doctor's review was not undone
+    assert again.json()["override"]["current"] is False and again.json()["shown_tier"] == "INTERMEDIATE"  # what the patient sees now
     different = client.post(f"{API}/assessments/{a.id}/override", json=good(new_tier="LOW"), headers={**auth_headers(cg.user), **key})
     assert different.status_code == 409 and different.json()["detail"]["code"] == "idempotency_key_reused"
     bad = client.post(f"{API}/assessments/{a.id}/override", json=good(), headers={**auth_headers(cg.user), "Idempotency-Key": "x"})
     assert bad.status_code == 422 and bad.json()["detail"]["code"] == "fallguard_invalid_idempotency_key"
+
+
+def test_a_retry_after_the_patients_data_was_erased_is_still_a_replay(client, db, setup):
+    patient, cg, a = setup
+    key = {"Idempotency-Key": "retry-key-0002"}
+    assert client.post(f"{API}/assessments/{a.id}/override", json=good(), headers={**auth_headers(cg.user), **key}).status_code == 201
+    db.execute(text("UPDATE fg_override SET note_encrypted = NULL"))  # what erasure does to the note
+    db.commit()
+    again = client.post(f"{API}/assessments/{a.id}/override", json=good(), headers={**auth_headers(cg.user), **key})
+    assert again.status_code == 200 and again.json()["replayed"] is True
+    other = client.post(f"{API}/assessments/{a.id}/override", json=good(new_tier="INTERMEDIATE"), headers={**auth_headers(cg.user), **key})
+    assert other.status_code == 409
 
 
 def test_only_the_clients_newest_result_can_be_reviewed(client, db, patient):

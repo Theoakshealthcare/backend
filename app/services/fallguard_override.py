@@ -307,7 +307,9 @@ def apply_override(db: Session, user: User, assessment_id: UUID, *, new_tier: An
             FallGuardOverride.assessment_id == assessment.id, FallGuardOverride.clinician_id == user.id,
             FallGuardOverride.idempotency_key == idempotency_key).first()
         if done is not None:
-            if (done.new_tier, done.reason_code, done.note) != (new_tier, reason_code, wanted_note):
+            # After the person's data was erased the note is gone (NULL): a genuine retry is then judged on the tier and the reason.
+            same_note = done.note is None or done.note == wanted_note
+            if (done.new_tier, done.reason_code) != (new_tier, reason_code) or not same_note:
                 raise _refuse("idempotency_key_reused", "This Idempotency-Key was already used for a different review. Use a new key.", 409)
             db.rollback()
             return done, True, assessment
@@ -366,5 +368,8 @@ def _push(db: Session, user_id, assessment_id: str, notification_id: str) -> Non
 
 def override_response(row: FallGuardOverride, replayed: bool, assessment: FallGuardAssessment, db: Session) -> Dict[str, Any]:
     names = _clinician_names(db, [row.clinician_id])
-    return {"override": _override_row(row, names, current=True), "replayed": replayed,
-            "original_tier": row.original_tier, "shown_tier": row.new_tier}
+    # ``current`` and ``shown_tier`` are what the patient sees NOW: for a replayed review that has since been replaced they are the
+    # newer review's, not this row's.
+    latest = effective_override(assessment) or row
+    return {"override": _override_row(row, names, current=row.id == latest.id), "replayed": replayed,
+            "original_tier": row.original_tier, "shown_tier": latest.new_tier}
