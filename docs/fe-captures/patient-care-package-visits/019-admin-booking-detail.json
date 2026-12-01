@@ -1,0 +1,200 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/bookings/8ef70010-c23b-4057-8185-4a45e7558424",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "8ef70010-c23b-4057-8185-4a45e7558424",
+      "booking_code": "M7VYP6GM",
+      "service_type": "physiotherapist",
+      "assistance_type": "Care package visit: Physiotherapist",
+      "booking_for": "Myself",
+      "duration_minutes": 60,
+      "duration_hours": 1,
+      "scheduled_date": "2026-12-04T10:00:00",
+      "scheduled_end_date": "2026-12-04T11:00:00",
+      "actual_start_time": null,
+      "actual_end_time": null,
+      "status": "accepted",
+      "channel": "app",
+      "cancel_reason": null,
+      "created_at": "2026-12-01T19:28:58.632250",
+      "updated_at": "2026-12-01T19:28:58.707811",
+      "age_minutes": 0,
+      "patient": {
+        "id": "97172fec-03ec-4088-9d29-d13308600442",
+        "full_name": "Placeholder P.",
+        "phone": "+234****5001",
+        "masked": true
+      },
+      "caregiver": {
+        "id": "33af963e-b9f8-43fd-a2cc-5f9cc7adc905",
+        "full_name": "Placeholder O.",
+        "phone": "+234****5003",
+        "masked": true
+      },
+      "address": {
+        "city": "Lagos",
+        "state": "Lagos",
+        "visible": false,
+        "line": null,
+        "latitude": null,
+        "longitude": null,
+        "needs_address_check": false
+      },
+      "clinical": {
+        "masked": true,
+        "has_condition": false,
+        "has_special_instructions": false,
+        "condition": null,
+        "special_instructions": null
+      },
+      "price": {
+        "total_kobo": 5866666,
+        "service_fee_kobo": 5866666,
+        "platform_fee_kobo": 0
+      },
+      "payment": {
+        "status": "paid",
+        "paystack_reference": null,
+        "failure_reason": null,
+        "expires_at": null,
+        "refund_required": false,
+        "refund_required_reason": null,
+        "refund_amount_kobo": null,
+        "attempts": []
+      },
+      "cancel_terms": {
+        "policy_source": "live_policy",
+        "policy": {
+          "free_hours": 12,
+          "late_hours": 2,
+          "fee_percent": 20,
+          "late_fee_percent": 50
+        },
+        "snapshot": null,
+        "would_apply_now": {
+          "allowed": true,
+          "refusal": null,
+          "tier": "none",
+          "fee_percent": 0,
+          "fee_kobo": 0,
+          "refund_kobo": 5866666,
+          "as_of": "2026-12-01T19:28:58.733455"
+        },
+        "applied": null
+      },
+      "dispatch": {
+        "state": "matched",
+        "started_at": "2026-12-01T19:28:58.626867",
+        "waves": [
+          {
+            "wave_no": 1,
+            "sent_at": "2026-12-01T19:28:58.638819",
+            "expires_at": "2026-12-01T19:38:58.638819",
+            "notified_count": 2
+          }
+        ],
+        "offers": [
+          {
+            "caregiver_id": "33af963e-b9f8-43fd-a2cc-5f9cc7adc905",
+            "caregiver_name": "Placeholder O.",
+            "offered_at": "2026-12-01T19:28:58.649456",
+            "response": "accept",
+            "response_at": "2026-12-01T19:28:58.711722"
+          },
+          {
+            "caregiver_id": "07ed869e-6897-4b8d-8b74-2743ec3d9eed",
+            "caregiver_name": "Placeholder T.",
+            "offered_at": "2026-12-01T19:28:58.649464",
+            "response": "auto_declined",
+            "response_at": "2026-12-01T19:28:58.712404"
+          }
+        ]
+      },
+      "events": [
+        {
+          "event": "caregiver_assigned",
+          "created_at": "2026-12-01T19:28:58.709532",
+          "delivered_at": null,
+          "attempts": 0,
+          "last_error": null
+        }
+      ],
+      "no_show_flagged_at": null,
+      "no_show_suspected": false,
+      "note_count": 0,
+      "timeline": [
+        {
+          "at": "2026-12-01T19:28:58.626867",
+          "kind": "dispatch_started",
+          "title": "Dispatch started",
+          "actor": "system",
+          "detail": null
+        },
+        {
+          "at": "2026-12-01T19:28:58.632250",
+          "kind": "booking_created",
+          "title": "Booking created via app",
+          "actor": "system",
+          "detail": null
+        },
+        {
+          "at": "2026-12-01T19:28:58.638819",
+          "kind": "wave_sent",
+          "title": "Wave 1 sent",
+          "actor": "system",
+          "detail": "2 caregiver(s) offered the visit"
+        },
+        {
+          "at": "2026-12-01T19:28:58.709532",
+          "kind": "notification_queued",
+          "title": "Event queued: caregiver_assigned",
+          "actor": "system",
+          "detail": null
+        },
+        {
+          "at": "2026-12-01T19:28:58.711722",
+          "kind": "offer_response",
+          "title": "Offer accept",
+          "actor": "caregiver: Placeholder O.",
+          "detail": null
+        },
+        {
+          "at": "2026-12-01T19:28:58.712404",
+          "kind": "offer_response",
+          "title": "Offer auto_declined",
+          "actor": "caregiver: Placeholder T.",
+          "detail": null
+        }
+      ],
+      "available_actions": [],
+      "reschedule_count": 0,
+      "reschedule_credit_due_kobo": 0,
+      "reschedules": [],
+      "package": {
+        "order_id": "f6d57505-629f-4ef3-bcd8-96ff655dcb72",
+        "order_code": "PKG-ESGXNMSS",
+        "slot_id": null,
+        "visit_id": "7024ae3a-dfe5-45a4-acb0-3890e2e55aa3",
+        "month_index": 1,
+        "months_total": 2,
+        "provider_kind": "physiotherapist",
+        "ordinal": 1,
+        "slot_status": null,
+        "visit_status": "scheduled",
+        "label": "PKG-ESGXNMSS: Physiotherapist visit, month 1 of 2"
+      },
+      "recurrence": null,
+      "visit_days": []
+    }
+  },
+  "note": "The existing admin booking detail labels a visit's booking: `package.visit_id` / `visit_status` are set and `slot_id` / `slot_status` are null (a slot's booking is the other way round)."
+}

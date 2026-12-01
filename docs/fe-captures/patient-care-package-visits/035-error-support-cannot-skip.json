@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/admin/packages/visits/df6b0171-9ff4-4822-849c-21e1ec655516/skip",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "reason": "Patient is away"
+    }
+  },
+  "response": {
+    "status_code": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": "Access denied. Missing permission: bookings.cancel"
+    }
+  },
+  "note": "Skipping needs `bookings.cancel`."
+}

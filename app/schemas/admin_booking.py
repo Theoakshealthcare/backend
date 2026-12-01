@@ -109,16 +109,20 @@ class PartyOut(BaseModel):
 
 
 class PackageLabelOut(BaseModel):
-    """The care package slot a child booking staffs (null for every ordinary booking)."""
+    """The care package slot or visit a child booking staffs (null for every ordinary booking). A slot's child has ``slot_id`` and
+    ``slot_status`` and a ``provider_kind`` of carer or nurse; a specialist or add-on visit's child has ``visit_id`` and ``visit_status``
+    and a ``provider_kind`` of nutritionist, physiotherapist, doctor or nurse (the other pair of keys is null)."""
     order_id: UUID
     order_code: str
-    slot_id: UUID
+    slot_id: Optional[UUID] = None
+    visit_id: Optional[UUID] = None
     month_index: int
     months_total: int
-    provider_kind: str  # carer | nurse
+    provider_kind: str  # slot: carer | nurse; visit: nutritionist | physiotherapist | doctor | nurse
     ordinal: int
-    slot_status: str  # open | filled | done | unfilled | replacing | void
-    label: str  # "PKG-ABC12345: Carer 1, month 1 of 6"
+    slot_status: Optional[str] = None  # open | filled | done | unfilled | replacing | void
+    visit_status: Optional[str] = None  # pending_schedule | dispatching | scheduled | done | skipped | lapsed | unfilled
+    label: str  # "PKG-ABC12345: Carer 1, month 1 of 6" or "PKG-ABC12345: Physiotherapist visit, month 1 of 6"
 
 
 class BookingListItem(BaseModel):

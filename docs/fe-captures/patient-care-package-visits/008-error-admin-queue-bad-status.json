@@ -1,0 +1,31 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/packages/visits?status=bogus",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": [
+        {
+          "type": "string_pattern_mismatch",
+          "loc": [
+            "query",
+            "status"
+          ],
+          "msg": "String should match pattern '^(pending_schedule|dispatching|scheduled|done|skipped|lapsed|unfilled)$'",
+          "input": "bogus",
+          "ctx": {
+            "pattern": "^(pending_schedule|dispatching|scheduled|done|skipped|lapsed|unfilled)$"
+          }
+        }
+      ]
+    }
+  },
+  "note": "Plain FastAPI 422 (`detail` is a LIST)."
+}

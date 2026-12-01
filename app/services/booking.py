@@ -541,6 +541,12 @@ class BookingService:
             from app.services import visit_days
             visit_days.reopen_for_replacement(self.db, booking, caregiver_id, datetime.utcnow(), offers)
             return
+        if booking.package_visit_id is not None and before_visit:
+            # A specialist or add-on visit of a care package: the SAME booking is offered to others (never a cancel and a refund; the
+            # order owns the money), whatever the channel.
+            from app.services import care_package_visits  # local: it imports the dispatch module, which imports this one
+            care_package_visits.reopen_for_replacement(self.db, booking, caregiver_id, datetime.utcnow(), offers)
+            return
         reopened = before_visit and dropout.on_caregiver_cancel(
             self.db, booking, caregiver_id, booking.status, datetime.utcnow(), offers)
         if not reopened:
@@ -620,7 +626,7 @@ class BookingService:
                     raise BookingStateConflict("Booking is no longer available")
                 if booking.payment_status != PaymentStatus.PAID:
                     raise BookingStateConflict("Booking has not been paid for")
-                if booking.package_slot_id is not None:
+                if booking.is_package_child:
                     from app.services import care_package_staffing  # local: it imports the dispatch module, which imports this one
                     if care_package_staffing.holds_another_slot(self.db, booking, caregiver_id):
                         raise BookingActionForbidden("You already hold another slot of this care package",

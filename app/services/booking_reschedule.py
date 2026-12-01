@@ -155,6 +155,8 @@ def queue_credit_refund(db: Session, booking: Booking) -> Optional[Any]:
 # --- the rules --------------------------------------------------------------------------------------------------------------
 def _problem(booking: Booking, policy: booking_policy.PolicyValues, now: datetime) -> Optional[Tuple[int, str, str]]:
     """Why the BOOKING cannot be rescheduled right now, as ``(http status, code, message)``, or None."""
+    if booking.package_visit_id is not None:
+        return (409, "package_booking", "This visit belongs to your care package, so it cannot be moved here. Please contact support.")
     if booking.recurrence is not None:
         return (409, "series_not_reschedulable",
                 "A recurring booking cannot be moved as a whole. You can move one visit day at a time, or contact support "

@@ -606,7 +606,8 @@ class AdminBookingService:
         if care_package_staffing.holds_another_slot(self.db, booking, caregiver_id):
             raise Conflict("This caregiver already holds another slot of this care package")
         if care_package_staffing.lacks_skill(self.db, booking, caregiver_id):
-            raise Conflict(f"This caregiver does not hold the {booking.service_type} skill this care package slot needs")
+            what = "visit" if booking.package_visit_id is not None else "slot"
+            raise Conflict(f"This caregiver does not hold the {booking.service_type} skill this care package {what} needs")
 
     def _out(self, b: Booking, notified: int = 0) -> BookingActionOut:
         return BookingActionOut(
@@ -798,7 +799,7 @@ class AdminBookingService:
             BookingNotification.booking_id == booking.id, BookingNotification.caregiver_id == caregiver_id,
             BookingNotification.notification_type == "new_booking").first())
         label = None
-        if booking.package_slot_id is not None:
+        if booking.is_package_child:
             label = care_package_staffing.offer_label(self.db, booking)
         if existing is not None:
             existing.response = None
@@ -826,7 +827,7 @@ class AdminBookingService:
             paid = booking.payment_status == PaymentStatus.PAID
             if body.refund != "none" and not paid:
                 raise InvalidInput("Nothing to refund: the booking has not been paid for")
-            if body.refund != "none" and booking.package_slot_id is not None:
+            if body.refund != "none" and booking.is_package_child:
                 raise InvalidInput("This visit belongs to a care package: refunds go through the package order, not the booking")
             if body.refund == "partial" and body.refund_amount_kobo >= booking.total_amount_kobo:
                 raise InvalidInput("A partial refund must be less than the amount paid; choose a full refund")

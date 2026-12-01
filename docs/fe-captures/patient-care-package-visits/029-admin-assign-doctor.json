@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/admin/bookings/1006dc17-dda0-40ce-b9be-0d0ad66a43d6/assign",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "caregiver_id": "c3c4a119-2aad-4c24-8453-e9db1091bb37",
+      "reason": "Manual assignment",
+      "force": true
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "1006dc17-dda0-40ce-b9be-0d0ad66a43d6",
+      "booking_code": "YUNMVU4X",
+      "status": "accepted",
+      "payment_status": "paid",
+      "dispatch_state": "matched",
+      "caregiver_id": "c3c4a119-2aad-4c24-8453-e9db1091bb37",
+      "needs_address_check": false,
+      "refund_required": false,
+      "refund_required_reason": null,
+      "refund_amount_kobo": null,
+      "no_show_flagged_at": null,
+      "notified_caregivers": 0
+    }
+  },
+  "note": "The doctor holds the skill: assigned outright (Super Admin `force`); the visit becomes `scheduled`."
+}

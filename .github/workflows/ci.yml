@@ -144,6 +144,7 @@ jobs:
           poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-recurring-visits.md docs/fe-captures/recurring-visits --check
           poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-patient-care-package-orders.md docs/fe-captures/patient-care-package-orders --check
           poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-patient-care-package-staffing.md docs/fe-captures/patient-care-package-staffing --check
+          poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-patient-care-package-visits.md docs/fe-captures/patient-care-package-visits --check
 
   test:
     name: Tests (shard ${{ matrix.group }}/4)

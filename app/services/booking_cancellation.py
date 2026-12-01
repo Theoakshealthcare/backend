@@ -209,7 +209,7 @@ def flag_refund(booking: Booking, reason: str, amount_kobo: Optional[int]) -> No
     A care package child booking is never refunded from here: the ORDER took the money (the child's amounts are the caregiver's
     share, not a price anyone paid), so a refund row for it would pay out money nobody paid for it. The cancel itself goes
     ahead; what is owed to the patient is decided on the order."""
-    if booking.package_slot_id is not None:
+    if booking.is_package_child:
         logger.warning("booking %s is a care package child: no refund flagged (%s); the order owns the money", booking.booking_code, reason)
         return
     booking.refund_required = True

@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/admin/packages/visits/7024ae3a-dfe5-45a4-acb0-3890e2e55aa3",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "scheduled_for": "2026-12-04T10:00:00Z"
+    }
+  },
+  "response": {
+    "status_code": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": "Access denied. Missing permission: bookings.dispatch"
+    }
+  },
+  "note": "Dating a visit starts dispatch: it needs `bookings.dispatch` (Operations, Super Admin). `detail` is a plain string."
+}

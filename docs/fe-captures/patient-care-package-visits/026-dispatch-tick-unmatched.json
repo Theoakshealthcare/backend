@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "IN-PROCESS",
+    "path": "app.services.dispatch.dispatch_tick",
+    "auth": null,
+    "body": null
+  },
+  "response": {
+    "status_code": null,
+    "headers": {},
+    "body": {
+      "advanced": 5
+    }
+  },
+  "note": "SIMULATED clock: the real dispatch tick (the worker runs it every minute) run in this process 31 minutes after the doctor add-on was dated and offered."
+}

@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "SQL",
+    "path": "bookings.status = IN_PROGRESS",
+    "auth": null,
+    "body": null
+  },
+  "response": {
+    "status_code": null,
+    "headers": {},
+    "body": {
+      "updated": 1
+    }
+  },
+  "note": "SIMULATED: the visit has started (a real one goes through on-my-way, arrived and start with the visit code). The completion that follows is the real caregiver action."
+}
