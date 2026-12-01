@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Backend work package** | branch `feature/fallguard-override`, migration `0050_fallguard_override` (the `fg_override` table and `caregivers.fallguard_trained`) |
+| **Backend work package** | branch `feature/fallguard-override`, migration `0049_fallguard_override` (the `fg_override` table and `caregivers.fallguard_trained`) |
 | **Audience** | `apps/patient` (the "Reviewed by your clinician" label, both tiers, the push), `apps/caregiver` (the clinician's review screen), `apps/admin` (the training switch on the caregiver detail page, the review history) |
 | **Base URL** | `http://127.0.0.1:8751` for the local run; every path starts with `/api/v1` |
 | **Source of truth** | Every status, header, field and error below was **copied from a real response** captured by `scripts/capture_fallguard_override.py` against the running API (accounts registered and verified through the endpoints, carers onboarded and approved through the admin endpoints, the scratch database migrated to head). Files: [`docs/fe-captures/fallguard-override/`](fe-captures/fallguard-override/). What could not be exercised live is marked **NOT VERIFIED LIVE** where it appears and listed in section 9. |

@@ -1,4 +1,4 @@
-"""0050_fallguard_override: the fg_override table (append-only apart from the note), its CHECKs, the trained flag, and a clean downgrade."""
+"""0049_fallguard_override: the fg_override table (append-only apart from the note), its CHECKs, the trained flag, and a clean downgrade."""
 
 import uuid
 
@@ -11,7 +11,7 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from app.tests.test_dropout_migration import _run, scratch  # noqa: F401  (scratch is a fixture)
 
-THIS, PREVIOUS = "0050_fallguard_override", "0047_fallguard_audit_log"
+THIS, PREVIOUS = "0049_fallguard_override", "0048_care_package_visits"
 
 
 def test_the_revision_has_a_parent_and_the_history_has_one_head():

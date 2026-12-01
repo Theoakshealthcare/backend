@@ -290,7 +290,7 @@ class FallGuardOverride(Base):
     (SR-8): an override is a separate record, and the latest one for an assessment is the tier shown. A second override supersedes
     the first by being newer; nothing is deleted, so the history of who changed what stays whole.
 
-    Append-only: the ORM refuses UPDATE and DELETE, and migration 0050 adds a trigger that refuses DELETE and any UPDATE except to
+    Append-only: the ORM refuses UPDATE and DELETE, and migration 0049 adds a trigger that refuses DELETE and any UPDATE except to
     ``note_encrypted`` (the two things that must touch it: key rotation, and erasure of the person's free text, which sets it NULL).
     ``note_encrypted`` is the clinician's note, sealed (Fernet) like the answers: shown to clinicians and admins, never to the patient.
     ``lowered_below_gate`` is always false: a review may not go under the floor the safety gate set (a CHECK enforces it)."""
