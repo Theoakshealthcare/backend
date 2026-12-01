@@ -181,6 +181,22 @@ def test_the_file_name_holds_only_the_lagos_date():
     assert fallguard_pdf.file_name(None) == "fallguard-result.pdf"
 
 
+def test_text_sent_in_a_coded_answer_is_never_printed_and_cannot_break_the_download(client, db):
+    # An under-60 submit is not shape-checked by the scoring library, so a stored answer can be anything; the summary prints only codes.
+    p = make_patient(db, date_of_birth=date(1990, 1, 1))
+    grant_fallguard_consent(db, p)
+    secret = "call me on 08000000000 " * 400
+    answers = [{"question_id": "A1", "answer": secret}, {"question_id": "A4", "answer": 0}, {"question_id": "A5", "answer": 0},
+               {"question_id": "A6", "answer": 0}, {"question_id": "B8", "answer": ["<b>x</b>", secret]}, {"question_id": "B2", "answer": True}]
+    made = client.post(f"{API}/submit", json={"answers": answers, "date_of_birth": "1990-01-01"}, headers=auth_headers(p.user)).json()
+    qa = dict(next(b for b in blocks_for(db, made["id"]) if b[0] == "qa")[1])
+    assert "08000000000" not in all_text(blocks_for(db, made["id"])) and "<b>" not in all_text(blocks_for(db, made["id"]))
+    assert not any("fallen" in q for q in qa) and not any("conditions" in q.lower() and "x" in a for q, a in qa.items())  # A1 and B8 dropped
+    assert any(a == "Never" for a in qa.values())  # the valid ones are kept
+    r = pdf(client, p.user, made["id"])
+    assert r.status_code == 200 and r.content.startswith(b"%PDF-")
+
+
 def test_the_date_is_the_lagos_date_of_the_stored_utc_time():
     assert fallguard_pdf.assessment_date_text(datetime(2026, 11, 30, 23, 30)) == "1 December 2026"  # 00:30 in Lagos
     assert fallguard_pdf.assessment_date_text(datetime(2026, 11, 30, 10, 0)) == "30 November 2026"

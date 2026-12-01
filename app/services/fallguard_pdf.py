@@ -47,22 +47,30 @@ def _nfc(text: str) -> str:
     return unicodedata.normalize("NFC", text)
 
 
-def _label(item: Dict[str, Any], code: Any) -> str:
+_UNMATCHED = object()
+
+
+def _label(item: Dict[str, Any], code: Any) -> Any:
+    """The questionnaire's label for a code, or ``_UNMATCHED`` when the code is not one of the item's options."""
     for option in item.get("options", []):
-        if option["code"] == code:
+        if type(option["code"]) is type(code) and option["code"] == code:
             return questionnaire.say(option.get("label")) or str(code)
-    return str(code)
+    return _UNMATCHED
 
 
-def answer_text(item: Dict[str, Any], value: Any) -> str:
-    """One stored answer as words, from the questionnaire's own labels. ``UNKNOWN`` is "I don't know" (Part B only)."""
+def answer_text(item: Dict[str, Any], value: Any) -> Optional[str]:
+    """One stored answer as words, from the questionnaire's own labels. ``UNKNOWN`` is "I don't know" (Part B only). Returns None for a
+    value that is not one of the item's codes: only the questionnaire's own words are ever printed, never what a client sent (an under-60
+    submit is not shape-checked by the scoring library, so a stored value can be anything)."""
     if value in (None, "", []):
         return NOT_ANSWERED
     if value == "UNKNOWN":
         return SKIPPED_PART_B
-    if isinstance(value, list):
-        return ", ".join(_label(item, v) for v in value)
-    return _label(item, value)
+    values = value if isinstance(value, list) else [value]
+    labels = [_label(item, v) if isinstance(v, (str, int)) and not isinstance(v, bool) else _UNMATCHED for v in values]
+    if any(label is _UNMATCHED for label in labels):
+        return None
+    return ", ".join(labels)
 
 
 def answer_summary(answers: Dict[str, Any]) -> List[Tuple[str, str]]:
@@ -75,7 +83,9 @@ def answer_summary(answers: Dict[str, Any]) -> List[Tuple[str, str]]:
         part = answers.get(f"part_{item['part'].lower()}") or {}
         if item_id not in part:
             continue
-        out.append((questionnaire.say(item.get("text")) or item_id, answer_text(item, part[item_id])))
+        said = answer_text(item, part[item_id])
+        if said is not None:  # a value that is not one of the item's codes is left out, not printed
+            out.append((questionnaire.say(item.get("text")) or item_id, said))
     return out
 
 

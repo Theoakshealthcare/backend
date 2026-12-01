@@ -53,10 +53,11 @@ Deploy `0047` (one table, one function, one trigger). Nothing to configure. The 
 
 ## Review
 
-(One read-only Opus review of the diff; its findings and fixes are added here.)
+One read-only Opus review of the diff. One real defect, fixed with a test: an **under-60 submit is not shape-checked** (the scoring library returns before it checks Parts A and B), so a stored "answer" can be any text; the summary printed it (a promise broken: coded items only) and a very long one made the table row taller than a page, so that PDF failed with a 500 on every download. The summary now prints only values that are one of the item's own codes (or "UNKNOWN" in Part B) and leaves anything else out. No IDOR, audit, header, tier, date or escaping problem was found.
 
 ## Follow-ups
 
+- **Under-60 submits store unchecked answers** (a gap in the submit adapter from the v2 slice, found by this review): validate the shape of Part A and B answers whatever the age. Until then nothing prints them except as the questionnaire's own labels.
 - The app buttons: "Download PDF" and "Share" on the result screen (download as bytes to a temporary file, the share sheet, delete the file), then a simulator pass.
 - The override slice above, once decided. The v1 contract migration, once the pilot ends.
 - A rate limit on downloads if abuse appears.
