@@ -463,3 +463,66 @@ def test_an_order_cannot_renew_itself(db, client, patient, fake_paystack, told):
         db.query(CarePackageOrder).filter(CarePackageOrder.id == oid).update({"renews_order_id": oid})
         db.commit()
     db.rollback()
+
+
+# --- review findings -----------------------------------------------------------------------------------------------------------------------
+def test_a_renewal_at_another_address_is_not_pre_assigned_the_carers_choose(db, client, patient, fake_paystack, told):
+    oid, a, b = staffed(db, client, patient.user)
+    end_in(db, oid, 3)
+    r = client.post(f"{API}/orders", json=renew_body(oid, tier="basic", term_months=1, specialist_choices=[], patient_address="9 Another Road, Abuja",
+                                                      patient_latitude=9.07, patient_longitude=7.4, patient_city="Abuja", patient_state="FCT"),
+                    headers=auth_headers(patient.user))
+    assert r.status_code == 201, r.text
+    new = uuid.UUID(r.json()["id"])
+    assert pay.settle_order_payment(db, new, r.json()["price"]["total_kobo"], currency="NGN") == pay.SettleOutcome.PAID
+    assert [(s.status, s.caregiver_id) for s in slots(db, new)] == [("open", None), ("open", None)]  # offered, not assigned
+
+
+def test_a_renewal_at_the_same_place_still_continues_the_carers(db, client, patient, fake_paystack, told):
+    oid, a, b = staffed(db, client, patient.user)
+    end_in(db, oid, 3)
+    r = client.post(f"{API}/orders", json=renew_body(oid, tier="basic", term_months=1, specialist_choices=[]), headers=auth_headers(patient.user))
+    new = uuid.UUID(r.json()["id"])
+    pay.settle_order_payment(db, new, r.json()["price"]["total_kobo"], currency="NGN")
+    assert [s.caregiver_id for s in slots(db, new)] == [a.id, b.id]
+
+
+def test_a_client_key_with_the_servers_prefix_is_refused(db, client, patient, fake_paystack, told):
+    oid = one_month(db, client, patient.user)
+    r = client.post(f"{API}/orders", json=renew_body(oid, idempotency_key="renewal-" + "a" * 20), headers=auth_headers(patient.user))
+    assert r.status_code == 422 and r.json()["detail"]["code"] == "invalid_idempotency_key"
+
+
+def test_a_renewal_the_patient_already_paid_is_not_replaced_even_if_the_webhook_was_late(db, client, patient, fake_paystack, told):
+    oid = one_month(db, client, patient.user)
+    end_in(db, oid, 3)
+    renewal.renew_due_orders(db, datetime.utcnow())
+    auto = renewals(db, oid)[0]
+    fake_paystack.paid.add(auto.paystack_reference)  # Paystack took the money; the webhook has not arrived
+    r = client.post(f"{API}/orders", json=renew_body(oid), headers=auth_headers(patient.user))
+    assert r.status_code == 409 and r.json()["detail"]["code"] == "already_renewed"
+    auto = reload(db, auto.id)
+    assert (auto.status, auto.payment_status) == ("active", "paid")  # settled by the check, never expired
+    assert len(renewals(db, oid)) == 1
+
+
+def test_paystack_not_answering_refuses_the_replacement(db, client, patient, fake_paystack, told, monkeypatch):
+    oid = one_month(db, client, patient.user)
+    end_in(db, oid, 3)
+    renewal.renew_due_orders(db, datetime.utcnow())
+    from app.services.paystack import PaystackService
+    monkeypatch.setattr(PaystackService, "verify_transaction", lambda self, ref: {"status": False, "unreachable": True})
+    r = client.post(f"{API}/orders", json=renew_body(oid), headers=auth_headers(patient.user))
+    assert r.status_code == 503 and r.json()["detail"]["code"] == "payment_check_unavailable"
+    assert [o.status for o in renewals(db, oid)] == ["pending_payment"]
+
+
+def test_a_renewal_paid_after_its_deadline_is_not_activated_even_before_the_sweep_runs(db, client, patient, fake_paystack, told):
+    oid = one_month(db, client, patient.user)
+    renewal.renew_due_orders(db, inside(db, oid))
+    new = renewals(db, oid)[0]
+    late = orders.renewal_expiry(reload(db, oid)) + timedelta(minutes=2)  # the sweep has not run yet
+    assert pay.settle_order_payment(db, new.id, new.total_kobo, now=late, currency="NGN") == pay.SettleOutcome.PAID_NOT_ACTIVATED
+    new = reload(db, new.id)
+    assert (new.status, new.payment_status, new.refund_required, new.refund_required_reason) == ("expired", "paid", True, "paid_after_expiry")
+    assert slots(db, new.id) == []

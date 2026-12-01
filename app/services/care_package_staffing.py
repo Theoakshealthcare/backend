@@ -117,10 +117,25 @@ def _previous_position(db: Session, order: CarePackageOrder, month_index: int) -
     if month_index > 1:
         return order.id, month_index - 1
     if order.renews_order_id is not None:
-        term = db.query(CarePackageOrder.term_months).filter(CarePackageOrder.id == order.renews_order_id).scalar()
-        if term is not None:
-            return order.renews_order_id, int(term)
+        old = db.get(CarePackageOrder, order.renews_order_id)
+        # A carer is committed to the new term without being asked, so only where the care is the SAME place: a renewal at another address
+        # (the patient may change it at checkout) goes to ordinary dispatch, where the carer chooses.
+        if old is not None and _same_place(old, order):
+            return order.renews_order_id, int(old.term_months)
     return None
+
+
+SAME_PLACE_DEGREES = 0.002  # about 200 metres
+
+
+def _same_place(old: CarePackageOrder, new: CarePackageOrder) -> bool:
+    """The renewal's care address is the old order's: same city and state, coordinates within about 200 metres."""
+    if None in (old.patient_latitude, old.patient_longitude, new.patient_latitude, new.patient_longitude):
+        return False
+    return ((old.patient_city or "").strip().lower() == (new.patient_city or "").strip().lower()
+            and (old.patient_state or "").strip().lower() == (new.patient_state or "").strip().lower()
+            and abs(old.patient_latitude - new.patient_latitude) <= SAME_PLACE_DEGREES
+            and abs(old.patient_longitude - new.patient_longitude) <= SAME_PLACE_DEGREES)
 
 
 def continuing_caregiver(db: Session, order: CarePackageOrder, month_index: int, kind: str, ordinal: int) -> Optional[uuid.UUID]:

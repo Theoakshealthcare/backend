@@ -12,7 +12,7 @@
 A package ends with its last day. **A week before that day the server makes the patient's renewal by itself**: a new order for the same package (same tier, term, add-ons, tasks, picks and address) **priced at today's catalogue**, with a payment link, and tells the patient (push, in-app notice, and an e-mail when their address is verified). **Nothing is ever charged without the patient paying that link.** If they do not pay, the renewal expires at the moment the old term ends and the package simply ends with its last month: there is nothing to cancel.
 
 * **A renewal is an ordinary order** (`GET /packages/orders/{id}`, the payment link, `verify-payment`, the care team: everything in the other guides), with three extras: `renews_order_id`, `renewal_of` and a start date that is **the day after the old package ends** (no gap, no overlap, however early the patient pays).
-* **The same carers are offered the next term first.** When a renewal is paid, each carer or nurse position goes to the person who held it last term, if they are still approved, active and skilled; they are told and nothing has to be accepted. Otherwise the position is offered through the normal dispatch. The patient reads this in `care_team` exactly as for any package.
+* **The same carers are offered the next term first, if the care is at the same place.** When a renewal is paid, each carer or nurse position goes to the person who held it last term, if they are still approved, active and skilled and the renewal's address is the same (same city and state, within about 200 m: a carer is not committed to a new place unasked, so a renewal at another address is offered through the normal dispatch); they are told and nothing has to be accepted. Otherwise the position is offered through the normal dispatch. The patient reads this in `care_team` exactly as for any package.
 * **The patient may change the tier or the term** by renewing through the normal checkout with `renews_order_id` (section 3). That replaces the renewal made automatically, if it is not paid yet.
 
 ## 2. Patient app: reading renewals
@@ -296,6 +296,8 @@ The same key and body again is `200` with the same order, never a second:
 | `starts_on` sent and it is not the day after the old term | `422` | `invalid_start_date`, with `starts_on` (the right day) |
 | The renewal is already paid | `409` | `already_renewed`, with `renewal_order_id` |
 | A plan or add-on that is no longer sold | `422` | the quote's codes (`tier_unavailable`, `package_unavailable`, ...) |
+| Replacing an unpaid renewal while Paystack cannot be asked whether it was paid | `503` | `payment_check_unavailable`: nothing changed, retry |
+| An idempotency key that starts with `renewal-` | `422` | `invalid_idempotency_key` (use a random id) |
 
 <!-- capture: 017-checkout-renewal-too-early.json response.body -->
 ```json
@@ -441,7 +443,7 @@ No polling is needed beyond the order read the screen already makes; the push an
 | Expiry at the old term's end, nothing charged, never recreated | verified live (013, 014: simulated clock, real sweep); never recreated: backend tests |
 | Paid renewal: active, starts the day after the old term, same carers pre-assigned | verified live (010, 011, 012) |
 | Checkout renewal: 201, replay 200, `renewal_not_open`, `invalid_start_date`, 404, `already_renewed` | verified live (015 to 020) |
-| `order_not_renewable`, a quote error on a withdrawn plan, a payment after expiry | backend tests only, not captured |
+| `order_not_renewable`, a quote error on a withdrawn plan, a payment after expiry, `payment_check_unavailable`, `invalid_idempotency_key`, a renewal at another address not pre-assigned | backend tests only, not captured |
 | An unpaid automatic renewal replaced by the patient's own | backend tests only, not captured |
 | Three workers running the job at once make one renewal and one notice | backend test only |
 | A real Paystack payment, a real worker run, any app or console screen | **NOT verified** |
