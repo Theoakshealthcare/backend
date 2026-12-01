@@ -162,7 +162,7 @@ def cancel_fee_kobo(booking: Booking) -> Optional[int]:
 
 def attach_cancel_info(booking_dict: Dict[str, Any], booking: Booking, refunds: Optional[Dict[uuid.UUID, Dict[str, Any]]]) -> None:
     """Put ``cancel_fee_tier``, ``cancel_fee`` and ``refund`` on a booking dict for its own patient (never for caregivers)."""
-    fee = cancel_fee_kobo(booking)
+    fee = None if booking.package_slot_id is not None else cancel_fee_kobo(booking)  # a package child has no fee the family paid
     booking_dict["cancel_fee_tier"] = booking.cancel_fee_tier if fee is not None else None
     booking_dict["cancel_fee"] = kobo_to_naira(fee) if fee is not None else None
     booking_dict["refund"] = (refunds or {}).get(booking.id)

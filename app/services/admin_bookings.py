@@ -821,6 +821,8 @@ class AdminBookingService:
             paid = booking.payment_status == PaymentStatus.PAID
             if body.refund != "none" and not paid:
                 raise InvalidInput("Nothing to refund: the booking has not been paid for")
+            if body.refund != "none" and booking.package_slot_id is not None:
+                raise InvalidInput("This visit belongs to a care package: refunds go through the package order, not the booking")
             if body.refund == "partial" and body.refund_amount_kobo >= booking.total_amount_kobo:
                 raise InvalidInput("A partial refund must be less than the amount paid; choose a full refund")
             before = _snapshot(booking)

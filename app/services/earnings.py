@@ -221,7 +221,7 @@ def credit_late_cancel(db: Session, booking: Booking, fee_kobo: int,
     """Compensate the caregiver of a compensable late cancellation: a share of the fee the family was charged. Only when
     a fee was actually kept. Same locking and idempotency as ``credit_visit``, and the same rule for a no-show-flagged
     booking: credited already ``held``."""
-    if fee_kobo <= 0:
+    if fee_kobo <= 0 or booking.package_slot_id is not None:  # a package child has no fee the family was charged
         return None
     terms = terms_for(db, booking)
     return _credit(db, booking, tx_type=TX_LATE_CANCEL, base_kobo=fee_kobo, percent=terms.late_fee_share_percent,

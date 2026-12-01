@@ -8,7 +8,8 @@ Slice 4a of the care-packages build (design: ``docs/plans/2026-11-30-care-packag
 in one month of a paid order ("carer 1 of 2, month 1"); it is matched by ONE child booking (an ordinary ``bookings`` row with a
 recurrence), and the child points back with the new nullable ``bookings.package_slot_id``. The slot's ``status`` and ``caregiver_id``
 are copied from the child by the application. Two keys keep one provider off two slots of the same order in the same month:
-the partial unique index ``(order_id, month_index, caregiver_id)``.
+the partial unique index ``(order_id, month_index, caregiver_id)`` over FILLED slots only (a `done` slot may keep the caregiver of a
+series that closed after a drop-out, who can hold another slot by then).
 
 The two tables refer to each other (slot -> booking, booking -> slot), so the slot table is created first and the booking column and
 its foreign key after it.
@@ -55,7 +56,7 @@ def upgrade() -> None:
         sa.CheckConstraint('provider_pay_kobo >= 0 AND visit_minutes > 0 AND visit_days > 0', name='ck_care_package_slots_amounts'),
     )
     op.create_index('uq_care_package_slots_month_caregiver', 'care_package_slots', ['order_id', 'month_index', 'caregiver_id'],
-                    unique=True, postgresql_where=sa.text('caregiver_id IS NOT NULL'))
+                    unique=True, postgresql_where=sa.text("caregiver_id IS NOT NULL AND status = 'filled'"))
     op.create_index('ix_care_package_slots_status', 'care_package_slots', ['status'])
 
     op.add_column('bookings', sa.Column('package_slot_id', postgresql.UUID(as_uuid=True), nullable=True))

@@ -40,9 +40,11 @@ class CarePackageSlot(Base):
         CheckConstraint("provider_kind IN ('carer','nurse')", name="ck_care_package_slots_kind"),
         CheckConstraint("status IN ('open','filled','done','unfilled','replacing','void')", name="ck_care_package_slots_status"),
         CheckConstraint("provider_pay_kobo >= 0 AND visit_minutes > 0 AND visit_days > 0", name="ck_care_package_slots_amounts"),
-        # one provider never holds two slots of one order in one month (a different month may be the same person)
+        # one provider never FILLS two slots of one order in one month (a different month may be the same person). Only `filled`
+        # counts: a slot whose caregiver dropped out part-way and whose series then closed is `done` under that caregiver, who may
+        # by then hold another slot of the month, and the close must not fail on this index.
         Index("uq_care_package_slots_month_caregiver", "order_id", "month_index", "caregiver_id", unique=True,
-              postgresql_where=text("caregiver_id IS NOT NULL")),
+              postgresql_where=text("caregiver_id IS NOT NULL AND status = 'filled'")),
         Index("ix_care_package_slots_status", "status"),
     )
 

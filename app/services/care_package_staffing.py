@@ -7,7 +7,8 @@ ordinary dispatch offers to caregivers. Design: ``docs/plans/2026-11-30-care-pac
   and ``nurse`` for a nurse slot, ``channel`` is ``app``, and the booking is ``paid`` from the start: the order paid for it.
 * **Built from what was SOLD.** The schedule (pattern, minutes of a visit, term days) comes from the order's
   ``plan_snapshot.slot_schedule`` and the pay from ``pay_terms``, never from today's settings or catalogue, so an edit after the sale
-  changes nothing about this order.
+  changes nothing about this order. (The hold windows and late-fee terms in the child's ``earnings_terms`` are the booking policy
+  as of the day the child is created, like any booking's; only the share, 100 percent of the slot's pay, is fixed by the order.)
 * **Idempotent and crash-safe.** Settlement stages the slots inside a SAVEPOINT of its own transaction: a bug here can never roll
   back a payment (the order is still paid and active, and ``staff_paid_orders``, a cron sweep, staffs it a few minutes later). Slots
   are get-or-create under ``(order, month, kind, ordinal)``, so a replayed webhook, the sweep and a retry never make a second set.
@@ -192,14 +193,14 @@ def _slot_of(db: Session, booking: Booking) -> Optional[CarePackageSlot]:
 
 
 def excluded_caregivers(db: Session, booking: Booking) -> Set[uuid.UUID]:
-    """Caregivers who already hold ANOTHER slot of this child's order in the same month: never offered this slot. Empty for any
-    booking that is not a package child."""
+    """Caregivers who already HOLD (a `filled` slot) another slot of this child's order in the same month: never offered this slot.
+    A slot that is `done` no longer holds anyone, matching the database index. Empty for any booking that is not a package child."""
     slot = _slot_of(db, booking)
     if slot is None:
         return set()
     return {row[0] for row in db.query(CarePackageSlot.caregiver_id).filter(
         CarePackageSlot.order_id == slot.order_id, CarePackageSlot.month_index == slot.month_index,
-        CarePackageSlot.id != slot.id, CarePackageSlot.caregiver_id.isnot(None))}
+        CarePackageSlot.id != slot.id, CarePackageSlot.caregiver_id.isnot(None), CarePackageSlot.status == SLOT_FILLED)}
 
 
 def holds_another_slot(db: Session, booking: Booking, caregiver_id: uuid.UUID) -> bool:

@@ -124,6 +124,18 @@ def attach_notes_window(booking_dict: dict, booking: Booking, caregiver: Optiona
     return booking_dict
 
 
+def hide_package_money(enriched: dict, booking: Booking) -> dict:
+    """A care package child's amounts are the caregiver's share of the package month, not a price the patient paid (the ORDER is what
+    they paid): the patient's own views must not show them, or the provider pay split leaks. Caregiver and admin views are untouched."""
+    if booking.package_slot_id is not None:
+        for key in ("total_amount", "service_fee", "platform_fee"):
+            enriched[key] = 0.0
+        for key in ("total_amount_kobo", "service_fee_kobo", "platform_fee_kobo"):
+            if key in enriched:
+                enriched[key] = 0
+    return enriched
+
+
 def enrich_booking_with_details(
     booking: Booking, db: Session, viewer_caregiver_id: Optional[UUID] = None
 ) -> dict:
@@ -515,7 +527,7 @@ def get_patient_bookings(
     bookings = query.order_by(Booking.created_at.desc()).all()
     
     # Enrich bookings with both patient and caregiver details
-    enriched_bookings = [enrich_booking_with_details(booking, booking_service.db) for booking in bookings]
+    enriched_bookings = [hide_package_money(enrich_booking_with_details(booking, booking_service.db), booking) for booking in bookings]
     refunds = patient_booking_cancel.refund_summaries(booking_service.db, [b.id for b in bookings])
     policy = booking_policy.current(booking_service.db)
     for booking, enriched in zip(bookings, enriched_bookings):
@@ -922,6 +934,7 @@ def get_booking_details(
         attach_caregiver_earning(enriched_booking, booking, caregiver.id if caregiver else None)
         attach_notes_window(enriched_booking, booking, caregiver)
     if isinstance(current_user, User) and current_user.user_type == "patient":  # ensure_booking_read_access: its own patient
+        hide_package_money(enriched_booking, booking)
         refunds = patient_booking_cancel.refund_summaries(booking_service.db, [booking.id])
         patient_booking_cancel.attach_cancel_info(enriched_booking, booking, refunds)
         booking_reschedule.attach_reschedule_info(enriched_booking, booking, booking_policy.current(booking_service.db))

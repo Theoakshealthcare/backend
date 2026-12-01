@@ -20,7 +20,7 @@ import uuid
 from typing import Any, List, Optional
 
 from cryptography.fernet import InvalidToken
-from sqlalchemy import or_, select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
 from app.channels.whatsapp import booking_chat, booking_rules as rules, copy
@@ -48,8 +48,9 @@ LIST_SIZE = 5  # WA-FR-38
 def _visible_filter(db: Session, user_id: uuid.UUID):
     related = select(CareRelationship.recipient_id).where(CareRelationship.contact_user_id == user_id)
     own_patient = select(Patient.id).where(Patient.user_id == user_id)
-    return or_(Booking.booked_by_user_id == user_id, Booking.care_recipient_id.in_(related),
-               Booking.patient_id.in_(own_patient))
+    # A care package child booking is never listed, shown or cancelled here: its amounts are the caregiver's share and the order owns the money.
+    return and_(Booking.package_slot_id.is_(None),
+                or_(Booking.booked_by_user_id == user_id, Booking.care_recipient_id.in_(related), Booking.patient_id.in_(own_patient)))
 
 
 def _is_booker(db: Session, booking: Booking, user_id: uuid.UUID) -> bool:

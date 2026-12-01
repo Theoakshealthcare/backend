@@ -77,17 +77,20 @@ def test_the_keys_and_checks_guard_the_slots(scratch):  # noqa: F811
     with scratch.begin() as conn:
         assert conn.execute(text("SELECT count(*) FROM care_package_slots")).scalar() == 2
 
-    # one caregiver, one slot of an order in a month (the foreign key is skipped: only the unique index is under test)
+    # one caregiver FILLS one slot of an order in a month (the foreign key is skipped: only the unique index is under test)
     cg = f"'{uuid.uuid4()}'::uuid"
     with scratch.begin() as conn:
         conn.execute(text("SET LOCAL session_replication_role = replica"))
-        _slot(conn, order_id, ordinal=3, caregiver=cg)
+        _slot(conn, order_id, ordinal=3, caregiver=cg, status="filled")
     with pytest.raises(IntegrityError):
         with scratch.begin() as conn:
             conn.execute(text("SET LOCAL session_replication_role = replica"))
-            _slot(conn, order_id, ordinal=4, caregiver=cg)
+            _slot(conn, order_id, ordinal=4, caregiver=cg, status="filled")
+    with scratch.begin() as conn:  # a DONE slot under the same caregiver is fine (a series that closed after a drop-out)
+        conn.execute(text("SET LOCAL session_replication_role = replica"))
+        _slot(conn, order_id, ordinal=4, caregiver=cg, status="done")
     with scratch.begin() as conn:  # the same caregiver in ANOTHER month is fine (pre-assignment), and NULL caregivers never collide
         conn.execute(text("SET LOCAL session_replication_role = replica"))
-        _slot(conn, order_id, month=2, ordinal=1, caregiver=cg)
+        _slot(conn, order_id, month=2, ordinal=1, caregiver=cg, status="filled")
         _slot(conn, order_id, month=2, ordinal=2)
         _slot(conn, order_id, month=2, ordinal=3)

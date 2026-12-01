@@ -212,6 +212,29 @@ def test_a_staffing_failure_never_undoes_the_payment_and_the_sweep_staffs_the_or
     assert staffing.staff_paid_orders(db) == 0  # and a second run does nothing
 
 
+def test_a_failure_halfway_through_staffing_leaves_no_orphan_slot_and_the_order_paid(db, client, patient, fake_paystack, monkeypatch):
+    order = checkout(client, patient.user)
+    oid = uuid.UUID(order["id"])
+    real, calls = staffing.create_recurring_booking, {"n": 0}
+
+    def second_child_fails(*a, **kw):
+        calls["n"] += 1
+        if calls["n"] == 2:
+            raise RuntimeError("database trouble on the second child")  # the first slot and child are already flushed
+        return real(*a, **kw)
+
+    monkeypatch.setattr(staffing, "create_recurring_booking", second_child_fails)
+    assert pay.settle_order_payment(db, oid, order["price"]["total_kobo"], currency="NGN") == pay.SettleOutcome.PAID
+    o = reload(db, oid)
+    assert (o.status, o.payment_status) == ("active", "paid")
+    assert slots(db, oid) == [] and db.query(Booking).filter(Booking.package_slot_id.isnot(None)).count() == 0  # all or nothing
+    assert db.query(Booking).count() == 0
+
+    monkeypatch.setattr(staffing, "create_recurring_booking", real)
+    assert staffing.staff_paid_orders(db) == 1
+    assert len(slots(db, oid)) == 2
+
+
 def test_the_sweep_leaves_unpaid_expired_and_already_staffed_orders_alone(db, client, patient, fake_paystack):
     unpaid = checkout(client, patient.user)
     expired = checkout(client, patient.user)
@@ -350,12 +373,15 @@ def test_the_database_itself_refuses_one_caregiver_in_two_slots_of_a_month(db, c
     a = candidate(db)
     oid = paid_order(db, client, patient.user)
     first, second = slots(db, oid)
-    db.query(CarePackageSlot).filter_by(id=first.id).update({"caregiver_id": a.id})
+    db.query(CarePackageSlot).filter_by(id=first.id).update({"caregiver_id": a.id, "status": "filled"})
     db.commit()
     with pytest.raises(IntegrityError):
-        db.query(CarePackageSlot).filter_by(id=second.id).update({"caregiver_id": a.id})
+        db.query(CarePackageSlot).filter_by(id=second.id).update({"caregiver_id": a.id, "status": "filled"})
         db.commit()
     db.rollback()
+    # a finished slot under the same caregiver does not count (see the next test): only FILLED slots are unique
+    db.query(CarePackageSlot).filter_by(id=second.id).update({"caregiver_id": a.id, "status": "done"})
+    db.commit()
 
 
 # --- the slot follows the child ----------------------------------------------------------------------------------------------------
@@ -467,3 +493,68 @@ def test_the_admin_sees_the_slots_with_the_ones_needing_staff_first(db, client, 
     assert detail["staffing"] == "partial"
     assert [(s["ordinal"], s["status"]) for s in detail["slots"]] == [(2, "open"), (1, "filled")]  # open first
     assert detail["slots"][1]["caregiver_id"] == str(a.id) and detail["slots"][0]["provider_pay_kobo"] == 6_800_000
+
+
+# --- review fixes -----------------------------------------------------------------------------------------------------------------
+def test_a_series_that_closes_after_a_dropout_does_not_fail_when_the_caregiver_holds_the_other_slot(db, client, patient, fake_paystack):
+    x = candidate(db)
+    oid = paid_order(db, client, patient.user)
+    first, second = slots(db, oid)
+    accept(db, first.booking_id, x.id)
+    BookingService(db).handle_booking_action(first.booking_id, x.id, BookingActionRequest(action="cancel"))  # x leaves slot 1 part-way
+    assert slots(db, oid)[0].caregiver_id is None
+    accept(db, second.booking_id, x.id)  # slot 1 has no holder, so x may take slot 2 (the rule is about holders)
+    # slot 1's unstaffed tail closes with x as its last caregiver (visit_days.close_series): must not hit the unique index
+    booking = child(db, first)
+    booking.caregiver_id, booking.status = x.id, BookingStatus.COMPLETED
+    db.commit()
+    rows = slots(db, oid)
+    assert (rows[0].status, rows[0].caregiver_id) == ("done", x.id) and (rows[1].status, rows[1].caregiver_id) == ("filled", x.id)
+
+
+def test_a_package_child_is_never_refunded_through_the_booking_refund_paths(db, client, patient, fake_paystack):
+    from app.db.models.refund import Refund
+    from app.services import refunds
+    from app.services.booking_cancellation import flag_refund
+    a = candidate(db)
+    oid = paid_order(db, client, patient.user)
+    first, second = slots(db, oid)
+    accept(db, first.booking_id, a.id)
+    admin = make_admin(db)
+
+    # admin cancel with a refund is refused; without one it cancels the child and voids its slot
+    body = {"reason_code": "other", "reason": "test", "refund": "full"}
+    r = client.post(f"/api/v1/admin/bookings/{first.booking_id}/cancel", json=body, headers=auth_headers(admin))
+    assert r.status_code == 422 and "package order" in r.text
+    assert child(db, first).status == BookingStatus.ACCEPTED
+    r = client.post(f"/api/v1/admin/bookings/{first.booking_id}/cancel", json={**body, "refund": "none"}, headers=auth_headers(admin))
+    assert r.status_code == 200, r.text
+    assert slots(db, oid)[0].status == "void"
+
+    # the shared flag and the refund row creation are inert for a child; a staff-raised refund is refused
+    booking = child(db, second)
+    flag_refund(booking, "caregiver_cancelled", 6_800_000)
+    db.commit()
+    db.expire_all()
+    booking = child(db, second)
+    assert booking.refund_required is False and booking.refund_amount_kobo is None
+    assert refunds.open_system_refund(db, booking, "caregiver_cancelled", 6_800_000) is None
+    booking.status = BookingStatus.CANCELLED
+    db.commit()
+    with pytest.raises(refunds.RefundInvalid):
+        refunds.request_refund(db, booking_id=booking.id, amount_kobo=1000, reason_code="complaint", note=None, admin=admin)
+    assert db.query(Refund).count() == 0
+
+
+def test_the_patient_never_sees_the_providers_share_as_a_price(db, client, patient, fake_paystack):
+    a = candidate(db)
+    oid = paid_order(db, client, patient.user)
+    first = slots(db, oid)[0]
+    accept(db, first.booking_id, a.id)
+    mine = auth_headers(patient.user)
+    detail = client.get(f"/api/v1/booking/booking/{first.booking_id}", headers=mine).json()
+    listed = [b for b in client.get("/api/v1/booking/patient/bookings", headers=mine).json() if b["id"] == str(first.booking_id)][0]
+    for view in (detail, listed):
+        assert (view["total_amount"], view["service_fee"], view["platform_fee"]) == (0.0, 0.0, 0.0)
+    cg = client.get(f"/api/v1/booking/booking/{first.booking_id}", headers=auth_headers(a.user)).json()
+    assert cg["service_fee"] == 68000.0  # the caregiver still sees their month's pay

@@ -233,7 +233,7 @@ Status `403`. Show the text and remove the other offer from the list. A caregive
 1. **A paid order with an empty `care_team` is not an error.** Between the payment and the first poll the team can be empty for a moment (the server staffs it in the same step, and a sweep retries every five minutes if that step failed). Show "Setting up your care team" and keep polling.
 2. **`unfilled` is not a failure.** Keep saying "Finding your carer"; a person at Oakly assigns someone. Never show a refund or cancel option because of it (none exists yet).
 3. **The first visit is never before tomorrow (Lagos)**, even if the patient paid late and the order's `starts_on` has passed. `ends_on` is not moved. The visit time of day is the same for every visit (a config value, 09:00 Lagos by default and not confirmed by the owner): do not promise a time to the patient yet.
-4. **Do not show the child bookings as separate bookings in "My bookings".** They appear in the patient's booking list like any booking, with `total_amount` set to the caregiver's share and not what the patient paid. Hide or relabel those (they are the `booking_id`s in `care_team`).
+4. **Do not show the child bookings as separate bookings in "My bookings".** They still appear in the patient's booking list like any booking, but with `total_amount`, `service_fee` and `platform_fee` set to `0.0` (the server hides the caregiver's share; what the patient paid is on the order). Hide or relabel those (they are the `booking_id`s in `care_team`) and never show their amounts. **Not captured live** (by `test_care_package_staffing.py::test_the_patient_never_sees_the_providers_share_as_a_price`).
 5. **The caregiver's offer commits them to the month's weekdays.** Do not show it as a single visit.
 
 ## 5. Admin console: the slots of an order
@@ -357,6 +357,7 @@ The existing admin assign and reassign refuse a caregiver who already holds anot
 | The same caregiver cannot accept a second slot (capture 010); the admin cannot assign them (capture 014) | verified live; the two-simultaneous-accepts race and the database index are by tests only |
 | Admin order detail with slots, unfilled first (captures 013, 017) | verified live |
 | `unfilled` after dispatch ends with nobody (captures 015, 016, 017) | verified live for the state; **the clock was SIMULATED**: the real `dispatch_tick` was run in the script 31 minutes ahead (the worker runs it every minute) |
+| The patient's booking list and detail show a child's amounts as `0.0`; the patient cannot cancel a child (`409 series_not_cancellable_by_patient`) | **not captured live**: by tests (`test_care_package_staffing.py`) |
 | `replacing` (a caregiver drops out) and `done` (the month completes), the `void` state | **not captured live**: by tests (`test_care_package_staffing.py`); shapes are the same entry with a different `status` |
 | Staffing recovered by the five-minute sweep after a failed first attempt | **not captured**: by tests only; the worker cron has not run in a real worker |
 | A real Paystack payment, a real device push, staging, any app screen | **not verified** |
