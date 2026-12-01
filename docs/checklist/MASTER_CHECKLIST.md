@@ -625,7 +625,7 @@ Owner decision 2026-11-30: specialists become real platform providers; care pack
   - [x] `version` (409 `stale_version`), idempotent retries, tier and family price order, `last_enabled_task`, reason required for money
   - [x] `POST /admin/packages/pay-weights/preview` (what proposed weights pay per plan)
   - [x] Sold orders never change (test); RBAC matrix updated
-  - [ ] Console screens (slice B)
+  - [ ] Console screens (slice B): BUILT, walked in a real browser, PR open `Theoakshealthcare/oaklycare-caregiver-mobile#97`, not merged, so not checked yet; needs this PR merged first
 - [ ] Slice 3: orders and payment (BUILT 2026-11-30, branch `feature/care-package-orders`, migration `0043`, PR open, not merged, so not checked yet; [SOP](../sop/2026-11-30-care-package-orders.md), [FE guide](../fe-integration-guide-patient-care-package-orders.md), captures against a LOCAL FAKE Paystack): no staffing; money, own PR
   - [x] `care_package_orders` + `care_package_pay_weights` (seeded 1.0), CHECKs on the money columns and the paid fields
   - [x] `POST /packages/orders`: server re-prices with the quote's function, snapshots price/term/discount/add-ons/tasks/conditions/picks/address, `expected_total_kobo` guard (`409 price_changed`), idempotency key (replay, reuse, race)
@@ -661,7 +661,7 @@ Owner decision 2026-11-30: specialists become real platform providers; care pack
 - [ ] Slice 7: renewal order and pay-link, reminders (no auto-debit)
 - [ ] Slice 8: patient/admin cancel mid-term, pro-rated refund, void children
 - [ ] Patient app: questionnaire (tasks, conditions, no provider category), tiers, term and add-ons, checkout, My package (monorepo, several PRs)
-- [ ] Admin console: catalogue, orders, slots, visits queue
+- [ ] Admin console: catalogue, orders, slots, visits queue (orders, staffing, catalogue and pay weights BUILT in `Theoakshealthcare/oaklycare-caregiver-mobile#97`, PR open; the visits queue waits for slice 5)
 - [ ] Caregiver app: slot offer card, package badge
 
 ## 21. Recurring visits (care-packages slice 4a-pre) — 🟡 backend built 2026-11-30, PR open, not merged; app screens in a separate PR
