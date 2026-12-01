@@ -222,8 +222,14 @@ def cancel(db: Session, order_id: uuid.UUID, *, by: str, reason: Optional[str], 
     was_unpaid = probe.status == orders.STATUS_PENDING_PAYMENT and probe.payment_status == orders.PAYMENT_PENDING
     used_guess = months_used(probe, today)
     db.rollback()
-    if was_unpaid:  # money may be at Paystack already (a late webhook): settle it first, then it is a paid cancel
-        if payment.verify_and_settle(db, order_id) == payment.SettleOutcome.UNREACHABLE:
+    # money may be at Paystack already (a late webhook): settle the order itself, and any unpaid renewal that is about to be closed with it,
+    # BEFORE anything is closed; a payment that settles makes it a paid order (or a paid renewal, which blocks the cancel)
+    to_check = ([order_id] if was_unpaid else []) + [r for (r,) in db.query(CarePackageOrder.id).filter(
+        CarePackageOrder.renews_order_id == order_id, CarePackageOrder.status == orders.STATUS_PENDING_PAYMENT,
+        CarePackageOrder.payment_status == orders.PAYMENT_PENDING)]
+    db.rollback()
+    for check_id in to_check:
+        if payment.verify_and_settle(db, check_id) == payment.SettleOutcome.UNREACHABLE:
             raise orders.OrderError(503, "payment_check_unavailable",
                                     "We could not check your payment with our payment provider. Please try again in a moment.")
     try:
@@ -264,6 +270,9 @@ def cancel(db: Session, order_id: uuid.UUID, *, by: str, reason: Optional[str], 
             refund = refunds.open_order_refund(
                 db, order, reason_code=kind, origin=REFUND_ORIGIN_SYSTEM if by == "patient" else REFUND_ORIGIN_STAFF,
                 suggested_kobo=q.refund_kobo, requested_by_admin_id=admin.id if (admin is not None and by == "admin") else None, note=note)
+            if refund is None and q.refund_kobo > 0:  # an open refund already exists (say, one Paystack's dashboard refund opened): Finance adjusts that one
+                logger.warning("Care package order %s cancelled with %s kobo refundable but no new refund request (one is already open)",
+                               order.order_code, q.refund_kobo)
             summary = {"kind": "paid", "months_used": used, "suggested_refund_kobo": refund.suggested_amount_kobo if refund else 0,
                        "refund_id": str(refund.id) if refund else None}
         order.cancelled_at, order.cancel_reason, order.cancelled_by = now, (reason or None), by

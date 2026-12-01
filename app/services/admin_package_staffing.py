@@ -32,7 +32,7 @@ def staffing_queue(db: Session, admin: AdminUser, *, status: Optional[str], limi
              .join(Booking, Booking.id == CarePackageSlot.booking_id)
              .join(Patient, Patient.id == CarePackageOrder.patient_id)
              .join(User, User.id == Patient.user_id)
-             .filter(CarePackageSlot.status.in_(wanted), CarePackageOrder.status == "active",
+             .filter(CarePackageSlot.status.in_(wanted), CarePackageOrder.status.in_(("active", "cancelled")),  # a cancelled order still serves its used months
                      CarePackageOrder.payment_status == "paid"))
     total = query.count()
     urgency = case(*[(CarePackageSlot.status == name, rank) for name, rank in _URGENCY.items()], else_=9)

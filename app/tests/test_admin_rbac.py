@@ -49,6 +49,7 @@ ADMIN_ONLY = {
     ("GET", f"{API}/admin/packages/orders/{{order_id}}"): "bookings.read",
     ("GET", f"{API}/admin/packages/orders/{{order_id}}/cancellation-preview"): "bookings.read",
     ("POST", f"{API}/admin/packages/orders/{{order_id}}/cancel"): "bookings.cancel",
+    ("POST", f"{API}/admin/packages/orders/{{order_id}}/refund-request"): "refunds.request",
     ("GET", f"{API}/admin/packages/catalogue"): "bookings.read",
     ("PUT", f"{API}/admin/packages/plans/{{plan_id}}"): "pricing.write",
     ("PUT", f"{API}/admin/packages/addons/{{code}}"): "pricing.write",

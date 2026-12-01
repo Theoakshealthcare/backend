@@ -560,6 +560,8 @@ Sent by the same job as every refund, confirmed by Paystack's webhook:
 }
 ```
 
+**A payment that arrived after the order expired or was cancelled** (`refund_required: true` on the admin order) is raised by hand: `POST /admin/packages/orders/{id}/refund-request` (`refunds.request`) with `{"amount_kobo": 17000000, "reason_code": "paid_after_cancellation", "note": "..."}` answers `201 {refund_id, status, suggested_kobo}`; `422 refund_invalid` (a running order, no payment, an amount above what is left), `409 refund_in_progress`, `404 order_not_found`. It waits in the queue for a different admin to approve (not live-captured: backend tests only).
+
 **Limits**: a package refund is large, so under the existing rule (Finance up to the policy limit, above it a Super Admin) it will almost always need a Super Admin. That is the unchanged `finance_refund_limit_naira` setting.
 
 ## 4. State and polling
@@ -588,4 +590,5 @@ No polling is needed beyond the order read the screen already makes; the feed no
 | Admin cancel, 403 without `bookings.cancel`, 422 without a reason, approver separation | verified live (025 to 029) |
 | The refund formula at terms 1, 2, 3, 5, 6, 8, 9, 12 for every number of months used | backend tests only (a pure function) |
 | `renewal_paid`, `payment_check_unavailable`, an unpaid order that Paystack had in fact been paid, never more than paid, three cancels at once | backend tests only, not captured |
+| `POST /admin/packages/orders/{id}/refund-request` (the way back for a payment after expiry or cancellation) | backend tests only, not captured |
 | A real Paystack refund, a real card receiving it, push or e-mail for the notices, any app or console screen | **NOT verified** |

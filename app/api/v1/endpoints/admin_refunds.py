@@ -120,7 +120,7 @@ def _rows_query(db: Session):
     others = (db.query(func.coalesce(func.sum(other.amount_kobo), 0))
               .filter(other.subject_id == Refund.subject_id, other.id != Refund.id,
                       counted_refund_clause(other)).correlate(Refund).scalar_subquery())
-    query = (db.query(Refund, Booking.booking_code, func.coalesce(Booking.channel, "app"),
+    query = (db.query(Refund, Booking.booking_code, func.coalesce(Booking.channel, "package_order"),
                       func.coalesce(Booking.total_amount_kobo, CarePackageOrder.paid_kobo, 0), others.label("others_kobo"),
                       CarePackageOrder.order_code)
              .outerjoin(Booking, Booking.id == Refund.booking_id).outerjoin(CarePackageOrder, CarePackageOrder.id == Refund.order_id))

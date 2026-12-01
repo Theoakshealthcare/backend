@@ -426,6 +426,14 @@ class AdminCancelIn(BaseModel):
     reason: str = Field(min_length=3, max_length=500, description="required: it is audited")
 
 
+class AdminOrderRefundIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    amount_kobo: StrictInt = Field(gt=0, description="at most what is left to refund")
+    reason_code: Literal["paid_after_expiry", "paid_after_cancellation", "admin_cancelled", "complaint", "other"]
+    note: Optional[str] = Field(None, max_length=2000)
+
+
 class CancelPreviewOut(BaseModel):
     can_cancel: bool
     blocked_code: Optional[str] = Field(None, description="already_cancelled | nothing_to_cancel | order_not_cancellable")

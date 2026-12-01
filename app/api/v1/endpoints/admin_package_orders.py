@@ -11,7 +11,7 @@ from app.api.deps import get_db, require_permission
 from app.db.models.admin import AdminUser
 from fastapi import Request
 
-from app.schemas.care_package import AdminCancelIn, AdminOrderDetail, AdminOrderList, CancelPreviewOut
+from app.schemas.care_package import AdminCancelIn, AdminOrderRefundIn, AdminOrderDetail, AdminOrderList, CancelPreviewOut
 from app.services import care_package_cancel
 from app.services import care_package_orders as orders
 
@@ -56,6 +56,26 @@ def cancellation_preview(order_id: UUID, admin: AdminUser = Depends(require_perm
     if order is None:
         raise HTTPException(404, detail={"code": "order_not_found", "message": "We could not find that order."})
     return care_package_cancel.preview(db, order)
+
+
+@router.post("/{order_id}/refund-request", status_code=201,
+             summary="Raise a refund for an order that is not running (money that arrived after it expired or was cancelled)")
+def raise_order_refund(order_id: UUID, body: AdminOrderRefundIn, request: Request,
+                       admin: AdminUser = Depends(require_permission("refunds.request")), db: Session = Depends(get_db)) -> Any:
+    """The way back for an order flagged `refund_required` (a payment that arrived after it expired or was cancelled) or a cancelled one
+    whose request was never made. It waits in the refund queue for a DIFFERENT admin to approve (RF-D11). Amount in kobo, at most what is
+    left to refund."""
+    from app.services import refunds
+    try:
+        refund = refunds.request_order_refund(db, order_id=order_id, amount_kobo=body.amount_kobo, reason_code=body.reason_code,
+                                              note=body.note, admin=admin, request=request)
+    except refunds.RefundNotFound as exc:
+        raise HTTPException(404, detail={"code": "order_not_found", "message": exc.message})
+    except refunds.RefundConflict as exc:
+        raise HTTPException(409, detail={"code": "refund_in_progress", "message": exc.message})
+    except refunds.RefundInvalid as exc:
+        raise HTTPException(422, detail={"code": "refund_invalid", "message": exc.message})
+    return {"refund_id": str(refund.id), "status": refund.status, "suggested_kobo": refund.suggested_amount_kobo}
 
 
 @router.post("/{order_id}/cancel", summary="Cancel an order on the patient's behalf (audited; the refund still needs a second admin to approve)")

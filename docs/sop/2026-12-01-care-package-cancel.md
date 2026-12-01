@@ -49,6 +49,9 @@ Local, fast checks only (CI runs the full suite): `ruff check --select E9,F63,F7
 
 **Not verified:** a real Paystack refund (the fake accepts what the real one is documented to), a real card receiving it, push or e-mail for the notices, a real worker run of the send job, any app or console screen. The seeded random-sequence refund fuzzer (`test_refunds_sequences.py`) and the race tests (`test_refunds_final_review.py`) were left to CI.
 
+## Review (one Opus pass, money paths)
+Verified against the code and fixed, each with a test: (1) the admin staffing queue still listed only `active` orders, so a drop-out in a used month of a cancelled package was invisible: it now includes `cancelled`; (2) an unpaid renewal was closed with its package without asking Paystack whether it had been paid: every unpaid order and renewal involved is now verified (settled, or `503` if Paystack cannot be asked) before anything is closed, so a renewal that was in fact paid blocks the cancel (`renewal_paid`); (3) money that arrived on an expired or cancelled order had no way back (`refund_required` had no refund path since slice 3): new `POST /admin/packages/orders/{id}/refund-request` (`refunds.request`, amount in kobo, at most what is left, raised as staff so a different admin approves, only for a cancelled or expired order or one flagged `refund_required`); success clears the `refund_required` flag once everything went back; (4) `switch_to_wallet` was offered on a failed package refund and always failed: the order's refunds no longer count as app bookings; (5) `order.refund_kobo` under-reported money Paystack processed outside Oakly: it now sums succeeded refunds and any refund with a processed attempt. Not changed: (a) a cancel when the order already has an open refund (for example one a Paystack dashboard refund opened) commits without a second request: it is logged, and Finance can approve that open refund up to what is left to refund (RF-D9); (b) the lock order is bookings read before the order lock, so a child created in the gap and accepted at the same moment can deadlock (Postgres aborts one side; narrow; the cancel can be repeated).
+
 ## Operate / roll back
 - No new setting. Finance's limit is `finance_refund_limit_naira` (booking policy). To stop package refunds without a rollback: do not approve them.
 - Support: a cancelled order's refund is in `GET /admin/refunds?order_id=...`; `status: cancelled` with `cancel_effective_on` in the future is still being served.
@@ -58,6 +61,7 @@ Local, fast checks only (CI runs the full suite): `ruff check --select E9,F63,F7
 - A slot nobody ever filled (design question 6: extend the end date, refund pro rata after 14 days) is not built anywhere.
 - Push and e-mail for the cancel and refund notices (feed rows only today).
 - Package refunds will need a Super Admin under today's limit; the owner may want a higher Finance limit for them.
+- A cancel when an open refund already exists makes no second request (logged); the open one is adjusted by Finance.
 - Cancelling a package with a paid renewal is two steps (`renewal_paid`).
 - A deadlock is theoretically possible between a cancel and a simultaneous accept of a child created a moment before.
 - Patient app and console screens (cancel flow, refund status, the admin cancel action).

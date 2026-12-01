@@ -283,6 +283,42 @@ def open_order_refund(db: Session, order: CarePackageOrder, *, reason_code: str,
     return refund
 
 
+def request_order_refund(db: Session, *, order_id: UUID, amount_kobo: int, reason_code: str, note: Optional[str], admin: AdminUser,
+                         request: Optional[Request] = None) -> Refund:
+    """Staff raise a refund for a care package order that is no longer running or took money it could not accept (``refund_required``): the
+    way back for a payment that arrived after the order expired or was cancelled. Commits. The order must be paid; the amount is at most
+    what is left to refund; it waits for a DIFFERENT admin to approve (RF-D11)."""
+    if reason_code not in REFUND_REASON_CODES:
+        db.rollback()
+        raise RefundInvalid("Unknown refund reason")
+    order = db.query(CarePackageOrder).filter(CarePackageOrder.id == order_id).with_for_update().populate_existing().first()
+    if order is None:
+        db.rollback()
+        raise RefundNotFound("Order not found")
+    if order.payment_status != "paid" or not order.paid_kobo:
+        db.rollback()
+        raise RefundInvalid("This order has no payment to refund")
+    if order.status not in ("cancelled", "expired") and not order.refund_required:
+        db.rollback()
+        raise RefundInvalid("A running care package is refunded by cancelling it, not here")
+    if _open_refund(db, order.id) is not None:
+        db.rollback()
+        raise RefundConflict("This order already has a refund in progress")
+    refundable = refundable_kobo(db, OrderPayment(order))
+    if amount_kobo <= 0 or amount_kobo > refundable:
+        db.rollback()
+        raise RefundInvalid(f"The amount must be between 1 and {refundable} kobo, what is left to refund")
+    refund = _new_refund(OrderPayment(order), reason_code=reason_code, origin=REFUND_ORIGIN_STAFF, requested_by_admin_id=admin.id,
+                         suggested_amount_kobo=amount_kobo, status=REFUND_PENDING_APPROVAL, note=note)
+    db.add(refund)
+    db.flush()
+    AuditService(db).record(admin_user_id=admin.id, action="refund.request", entity_type="refund", entity_id=refund.id,
+                            after={"order_id": str(order.id), "reason_code": reason_code, "amount_kobo": amount_kobo, "note": note},
+                            request=request)
+    db.commit()
+    return refund
+
+
 def request_refund(db: Session, *, booking_id: UUID, amount_kobo: int, reason_code: str, note: Optional[str],
                    admin: AdminUser, request: Optional[Request] = None) -> Refund:
     """Staff raise a refund (a complaint, or anything else). Commits."""
@@ -363,6 +399,17 @@ def _apply_take_back(db: Session, refund: Refund, booking: Booking, now: datetim
     refund.take_back_debited_kobo, refund.take_back_owed_kobo = debited, owed
 
 
+def _sync_order_refund_kobo(db: Session, subject: "OrderPayment") -> None:
+    """``order.refund_kobo`` = what really left through Paystack for this order: succeeded refunds plus any refund with an attempt Paystack
+    processed (an outside refund, a closed one Paystack paid after all)."""
+    from sqlalchemy import exists, or_
+    paid = (db.query(func.coalesce(func.sum(Refund.amount_kobo), 0))
+            .filter(Refund.subject_id == subject.id,
+                    or_(Refund.status == REFUND_SUCCEEDED,
+                        exists().where(RefundAttempt.refund_id == Refund.id, RefundAttempt.status == ATTEMPT_PROCESSED))).scalar())
+    subject.order.refund_kobo = int(paid or 0)
+
+
 def _mark_succeeded(db: Session, refund: Refund, booking: Booking, now: datetime) -> None:
     """The one success routine (wallet credit now; the Paystack settle paths reuse it). Caller holds the booking and
     refund locks, and must have checked the refund is in a state that may succeed. Does not commit."""
@@ -372,7 +419,9 @@ def _mark_succeeded(db: Session, refund: Refund, booking: Booking, now: datetime
     refunded = int(db.query(func.coalesce(func.sum(Refund.amount_kobo), 0))
                    .filter(Refund.subject_id == booking.id, Refund.status == REFUND_SUCCEEDED).scalar() or 0)
     if _is_order(booking):  # the order keeps what has really been refunded; its payment stays "paid" (it was paid)
-        booking.order.refund_kobo = refunded
+        _sync_order_refund_kobo(db, booking)
+        if booking.order.refund_required and refunded >= booking.total_amount_kobo:
+            booking.order.refund_required = False  # money that matched nothing has gone back: the queue marker is done
         _emit(db, booking, "refund_processed", f"{refund.id}:complete")
         return
     booking.payment_status = (PaymentStatus.REFUNDED if refunded >= int(booking.total_amount_kobo)
@@ -887,6 +936,8 @@ def _record_outside_refund(db: Session, booking: Booking, pid: Optional[str], am
     db.flush()
     committed = int(db.query(func.coalesce(func.sum(Refund.amount_kobo), 0))
                     .filter(Refund.subject_id == booking.id, counted_refund_clause()).scalar() or 0)
+    if _is_order(booking):
+        _sync_order_refund_kobo(db, booking)
     if committed > int(booking.total_amount_kobo):
         logger.error("booking %s: refunds now total %s kobo, more than the %s kobo it paid", booking.id, committed,
                      booking.total_amount_kobo)

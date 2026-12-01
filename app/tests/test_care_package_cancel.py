@@ -472,3 +472,77 @@ def test_a_cancelled_package_blocks_account_erasure_until_its_last_day(db, clien
         {"cancel_effective_on": orders.home_today(datetime.utcnow()) - timedelta(days=2)})  # its last day has passed (two days: clear of the Lagos/UTC date edge)
     db.commit()
     assert "care package" not in str(client.delete("/api/v1/auth/profile", headers=auth_headers(patient.user)).json().get("detail", ""))
+
+
+# --- review findings ------------------------------------------------------------------------------------------------------------------------
+def test_a_cancelled_order_still_serves_its_used_months_and_its_dropouts_show_in_the_staffing_queue(db, client, patient, fake_paystack):
+    oid, a, b = staffed_three(db, client, patient.user)
+    cancel_svc.cancel(db, oid, by="patient", reason=None, patient_id=patient.id, now=at(month_start(db, oid, 2) + timedelta(days=1)))
+    first = [s for s in slots(db, oid) if s.month_index == 1][0]
+    db.query(CarePackageSlot).filter(CarePackageSlot.id == first.id).update({"status": "unfilled"})  # a used month's position lost its carer
+    db.commit()
+    admin = make_admin(db)
+    queue = client.get("/api/v1/admin/packages/staffing-queue", headers=auth_headers(admin)).json()["items"]
+    assert any(i["slot_id"] == str(first.id) for i in queue)
+
+
+def test_an_unpaid_renewal_that_was_in_fact_paid_is_settled_before_the_cancel_so_it_blocks_it(db, client, patient, fake_paystack):
+    from app.services import care_package_renewal
+    oid = three_months(db, client, patient.user)
+    care_package_renewal.renew_due_orders(db, at(reload(db, oid).ends_on - timedelta(days=5)))
+    renewal_order = db.query(CarePackageOrder).filter_by(renews_order_id=oid).one()
+    fake_paystack.paid.add(renewal_order.paystack_reference)  # paid at Paystack, webhook not yet here
+    with pytest.raises(orders.OrderError) as exc:
+        cancel_svc.cancel(db, oid, by="patient", reason=None, patient_id=patient.id, now=at(month_start(db, oid, 2) + timedelta(days=1)))
+    assert exc.value.code == "renewal_paid"
+    assert reload(db, renewal_order.id).status == "active" and reload(db, oid).status == "active"  # nothing was expired
+
+
+def test_a_payment_that_arrived_after_cancellation_can_be_refunded_by_staff_through_the_same_flow(db, client, patient, fake_paystack):
+    order = checkout(client, patient.user)
+    oid = uuid.UUID(order["id"])
+    client.post(f"{API}/orders/{oid}/cancel", json={}, headers=auth_headers(patient.user))
+    pay.settle_order_payment(db, oid, order["price"]["total_kobo"], currency="NGN")  # money on the old link, after the cancel
+    o = reload(db, oid)
+    assert (o.status, o.refund_required, o.payment_status) == ("cancelled", True, "paid")
+    raiser, approver = make_admin(db), make_admin(db)
+    body = {"amount_kobo": o.paid_kobo, "reason_code": "paid_after_cancellation", "note": "late payment"}
+    assert client.post(f"{ADMIN}/{oid}/refund-request", json={**body, "amount_kobo": o.paid_kobo + 1}, headers=auth_headers(raiser)).status_code == 422
+    r = client.post(f"{ADMIN}/{oid}/refund-request", json=body, headers=auth_headers(raiser))
+    assert r.status_code == 201, r.text
+    assert client.post(f"{ADMIN}/{oid}/refund-request", json=body, headers=auth_headers(raiser)).status_code == 409  # one open at a time
+    assert client.post(f"/api/v1/admin/refunds/{r.json()['refund_id']}/approve", json={}, headers=auth_headers(raiser)).status_code == 403
+    assert client.post(f"/api/v1/admin/refunds/{r.json()['refund_id']}/approve", json={}, headers=auth_headers(approver)).status_code == 200
+    fake_paystack.paid.add(o.paystack_reference)
+    assert refunds.dispatch_due(db) == 1
+    (sent,) = fake_paystack.refunds.values()
+    event = fake_paystack.settle_refund(sent["id"], "processed")
+    refunds.apply_refund_event(db, status="processed", transaction_reference=o.paystack_reference, paystack_refund_id=str(sent["id"]),
+                               amount_kobo=int(event["data"]["amount"]))
+    done = reload(db, oid)
+    assert (done.refund_kobo, done.refund_required) == (o.paid_kobo, False)  # all of it went back: the queue marker is cleared
+
+
+def test_a_running_order_cannot_be_refunded_by_hand_and_the_wallet_is_not_offered_for_a_package(db, client, patient, fake_paystack):
+    oid = three_months(db, client, patient.user)
+    admin = make_admin(db)
+    r = client.post(f"{ADMIN}/{oid}/refund-request", json={"amount_kobo": 1, "reason_code": "complaint"}, headers=auth_headers(admin))
+    assert r.status_code == 422 and "cancelling" in r.json()["detail"]["message"]
+    client.post(f"{API}/orders/{oid}/cancel", json={}, headers=auth_headers(patient.user))
+    db.query(Refund).filter(Refund.order_id == oid).update({"status": "failed", "amount_kobo": 1000, "destination": "original_method"})
+    db.commit()
+    (item,) = [i for i in client.get(f"/api/v1/admin/refunds?status=failed&order_id={oid}", headers=auth_headers(admin)).json()["items"]]
+    assert "switch_to_wallet" not in item["available_actions"]
+
+
+def test_money_paystack_processed_outside_oakly_shows_in_the_orders_refunded_total(db, client, patient, fake_paystack):
+    oid = three_months(db, client, patient.user)
+    order = reload(db, oid)
+    s = SessionLocal()
+    try:
+        subject = refunds.OrderPayment(s.get(CarePackageOrder, oid))
+        refunds._record_outside_refund(s, subject, "777", 1_000_000, datetime.utcnow())
+        s.commit()
+    finally:
+        s.close()
+    assert reload(db, oid).refund_kobo == 1_000_000 and order.paid_kobo == 50_500_000

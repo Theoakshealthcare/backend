@@ -701,6 +701,7 @@ Owner decision 2026-11-30: specialists become real platform providers; care pack
   - [x] The refund machine handles refunds of an order (`refunds.order_id`, `subject_id`): Finance approves through the existing flow, Paystack send once, webhook and reconcile; no wallet and no caregiver take-back for a package; never more than paid
   - [x] Idempotent, race-safe (order lock, one open refund per order); unpaid order closed (Paystack asked first); an unpaid renewal closed with its package, a paid one must be cancelled first
   - [x] Admin refund queue shows package refunds with an `order` context
+  - [x] `POST /admin/packages/orders/{id}/refund-request`: the way back for a payment that arrived after an order expired or was cancelled (`refund_required`), the slice 3 follow-up
   - [ ] Verified with a real Paystack refund; push and e-mail for the notices; patient app and console screens
   - [ ] A slot nobody ever filled (design question 6: end date extends, pro-rata refund after 14 days) is NOT built anywhere
 - [ ] Patient app: questionnaire (tasks, conditions, no provider category), tiers, term and add-ons, checkout, My package (monorepo, several PRs)
