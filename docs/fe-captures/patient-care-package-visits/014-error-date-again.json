@@ -1,0 +1,23 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/admin/packages/visits/7024ae3a-dfe5-45a4-acb0-3890e2e55aa3",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "scheduled_for": "2026-12-05T10:00:00Z"
+    }
+  },
+  "response": {
+    "status_code": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "visit_not_schedulable",
+        "message": "This visit already has a date and is being offered to providers."
+      }
+    }
+  },
+  "note": "Only a `pending_schedule` visit can be dated."
+}

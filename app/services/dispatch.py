@@ -140,7 +140,7 @@ def _send_wave(db: Session, booking: Booking, wave_no: int, now: datetime,
                                                        BookingNotification.notification_type == "new_booking")
     } if renotify else {}  # offers only: an informational notice row must never be turned into a new request
     package_label = None
-    if booking.package_slot_id is not None:
+    if booking.is_package_child:
         from app.services import care_package_staffing  # local: it imports this module
         package_label = care_package_staffing.offer_label(db, booking)  # "Care package: Carer slot, month 1 of 6 ..."
     for c in chosen:

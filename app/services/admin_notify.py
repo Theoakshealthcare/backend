@@ -47,12 +47,14 @@ COPY = {
     "identity_review": ("Caregiver identity check needs a review",
                         "has an identity check that ended as needs review and is waiting for an admin."),
     "document_added": ("Caregiver added a document", "added a document while their application is open."),
+    "package_visit_lapsed": ("A care package visit lapsed",
+                             "has a specialist or add-on visit that nobody took before the month ended. Nothing was refunded or credited; an admin decides."),
     "bank_name_review": ("Payout account needs a name check",
                          "saved a payout account whose holder name does not match their profile. No payout is made to it until Finance reviews it."),
 }
 PAYOUT_PERMISSION = "payouts.execute"
 # event -> (permission its reviewers hold, console path); events not listed go to the caregiver reviewers
-ROUTES = {"bank_name_review": (PAYOUT_PERMISSION, "/payouts")}
+ROUTES = {"bank_name_review": (PAYOUT_PERMISSION, "/payouts"), "package_visit_lapsed": ("bookings.assign", "/packages/orders")}
 
 # Test hook: True sends on the calling thread, so a test can read the mail transport straight after the call.
 _send_inline = False
@@ -72,6 +74,27 @@ def notify(event: str, *, caregiver_id: Optional[UUID] = None, user_id: Optional
             _executor.submit(_send_all, mails)
     except Exception:  # noqa: BLE001 - best effort: the caregiver's request has already been committed
         logger.warning("admin notify failed event=%s", event, exc_info=True)
+
+
+def notify_package_visit_lapsed(order_id: UUID, order_code: str) -> None:
+    """Tell the admins who assign bookings (``bookings.assign``) that a visit of a care package lapsed at month end. Names the ORDER code only
+    (the message goes where ``full_name`` goes in the template), never the patient, address or caregiver. Never raises; call after the commit."""
+    try:
+        heading, message = COPY["package_visit_lapsed"]
+        with SessionLocal() as db:
+            recipients = _recipients(db, ROUTES["package_visit_lapsed"][0])
+        if not recipients:
+            return
+        link = f"{settings.ADMIN_CONSOLE_URL.rstrip('/')}{ROUTES['package_visit_lapsed'][1]}/{order_id}"
+        html = email_service.render_template("admin_caregiver_notice", {
+            "project_name": settings.PROJECT_NAME, "heading": heading, "message": message, "full_name": f"Care package {order_code}", "link": link})
+        mails = [(to, f"{settings.PROJECT_NAME} - {heading}", html) for to in recipients]
+        if _send_inline:
+            _send_all(mails)
+        else:
+            _executor.submit(_send_all, mails)
+    except Exception:  # noqa: BLE001 - best effort: the lapse is already committed
+        logger.warning("admin notify failed event=package_visit_lapsed", exc_info=True)
 
 
 def on_profile_status_change(caregiver_id: UUID, before: Optional[str], after: Optional[str]) -> None:

@@ -1,0 +1,86 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/booking/caregiver/action/8ef70010-c23b-4057-8185-4a45e7558424",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "action": "accept"
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Booking accept successfully",
+      "booking": {
+        "id": "8ef70010-c23b-4057-8185-4a45e7558424",
+        "booking_code": "M7VYP6GM",
+        "channel": "app",
+        "patient_id": "97172fec-03ec-4088-9d29-d13308600442",
+        "patient_details": {
+          "patient_id": "97172fec-03ec-4088-9d29-d13308600442",
+          "full_name": "Placeholder Patient",
+          "phone_number": "+2340000955001",
+          "profile_image_url": null,
+          "emergency_contact_name": null,
+          "emergency_contact_phone": null
+        },
+        "caregiver_id": "07ed869e-6897-4b8d-8b74-2743ec3d9eed",
+        "caregiver_details": {
+          "caregiver_id": "07ed869e-6897-4b8d-8b74-2743ec3d9eed",
+          "full_name": "Placeholder Physio Two",
+          "specialization": "Elderly Care",
+          "profile_image_url": null,
+          "current_latitude": 6.4514,
+          "current_longitude": 3.4723,
+          "distance_from_patient": 0.44,
+          "estimated_arrival_time": 5,
+          "last_location_update": "2026-12-01T19:28:56.964855",
+          "is_online": true
+        },
+        "service_type": "physiotherapist",
+        "assistance_type": "Care package visit: Physiotherapist",
+        "condition": null,
+        "duration_minutes": 60,
+        "duration_hours": 1,
+        "scheduled_date": "2026-12-04T10:00:00",
+        "scheduled_end_date": "2026-12-04T11:00:00",
+        "actual_start_time": null,
+        "actual_end_time": null,
+        "patient_address": "12 Placeholder Street, Ikeja",
+        "patient_latitude": 6.4474,
+        "patient_longitude": 3.4723,
+        "patient_city": "Lagos",
+        "patient_state": "Lagos",
+        "status": "accepted",
+        "payment_status": "paid",
+        "paystack_reference": null,
+        "payment_expires_at": null,
+        "payment_failure_reason": null,
+        "total_amount": "58666.66",
+        "service_fee": "58666.66",
+        "platform_fee": "0.00",
+        "total_amount_kobo": 5866666,
+        "service_fee_kobo": 5866666,
+        "platform_fee_kobo": 0,
+        "special_instructions": null,
+        "booking_for": "Myself",
+        "cancel_reason": null,
+        "refund_required": false,
+        "refund_required_reason": null,
+        "dispatch_state": "matched",
+        "dispatch_started_at": "2026-12-01T19:28:58.785371",
+        "visit_code": null,
+        "arrived_at": null,
+        "caregiver_earning": 58666.66,
+        "recurrence": null,
+        "visit_day": null,
+        "package": null,
+        "created_at": "2026-12-01T19:28:58.632250",
+        "updated_at": "2026-12-01T19:28:58.816254"
+      }
+    }
+  }
+}

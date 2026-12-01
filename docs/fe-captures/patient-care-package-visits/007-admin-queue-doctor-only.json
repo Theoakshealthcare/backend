@@ -1,0 +1,87 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/packages/visits?kind=doctor&limit=4",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "879434ba-2909-440e-b04c-65b5b565b071",
+          "order_id": "f6d57505-629f-4ef3-bcd8-96ff655dcb72",
+          "order_code": "PKG-ESGXNMSS",
+          "month_index": 1,
+          "months_total": 2,
+          "month_starts_on": "2026-12-02",
+          "month_ends_on": "2027-01-01",
+          "kind": "doctor",
+          "source": "addon",
+          "status": "pending_schedule",
+          "needs_date": true,
+          "required_skill": "doctor",
+          "scheduled_for": null,
+          "duration_minutes": 60,
+          "provider_pay_kobo": 4000000,
+          "patient": {
+            "id": "97172fec-03ec-4088-9d29-d13308600442",
+            "full_name": "Placeholder P.",
+            "phone": "+234****5001",
+            "masked": true
+          },
+          "city": "Lagos",
+          "state": "Lagos",
+          "booking_id": null,
+          "booking_code": null,
+          "dispatch_state": null,
+          "caregiver_id": null,
+          "caregiver_name": null,
+          "skipped_reason": null,
+          "lapsed_at": null,
+          "label": "PKG-ESGXNMSS: Doctor visit (addon), month 1 of 2"
+        },
+        {
+          "id": "df6b0171-9ff4-4822-849c-21e1ec655516",
+          "order_id": "f6d57505-629f-4ef3-bcd8-96ff655dcb72",
+          "order_code": "PKG-ESGXNMSS",
+          "month_index": 2,
+          "months_total": 2,
+          "month_starts_on": "2027-01-02",
+          "month_ends_on": "2027-02-01",
+          "kind": "doctor",
+          "source": "addon",
+          "status": "pending_schedule",
+          "needs_date": true,
+          "required_skill": "doctor",
+          "scheduled_for": null,
+          "duration_minutes": 60,
+          "provider_pay_kobo": 4000000,
+          "patient": {
+            "id": "97172fec-03ec-4088-9d29-d13308600442",
+            "full_name": "Placeholder P.",
+            "phone": "+234****5001",
+            "masked": true
+          },
+          "city": "Lagos",
+          "state": "Lagos",
+          "booking_id": null,
+          "booking_code": null,
+          "dispatch_state": null,
+          "caregiver_id": null,
+          "caregiver_name": null,
+          "skipped_reason": null,
+          "lapsed_at": null,
+          "label": "PKG-ESGXNMSS: Doctor visit (addon), month 2 of 2"
+        }
+      ],
+      "total": 2,
+      "limit": 4,
+      "offset": 0
+    }
+  }
+}

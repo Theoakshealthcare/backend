@@ -13,12 +13,12 @@
     "body": {
       "profile_status": "approved",
       "is_available": true,
-      "location_updated_at": "2026-12-01T17:46:27.151414",
+      "location_updated_at": "2026-12-01T19:28:39.277240",
       "today_visits": [],
       "upcoming_visits": [
         {
-          "id": "2fc7a345-8506-48b1-9a40-5a6743ea4157",
-          "booking_code": "28EVWTDC",
+          "id": "8c9cb594-f7ed-40e0-863a-4f53d2f435a9",
+          "booking_code": "ZJ6ZT3XG",
           "service_type": "caregiver",
           "status": "accepted",
           "dispatch_state": "matched",
@@ -68,8 +68,8 @@
           }
         },
         {
-          "id": "6b31f50a-03a6-4851-bed5-c2bd5d716426",
-          "booking_code": "TOESSWE8",
+          "id": "9de844be-4f96-43e2-9dbe-133f53600f40",
+          "booking_code": "5DH7XJ9C",
           "service_type": "caregiver",
           "status": "accepted",
           "dispatch_state": "matched",
@@ -121,7 +121,7 @@
       ],
       "open_offers": [
         {
-          "booking_id": "63d050fb-ff08-40a1-a144-d298cb2a4ec2",
+          "booking_id": "1c8bee0e-0864-4c6a-973a-2d11676628e4",
           "service_type": "caregiver",
           "scheduled_date": "2026-12-02T08:00:00",
           "scheduled_end_date": "2026-12-02T12:00:00",
@@ -129,7 +129,7 @@
           "duration_hours": 4,
           "area": "Lagos",
           "state": "Lagos",
-          "offered_at": "2026-12-01T17:46:30.683194",
+          "offered_at": "2026-12-01T19:28:43.288862",
           "recurrence": {
             "pattern": "weekdays",
             "start_date": "2026-12-02",
@@ -156,7 +156,7 @@
           }
         },
         {
-          "booking_id": "9496d5df-b547-4673-af20-ea2ad8a93bbd",
+          "booking_id": "ae234cce-81e6-43c5-b5f7-bc71c1a7910b",
           "service_type": "caregiver",
           "scheduled_date": "2026-12-02T08:00:00",
           "scheduled_end_date": "2026-12-02T12:00:00",
@@ -164,7 +164,7 @@
           "duration_hours": 4,
           "area": "Lagos",
           "state": "Lagos",
-          "offered_at": "2026-12-01T17:46:30.666819",
+          "offered_at": "2026-12-01T19:28:43.269139",
           "recurrence": {
             "pattern": "weekdays",
             "start_date": "2026-12-02",
@@ -191,7 +191,7 @@
           }
         },
         {
-          "booking_id": "06e14714-d1f3-4734-be63-54131737f78f",
+          "booking_id": "42c1b479-ad72-4cc3-aeb8-5c62df0dc137",
           "service_type": "caregiver",
           "scheduled_date": "2026-12-02T08:00:00",
           "scheduled_end_date": "2026-12-02T12:00:00",
@@ -199,7 +199,7 @@
           "duration_hours": 4,
           "area": "Lagos",
           "state": "Lagos",
-          "offered_at": "2026-12-01T17:46:28.986153",
+          "offered_at": "2026-12-01T19:28:41.460666",
           "recurrence": {
             "pattern": "weekdays",
             "start_date": "2026-12-02",
@@ -226,7 +226,7 @@
           }
         },
         {
-          "booking_id": "1cca2c7b-f3a6-4ad8-af3c-e9365cfabad2",
+          "booking_id": "b556d3ba-f8ca-4fc4-8b31-264e9a419df1",
           "service_type": "caregiver",
           "scheduled_date": "2026-12-02T08:00:00",
           "scheduled_end_date": "2026-12-02T12:00:00",
@@ -234,7 +234,7 @@
           "duration_hours": 4,
           "area": "Lagos",
           "state": "Lagos",
-          "offered_at": "2026-12-01T17:46:28.847120",
+          "offered_at": "2026-12-01T19:28:41.265175",
           "recurrence": {
             "pattern": "weekdays",
             "start_date": "2026-12-02",

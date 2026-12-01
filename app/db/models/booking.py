@@ -52,6 +52,7 @@ class Booking(Base):
             "dropout_state IN ('redispatching','awaiting_choice','waiting','handed_over','closed')",
             name="ck_bookings_dropout_state"),
         Index("uq_bookings_package_slot_id", "package_slot_id", unique=True),  # one child booking per slot
+        Index("ix_bookings_package_visit_id", "package_visit_id"),
         Index("ix_bookings_dropout_open", "scheduled_date",
               postgresql_where=text("dropout_state IN ('redispatching','awaiting_choice','waiting')")),
     )
@@ -150,6 +151,10 @@ class Booking(Base):
     # The care package slot this booking staffs (``app/db/models/care_package_slot.py``): set only on the child bookings a paid care
     # package order creates, NULL for every ordinary booking. The order owns the money of a child, never the booking refund path.
     package_slot_id = Column(UUID(as_uuid=True), ForeignKey("care_package_slots.id", name="fk_bookings_package_slot", use_alter=True), nullable=True)
+    # The care package visit this booking is the child of (``app/db/models/care_package_visit.py``): a specialist or add-on visit of a
+    # paid order. Not unique: a visit whose child an admin cancelled can be given a new date, which makes a new child (the old one keeps
+    # its link, so every guard that reads ``is_package_child`` still covers it). The visit's own ``booking_id`` names the current child.
+    package_visit_id = Column(UUID(as_uuid=True), ForeignKey("care_package_visits.id", name="fk_bookings_package_visit", use_alter=True), nullable=True)
 
     # How many free reschedules the booker has used (``app/services/booking_reschedule.py``); the limit is a policy setting.
     reschedule_count = Column(Integer, nullable=False, default=0, server_default="0")
@@ -188,6 +193,12 @@ class Booking(Base):
     notifications = relationship("BookingNotification", back_populates="booking")
     messages = relationship("ChatMessage", back_populates="booking")
     notes = relationship("BookingNote", back_populates="booking")
+
+    @property
+    def is_package_child(self) -> bool:
+        """True for a child booking of a care package order (a slot's month or a specialist or add-on visit): the ORDER owns the money, so
+        no booking refund, fee or earnings path may treat its amounts as a price the family paid."""
+        return self.package_slot_id is not None or self.package_visit_id is not None
 
     @property
     def duration_hours(self):

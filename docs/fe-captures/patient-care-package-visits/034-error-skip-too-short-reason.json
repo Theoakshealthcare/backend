@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/admin/packages/visits/df6b0171-9ff4-4822-849c-21e1ec655516/skip",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "reason": "x"
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": [
+        {
+          "type": "string_too_short",
+          "loc": [
+            "body",
+            "reason"
+          ],
+          "msg": "String should have at least 3 characters",
+          "input": "x",
+          "ctx": {
+            "min_length": 3
+          }
+        }
+      ]
+    }
+  },
+  "note": "A reason of at least three characters is required."
+}

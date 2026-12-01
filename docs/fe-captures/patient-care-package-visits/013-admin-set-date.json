@@ -1,0 +1,50 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/admin/packages/visits/7024ae3a-dfe5-45a4-acb0-3890e2e55aa3",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "scheduled_for": "2026-12-04T10:00:00Z"
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "7024ae3a-dfe5-45a4-acb0-3890e2e55aa3",
+      "order_id": "f6d57505-629f-4ef3-bcd8-96ff655dcb72",
+      "order_code": "PKG-ESGXNMSS",
+      "month_index": 1,
+      "months_total": 2,
+      "month_starts_on": "2026-12-02",
+      "month_ends_on": "2027-01-01",
+      "kind": "physiotherapist",
+      "source": "plan",
+      "status": "dispatching",
+      "needs_date": false,
+      "required_skill": "physiotherapist",
+      "scheduled_for": "2026-12-04T10:00:00",
+      "duration_minutes": 60,
+      "provider_pay_kobo": 5866666,
+      "patient": {
+        "id": "97172fec-03ec-4088-9d29-d13308600442",
+        "full_name": "Placeholder Patient",
+        "phone": "+2340000955001",
+        "masked": false
+      },
+      "city": "Lagos",
+      "state": "Lagos",
+      "booking_id": "8ef70010-c23b-4057-8185-4a45e7558424",
+      "booking_code": "M7VYP6GM",
+      "dispatch_state": "dispatching",
+      "caregiver_id": null,
+      "caregiver_name": null,
+      "skipped_reason": null,
+      "lapsed_at": null,
+      "label": "PKG-ESGXNMSS: Physiotherapist visit (plan), month 1 of 2"
+    }
+  },
+  "note": "The date is set: a booking of the visit's service type (`physiotherapist`) is created and offered to approved providers who hold that skill. The answer is the visit in the queue's shape: `status` `dispatching`, `booking_id` set."
+}

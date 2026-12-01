@@ -64,7 +64,7 @@ The same order right after the payment arrived (the webhook staffs it in the sam
       "ordinal": 1,
       "status": "open",
       "caregiver_name": null,
-      "booking_id": "2fc7a345-8506-48b1-9a40-5a6743ea4157"
+      "booking_id": "8c9cb594-f7ed-40e0-863a-4f53d2f435a9"
     },
     {
       "month_index": 1,
@@ -72,7 +72,7 @@ The same order right after the payment arrived (the webhook staffs it in the sam
       "ordinal": 2,
       "status": "open",
       "caregiver_name": null,
-      "booking_id": "43d8d3e6-b0ad-40b6-ac87-7cf089515f12"
+      "booking_id": "37ea8560-3607-499b-a050-dcf0dd436cf0"
     }
   ]
 }
@@ -91,7 +91,7 @@ One caregiver accepted (trimmed):
       "ordinal": 1,
       "status": "filled",
       "caregiver_name": "Placeholder Carer One",
-      "booking_id": "2fc7a345-8506-48b1-9a40-5a6743ea4157"
+      "booking_id": "8c9cb594-f7ed-40e0-863a-4f53d2f435a9"
     },
     {
       "month_index": 1,
@@ -99,7 +99,7 @@ One caregiver accepted (trimmed):
       "ordinal": 2,
       "status": "open",
       "caregiver_name": null,
-      "booking_id": "43d8d3e6-b0ad-40b6-ac87-7cf089515f12"
+      "booking_id": "37ea8560-3607-499b-a050-dcf0dd436cf0"
     }
   ]
 }
@@ -118,7 +118,7 @@ Every position accepted (trimmed):
       "ordinal": 1,
       "status": "filled",
       "caregiver_name": "Placeholder Carer One",
-      "booking_id": "2fc7a345-8506-48b1-9a40-5a6743ea4157"
+      "booking_id": "8c9cb594-f7ed-40e0-863a-4f53d2f435a9"
     },
     {
       "month_index": 1,
@@ -126,7 +126,7 @@ Every position accepted (trimmed):
       "ordinal": 2,
       "status": "filled",
       "caregiver_name": "Placeholder Carer Two",
-      "booking_id": "43d8d3e6-b0ad-40b6-ac87-7cf089515f12"
+      "booking_id": "37ea8560-3607-499b-a050-dcf0dd436cf0"
     }
   ]
 }
@@ -145,7 +145,7 @@ Nobody accepted within the dispatch window (30 minutes by default) (trimmed). No
       "ordinal": 1,
       "status": "unfilled",
       "caregiver_name": null,
-      "booking_id": "06e14714-d1f3-4734-be63-54131737f78f"
+      "booking_id": "9de844be-4f96-43e2-9dbe-133f53600f40"
     },
     {
       "month_index": 1,
@@ -153,7 +153,7 @@ Nobody accepted within the dispatch window (30 minutes by default) (trimmed). No
       "ordinal": 2,
       "status": "unfilled",
       "caregiver_name": null,
-      "booking_id": "6b31f50a-03a6-4851-bed5-c2bd5d716426"
+      "booking_id": "42c1b479-ad72-4cc3-aeb8-5c62df0dc137"
     }
   ]
 }
@@ -170,7 +170,7 @@ A package offer is an ordinary new request with different text **and a structure
 <!-- capture: 006-caregiver-notifications.json response.body path=0 keys=booking_id,title,message,notification_type,response -->
 ```json
 {
-  "booking_id": "43d8d3e6-b0ad-40b6-ac87-7cf089515f12",
+  "booking_id": "37ea8560-3607-499b-a050-dcf0dd436cf0",
   "title": "New care package slot",
   "message": "Care package: Carer slot, month 1 of 1 (2 carers needed), 4-hour visits from Wed 02 Dec - 0.22km away, ETA 5 min",
   "notification_type": "new_booking",
@@ -187,8 +187,8 @@ The list of new requests for the same caregiver (the first item of the list, tri
 <!-- capture: 007-caregiver-new-requests.json response.body path=0 keys=id,booking_code,service_type,assistance_type,status,payment_status,duration_minutes,total_amount,dispatch_state,recurrence,package -->
 ```json
 {
-  "id": "43d8d3e6-b0ad-40b6-ac87-7cf089515f12",
-  "booking_code": "6RSXNEV7",
+  "id": "37ea8560-3607-499b-a050-dcf0dd436cf0",
+  "booking_code": "9EMAWJH0",
   "service_type": "caregiver",
   "assistance_type": "Laundry services",
   "status": "pending",
@@ -256,7 +256,7 @@ The notification's booking:
 <!-- capture: 006-caregiver-notifications.json response.body path=0.booking keys=id,package -->
 ```json
 {
-  "id": "43d8d3e6-b0ad-40b6-ac87-7cf089515f12",
+  "id": "37ea8560-3607-499b-a050-dcf0dd436cf0",
   "package": {
     "kind": "carer",
     "slot_label": "Carer slot, month 1 of 1 (2 carers needed)",
@@ -274,7 +274,7 @@ The home screen's open offers (trimmed to the first offer; the body also has the
 ```json
 [
   {
-    "booking_id": "63d050fb-ff08-40a1-a144-d298cb2a4ec2",
+    "booking_id": "1c8bee0e-0864-4c6a-973a-2d11676628e4",
     "service_type": "caregiver",
     "scheduled_date": "2026-12-02T08:00:00",
     "scheduled_end_date": "2026-12-02T12:00:00",
@@ -282,7 +282,7 @@ The home screen's open offers (trimmed to the first offer; the body also has the
     "duration_hours": 4,
     "area": "Lagos",
     "state": "Lagos",
-    "offered_at": "2026-12-01T17:46:30.683194",
+    "offered_at": "2026-12-01T19:28:43.288862",
     "recurrence": {
       "pattern": "weekdays",
       "start_date": "2026-12-02",
@@ -316,8 +316,8 @@ The same home screen's accepted jobs: an accepted package job in `upcoming_visit
 <!-- capture: 027-caregiver-home-open-offers.json response.body path=upcoming_visits.0 keys=id,booking_code,service_type,status,scheduled_date,package -->
 ```json
 {
-  "id": "2fc7a345-8506-48b1-9a40-5a6743ea4157",
-  "booking_code": "28EVWTDC",
+  "id": "8c9cb594-f7ed-40e0-863a-4f53d2f435a9",
+  "booking_code": "ZJ6ZT3XG",
   "service_type": "caregiver",
   "status": "accepted",
   "scheduled_date": "2026-12-02T08:00:00",
@@ -337,7 +337,7 @@ The accept action's booking (the response of accepting the first slot, capture 0
 <!-- capture: 008-caregiver-one-accepts-first-slot.json response.body path=booking keys=id,status,service_type,package -->
 ```json
 {
-  "id": "2fc7a345-8506-48b1-9a40-5a6743ea4157",
+  "id": "8c9cb594-f7ed-40e0-863a-4f53d2f435a9",
   "status": "accepted",
   "service_type": "caregiver",
   "package": {
@@ -356,7 +356,7 @@ The caregiver's own booking detail after accepting (same object; trimmed):
 <!-- capture: 028-caregiver-accepted-booking-detail.json response.body keys=id,status,service_type,duration_minutes,service_fee,package -->
 ```json
 {
-  "id": "2fc7a345-8506-48b1-9a40-5a6743ea4157",
+  "id": "8c9cb594-f7ed-40e0-863a-4f53d2f435a9",
   "status": "accepted",
   "service_type": "caregiver",
   "duration_minutes": 240,
@@ -377,7 +377,7 @@ The patient reading the same child booking: the same `package`, and the amounts 
 <!-- capture: 029-patient-own-booking-detail.json response.body keys=id,status,service_type,total_amount,service_fee,platform_fee,package -->
 ```json
 {
-  "id": "2fc7a345-8506-48b1-9a40-5a6743ea4157",
+  "id": "8c9cb594-f7ed-40e0-863a-4f53d2f435a9",
   "status": "accepted",
   "service_type": "caregiver",
   "total_amount": 0.0,
@@ -428,7 +428,7 @@ Status `403`. Show the text and remove the other offer from the list. A caregive
   "staffing": "full",
   "slots": [
     {
-      "id": "e2b6b46e-bb11-49ca-9fb9-ef9baac2ff83",
+      "id": "4f380f5e-d933-4dfd-942c-49e22dc11d14",
       "month_index": 1,
       "provider_kind": "carer",
       "ordinal": 1,
@@ -436,15 +436,15 @@ Status `403`. Show the text and remove the other offer from the list. A caregive
       "provider_pay_kobo": 6800000,
       "visit_minutes": 240,
       "visit_days": 22,
-      "filled_at": "2026-12-01T17:46:28.663722",
-      "booking_id": "2fc7a345-8506-48b1-9a40-5a6743ea4157",
-      "booking_code": "28EVWTDC",
+      "filled_at": "2026-12-01T19:28:40.991197",
+      "booking_id": "8c9cb594-f7ed-40e0-863a-4f53d2f435a9",
+      "booking_code": "ZJ6ZT3XG",
       "dispatch_state": "matched",
-      "caregiver_id": "b6f63b67-d7b2-47ce-b579-a3f25cde1ffa",
+      "caregiver_id": "4fbaea09-ee0a-45b9-a840-33ef669dca27",
       "caregiver_name": "Placeholder O."
     },
     {
-      "id": "6fbaf243-93de-4f40-ab79-834d278feac6",
+      "id": "5b093a12-1706-4fd6-b4b3-712a1108da26",
       "month_index": 1,
       "provider_kind": "carer",
       "ordinal": 2,
@@ -452,11 +452,11 @@ Status `403`. Show the text and remove the other offer from the list. A caregive
       "provider_pay_kobo": 6800000,
       "visit_minutes": 240,
       "visit_days": 22,
-      "filled_at": "2026-12-01T17:46:28.725748",
-      "booking_id": "43d8d3e6-b0ad-40b6-ac87-7cf089515f12",
-      "booking_code": "6RSXNEV7",
+      "filled_at": "2026-12-01T19:28:41.076351",
+      "booking_id": "37ea8560-3607-499b-a050-dcf0dd436cf0",
+      "booking_code": "9EMAWJH0",
       "dispatch_state": "matched",
-      "caregiver_id": "d79a7194-c35b-47ef-a2b5-e41deff76941",
+      "caregiver_id": "993236a0-a8be-4326-80d3-702726fc8fe2",
       "caregiver_name": "Placeholder T."
     }
   ]
@@ -471,7 +471,7 @@ The same view when nobody accepted (note `status: unfilled` and `dispatch_state:
   "staffing": "unstaffed",
   "slots": [
     {
-      "id": "2fb0261a-f735-4a44-9e7e-a4fdbac82188",
+      "id": "577e5b9b-3642-479e-b808-e78da57f96df",
       "month_index": 1,
       "provider_kind": "carer",
       "ordinal": 1,
@@ -480,14 +480,14 @@ The same view when nobody accepted (note `status: unfilled` and `dispatch_state:
       "visit_minutes": 240,
       "visit_days": 22,
       "filled_at": null,
-      "booking_id": "06e14714-d1f3-4734-be63-54131737f78f",
-      "booking_code": "UG93EJO0",
+      "booking_id": "9de844be-4f96-43e2-9dbe-133f53600f40",
+      "booking_code": "5DH7XJ9C",
       "dispatch_state": "unmatched",
       "caregiver_id": null,
       "caregiver_name": null
     },
     {
-      "id": "0069cff4-accd-4adc-9b41-5ca106e520b2",
+      "id": "7de89b2b-c10c-40ed-9217-8f75df79c9ae",
       "month_index": 1,
       "provider_kind": "carer",
       "ordinal": 2,
@@ -496,8 +496,8 @@ The same view when nobody accepted (note `status: unfilled` and `dispatch_state:
       "visit_minutes": 240,
       "visit_days": 22,
       "filled_at": null,
-      "booking_id": "6b31f50a-03a6-4851-bed5-c2bd5d716426",
-      "booking_code": "TOESSWE8",
+      "booking_id": "42c1b479-ad72-4cc3-aeb8-5c62df0dc137",
+      "booking_code": "PJOUNGPU",
       "dispatch_state": "unmatched",
       "caregiver_id": null,
       "caregiver_name": null
@@ -526,22 +526,24 @@ The existing admin assign and reassign refuse a caregiver who already holds anot
 <!-- capture: 018-admin-unmatched-queue.json response.body path=items.0 keys=id,booking_code,service_type,dispatch_state,total_amount_kobo,queue_reason,package -->
 ```json
 {
-  "id": "06e14714-d1f3-4734-be63-54131737f78f",
-  "booking_code": "UG93EJO0",
+  "id": "42c1b479-ad72-4cc3-aeb8-5c62df0dc137",
+  "booking_code": "PJOUNGPU",
   "service_type": "caregiver",
   "dispatch_state": "unmatched",
   "total_amount_kobo": 6800000,
   "queue_reason": "unmatched",
   "package": {
-    "order_id": "188f6cdb-d71e-41ab-b43e-1e72d58ca5cf",
-    "order_code": "PKG-DIA4GI0J",
-    "slot_id": "2fb0261a-f735-4a44-9e7e-a4fdbac82188",
+    "order_id": "8b7fe9ad-77c3-4cec-9013-d1c0b2de41a2",
+    "order_code": "PKG-8H75WMBL",
+    "slot_id": "7de89b2b-c10c-40ed-9217-8f75df79c9ae",
+    "visit_id": null,
     "month_index": 1,
     "months_total": 1,
     "provider_kind": "carer",
-    "ordinal": 1,
+    "ordinal": 2,
     "slot_status": "unfilled",
-    "label": "PKG-DIA4GI0J: Carer 1, month 1 of 1"
+    "visit_status": null,
+    "label": "PKG-8H75WMBL: Carer 2, month 1 of 1"
   }
 }
 ```
@@ -554,33 +556,33 @@ The existing admin assign and reassign refuse a caregiver who already holds anot
 ```json
 [
   {
-    "slot_id": "0069cff4-accd-4adc-9b41-5ca106e520b2",
+    "slot_id": "577e5b9b-3642-479e-b808-e78da57f96df",
     "status": "unfilled",
     "month_index": 1,
     "months_total": 1,
     "provider_kind": "carer",
-    "ordinal": 2,
+    "ordinal": 1,
     "required_skill": "caregiver",
     "provider_pay_kobo": 6800000,
-    "order_id": "188f6cdb-d71e-41ab-b43e-1e72d58ca5cf",
-    "order_code": "PKG-DIA4GI0J",
+    "order_id": "8b7fe9ad-77c3-4cec-9013-d1c0b2de41a2",
+    "order_code": "PKG-8H75WMBL",
     "patient": {
-      "id": "885bc13b-0f82-4ca9-b5ab-5fbb011a4abe",
+      "id": "a6fe5166-5f6e-4527-a945-35e56ea0c0ac",
       "full_name": "Placeholder P.",
       "phone": "+234****6001",
       "masked": true
     },
     "city": "Lagos",
     "state": "Lagos",
-    "booking_id": "6b31f50a-03a6-4851-bed5-c2bd5d716426",
-    "booking_code": "TOESSWE8",
+    "booking_id": "9de844be-4f96-43e2-9dbe-133f53600f40",
+    "booking_code": "5DH7XJ9C",
     "dispatch_state": "unmatched",
     "first_visit_at": "2026-12-02T08:00:00",
     "waiting_minutes": 0,
-    "label": "PKG-DIA4GI0J: Carer 2, month 1 of 1"
+    "label": "PKG-8H75WMBL: Carer 1, month 1 of 1"
   },
   {
-    "slot_id": "13d32654-714d-4b6f-ac12-21d6080bf5d6",
+    "slot_id": "6f9f8ded-bb67-4af0-8e3d-196dffd2a8b0",
     "status": "unfilled",
     "month_index": 1,
     "months_total": 1,
@@ -588,22 +590,22 @@ The existing admin assign and reassign refuse a caregiver who already holds anot
     "ordinal": 2,
     "required_skill": "caregiver",
     "provider_pay_kobo": 6800000,
-    "order_id": "1f313d10-9b68-433d-9f60-81486bd52315",
-    "order_code": "PKG-DN73B6JK",
+    "order_id": "2373acf9-e2a2-425e-a4db-8f67c87785d7",
+    "order_code": "PKG-NMK9G0RT",
     "patient": {
-      "id": "ff1eea28-8cd1-42c4-9a0b-29f423d9255c",
+      "id": "a6fe5166-5f6e-4527-a945-35e56ea0c0ac",
       "full_name": "Placeholder P.",
-      "phone": "+234****8001",
+      "phone": "+234****6001",
       "masked": true
     },
     "city": "Lagos",
     "state": "Lagos",
-    "booking_id": "b94c7cff-2530-46ed-9872-c9c20ead8236",
-    "booking_code": "9EPL2EEK",
+    "booking_id": "b556d3ba-f8ca-4fc4-8b31-264e9a419df1",
+    "booking_code": "VASQUY85",
     "dispatch_state": "unmatched",
     "first_visit_at": "2026-12-02T08:00:00",
-    "waiting_minutes": 2,
-    "label": "PKG-DN73B6JK: Carer 2, month 1 of 1"
+    "waiting_minutes": 0,
+    "label": "PKG-NMK9G0RT: Carer 2, month 1 of 1"
   }
 ]
 ```
@@ -615,7 +617,7 @@ The same queue filtered with `status=unfilled` (envelope only):
 <!-- capture: 020-admin-staffing-queue-unfilled.json response.body keys=total,limit,offset -->
 ```json
 {
-  "total": 7,
+  "total": 3,
   "limit": 25,
   "offset": 0
 }
@@ -657,8 +659,8 @@ A caregiver with the skill: the non-forced assign OFFERS the slot to them (`noti
 <!-- capture: 023-admin-assign-matching-skill.json response.body -->
 ```json
 {
-  "id": "6b31f50a-03a6-4851-bed5-c2bd5d716426",
-  "booking_code": "TOESSWE8",
+  "id": "9de844be-4f96-43e2-9dbe-133f53600f40",
+  "booking_code": "5DH7XJ9C",
   "status": "pending",
   "payment_status": "paid",
   "dispatch_state": "unmatched",

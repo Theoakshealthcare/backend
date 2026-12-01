@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "path": "/api/v1/admin/packages/orders/53f974b4-3f8b-4e4c-9e39-a8d41e0f06dd",
+    "path": "/api/v1/admin/packages/orders/b0227bd1-97ed-40a2-b5d1-561613c0894f",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": null
   },
@@ -11,9 +11,9 @@
       "content-type": "application/json"
     },
     "body": {
-      "id": "53f974b4-3f8b-4e4c-9e39-a8d41e0f06dd",
-      "order_code": "PKG-527YYTEP",
-      "patient_id": "885bc13b-0f82-4ca9-b5ab-5fbb011a4abe",
+      "id": "b0227bd1-97ed-40a2-b5d1-561613c0894f",
+      "order_code": "PKG-6MRX4A7R",
+      "patient_id": "a6fe5166-5f6e-4527-a945-35e56ea0c0ac",
       "patient_name": "Placeholder P.",
       "patient_masked": true,
       "family": "carer",
@@ -22,9 +22,9 @@
       "total_kobo": 17000000,
       "status": "active",
       "payment_status": "paid",
-      "paid_at": "2026-12-01T17:46:28.549300",
+      "paid_at": "2026-12-01T19:28:40.746280",
       "refund_required": false,
-      "created_at": "2026-12-01T17:46:28.534308",
+      "created_at": "2026-12-01T19:28:40.725067",
       "staffed_months": [
         1
       ],
@@ -32,7 +32,7 @@
       "staffing": "full",
       "slots": [
         {
-          "id": "e2b6b46e-bb11-49ca-9fb9-ef9baac2ff83",
+          "id": "4f380f5e-d933-4dfd-942c-49e22dc11d14",
           "month_index": 1,
           "provider_kind": "carer",
           "ordinal": 1,
@@ -40,15 +40,15 @@
           "provider_pay_kobo": 6800000,
           "visit_minutes": 240,
           "visit_days": 22,
-          "filled_at": "2026-12-01T17:46:28.663722",
-          "booking_id": "2fc7a345-8506-48b1-9a40-5a6743ea4157",
-          "booking_code": "28EVWTDC",
+          "filled_at": "2026-12-01T19:28:40.991197",
+          "booking_id": "8c9cb594-f7ed-40e0-863a-4f53d2f435a9",
+          "booking_code": "ZJ6ZT3XG",
           "dispatch_state": "matched",
-          "caregiver_id": "b6f63b67-d7b2-47ce-b579-a3f25cde1ffa",
+          "caregiver_id": "4fbaea09-ee0a-45b9-a840-33ef669dca27",
           "caregiver_name": "Placeholder O."
         },
         {
-          "id": "6fbaf243-93de-4f40-ab79-834d278feac6",
+          "id": "5b093a12-1706-4fd6-b4b3-712a1108da26",
           "month_index": 1,
           "provider_kind": "carer",
           "ordinal": 2,
@@ -56,11 +56,11 @@
           "provider_pay_kobo": 6800000,
           "visit_minutes": 240,
           "visit_days": 22,
-          "filled_at": "2026-12-01T17:46:28.725748",
-          "booking_id": "43d8d3e6-b0ad-40b6-ac87-7cf089515f12",
-          "booking_code": "6RSXNEV7",
+          "filled_at": "2026-12-01T19:28:41.076351",
+          "booking_id": "37ea8560-3607-499b-a050-dcf0dd436cf0",
+          "booking_code": "9EMAWJH0",
           "dispatch_state": "matched",
-          "caregiver_id": "d79a7194-c35b-47ef-a2b5-e41deff76941",
+          "caregiver_id": "993236a0-a8be-4326-80d3-702726fc8fe2",
           "caregiver_name": "Placeholder T."
         }
       ],
@@ -93,8 +93,8 @@
       "patient_city": "Lagos",
       "patient_state": "Lagos",
       "booking_for": "Myself",
-      "paystack_reference": "PKG_527YYTEP_885bc13b",
-      "payment_expires_at": "2026-12-02T17:46:28.526016",
+      "paystack_reference": "PKG_6MRX4A7R_a6fe5166",
+      "payment_expires_at": "2026-12-02T19:28:40.700031",
       "paid_kobo": 17000000,
       "paystack_fee_kobo": 25000,
       "payment_failure_reason": null,
@@ -131,7 +131,7 @@
         "cut_percent": 20,
         "addon_visits": []
       },
-      "idempotency_key": "ba38e7031c3f400d9d9b5a867b265acf"
+      "idempotency_key": "90fe613686b946b6b827f04a6d794ab8"
     }
   },
   "note": "A Support admin (`bookings.read`): the staffing state and every slot, with the provider's pay for the month, the child booking code and its dispatch state. Slots still needing a caregiver come first."

@@ -352,3 +352,69 @@ class AdminOrderDetail(AdminOrderRow):
     refund_required_reason: Optional[str]
     pay_terms: dict = Field(description="the platform cut, the weights and each provider's computed monthly pay as snapshotted at creation")
     idempotency_key: str
+
+
+# --- specialist and add-on visits (slice 5) ---------------------------------------------------------------------------------------
+class PatientVisitOut(BaseModel):
+    id: str
+    month_index: int = Field(description="1..term_months: which month of the package this visit belongs to")
+    kind: str = Field(description="nutritionist | physiotherapist | doctor | nurse (the provider type)")
+    kind_label: str = Field(description="what to show: for example \"Nutritionist / Dietitian\"")
+    source: str = Field(description="`plan`: included in the package. `addon`: bought as a monthly add-on")
+    status: str = Field(description="pending_schedule (no date yet: Oakly will contact you) | dispatching (a date is set, finding a provider) | "
+                                    "unfilled (no provider yet, Oakly is assigning one) | scheduled | done | skipped | lapsed (the month ended without it)")
+    scheduled_for: Optional[datetime] = Field(description="UTC; null until Oakly sets the date")
+    provider_name: Optional[str] = Field(description="the provider who accepted; null before that")
+    booking_id: Optional[str] = Field(description="the visit's booking, for chat, the visit code and tracking, as for any booking; null while pending_schedule, skipped or lapsed")
+
+
+class PatientVisitsOut(BaseModel):
+    order_id: str
+    order_code: str
+    visits: List[PatientVisitOut] = Field(description="every visit of every month, in month order; empty until the order is paid or when the plan has none")
+
+
+class VisitScheduleIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    scheduled_for: datetime = Field(description="when the visit takes place (ISO 8601, with an offset or UTC); at least 30 minutes ahead and inside the visit's own month")
+
+
+class VisitSkipIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    reason: str = Field(min_length=3, max_length=2000, description="why the visit is skipped (the patient declined, was away...); kept on the visit and in the audit trail")
+
+
+class AdminVisitItem(BaseModel):
+    id: str
+    order_id: str
+    order_code: str
+    month_index: int
+    months_total: int
+    month_starts_on: date = Field(description="the first day (Lagos) the visit may be dated")
+    month_ends_on: date = Field(description="the last day; a visit nobody took lapses a few hours after it")
+    kind: str
+    source: str
+    status: str
+    needs_date: bool = Field(description="true while `pending_schedule`: set the date with `PUT /admin/packages/visits/{id}`")
+    required_skill: str = Field(description="the caregiver skill the visit needs: the same as `kind`")
+    scheduled_for: Optional[datetime]
+    duration_minutes: int
+    provider_pay_kobo: int
+    patient: dict = Field(description="{id, full_name, phone, masked}: shortened unless the admin has people.pii")
+    city: str
+    state: str
+    booking_id: Optional[str] = Field(description="assign a provider with the existing `POST /admin/bookings/{booking_id}/assign`; null until dated")
+    booking_code: Optional[str]
+    dispatch_state: Optional[str]
+    caregiver_id: Optional[str]
+    caregiver_name: Optional[str] = Field(description="shortened unless the admin has people.pii")
+    skipped_reason: Optional[str]
+    lapsed_at: Optional[datetime]
+    label: str
+
+
+class AdminVisitQueueOut(BaseModel):
+    items: List[AdminVisitItem]
+    total: int
+    limit: int
+    offset: int
