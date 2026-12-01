@@ -174,6 +174,21 @@ def run(args) -> None:
     rec.call("admin-order-detail-fully-staffed", "GET", f"{ADMIN}/{o1['id']}", token=support,
              note="The fully staffed order of the first half of this flow: same two fields.")
 
+    # --- the structured package marker (kept at the END so the numbers of the captures above do not move) -------------------------------
+    o4 = quiet.call("create-4", "POST", f"{API}/orders", token=patient, expect=201, json_body=order_body()).json()
+    pay(o4, "paid-4", "", capture=False)
+    rec.call("caregiver-home-open-offers", "GET", "/api/v1/caregiver/home", token=c1["token"],
+             note="The home screen. `open_offers` are offers the caregiver holds but has not accepted; `upcoming_visits` (and `today_visits`) are "
+                  "jobs they accepted (this caregiver accepted the first slot of two orders). Each package item carries `package`; an ordinary "
+                  "offer or visit has `package: null`. `package` has no money, no order id or code and no patient. The whole body is kept: the "
+                  "guide shows one item of each list.")
+    rec.call("caregiver-accepted-booking-detail", "GET", f"/api/v1/booking/booking/{first['booking_id']}", token=c1["token"],
+             note="The caregiver's own booking detail after accepting the first slot of the first order (capture 008). Same `package` object as "
+                  "on the offer. The guide trims the body.")
+    rec.call("patient-own-booking-detail", "GET", f"/api/v1/booking/booking/{first['booking_id']}", token=patient,
+             note="The PATIENT reading the same child booking: the same `package` object, and `total_amount`, `service_fee`, `platform_fee` "
+                  "are 0.0 (the provider's share is never shown to the patient). The guide trims the body.")
+
     stamp = {"generated_by": "scripts/capture_care_package_staffing.py", "run_tag": tag, "captured_at": datetime.utcnow().isoformat() + "Z",
              "paystack": "LOCAL FAKE (app/tests/fake_meta.py)"}
     (out / "000-index.json").write_text(json.dumps({**stamp, "captures": rec.index}, indent=2) + "\n")

@@ -4,6 +4,8 @@ This covers all three repos: `backend` (FastAPI), `patient` (Expo), and `caregiv
 
 **Remotes (2026-10-12):** `innocent98` GitHub Actions is billing-blocked, so backend PRs and CI now run on `Theoakshealthcare/backend` (remote `oakly`); `origin` is resynced after each work spree.
 
+**Update (2026-12-01, caregiver package marker; branch `feature/caregiver-package-marker`, no migration; [SOP](../sop/2026-12-01-care-package-staffing.md) "Update", [FE guide](../fe-integration-guide-patient-care-package-staffing.md) section 3, live-captured against a LOCAL FAKE Paystack):** a nullable `package` object (`kind`, `slot_label`, `month_index`, `term_months`, `term_label`, `slots_needed`; no money or identity) on the caregiver new-requests list, the notification list's booking, the booking detail, the accept action's booking, the home `open_offers` and `today_visits` / `upcoming_visits` and the patient's own booking views, so the caregiver app can badge a package offer and an accepted package job without reading notification text. Not verified on a real device or app screen.
+
 **Update (2026-12-01, series reschedule; branch `feature/series-reschedule`, no migration; [SOP](../sop/2026-12-01-series-reschedule.md), [FE guide](../fe-integration-guide-patient-series-reschedule.md), live-captured; section 22):** a patient can move ONE visit day of a recurring booking (owner decision 2026-12-01): free more than 12 h before that day, 2 free moves per day, new time inside the booking's dates on a day without another visit and a time the assigned caregiver can make; the caregiver stays and is told; the price and earnings do not change; the whole series and a whole-series cancel stay with support. Open PR, not merged.
 
 **Update (2026-12-01, FallGuard red-flag events, Alert my carer, server drafts, result by id and submit `Idempotency-Key`; branch `feature/fallguard-alerts-drafts`, migration `0045` (on `0044_care_package_slots`; re-point if another migration lands first); [SOP](../sop/2026-12-01-fallguard-alerts-drafts.md); [FE guide](../fe-integration-guide-fallguard-alerts-drafts.md)):** see section 19, FallGuard v2.0.
@@ -642,6 +644,7 @@ Owner decision 2026-11-30: specialists become real platform providers; care pack
   - [x] Slot status follows the child booking (one function, `before_flush` listener): filled, unfilled, replacing, done, void
   - [x] Idempotent on webhook replay, races and the sweep; staffing in a savepoint so it never undoes a payment; `staff_paid_orders` cron
   - [x] Orders gain `staffing` and `care_team` (patient), `staffing` and `slots` (admin)
+  - [x] `package` marker on the caregiver-facing booking payloads and the home `open_offers` (branch `feature/caregiver-package-marker`, PR open, not merged)
   - [ ] Verified with a real Paystack payment and a real worker run
   - [ ] Conditions on the child booking (owner: what may a carer or nurse see)
 - [ ] Slice 4b: staffing, admin and guards (BUILT 2026-12-01, branch `feature/care-package-staffing-admin`, stacked on 4a, no migration, PR open, not merged, so not checked yet; [SOP](../sop/2026-12-01-care-package-staffing-admin.md), [FE guide](../fe-integration-guide-patient-care-package-staffing.md) section 6, live-captured)

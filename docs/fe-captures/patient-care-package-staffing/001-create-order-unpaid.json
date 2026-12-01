@@ -4,7 +4,7 @@
     "path": "/api/v1/packages/orders",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
-      "idempotency_key": "e94bb9e7a1de40b88448b96bd4d13fdc",
+      "idempotency_key": "ba38e7031c3f400d9d9b5a867b265acf",
       "task_codes": [
         "laundry"
       ],
@@ -28,8 +28,8 @@
       "content-type": "application/json"
     },
     "body": {
-      "id": "7cbcfdd3-106c-4593-b775-5cb212e6a695",
-      "order_code": "PKG-DC0C6KN2",
+      "id": "53f974b4-3f8b-4e4c-9e39-a8d41e0f06dd",
+      "order_code": "PKG-527YYTEP",
       "status": "pending_payment",
       "payment_status": "pending",
       "family": "carer",
@@ -66,14 +66,14 @@
       "patient_city": "Lagos",
       "patient_state": "Lagos",
       "booking_for": "Myself",
-      "paystack_reference": "PKG_DC0C6KN2_f2e91577",
-      "payment_url": "https://checkout.paystack.com/ac_593726ec8254",
-      "payment_access_code": "ac_593726ec8254",
-      "payment_expires_at": "2026-12-02T15:25:08.928321",
+      "paystack_reference": "PKG_527YYTEP_885bc13b",
+      "payment_url": "https://checkout.paystack.com/ac_ec47f0d29b4c",
+      "payment_access_code": "ac_ec47f0d29b4c",
+      "payment_expires_at": "2026-12-02T17:46:28.526016",
       "paid_at": null,
       "paid_kobo": null,
       "refund_required": false,
-      "created_at": "2026-12-01T15:25:08.984914",
+      "created_at": "2026-12-01T17:46:28.534308",
       "staffing": null,
       "care_team": [],
       "payment_error": null

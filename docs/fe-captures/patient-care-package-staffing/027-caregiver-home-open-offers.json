@@ -1,0 +1,280 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/caregiver/home",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "profile_status": "approved",
+      "is_available": true,
+      "location_updated_at": "2026-12-01T17:46:27.151414",
+      "today_visits": [],
+      "upcoming_visits": [
+        {
+          "id": "2fc7a345-8506-48b1-9a40-5a6743ea4157",
+          "booking_code": "28EVWTDC",
+          "service_type": "caregiver",
+          "status": "accepted",
+          "dispatch_state": "matched",
+          "scheduled_date": "2026-12-02T08:00:00",
+          "scheduled_end_date": "2026-12-02T12:00:00",
+          "duration_minutes": 240,
+          "duration_hours": 4,
+          "patient_name": "Placeholder Patient",
+          "patient_address": "12 Placeholder Street, Ikeja",
+          "patient_city": "Lagos",
+          "patient_state": "Lagos",
+          "recurrence": {
+            "pattern": "weekdays",
+            "start_date": "2026-12-02",
+            "end_date": "2026-12-31",
+            "minutes_per_day": 240,
+            "start_local": "09:00",
+            "weekdays": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "tz": "Africa/Lagos",
+            "visit_days": 22
+          },
+          "visit_day": {
+            "day_index": 1,
+            "day_date": "2026-12-02",
+            "starts_at": "2026-12-02T08:00:00",
+            "ends_at": "2026-12-02T12:00:00",
+            "status": "scheduled",
+            "days_total": 22,
+            "days_completed": 0,
+            "days_missed": 0,
+            "days_cancelled": 0,
+            "days_remaining": 22
+          },
+          "package": {
+            "kind": "carer",
+            "slot_label": "Carer slot, month 1 of 1 (2 carers needed)",
+            "month_index": 1,
+            "term_months": 1,
+            "term_label": "1 month",
+            "slots_needed": 2
+          }
+        },
+        {
+          "id": "6b31f50a-03a6-4851-bed5-c2bd5d716426",
+          "booking_code": "TOESSWE8",
+          "service_type": "caregiver",
+          "status": "accepted",
+          "dispatch_state": "matched",
+          "scheduled_date": "2026-12-02T08:00:00",
+          "scheduled_end_date": "2026-12-02T12:00:00",
+          "duration_minutes": 240,
+          "duration_hours": 4,
+          "patient_name": "Placeholder Patient",
+          "patient_address": "12 Placeholder Street, Ikeja",
+          "patient_city": "Lagos",
+          "patient_state": "Lagos",
+          "recurrence": {
+            "pattern": "weekdays",
+            "start_date": "2026-12-02",
+            "end_date": "2026-12-31",
+            "minutes_per_day": 240,
+            "start_local": "09:00",
+            "weekdays": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "tz": "Africa/Lagos",
+            "visit_days": 22
+          },
+          "visit_day": {
+            "day_index": 1,
+            "day_date": "2026-12-02",
+            "starts_at": "2026-12-02T08:00:00",
+            "ends_at": "2026-12-02T12:00:00",
+            "status": "scheduled",
+            "days_total": 22,
+            "days_completed": 0,
+            "days_missed": 0,
+            "days_cancelled": 0,
+            "days_remaining": 22
+          },
+          "package": {
+            "kind": "carer",
+            "slot_label": "Carer slot, month 1 of 1 (2 carers needed)",
+            "month_index": 1,
+            "term_months": 1,
+            "term_label": "1 month",
+            "slots_needed": 2
+          }
+        }
+      ],
+      "open_offers": [
+        {
+          "booking_id": "63d050fb-ff08-40a1-a144-d298cb2a4ec2",
+          "service_type": "caregiver",
+          "scheduled_date": "2026-12-02T08:00:00",
+          "scheduled_end_date": "2026-12-02T12:00:00",
+          "duration_minutes": 240,
+          "duration_hours": 4,
+          "area": "Lagos",
+          "state": "Lagos",
+          "offered_at": "2026-12-01T17:46:30.683194",
+          "recurrence": {
+            "pattern": "weekdays",
+            "start_date": "2026-12-02",
+            "end_date": "2026-12-31",
+            "minutes_per_day": 240,
+            "start_local": "09:00",
+            "weekdays": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "tz": "Africa/Lagos",
+            "visit_days": 22
+          },
+          "package": {
+            "kind": "carer",
+            "slot_label": "Carer slot, month 1 of 1 (2 carers needed)",
+            "month_index": 1,
+            "term_months": 1,
+            "term_label": "1 month",
+            "slots_needed": 2
+          }
+        },
+        {
+          "booking_id": "9496d5df-b547-4673-af20-ea2ad8a93bbd",
+          "service_type": "caregiver",
+          "scheduled_date": "2026-12-02T08:00:00",
+          "scheduled_end_date": "2026-12-02T12:00:00",
+          "duration_minutes": 240,
+          "duration_hours": 4,
+          "area": "Lagos",
+          "state": "Lagos",
+          "offered_at": "2026-12-01T17:46:30.666819",
+          "recurrence": {
+            "pattern": "weekdays",
+            "start_date": "2026-12-02",
+            "end_date": "2026-12-31",
+            "minutes_per_day": 240,
+            "start_local": "09:00",
+            "weekdays": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "tz": "Africa/Lagos",
+            "visit_days": 22
+          },
+          "package": {
+            "kind": "carer",
+            "slot_label": "Carer slot, month 1 of 1 (2 carers needed)",
+            "month_index": 1,
+            "term_months": 1,
+            "term_label": "1 month",
+            "slots_needed": 2
+          }
+        },
+        {
+          "booking_id": "06e14714-d1f3-4734-be63-54131737f78f",
+          "service_type": "caregiver",
+          "scheduled_date": "2026-12-02T08:00:00",
+          "scheduled_end_date": "2026-12-02T12:00:00",
+          "duration_minutes": 240,
+          "duration_hours": 4,
+          "area": "Lagos",
+          "state": "Lagos",
+          "offered_at": "2026-12-01T17:46:28.986153",
+          "recurrence": {
+            "pattern": "weekdays",
+            "start_date": "2026-12-02",
+            "end_date": "2026-12-31",
+            "minutes_per_day": 240,
+            "start_local": "09:00",
+            "weekdays": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "tz": "Africa/Lagos",
+            "visit_days": 22
+          },
+          "package": {
+            "kind": "carer",
+            "slot_label": "Carer slot, month 1 of 1 (2 carers needed)",
+            "month_index": 1,
+            "term_months": 1,
+            "term_label": "1 month",
+            "slots_needed": 2
+          }
+        },
+        {
+          "booking_id": "1cca2c7b-f3a6-4ad8-af3c-e9365cfabad2",
+          "service_type": "caregiver",
+          "scheduled_date": "2026-12-02T08:00:00",
+          "scheduled_end_date": "2026-12-02T12:00:00",
+          "duration_minutes": 240,
+          "duration_hours": 4,
+          "area": "Lagos",
+          "state": "Lagos",
+          "offered_at": "2026-12-01T17:46:28.847120",
+          "recurrence": {
+            "pattern": "weekdays",
+            "start_date": "2026-12-02",
+            "end_date": "2026-12-31",
+            "minutes_per_day": 240,
+            "start_local": "09:00",
+            "weekdays": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "tz": "Africa/Lagos",
+            "visit_days": 22
+          },
+          "package": {
+            "kind": "carer",
+            "slot_label": "Carer slot, month 1 of 1 (2 carers needed)",
+            "month_index": 1,
+            "term_months": 1,
+            "term_label": "1 month",
+            "slots_needed": 2
+          }
+        }
+      ],
+      "wallet_balance_naira": 0.0,
+      "roles": [
+        {
+          "service_type": "nurse",
+          "label": "Nurse"
+        },
+        {
+          "service_type": "caregiver",
+          "label": "Caregiver"
+        }
+      ],
+      "can_author_care_plans": true,
+      "currency": "NGN"
+    }
+  },
+  "note": "The home screen. `open_offers` are offers the caregiver holds but has not accepted; `upcoming_visits` (and `today_visits`) are jobs they accepted (this caregiver accepted the first slot of two orders). Each package item carries `package`; an ordinary offer or visit has `package: null`. `package` has no money, no order id or code and no patient. The whole body is kept: the guide shows one item of each list."
+}
