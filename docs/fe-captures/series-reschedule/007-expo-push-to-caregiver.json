@@ -1,0 +1,16 @@
+{
+  "note": "What the fake Expo transport received for the caregiver (placeholder token).",
+  "observed": [
+    {
+      "to": "ExponentPushToken[placeholder-caregiver]",
+      "title": "Visit day moved",
+      "body": "One visit day of booking 80X4R7G5 was moved by the patient.",
+      "data": {
+        "type": "booking_visit_day_rescheduled",
+        "booking_id": "68d940cf-1fe1-4221-8a3e-752ab161dcaa"
+      },
+      "sound": "default",
+      "priority": "high"
+    }
+  ]
+}

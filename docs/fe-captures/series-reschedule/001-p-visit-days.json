@@ -1,0 +1,92 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/booking/68d940cf-1fe1-4221-8a3e-752ab161dcaa/visit-days",
+    "query": null,
+    "auth": "Bearer <PATIENT_ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "body": {
+      "booking_id": "68d940cf-1fe1-4221-8a3e-752ab161dcaa",
+      "booking_code": "80X4R7G5",
+      "status": "accepted",
+      "free_hours": 12,
+      "reschedules_allowed_per_day": 2,
+      "term_start": "2026-12-04",
+      "term_end": "2026-12-12",
+      "caregiver_assigned": true,
+      "earliest_new_time": "2026-12-02T01:44:12.877418",
+      "latest_new_time": "2026-12-29T13:44:12.877418",
+      "as_of": "2026-12-01T13:44:12.877418",
+      "visit_days": [
+        {
+          "id": "b32af123-154e-4511-88ba-5d82efa74f37",
+          "day_index": 1,
+          "day_date": "2026-12-04",
+          "starts_at": "2026-12-04T08:00:00",
+          "ends_at": "2026-12-04T12:00:00",
+          "status": "scheduled",
+          "can_reschedule": true,
+          "reason": null,
+          "message": null,
+          "reschedules_used": 0,
+          "reschedules_left": 2
+        },
+        {
+          "id": "9c857581-3469-46a7-b2e9-6aee92a65e4a",
+          "day_index": 2,
+          "day_date": "2026-12-06",
+          "starts_at": "2026-12-06T08:00:00",
+          "ends_at": "2026-12-06T12:00:00",
+          "status": "scheduled",
+          "can_reschedule": true,
+          "reason": null,
+          "message": null,
+          "reschedules_used": 0,
+          "reschedules_left": 2
+        },
+        {
+          "id": "130e89c6-d232-4838-a13a-ac9ac81f95e6",
+          "day_index": 3,
+          "day_date": "2026-12-08",
+          "starts_at": "2026-12-08T08:00:00",
+          "ends_at": "2026-12-08T12:00:00",
+          "status": "scheduled",
+          "can_reschedule": true,
+          "reason": null,
+          "message": null,
+          "reschedules_used": 0,
+          "reschedules_left": 2
+        },
+        {
+          "id": "72ccfc88-77f2-4cb7-9cd8-0bf17cbd97ad",
+          "day_index": 4,
+          "day_date": "2026-12-10",
+          "starts_at": "2026-12-10T08:00:00",
+          "ends_at": "2026-12-10T12:00:00",
+          "status": "scheduled",
+          "can_reschedule": true,
+          "reason": null,
+          "message": null,
+          "reschedules_used": 0,
+          "reschedules_left": 2
+        },
+        {
+          "id": "45ee77e1-f25b-4a0f-9bfc-5022578253a2",
+          "day_index": 5,
+          "day_date": "2026-12-12",
+          "starts_at": "2026-12-12T08:00:00",
+          "ends_at": "2026-12-12T12:00:00",
+          "status": "scheduled",
+          "can_reschedule": true,
+          "reason": null,
+          "message": null,
+          "reschedules_used": 0,
+          "reschedules_left": 2
+        }
+      ]
+    }
+  }
+}

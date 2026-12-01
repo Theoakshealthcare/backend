@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/booking/68d940cf-1fe1-4221-8a3e-752ab161dcaa/visit-days/b32af123-154e-4511-88ba-5d82efa74f37/reschedule",
+    "query": null,
+    "auth": "Bearer <PATIENT_ACCESS_TOKEN_JWT>",
+    "body": {
+      "new_scheduled_date": "2026-12-11T08:00:00"
+    }
+  },
+  "response": {
+    "status_code": 409,
+    "body": {
+      "detail": {
+        "code": "reschedule_window_closed",
+        "message": "A visit can only be rescheduled more than 12 hours before it starts. You can ask support to change it."
+      }
+    }
+  }
+}

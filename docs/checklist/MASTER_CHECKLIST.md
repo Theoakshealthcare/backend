@@ -4,6 +4,8 @@ This covers all three repos: `backend` (FastAPI), `patient` (Expo), and `caregiv
 
 **Remotes (2026-10-12):** `innocent98` GitHub Actions is billing-blocked, so backend PRs and CI now run on `Theoakshealthcare/backend` (remote `oakly`); `origin` is resynced after each work spree.
 
+**Update (2026-12-01, series reschedule; branch `feature/series-reschedule`, no migration; [SOP](../sop/2026-12-01-series-reschedule.md), [FE guide](../fe-integration-guide-patient-series-reschedule.md), live-captured; section 22):** a patient can move ONE visit day of a recurring booking (owner decision 2026-12-01): free more than 12 h before that day, 2 free moves per day, new time inside the booking's dates on a day without another visit and a time the assigned caregiver can make; the caregiver stays and is told; the price and earnings do not change; the whole series and a whole-series cancel stay with support. Open PR, not merged.
+
 **Update (2026-11-30, specialist providers; branch `feature/specialist-providers`, migration `0040` (on `0039`; the lead re-points the chain); [SOP](../sop/2026-11-30-specialist-providers.md) with the per-role audit; [FE guide](../fe-integration-guide-specialist-providers.md), live-captured):** doctors, physiotherapists, nutritionists / dietitians (one type, label "Nutritionist / Dietitian") and carers can join, be approved per role and be matched. A licence document is tied to a role (issuing body, number), the licence rule is per GRANTED role and owner-editable (`/admin/provider-roles`; a carer needs none by default, **owner to confirm**), the admin can filter by requested role / granted skill and sees a licence checklist and a per-specialty summary, the caregiver app can name its roles. The specialist catalogue rows (from 60 min, 30-minute steps, nutritionist from 30) have no price and are not offered; unpriced stays "not bookable on its own". **Open:** per-role specialization lists (G1), matching score noise (G3), ratings (G4), owner decisions on licence wording and prices; app and console are the monorepo PR; device check pending.
 
 **Update (2026-11-30, care package orders and payment, slice 3; branch `feature/care-package-orders`, migration `0043` (on `0042_vital_superseded_once`); [SOP](../sop/2026-11-30-care-package-orders.md), [FE guide](../fe-integration-guide-patient-care-package-orders.md)):** a patient can buy a package: the server re-prices and snapshots the order, starts the Paystack payment, and one idempotent settlement (webhook or verify) marks it paid after checking the amount against the snapshot. Nothing is staffed, refunded or credited yet. Not verified with a real Paystack payment.
@@ -642,7 +644,20 @@ Owner decision 2026-11-30: specialists become real platform providers; care pack
 - [x] Existing booking, dispatch, arrival, reschedule, earnings, chat/notes and drop-out test files run unchanged and green
 - [ ] Caregiver app: today's visit card and day-aware actions (monorepo branch `feature/recurring-visits-app`)
 - [ ] Opus review of the money-adjacent parts (see the SOP) before merge
-- [ ] Not built: series reschedule, admin reinstate/override of a day, notifications for a missed day, per-person earning split, patient per-day schedule
+- [x] Series reschedule: one day at a time, built 2026-12-01 (section 22)
+- [ ] Not built: admin reinstate/override of a day, notifications for a missed day, per-person earning split
+
+## 22. Series reschedule: the patient moves one visit day (2026-12-01) — 🟡 backend PR open, not merged; patient and caregiver apps in separate PRs
+([SOP](../sop/2026-12-01-series-reschedule.md), [FE guide](../fe-integration-guide-patient-series-reschedule.md), live-captured; branch `feature/series-reschedule`, **no migration**)
+- [x] Owner decision 2026-12-01: one visit day at a time, same free rules as a single booking; whole-series move and whole-series patient cancel stay refused
+- [x] `GET /booking/{id}/visit-days`, `GET .../visit-days/{day_id}/reschedule-terms`, `POST .../visit-days/{day_id}/reschedule` (booker only, idempotent)
+- [x] Rules: day starts more than 12 h away, 2 free moves PER DAY, new time inside the booking's dates, one visit per date, a time the assigned caregiver can make, 28 days ahead; series price never changes; earnings untouched
+- [x] Caregiver stays on the series and is told (notice + `booking_visit_day_rescheduled` push); open days renumbered in date order, the mirror re-pointed
+- [x] Audit and idempotency through `booking_reschedules` rows; whole-series refusal message points at the day move
+- [x] 51 tests, 20 live captures, FE guide
+- [ ] Opus review of the booking and money rules (in progress with the PR)
+- [ ] Patient app: "Reschedule this visit" per day (monorepo `feature/series-reschedule-app`); caregiver app: open the job from the notice
+- [ ] Deferred: admin label for day-move rows, admin-made day move, `visit_day_id` column, package-order veto once a package link exists
 
 ## Backlog / upcoming
 - [ ] **Founder decisions** for WhatsApp (PRD §16, D1–D11) and the Admin Console (PRD §14, A1–A10), including caregiver payout share, city pricing and the refund approval limit

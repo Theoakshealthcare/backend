@@ -343,7 +343,7 @@ After day 1 the home shows the booking with its **next** day. It is in `today_vi
 {
   "detail": {
     "code": "series_not_reschedulable",
-    "message": "A recurring booking cannot be rescheduled yet. Please contact support to change its days."
+    "message": "A recurring booking cannot be moved as a whole. You can move one visit day at a time, or contact support to change all its days."
   }
 }
 ```
@@ -383,7 +383,7 @@ After day 1 the home shows the booking with its **next** day. It is in `today_vi
 * **A new code every day, and a gate.** The patient must open the code each day; the caregiver cannot start until 60 minutes before the day's start.
 * **A missed day is not announced.** An hour after a day ends with no start it becomes `missed` and the booking moves on to the next day. There is no push or feed event for it yet (a follow-up); the caregiver sees the day counter move.
 * **Drop-out between days hands over the REMAINING days**, never the completed ones; the same person is not offered the series again; the patient is not notified yet (follow-up). While a day is in progress it is refused (capture `09`).
-* **No reschedule, no patient cancel** for a series (captures `14`, `15`): both route to support.
+* **No whole-series reschedule, no patient cancel** for a series (captures `14`, `15`): both route to support. One visit DAY can be moved: [series reschedule guide](fe-integration-guide-patient-series-reschedule.md).
 * **Chat is one thread for the series** and stays open until 24 hours after the **last** day. A caregiver can start a note during a day and for the usual grace (120 minutes) after **any** day ends.
 * **The offer says what accepting commits to** (`recurrence.visit_days`, `minutes_per_day`): show it before Accept.
 

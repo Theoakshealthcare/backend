@@ -37,7 +37,7 @@ Accept/assign day initialisation, `complete` (close and the one earning), the at
 Append-only (`409 entry_is_final`, `client_entry_id` idempotency) is per entry and unchanged. One real gap was found and fixed: the late-sync rule only accepted a `in_progress` / `completed` booking, so a note written on day 1 and synced between days (booking `accepted`) would have been refused; for a series it now checks the day rows (`visit_days.written_during_a_day`). Tests: `test_a_note_written_on_day_one_still_syncs_between_days_and_stays_append_only`, `test_a_late_note_must_be_inside_a_day_this_caregiver_worked`. Notes are not tagged with a day (the server `created_at` and the phone's `client_created_at` place them); a per-day tag is a follow-up. The specialists catalogue rows are not read by the series creator (it takes the service type from its caller; the packages slice validates it).
 
 ## Follow-ups
-- Series reschedule; admin reinstate of a `missed` day, admin per-day override; patient-facing per-day schedule.
+- (Done 2026-12-01: patient moves one visit day, [SOP](2026-12-01-series-reschedule.md); the whole series stays refused.) Admin reinstate of a `missed` day, admin per-day override; patient-facing per-day schedule.
 - Per-person earning split for a series that changed hands (needs the unique key relaxed or a per-day earning) and weekly pay: the packages slice, via `earnings.on_visit_day_completed`.
 - No notification for a missed day or a series that closes unattended (needs new `booking_events` types); the patient is not told on a mid-series drop-out.
 - The missed-task care alert judges only the series' final day; the nurse's post-visit care-plan grace is available after the series closes only.

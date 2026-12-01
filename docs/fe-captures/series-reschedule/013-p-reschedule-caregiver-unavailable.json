@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/booking/68d940cf-1fe1-4221-8a3e-752ab161dcaa/visit-days/130e89c6-d232-4838-a13a-ac9ac81f95e6/reschedule",
+    "query": null,
+    "auth": "Bearer <PATIENT_ACCESS_TOKEN_JWT>",
+    "body": {
+      "new_scheduled_date": "2026-12-11T09:00:00",
+      "request_id": "00000000-0000-4000-8000-000000000004"
+    }
+  },
+  "response": {
+    "status_code": 409,
+    "body": {
+      "detail": {
+        "code": "caregiver_unavailable",
+        "message": "Your caregiver cannot make that time. Please choose another time, or contact support."
+      }
+    }
+  }
+}
