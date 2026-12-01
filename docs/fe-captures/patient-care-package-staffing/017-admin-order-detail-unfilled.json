@@ -1,0 +1,131 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/packages/orders/770698c5-aa64-469a-a90c-be8be5a0708e",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "770698c5-aa64-469a-a90c-be8be5a0708e",
+      "order_code": "PKG-Y7O6Z10P",
+      "patient_id": "97a7a9de-c06a-4905-8c84-2efc338a5b8f",
+      "patient_name": "Placeholder Patient",
+      "family": "carer",
+      "tier": "basic",
+      "term_months": 1,
+      "total_kobo": 17000000,
+      "status": "active",
+      "payment_status": "paid",
+      "paid_at": "2026-12-01T14:20:06.656940",
+      "refund_required": false,
+      "created_at": "2026-12-01T14:20:06.592920",
+      "staffing": "unstaffed",
+      "slots": [
+        {
+          "id": "3be48c68-7a33-48fb-9665-2d1aa62609cb",
+          "month_index": 1,
+          "provider_kind": "carer",
+          "ordinal": 1,
+          "status": "unfilled",
+          "provider_pay_kobo": 6800000,
+          "visit_minutes": 240,
+          "visit_days": 22,
+          "filled_at": null,
+          "booking_id": "ff9101d7-374d-4f5b-8f8c-6a20a040ebae",
+          "booking_code": "755EGFS4",
+          "dispatch_state": "unmatched",
+          "caregiver_id": null,
+          "caregiver_name": null
+        },
+        {
+          "id": "9aec3f8f-93e1-4169-9b0f-edd76ba61326",
+          "month_index": 1,
+          "provider_kind": "carer",
+          "ordinal": 2,
+          "status": "unfilled",
+          "provider_pay_kobo": 6800000,
+          "visit_minutes": 240,
+          "visit_days": 22,
+          "filled_at": null,
+          "booking_id": "96dae458-4e51-470e-b7bf-2fe02a223392",
+          "booking_code": "OAQQFCK9",
+          "dispatch_state": "unmatched",
+          "caregiver_id": null,
+          "caregiver_name": null
+        }
+      ],
+      "plan": {
+        "display_name": "Carers Basic",
+        "provider_slots": [
+          {
+            "kind": "carer",
+            "count": 2
+          }
+        ],
+        "monthly_visits": []
+      },
+      "starts_on": "2026-12-02",
+      "ends_on": "2027-01-01",
+      "price": {
+        "monthly_package_kobo": 17000000,
+        "monthly_addons_kobo": 0,
+        "subtotal_kobo": 17000000,
+        "discount_kobo": 0,
+        "total_kobo": 17000000
+      },
+      "addons": [],
+      "task_codes": [
+        "laundry"
+      ],
+      "specialist_choices": [],
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself",
+      "paystack_reference": "PKG_Y7O6Z10P_97a7a9de",
+      "payment_expires_at": "2026-12-02T14:20:06.549806",
+      "paid_kobo": 17000000,
+      "paystack_fee_kobo": 25000,
+      "payment_failure_reason": null,
+      "refund_required_reason": null,
+      "pay_terms": {
+        "monthly": {
+          "units": [
+            {
+              "kind": "carer",
+              "unit": "slot",
+              "weight": "1.000",
+              "ordinal": 1,
+              "provider_pay_kobo": 6800000
+            },
+            {
+              "kind": "carer",
+              "unit": "slot",
+              "weight": "1.000",
+              "ordinal": 2,
+              "provider_pay_kobo": 6800000
+            }
+          ],
+          "pool_kobo": 13600000,
+          "package_kobo": 17000000,
+          "platform_kobo": 3400000
+        },
+        "weights": {
+          "carer": "1.000",
+          "nurse": "1.000",
+          "doctor": "1.000",
+          "nutritionist": "1.000",
+          "physiotherapist": "1.000"
+        },
+        "cut_percent": 20,
+        "addon_visits": []
+      },
+      "idempotency_key": "6add0c6059694f7ca3624cb1cdf49c3d"
+    }
+  }
+}

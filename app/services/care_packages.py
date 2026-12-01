@@ -87,12 +87,14 @@ def slot_term_days(slot: Dict[str, Any]) -> int:
     return int(slot.get("visit_days") or settings.CARE_PACKAGE_SLOT_VISIT_DAYS)
 
 
-def slot_recurrence(slot: Dict[str, Any], start_date: date, start_local: str, tz: Optional[str] = None) -> Dict[str, Any]:
+def slot_recurrence(slot: Dict[str, Any], start_date: date, start_local: str, tz: Optional[str] = None,
+                    pattern: Optional[str] = None) -> Dict[str, Any]:
     """The recurrence recipe ``visit_days.expand`` reads for one slot starting on ``start_date``: the configured pattern
     (``weekdays`` is Monday to Friday, ``daily`` every day) over ``slot_term_days`` calendar days, one visit of ``slot_minutes``
-    a day. Pure; the caller (the order's staffing, a later slice) adds nothing but the booking."""
+    a day. Pure; ``pattern`` lets staffing build from the pattern an order was SOLD with (``plan_snapshot.slot_schedule``) instead of
+    the live setting. The caller (the order's staffing) adds nothing but the booking."""
     spec: Dict[str, Any] = {
-        "pattern": settings.CARE_PACKAGE_SLOT_PATTERN, "start_date": start_date.isoformat(),
+        "pattern": pattern or settings.CARE_PACKAGE_SLOT_PATTERN, "start_date": start_date.isoformat(),
         "end_date": (start_date + timedelta(days=slot_term_days(slot) - 1)).isoformat(),
         "minutes_per_day": slot_minutes(slot), "start_local": start_local}
     if spec["pattern"] == "weekdays":

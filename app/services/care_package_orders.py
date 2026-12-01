@@ -29,7 +29,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from zoneinfo import ZoneInfo
 
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from app.core.config import settings
 from app.core.security import decrypt, encrypt
@@ -269,8 +269,12 @@ def view(order: CarePackageOrder, now: Optional[datetime] = None) -> Dict[str, A
     """The order as its patient reads it. The pay terms and the Paystack bookkeeping are never in it."""
     now = now or datetime.utcnow()
     payable = is_payable(order, now)
+    from app.services import care_package_staffing  # local: staffing imports this module
+    session = object_session(order)
+    team = (care_package_staffing.patient_care_team(session, order) if session is not None
+            else {"staffing": None, "care_team": []})
     return {
-        "id": str(order.id), "order_code": order.order_code, "status": order.status, "payment_status": order.payment_status,
+        **team, "id": str(order.id), "order_code": order.order_code, "status": order.status, "payment_status": order.payment_status,
         "family": order.family, "tier": order.tier,
         "plan": {"display_name": order.plan_snapshot["display_name"], "provider_slots": order.plan_snapshot["provider_slots"],
                  "monthly_visits": order.plan_snapshot["monthly_visits"]},
@@ -318,7 +322,11 @@ def admin_detail(db: Session, order_id: uuid.UUID) -> Dict[str, Any]:
     if row is None:
         raise OrderError(404, "order_not_found", "We could not find that order.")
     order, name = row
+    from app.services import care_package_staffing  # local: staffing imports this module
+    slots = care_package_staffing.slots_of(db, order.id)
     return {**_admin_row(order, name),
+            "staffing": care_package_staffing.staffing_state(slots) if order.payment_status == PAYMENT_PAID else None,
+            "slots": care_package_staffing.admin_slots(db, order.id),
             "plan": {"display_name": order.plan_snapshot["display_name"], "provider_slots": order.plan_snapshot["provider_slots"],
                      "monthly_visits": order.plan_snapshot["monthly_visits"]},
             "starts_on": order.starts_on, "ends_on": order.ends_on, "price": _price(order), "addons": order.addons,

@@ -1,0 +1,82 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/packages/orders/770698c5-aa64-469a-a90c-be8be5a0708e",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "770698c5-aa64-469a-a90c-be8be5a0708e",
+      "order_code": "PKG-Y7O6Z10P",
+      "status": "active",
+      "payment_status": "paid",
+      "family": "carer",
+      "tier": "basic",
+      "plan": {
+        "display_name": "Carers Basic",
+        "provider_slots": [
+          {
+            "kind": "carer",
+            "count": 2
+          }
+        ],
+        "monthly_visits": []
+      },
+      "term_months": 1,
+      "starts_on": "2026-12-02",
+      "ends_on": "2027-01-01",
+      "price": {
+        "monthly_package_kobo": 17000000,
+        "monthly_addons_kobo": 0,
+        "subtotal_kobo": 17000000,
+        "discount_kobo": 0,
+        "total_kobo": 17000000
+      },
+      "addons": [],
+      "task_codes": [
+        "laundry"
+      ],
+      "condition_codes": [],
+      "specialist_choices": [],
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_latitude": 6.4474,
+      "patient_longitude": 3.4723,
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself",
+      "paystack_reference": "PKG_Y7O6Z10P_97a7a9de",
+      "payment_url": null,
+      "payment_access_code": null,
+      "payment_expires_at": "2026-12-02T14:20:06.549806",
+      "paid_at": "2026-12-01T14:20:06.656940",
+      "paid_kobo": 17000000,
+      "refund_required": false,
+      "created_at": "2026-12-01T14:20:06.592920",
+      "staffing": "unstaffed",
+      "care_team": [
+        {
+          "month_index": 1,
+          "provider_kind": "carer",
+          "ordinal": 1,
+          "status": "unfilled",
+          "caregiver_name": null,
+          "booking_id": "ff9101d7-374d-4f5b-8f8c-6a20a040ebae"
+        },
+        {
+          "month_index": 1,
+          "provider_kind": "carer",
+          "ordinal": 2,
+          "status": "unfilled",
+          "caregiver_name": null,
+          "booking_id": "96dae458-4e51-470e-b7bf-2fe02a223392"
+        }
+      ]
+    }
+  },
+  "note": "Dispatch ended without an acceptance: the slots are `unfilled` (in the admin unmatched queue). The patient app keeps saying \"we are finding your carers\"; `unfilled`, `open` and `replacing` all mean that."
+}

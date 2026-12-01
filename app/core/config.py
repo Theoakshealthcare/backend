@@ -221,6 +221,9 @@ class Settings(BaseSettings):
     CARE_PACKAGE_SLOT_VISIT_DAYS: int = 30
     CARE_PACKAGE_SLOT_PATTERN: Literal["weekdays", "daily"] = "weekdays"
     CARE_PACKAGE_SLOT_SCHEDULE_CONFIRMED: bool = False
+    # What time of day (HOME_TIMEZONE, HH:MM) a package slot's daily visit starts. The PDF and the owner give no clock time, so this is
+    # a placeholder the owner can change; it is copied into each child booking's recurrence when the slot is created.
+    CARE_PACKAGE_SLOT_START_LOCAL: str = "09:00"
     # WhatsApp patient channel (Meta Cloud API). See docs/sop/2026-10-06-whatsapp-foundations.md.
     # An empty app secret or verify token makes the webhook refuse every request (fail closed).
     WHATSAPP_PHONE_NUMBER_ID: str = ""

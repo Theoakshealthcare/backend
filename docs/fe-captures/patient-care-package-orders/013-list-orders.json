@@ -13,8 +13,8 @@
     "body": {
       "items": [
         {
-          "id": "74d4f48e-65f9-49df-90ef-007ec658f818",
-          "order_code": "PKG-HFV9BIT9",
+          "id": "e07ae678-d99b-4898-b282-b90e1e6b98d5",
+          "order_code": "PKG-52CDIC24",
           "status": "pending_payment",
           "payment_status": "pending",
           "family": "carer",
@@ -38,8 +38,8 @@
             ]
           },
           "term_months": 6,
-          "starts_on": "2026-12-07",
-          "ends_on": "2027-06-06",
+          "starts_on": "2026-12-08",
+          "ends_on": "2027-06-07",
           "price": {
             "monthly_package_kobo": 22000000,
             "monthly_addons_kobo": 5000000,
@@ -77,18 +77,20 @@
           "patient_city": "Lagos",
           "patient_state": "Lagos",
           "booking_for": "Myself",
-          "paystack_reference": "PKG_HFV9BIT9_5491732f",
-          "payment_url": "https://checkout.paystack.com/ac_970e094f9633",
-          "payment_access_code": "ac_970e094f9633",
-          "payment_expires_at": "2026-12-01T15:33:54.680854",
+          "paystack_reference": "PKG_52CDIC24_051ef335",
+          "payment_url": "https://checkout.paystack.com/ac_5eba20782995",
+          "payment_access_code": "ac_5eba20782995",
+          "payment_expires_at": "2026-12-02T14:23:41.223005",
           "paid_at": null,
           "paid_kobo": null,
           "refund_required": false,
-          "created_at": "2026-11-30T15:33:54.694435"
+          "created_at": "2026-12-01T14:23:41.237113",
+          "staffing": null,
+          "care_team": []
         },
         {
-          "id": "b5ff2233-53b6-4210-a3bd-5321c39fbc2b",
-          "order_code": "PKG-TGEBPFKQ",
+          "id": "d9e69b44-9bd0-44ad-95d1-ab57006b86e2",
+          "order_code": "PKG-DYKEYH6D",
           "status": "pending_payment",
           "payment_status": "pending",
           "family": "carer",
@@ -104,8 +106,8 @@
             "monthly_visits": []
           },
           "term_months": 1,
-          "starts_on": "2026-12-01",
-          "ends_on": "2026-12-31",
+          "starts_on": "2026-12-02",
+          "ends_on": "2027-01-01",
           "price": {
             "monthly_package_kobo": 17000000,
             "monthly_addons_kobo": 0,
@@ -126,14 +128,16 @@
           "patient_city": "Lagos",
           "patient_state": "Lagos",
           "booking_for": "Myself",
-          "paystack_reference": "PKG_TGEBPFKQ_5491732f",
-          "payment_url": "https://checkout.paystack.com/ac_b27c59cbab48",
-          "payment_access_code": "ac_b27c59cbab48",
-          "payment_expires_at": "2026-12-01T15:33:54.582161",
+          "paystack_reference": "PKG_DYKEYH6D_051ef335",
+          "payment_url": "https://checkout.paystack.com/ac_f7e26e991df1",
+          "payment_access_code": "ac_f7e26e991df1",
+          "payment_expires_at": "2026-12-02T14:23:41.163870",
           "paid_at": null,
           "paid_kobo": null,
           "refund_required": false,
-          "created_at": "2026-11-30T15:33:54.616585"
+          "created_at": "2026-12-01T14:23:41.178431",
+          "staffing": null,
+          "care_team": []
         }
       ],
       "total": 2,

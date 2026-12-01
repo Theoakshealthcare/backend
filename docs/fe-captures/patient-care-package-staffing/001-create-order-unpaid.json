@@ -1,0 +1,83 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/orders",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "idempotency_key": "a6a0c7794d964c808636d9aa4d70840e",
+      "task_codes": [
+        "laundry"
+      ],
+      "condition_codes": [],
+      "term_months": 1,
+      "tier": "basic",
+      "addon_codes": [],
+      "specialist_choices": [],
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_latitude": 6.4474,
+      "patient_longitude": 3.4723,
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself",
+      "expected_total_kobo": 17000000
+    }
+  },
+  "response": {
+    "status_code": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "4e44bd50-8f61-4158-940c-951815c84764",
+      "order_code": "PKG-E08QWWOP",
+      "status": "pending_payment",
+      "payment_status": "pending",
+      "family": "carer",
+      "tier": "basic",
+      "plan": {
+        "display_name": "Carers Basic",
+        "provider_slots": [
+          {
+            "kind": "carer",
+            "count": 2
+          }
+        ],
+        "monthly_visits": []
+      },
+      "term_months": 1,
+      "starts_on": "2026-12-02",
+      "ends_on": "2027-01-01",
+      "price": {
+        "monthly_package_kobo": 17000000,
+        "monthly_addons_kobo": 0,
+        "subtotal_kobo": 17000000,
+        "discount_kobo": 0,
+        "total_kobo": 17000000
+      },
+      "addons": [],
+      "task_codes": [
+        "laundry"
+      ],
+      "condition_codes": [],
+      "specialist_choices": [],
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_latitude": 6.4474,
+      "patient_longitude": 3.4723,
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself",
+      "paystack_reference": "PKG_E08QWWOP_97a7a9de",
+      "payment_url": "https://checkout.paystack.com/ac_daffe4f9c4fe",
+      "payment_access_code": "ac_daffe4f9c4fe",
+      "payment_expires_at": "2026-12-02T14:20:02.999082",
+      "paid_at": null,
+      "paid_kobo": null,
+      "refund_required": false,
+      "created_at": "2026-12-01T14:20:03.257670",
+      "staffing": null,
+      "care_team": [],
+      "payment_error": null
+    }
+  },
+  "note": "Carers Basic, one month. Unpaid: `staffing` is null and `care_team` is empty. SIMULATED Paystack (a local fake)."
+}

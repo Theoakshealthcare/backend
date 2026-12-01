@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "path": "/api/v1/packages/orders/b5ff2233-53b6-4210-a3bd-5321c39fbc2b",
+    "path": "/api/v1/packages/orders/d9e69b44-9bd0-44ad-95d1-ab57006b86e2",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": null
   },

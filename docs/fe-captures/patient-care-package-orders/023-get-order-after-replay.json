@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "path": "/api/v1/packages/orders/b5ff2233-53b6-4210-a3bd-5321c39fbc2b",
+    "path": "/api/v1/packages/orders/d9e69b44-9bd0-44ad-95d1-ab57006b86e2",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": null
   },
@@ -11,8 +11,8 @@
       "content-type": "application/json"
     },
     "body": {
-      "id": "b5ff2233-53b6-4210-a3bd-5321c39fbc2b",
-      "order_code": "PKG-TGEBPFKQ",
+      "id": "d9e69b44-9bd0-44ad-95d1-ab57006b86e2",
+      "order_code": "PKG-DYKEYH6D",
       "status": "active",
       "payment_status": "paid",
       "family": "carer",
@@ -28,8 +28,8 @@
         "monthly_visits": []
       },
       "term_months": 1,
-      "starts_on": "2026-12-01",
-      "ends_on": "2026-12-31",
+      "starts_on": "2026-12-02",
+      "ends_on": "2027-01-01",
       "price": {
         "monthly_package_kobo": 17000000,
         "monthly_addons_kobo": 0,
@@ -50,14 +50,33 @@
       "patient_city": "Lagos",
       "patient_state": "Lagos",
       "booking_for": "Myself",
-      "paystack_reference": "PKG_TGEBPFKQ_5491732f",
+      "paystack_reference": "PKG_DYKEYH6D_051ef335",
       "payment_url": null,
       "payment_access_code": null,
-      "payment_expires_at": "2026-12-01T15:33:54.582161",
-      "paid_at": "2026-11-30T15:33:54.983389",
+      "payment_expires_at": "2026-12-02T14:23:41.163870",
+      "paid_at": "2026-12-01T14:23:41.419291",
       "paid_kobo": 17000000,
       "refund_required": false,
-      "created_at": "2026-11-30T15:33:54.616585"
+      "created_at": "2026-12-01T14:23:41.178431",
+      "staffing": "unstaffed",
+      "care_team": [
+        {
+          "month_index": 1,
+          "provider_kind": "carer",
+          "ordinal": 1,
+          "status": "open",
+          "caregiver_name": null,
+          "booking_id": "3fb560ee-b11f-4164-a86c-e24acb2172ae"
+        },
+        {
+          "month_index": 1,
+          "provider_kind": "carer",
+          "ordinal": 2,
+          "status": "open",
+          "caregiver_name": null,
+          "booking_id": "e7346f8f-cb88-461b-bad7-3527a4dc3b0c"
+        }
+      ]
     }
   },
   "note": "Identical to the paid order above: a replayed webhook is not processed twice."

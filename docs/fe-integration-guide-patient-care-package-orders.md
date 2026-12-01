@@ -11,7 +11,7 @@
 
 Checkout for a care package. The patient has finished the questionnaire and seen the quote (`POST /packages/quote`); now they pay. **The patient sends what they chose, never a price**: the server prices the selection again with the live catalogue, saves a snapshot (price, term, discount, add-ons, tasks, conditions, either/or picks, address), and starts a Paystack payment for exactly that total. The order then waits for the payment.
 
-**This slice only sells and takes payment.** After it is paid nothing is staffed yet: no carer or nurse is matched, no visit is scheduled, there is no cancel, refund or renewal. Do not promise any of those on the confirmation screen ("Your package is confirmed and paid; Oakly will contact you to arrange your care" is the honest text until staffing ships).
+**This guide covers selling and paying.** Once an order is paid its first month is staffed: the server creates the carer/nurse positions and offers them to caregivers. That is [its own guide](fe-integration-guide-patient-care-package-staffing.md). Two fields describe it on EVERY order response (create, get, list items, payment-link, `verify-payment`'s `order`): `staffing` (`null` until paid) and `care_team` (an empty list until paid); both are explained there. There is still no cancel, refund, renewal or visit schedule: do not promise any of them ("Your package is confirmed and paid; Oakly is finding your carers" is the honest text).
 
 | Call | Use it for |
 |---|---|
@@ -25,7 +25,7 @@ Checkout for a care package. The patient has finished the questionnaire and seen
 | `status` | `payment_status` | Meaning | App |
 |---|---|---|---|
 | `pending_payment` | `pending` | Created, waiting for the payment until `payment_expires_at` (24 hours by default) | Show "Pay now" with `payment_url`; a countdown to `payment_expires_at` |
-| `active` | `paid` | Paid. (Staffing is a later slice) | Show it as a paid package with its `starts_on` / `ends_on` |
+| `active` | `paid` | Paid and staffing started | Show it as a paid package with its `starts_on` / `ends_on` and the care team (see the [staffing guide](fe-integration-guide-patient-care-package-staffing.md)) |
 | `expired` | `pending` | The window closed unpaid | Show "expired", offer to start a new order (a new `idempotency_key`) |
 | `pending_payment` or `expired` | `pending` | **`refund_required` is `true`**: a charge arrived that matched nothing (wrong amount or currency). The order is NOT paid and its link is gone (`payment_url` is `null`) | Show "We received a payment we could not match to this order. Oakly support will contact you." Do not offer to pay again |
 | `expired` | `paid` | Money arrived AFTER it expired; `refund_required` is `true` | Show "We received your payment after this order expired; Oakly support will contact you". Never offer to pay again |
@@ -51,7 +51,7 @@ A new order: **201**. Carers Basic, one month (request and response):
 <!-- capture: 001-create-carers-basic.json request.body -->
 ```json
 {
-  "idempotency_key": "73a76b87419b475990c9a2996d9ebd9f",
+  "idempotency_key": "3b86c35724554350aeb8b732f080f5b0",
   "task_codes": [
     "bathing_grooming",
     "laundry"
@@ -74,8 +74,8 @@ A new order: **201**. Carers Basic, one month (request and response):
 <!-- capture: 001-create-carers-basic.json response.body -->
 ```json
 {
-  "id": "b5ff2233-53b6-4210-a3bd-5321c39fbc2b",
-  "order_code": "PKG-TGEBPFKQ",
+  "id": "d9e69b44-9bd0-44ad-95d1-ab57006b86e2",
+  "order_code": "PKG-DYKEYH6D",
   "status": "pending_payment",
   "payment_status": "pending",
   "family": "carer",
@@ -91,8 +91,8 @@ A new order: **201**. Carers Basic, one month (request and response):
     "monthly_visits": []
   },
   "term_months": 1,
-  "starts_on": "2026-12-01",
-  "ends_on": "2026-12-31",
+  "starts_on": "2026-12-02",
+  "ends_on": "2027-01-01",
   "price": {
     "monthly_package_kobo": 17000000,
     "monthly_addons_kobo": 0,
@@ -113,14 +113,16 @@ A new order: **201**. Carers Basic, one month (request and response):
   "patient_city": "Lagos",
   "patient_state": "Lagos",
   "booking_for": "Myself",
-  "paystack_reference": "PKG_TGEBPFKQ_5491732f",
-  "payment_url": "https://checkout.paystack.com/ac_b27c59cbab48",
-  "payment_access_code": "ac_b27c59cbab48",
-  "payment_expires_at": "2026-12-01T15:33:54.582161",
+  "paystack_reference": "PKG_DYKEYH6D_051ef335",
+  "payment_url": "https://checkout.paystack.com/ac_f7e26e991df1",
+  "payment_access_code": "ac_f7e26e991df1",
+  "payment_expires_at": "2026-12-02T14:23:41.163870",
   "paid_at": null,
   "paid_kobo": null,
   "refund_required": false,
-  "created_at": "2026-11-30T15:33:54.616585",
+  "created_at": "2026-12-01T14:23:41.178431",
+  "staffing": null,
+  "care_team": [],
   "payment_error": null
 }
 ```
@@ -132,7 +134,7 @@ A bigger order: Carers Gold, six months, the doctor add-on, the either/or visit 
 <!-- capture: 005-create-gold-six-months-addon.json request.body -->
 ```json
 {
-  "idempotency_key": "633fec8beb954fdf9ed2b225796ebce4",
+  "idempotency_key": "039258fc89b447b8a74ff353a92223da",
   "task_codes": [
     "bathing_grooming",
     "laundry"
@@ -160,7 +162,7 @@ A bigger order: Carers Gold, six months, the doctor add-on, the either/or visit 
   "patient_city": "Lagos",
   "patient_state": "Lagos",
   "booking_for": "Myself",
-  "starts_on": "2026-12-07",
+  "starts_on": "2026-12-08",
   "channels": [
     "bank_transfer"
   ],
@@ -198,8 +200,8 @@ A bigger order: Carers Gold, six months, the doctor add-on, the either/or visit 
   "condition_codes": [
     "diabetes"
   ],
-  "starts_on": "2026-12-07",
-  "ends_on": "2027-06-06",
+  "starts_on": "2026-12-08",
+  "ends_on": "2027-06-07",
   "term_months": 6
 }
 ```
@@ -211,10 +213,10 @@ Sending the same key and the same request again (a timeout, a double tap, a retr
 <!-- capture: 002-create-replay-same-key.json response.body keys=id,order_code,status,payment_url -->
 ```json
 {
-  "id": "b5ff2233-53b6-4210-a3bd-5321c39fbc2b",
-  "order_code": "PKG-TGEBPFKQ",
+  "id": "d9e69b44-9bd0-44ad-95d1-ab57006b86e2",
+  "order_code": "PKG-DYKEYH6D",
   "status": "pending_payment",
-  "payment_url": "https://checkout.paystack.com/ac_b27c59cbab48"
+  "payment_url": "https://checkout.paystack.com/ac_f7e26e991df1"
 }
 ```
 
@@ -316,7 +318,7 @@ The order is still created (and counted: do not create another). `payment_url` i
 <!-- capture: 034-create-paystack-refuses.json response.body keys=id,status,payment_url,payment_error -->
 ```json
 {
-  "id": "3f317969-490f-46f7-a1cf-92c39a07aa16",
+  "id": "571e2f11-88c6-411d-99d8-53a3e28368b4",
   "status": "pending_payment",
   "payment_url": null,
   "payment_error": "Paystack is unavailable"
@@ -330,15 +332,15 @@ The order is still created (and counted: do not create another). `payment_url` i
 <!-- capture: 012-get-order.json response.body keys=id,order_code,status,payment_status,term_months,starts_on,ends_on,payment_url,payment_expires_at,paid_at,paid_kobo,refund_required -->
 ```json
 {
-  "id": "b5ff2233-53b6-4210-a3bd-5321c39fbc2b",
-  "order_code": "PKG-TGEBPFKQ",
+  "id": "d9e69b44-9bd0-44ad-95d1-ab57006b86e2",
+  "order_code": "PKG-DYKEYH6D",
   "status": "pending_payment",
   "payment_status": "pending",
   "term_months": 1,
-  "starts_on": "2026-12-01",
-  "ends_on": "2026-12-31",
-  "payment_url": "https://checkout.paystack.com/ac_b27c59cbab48",
-  "payment_expires_at": "2026-12-01T15:33:54.582161",
+  "starts_on": "2026-12-02",
+  "ends_on": "2027-01-01",
+  "payment_url": "https://checkout.paystack.com/ac_f7e26e991df1",
+  "payment_expires_at": "2026-12-02T14:23:41.163870",
   "paid_at": null,
   "paid_kobo": null,
   "refund_required": false
@@ -351,8 +353,8 @@ The order is still created (and counted: do not create another). `payment_url` i
 ```json
 [
   {
-    "id": "74d4f48e-65f9-49df-90ef-007ec658f818",
-    "order_code": "PKG-HFV9BIT9",
+    "id": "e07ae678-d99b-4898-b282-b90e1e6b98d5",
+    "order_code": "PKG-52CDIC24",
     "status": "pending_payment",
     "payment_status": "pending",
     "family": "carer",
@@ -376,8 +378,8 @@ The order is still created (and counted: do not create another). `payment_url` i
       ]
     },
     "term_months": 6,
-    "starts_on": "2026-12-07",
-    "ends_on": "2027-06-06",
+    "starts_on": "2026-12-08",
+    "ends_on": "2027-06-07",
     "price": {
       "monthly_package_kobo": 22000000,
       "monthly_addons_kobo": 5000000,
@@ -415,14 +417,16 @@ The order is still created (and counted: do not create another). `payment_url` i
     "patient_city": "Lagos",
     "patient_state": "Lagos",
     "booking_for": "Myself",
-    "paystack_reference": "PKG_HFV9BIT9_5491732f",
-    "payment_url": "https://checkout.paystack.com/ac_970e094f9633",
-    "payment_access_code": "ac_970e094f9633",
-    "payment_expires_at": "2026-12-01T15:33:54.680854",
+    "paystack_reference": "PKG_52CDIC24_051ef335",
+    "payment_url": "https://checkout.paystack.com/ac_5eba20782995",
+    "payment_access_code": "ac_5eba20782995",
+    "payment_expires_at": "2026-12-02T14:23:41.223005",
     "paid_at": null,
     "paid_kobo": null,
     "refund_required": false,
-    "created_at": "2026-11-30T15:33:54.694435"
+    "created_at": "2026-12-01T14:23:41.237113",
+    "staffing": null,
+    "care_team": []
   }
 ]
 ```
@@ -484,7 +488,7 @@ The order after the signed webhook marked it paid (status `active`, `payment_sta
   "status": "active",
   "payment_status": "paid",
   "payment_url": null,
-  "paid_at": "2026-11-30T15:33:54.983389",
+  "paid_at": "2026-12-01T14:23:41.419291",
   "paid_kobo": 17000000,
   "refund_required": false
 }
@@ -497,7 +501,7 @@ The order after the signed webhook marked it paid (status `active`, `payment_sta
 {
   "status": "active",
   "payment_status": "paid",
-  "paid_at": "2026-11-30T15:33:54.983389",
+  "paid_at": "2026-12-01T14:23:41.419291",
   "paid_kobo": 17000000
 }
 ```
@@ -523,11 +527,11 @@ Optional body `{"channels": [...]}` (only used if the server has to make a new l
 <!-- capture: 015-payment-link.json response.body keys=id,status,payment_url,payment_access_code,payment_expires_at -->
 ```json
 {
-  "id": "b5ff2233-53b6-4210-a3bd-5321c39fbc2b",
+  "id": "d9e69b44-9bd0-44ad-95d1-ab57006b86e2",
   "status": "pending_payment",
-  "payment_url": "https://checkout.paystack.com/ac_b27c59cbab48",
-  "payment_access_code": "ac_b27c59cbab48",
-  "payment_expires_at": "2026-12-01T15:33:54.582161"
+  "payment_url": "https://checkout.paystack.com/ac_f7e26e991df1",
+  "payment_access_code": "ac_f7e26e991df1",
+  "payment_expires_at": "2026-12-02T14:23:41.163870"
 }
 ```
 
@@ -535,7 +539,7 @@ Optional body `{"channels": [...]}` (only used if the server has to make a new l
 ```json
 {
   "status": "pending_payment",
-  "payment_url": "https://checkout.paystack.com/ac_9d782455c819"
+  "payment_url": "https://checkout.paystack.com/ac_7a91a024914d"
 }
 ```
 
@@ -613,7 +617,7 @@ If the patient pays on an old checkout page after the order expired, **the money
   "status": "expired",
   "payment_status": "paid",
   "payment_url": null,
-  "paid_at": "2026-11-30T15:33:55.886324",
+  "paid_at": "2026-12-01T14:23:43.170921",
   "paid_kobo": 17000000,
   "refund_required": true
 }
@@ -628,7 +632,7 @@ If the patient pays on an old checkout page after the order expired, **the money
 3. **Do not create a second order because the first call timed out.** Retry with the same key; you get the same order back.
 4. **The start date is fixed when the order is created.** The default is tomorrow; if the patient may pay later than that day, ask them for a `starts_on` instead of relying on the default.
 5. **`refund_required: true` means support must act**, whatever the `status` (an unmatched payment, or money after expiry). Show "support will contact you" and no pay button (sections 1, 4 and 5).
-6. **Nothing is staffed after payment yet.** No caregiver, no visit schedule, no cancel, no refund, no renewal: do not show buttons for them.
+6. **After payment only the staffing exists** (the [staffing guide](fe-integration-guide-patient-care-package-staffing.md)). There is still no visit schedule for specialists, no cancel, no refund and no renewal: do not show buttons for them.
 7. **Conditions and the address are the patient's health and location data**: show them only to the patient who owns the order.
 
 ## 7. Specialist picks, add-ons, discounts (what the order stores)
@@ -637,15 +641,15 @@ The order keeps the quote's numbers as they were when it was made: a later price
 
 ## 8. Admin console read (for the console team)
 
-`GET /admin/packages/orders` (filters `status`, `payment_status`, `refund_required`, `patient_id`, `q` = start of an order code, `limit` 1 to 100 default 25, `offset`) and `GET /admin/packages/orders/{id}`. Needs an admin token with `bookings.read` (Operations, Finance, Support, Clinical Reviewer, Super Admin). The detail adds `pay_terms` (the platform cut, the weights, and each provider unit's computed monthly pay), `paystack_fee_kobo`, `payment_failure_reason`, `refund_required_reason` and the `idempotency_key`; it does **not** include the patient's conditions. Trimmed to the first item:
+`GET /admin/packages/orders` (filters `status`, `payment_status`, `refund_required`, `patient_id`, `q` = start of an order code, `limit` 1 to 100 default 25, `offset`) and `GET /admin/packages/orders/{id}`. Needs an admin token with `bookings.read` (Operations, Finance, Support, Clinical Reviewer, Super Admin). The detail adds `pay_terms` (the platform cut, the weights, and each provider unit's computed monthly pay), `paystack_fee_kobo`, `payment_failure_reason`, `refund_required_reason` and the `idempotency_key`; it does **not** include the patient's conditions. Trimmed to the first item: **The detail also carries `staffing` and `slots` since the staffing slice** (capture 040; explained in the [staffing guide](fe-integration-guide-patient-care-package-staffing.md), section 5).
 
 <!-- capture: 038-admin-list.json response.body path=items first=1 -->
 ```json
 [
   {
-    "id": "3f317969-490f-46f7-a1cf-92c39a07aa16",
-    "order_code": "PKG-ARFKGWTI",
-    "patient_id": "5491732f-5560-4f48-b8cf-f321315dfe3d",
+    "id": "571e2f11-88c6-411d-99d8-53a3e28368b4",
+    "order_code": "PKG-OZNKTXV2",
+    "patient_id": "051ef335-c8b4-417f-9f55-bb68bfc4a13d",
     "patient_name": "Placeholder Patient A",
     "family": "carer",
     "tier": "basic",
@@ -655,7 +659,7 @@ The order keeps the quote's numbers as they were when it was made: a later price
     "payment_status": "pending",
     "paid_at": null,
     "refund_required": false,
-    "created_at": "2026-11-30T15:33:55.996569"
+    "created_at": "2026-12-01T14:23:43.215863"
   }
 ]
 ```
@@ -663,7 +667,7 @@ The order keeps the quote's numbers as they were when it was made: a later price
 <!-- capture: 039-admin-list-refund-required.json response.body keys=total,limit,offset -->
 ```json
 {
-  "total": 3,
+  "total": 5,
   "limit": 25,
   "offset": 0
 }
@@ -741,7 +745,7 @@ A patient (app) token on an admin route is a `401` (`Could not validate credenti
 | Webhook marks paid; replay changes nothing; wrong amount does not pay; paid after expiry is flagged | verified live with signed events sent by the capture script (captures 017 to 023, 031 to 033) |
 | Verify (pending, settles a payment whose webhook never came, already paid) | verified live against the fake (captures 016, 024, 026) |
 | Expiry sweep | verified live: the real sweep function run in the capture script (capture 028); the worker cron that calls it is verified by `test_worker.py` only |
-| Admin read, 403 without `bookings.read`, 401 without a token | verified live (captures 038 to 044) |
+| Admin read, 403 without `bookings.read`, 401 without a token | verified live (captures 038 to 044; in capture 040 the paid order shows `staffing: unstaffed` and two `open` slots because no caregiver exists in that stack; accepted slots are in the staffing guide's captures) |
 | Wrong currency (capture 019 shows USD live); a refunded-flag surviving expiry, an unmatched payment hiding the link and refusing `payment-link` with `payment_under_review` | the USD webhook is live; the rest by tests (`test_care_package_payment.py`) |
 | Double and simultaneous callbacks, the row lock, `payment_link_in_progress`, `payment_under_review`, amounts of every wrong kind, `choice_not_needed` / `invalid_choice`, `pay_terms_unavailable`, the `paid_after_expiry` outcome of verify | **not captured live**: verified by tests (`test_care_package_payment.py`, `test_care_package_orders.py`); the error messages for those are copied from the code |
 | **A real Paystack payment** (test or live keys, the real checkout page, a real webhook signature from Paystack) | **not verified**: the fake stands in for Paystack; the real service code paths (initialize, verify, webhook parsing) are the ones the bookings already use |

@@ -13,9 +13,9 @@
     "body": {
       "items": [
         {
-          "id": "2d13f7a7-a173-4760-a2c2-61bf7d60b745",
-          "order_code": "PKG-XTIX8EE2",
-          "patient_id": "5491732f-5560-4f48-b8cf-f321315dfe3d",
+          "id": "c35c8d48-3ac5-47f8-b81e-1b3e4a636aaf",
+          "order_code": "PKG-AVG7F9K9",
+          "patient_id": "051ef335-c8b4-417f-9f55-bb68bfc4a13d",
           "patient_name": "Placeholder Patient A",
           "family": "carer",
           "tier": "basic",
@@ -23,14 +23,14 @@
           "total_kobo": 17000000,
           "status": "expired",
           "payment_status": "paid",
-          "paid_at": "2026-11-30T15:33:55.886324",
+          "paid_at": "2026-12-01T14:23:43.170921",
           "refund_required": true,
-          "created_at": "2026-11-30T15:33:55.111497"
+          "created_at": "2026-12-01T14:23:41.701969"
         },
         {
-          "id": "23b11ca3-dac5-4a03-a8bf-0d2d935efd3d",
-          "order_code": "PKG-Z6NTI76D",
-          "patient_id": "5491732f-5560-4f48-b8cf-f321315dfe3d",
+          "id": "bd40aee7-7d7a-47e8-b6e3-8dfc771f43b7",
+          "order_code": "PKG-I76FUB3B",
+          "patient_id": "051ef335-c8b4-417f-9f55-bb68bfc4a13d",
           "patient_name": "Placeholder Patient A",
           "family": "carer",
           "tier": "basic",
@@ -40,12 +40,12 @@
           "payment_status": "pending",
           "paid_at": null,
           "refund_required": true,
-          "created_at": "2026-11-30T15:33:54.956542"
+          "created_at": "2026-12-01T14:23:41.404000"
         },
         {
-          "id": "d3f3c22e-3bbd-4814-a54f-41ccbe02d5a1",
-          "order_code": "PKG-X4METWVG",
-          "patient_id": "5491732f-5560-4f48-b8cf-f321315dfe3d",
+          "id": "56403b0d-a934-437b-a1ba-d058f0e26352",
+          "order_code": "PKG-K4FW5F2H",
+          "patient_id": "051ef335-c8b4-417f-9f55-bb68bfc4a13d",
           "patient_name": "Placeholder Patient A",
           "family": "carer",
           "tier": "basic",
@@ -55,10 +55,40 @@
           "payment_status": "pending",
           "paid_at": null,
           "refund_required": true,
-          "created_at": "2026-11-30T15:33:54.888199"
+          "created_at": "2026-12-01T14:23:41.368661"
+        },
+        {
+          "id": "aa118755-1754-432e-9e03-a8c6dbcfdaa1",
+          "order_code": "PKG-2HMDX939",
+          "patient_id": "b4c31a53-5cde-4f4d-adbb-1dc8ef5f1168",
+          "patient_name": "Placeholder Patient A",
+          "family": "carer",
+          "tier": "basic",
+          "term_months": 1,
+          "total_kobo": 17000000,
+          "status": "pending_payment",
+          "payment_status": "pending",
+          "paid_at": null,
+          "refund_required": true,
+          "created_at": "2026-12-01T14:23:19.763187"
+        },
+        {
+          "id": "9fdc46db-b205-42a2-9fbf-511dda4c9386",
+          "order_code": "PKG-U2PWODHP",
+          "patient_id": "b4c31a53-5cde-4f4d-adbb-1dc8ef5f1168",
+          "patient_name": "Placeholder Patient A",
+          "family": "carer",
+          "tier": "basic",
+          "term_months": 1,
+          "total_kobo": 17000000,
+          "status": "pending_payment",
+          "payment_status": "pending",
+          "paid_at": null,
+          "refund_required": true,
+          "created_at": "2026-12-01T14:23:19.687662"
         }
       ],
-      "total": 3,
+      "total": 5,
       "limit": 25,
       "offset": 0
     }

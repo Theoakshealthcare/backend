@@ -21,6 +21,7 @@ from app.core.config import settings
 from app.db.session import SessionLocal
 from app.services.booking_expiry import expire_unpaid_bookings
 from app.services.care_package_payment import expire_unpaid_orders
+from app.services.care_package_staffing import staff_paid_orders
 from app.services import care_alert_delivery
 from app.services.care_alert_missed_tasks import sweep as care_alert_sweep
 from app.services.dispatch import dispatch_tick
@@ -69,6 +70,14 @@ async def visit_day_sweep_job(ctx: dict) -> int:
     if marked:
         logger.info("visit_day_sweep: marked %d visit day(s) missed", marked)
     return marked
+
+
+async def staff_paid_orders_job(ctx: dict) -> int:
+    """Staff any paid care package order whose first month has no slots yet (settlement's staffing failed or never ran)."""
+    staffed = await asyncio.to_thread(_run_with_session, staff_paid_orders)
+    if staffed:
+        logger.info("staff_paid_orders: staffed %d order(s)", staffed)
+    return staffed
 
 
 async def dispatch_tick_job(ctx: dict) -> int:
@@ -261,7 +270,8 @@ class WorkerSettings:
                  func(kyc_process_event, keep_result=0),
                  kyc_reconcile_job,
                  func(transcribe_voice_note_job, timeout=200, max_tries=60, keep_result=0),
-                 voice_note_sweep_job, location_nudge_job, care_alert_sweep_job, visit_day_sweep_job, expire_unpaid_orders_job]
+                 voice_note_sweep_job, location_nudge_job, care_alert_sweep_job, visit_day_sweep_job, expire_unpaid_orders_job,
+                 staff_paid_orders_job]
     # Every minute, on the minute. A cron run is unique per scheduled minute across workers, and
     # the jobs are idempotent and lock-safe on top of that.
     cron_jobs = [
@@ -272,6 +282,7 @@ class WorkerSettings:
         cron(dropout_tick_job, second=20),
         cron(visit_day_sweep_job, minute={4, 14, 24, 34, 44, 54}, second=35),  # every 10 minutes, off the other jobs' slots; a day is only missed an hour after it ends
         cron(expire_unpaid_orders_job, minute=set(range(1, 60, 5)), second=45),  # every five minutes; an order's window is hours long
+        cron(staff_paid_orders_job, minute=set(range(3, 60, 5)), second=55),  # every five minutes; settlement staffs an order at once, this is the retry
         cron(earnings_release_job, minute={0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55}, second=40),  # every 5 minutes
         cron(payout_batch_job, hour=6, minute=0, second=10),  # 06:00:10 UTC every day; it acts only on a payout day
         cron(payout_dispatch_job, second=50),

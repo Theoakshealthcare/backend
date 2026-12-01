@@ -1,0 +1,93 @@
+{
+  "generated_by": "scripts/capture_care_package_staffing.py",
+  "run_tag": "614099",
+  "captured_at": "2026-12-01T14:20:10.529332Z",
+  "paystack": "LOCAL FAKE (app/tests/fake_meta.py)",
+  "captures": [
+    {
+      "file": "001-create-order-unpaid.json",
+      "label": "create-order-unpaid",
+      "status": 201
+    },
+    {
+      "file": "002-webhook-paid.json",
+      "label": "webhook-paid",
+      "status": 200
+    },
+    {
+      "file": "003-get-order-paid.json",
+      "label": "get-order-paid",
+      "status": 200
+    },
+    {
+      "file": "004-webhook-replay.json",
+      "label": "webhook-replay",
+      "status": 200
+    },
+    {
+      "file": "005-get-order-after-replay.json",
+      "label": "get-order-after-replay",
+      "status": 200
+    },
+    {
+      "file": "006-caregiver-notifications.json",
+      "label": "caregiver-notifications",
+      "status": 200
+    },
+    {
+      "file": "007-caregiver-new-requests.json",
+      "label": "caregiver-new-requests",
+      "status": 200
+    },
+    {
+      "file": "008-caregiver-one-accepts-first-slot.json",
+      "label": "caregiver-one-accepts-first-slot",
+      "status": 200
+    },
+    {
+      "file": "009-get-order-partly-staffed.json",
+      "label": "get-order-partly-staffed",
+      "status": 200
+    },
+    {
+      "file": "010-error-same-caregiver-second-slot.json",
+      "label": "error-same-caregiver-second-slot",
+      "status": 403
+    },
+    {
+      "file": "011-caregiver-two-accepts-second-slot.json",
+      "label": "caregiver-two-accepts-second-slot",
+      "status": 200
+    },
+    {
+      "file": "012-get-order-fully-staffed.json",
+      "label": "get-order-fully-staffed",
+      "status": 200
+    },
+    {
+      "file": "013-admin-order-detail.json",
+      "label": "admin-order-detail",
+      "status": 200
+    },
+    {
+      "file": "014-error-admin-assign-second-slot.json",
+      "label": "error-admin-assign-second-slot",
+      "status": 409
+    },
+    {
+      "file": "015-dispatch-tick-unmatched.json",
+      "label": "dispatch-tick-unmatched",
+      "status": null
+    },
+    {
+      "file": "016-get-order-unfilled.json",
+      "label": "get-order-unfilled",
+      "status": 200
+    },
+    {
+      "file": "017-admin-order-detail-unfilled.json",
+      "label": "admin-order-detail-unfilled",
+      "status": 200
+    }
+  ]
+}

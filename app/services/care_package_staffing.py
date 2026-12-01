@@ -1,0 +1,283 @@
+"""Care package staffing (slice 4a): a paid order gets the slots of its first month, and each slot one child booking that the
+ordinary dispatch offers to caregivers. Design: ``docs/plans/2026-11-30-care-packages.md`` sections 3.3, 4, 7, 8.
+
+* **A slot is a month, a child booking is one recurring booking.** ``create_month_slots`` makes one ``care_package_slots`` row per
+  provider position of the plan (carer 1 of 2, ...) and, for each, one ordinary ``bookings`` row built by
+  ``recurring_visits.create_recurring_booking`` (one caregiver, many visit days). ``service_type`` is ``caregiver`` for a carer slot
+  and ``nurse`` for a nurse slot, ``channel`` is ``app``, and the booking is ``paid`` from the start: the order paid for it.
+* **Built from what was SOLD.** The schedule (pattern, minutes of a visit, term days) comes from the order's
+  ``plan_snapshot.slot_schedule`` and the pay from ``pay_terms``, never from today's settings or catalogue, so an edit after the sale
+  changes nothing about this order.
+* **Idempotent and crash-safe.** Settlement stages the slots inside a SAVEPOINT of its own transaction: a bug here can never roll
+  back a payment (the order is still paid and active, and ``staff_paid_orders``, a cron sweep, staffs it a few minutes later). Slots
+  are get-or-create under ``(order, month, kind, ordinal)``, so a replayed webhook, the sweep and a retry never make a second set.
+* **Pay.** The slot stores ``provider_pay_kobo`` (the order's snapshot); the child's ``service_fee_kobo`` is that share with
+  ``earnings_terms.visit_share_percent = 100`` and ``platform_fee_kobo = 0`` (design 3.3 and 8), so the existing earnings code, when
+  the child completes, credits exactly the share. This module adds no crediting code of its own.
+* **One provider never holds two slots of the same order in the same month.** ``excluded_caregivers`` takes them out of every
+  offer wave, ``holds_another_slot`` refuses an accept or an admin assignment (under the order row lock, so two simultaneous accepts
+  cannot both win), and a partial unique index is the backstop.
+* **The slot follows the child**, never the other way round: ``care_package_slot.sync_from_booking`` (see its module) copies the
+  child's state on every flush.
+
+The caller commits. Dispatch of the children is started AFTER the commit (``start_dispatch_of``); a failed first wave is retried by
+``dispatch_tick`` because the children are already marked ``dispatching``.
+"""
+
+import logging
+import uuid
+from datetime import date, datetime, timedelta
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
+
+from sqlalchemy import exists
+from sqlalchemy.orm import Session
+
+from app.core.config import settings
+from app.db.models.booking import Booking
+from app.db.models.care_package import CarePackageTask
+from app.db.models.care_package_order import CarePackageOrder
+from app.db.models.care_package_slot import (
+    NEEDS_STAFF, SLOT_DONE, SLOT_FILLED, SLOT_VOID, CarePackageSlot,
+)
+from app.db.models.caregiver import Caregiver
+from app.services import booking_policy, care_packages, dispatch, visit_days
+from app.services import care_package_orders as orders
+from app.services.recurring_visits import create_recurring_booking
+
+logger = logging.getLogger(__name__)
+
+SERVICE_TYPE = {"carer": "caregiver", "nurse": "nurse"}  # the platform service type that matches each provider kind
+KIND_WORD = {"carer": "carer", "nurse": "nurse"}
+
+
+class StaffingError(Exception):
+    """The order cannot be staffed (a snapshot that does not hold what staffing needs); the message says why."""
+
+
+# --- what the order was sold with ---------------------------------------------------------------------------------------------------
+def _slot_units(order: CarePackageOrder) -> List[Dict[str, Any]]:
+    """The provider positions of ONE month, with each one's pay: the ``slot`` units of the order's ``pay_terms`` snapshot."""
+    units = [u for u in (order.pay_terms or {}).get("monthly", {}).get("units", []) if u.get("unit") == "slot"]
+    if not units:
+        raise StaffingError(f"order {order.order_code} has no provider slot in its pay terms")
+    return units
+
+
+def _schedule_of(order: CarePackageOrder, kind: str) -> Tuple[str, int, int]:
+    """``(pattern, minutes of one visit, term in calendar days)`` the slot was sold with. Orders always carry
+    ``plan_snapshot.slot_schedule``; the fallback (today's settings applied to the sold ``provider_slots``) only guards an order made
+    before that snapshot existed."""
+    snapshot = order.plan_snapshot or {}
+    schedule = snapshot.get("slot_schedule")
+    if schedule:
+        entry = next((s for s in schedule["slots"] if s["kind"] == kind), None)
+        if entry is None:
+            raise StaffingError(f"order {order.order_code} has no {kind} schedule in its plan snapshot")
+        return schedule["pattern"], int(entry["visit_minutes"]), int(entry["term_days"])
+    entry = next((s for s in snapshot.get("provider_slots", []) if s["kind"] == kind), None)
+    if entry is None:
+        raise StaffingError(f"order {order.order_code} has no {kind} slot in its plan snapshot")
+    return settings.CARE_PACKAGE_SLOT_PATTERN, care_packages.slot_minutes(entry), care_packages.slot_term_days(entry)
+
+
+def _assistance(db: Session, order: CarePackageOrder, kind: str) -> str:
+    """The tasks this provider will do, as labels: the selected tasks of the provider's own category (the care a nurse alone is booked
+    for is all of them, and so is a selection with none of this category). Free text, like any booking's ``assistance_type``."""
+    rows = {t.code: t for t in db.query(CarePackageTask).filter(CarePackageTask.code.in_(order.task_codes or []))}
+    chosen = [rows[c] for c in order.task_codes if c in rows]
+    mine = [t for t in chosen if t.category == kind]
+    labels = [t.label for t in (mine or chosen)]
+    return ", ".join(labels) if labels else "Care package visits"
+
+
+def first_start(order: CarePackageOrder, now: datetime) -> date:
+    """When month 1's visits begin: the order's ``starts_on``, but never earlier than tomorrow (Lagos). An order paid late in its
+    payment window can find ``starts_on`` already past; the term then starts the next day and ``ends_on`` is left as sold."""
+    return max(order.starts_on, orders.home_today(now) + timedelta(days=1))
+
+
+# --- creating a month ---------------------------------------------------------------------------------------------------------------
+def create_month_slots(db: Session, order: CarePackageOrder, month_index: int, now: datetime,
+                       start_date: Optional[date] = None) -> List[Booking]:
+    """Create the slots of one month that do not exist yet, each with its dispatching child booking. Returns only the bookings
+    created now (an empty list on a repeat). Flushes; never commits or dispatches."""
+    existing = {(s.provider_kind, s.ordinal) for s in db.query(CarePackageSlot).filter(
+        CarePackageSlot.order_id == order.id, CarePackageSlot.month_index == month_index)}
+    start = start_date or first_start(order, now)
+    terms = {**booking_policy.earnings_snapshot(booking_policy.current(db)), "visit_share_percent": 100}  # the credit IS the share
+    created: List[Booking] = []
+    for unit in _slot_units(order):
+        kind, ordinal, pay = unit["kind"], int(unit["ordinal"]), int(unit["provider_pay_kobo"])
+        if (kind, ordinal) in existing:
+            continue
+        pattern, minutes, term_days = _schedule_of(order, kind)
+        recipe = care_packages.slot_recurrence({"visit_minutes": minutes, "visit_days": term_days}, start,
+                                               settings.CARE_PACKAGE_SLOT_START_LOCAL, pattern=pattern)
+        slot = CarePackageSlot(order_id=order.id, month_index=month_index, provider_kind=kind, ordinal=ordinal,
+                               provider_pay_kobo=pay, visit_minutes=minutes,
+                               visit_days=visit_days.normalise(recipe)["visit_days"])
+        db.add(slot)
+        db.flush()  # the slot row exists before the booking that points at it
+        child = create_recurring_booking(
+            db, patient_id=order.patient_id, service_type=SERVICE_TYPE[kind], assistance_type=_assistance(db, order, kind),
+            recurrence=recipe, patient_address=order.patient_address, patient_latitude=order.patient_latitude,
+            patient_longitude=order.patient_longitude, patient_city=order.patient_city, patient_state=order.patient_state,
+            booking_for=order.booking_for, total_amount_kobo=pay, service_fee_kobo=pay, platform_fee_kobo=0, paid=True,
+            channel="app", earnings_terms=dict(terms))
+        child.package_slot_id = slot.id
+        child.dispatch_state = dispatch.DISPATCHING  # the tick retries a first wave that fails
+        child.dispatch_started_at = now
+        slot.booking_id = child.id
+        db.flush()  # the before_flush hook copies the child's state onto the slot
+        created.append(child)
+    return created
+
+
+def stage_first_month(db: Session, order: CarePackageOrder, now: datetime) -> List[uuid.UUID]:
+    """Settlement's call, inside its transaction and a SAVEPOINT: the first month's slots and children. A failure rolls back to the
+    savepoint, is logged, and leaves the order paid and active for ``staff_paid_orders`` to retry; it never reaches the payment."""
+    try:
+        with db.begin_nested():
+            return [b.id for b in create_month_slots(db, order, 1, now)]
+    except Exception:
+        logger.exception("Care package order %s is paid but its first month could not be staffed yet; the sweep will retry",
+                         order.order_code)
+        return []
+
+
+def start_dispatch_of(db: Session, booking_ids: Sequence[uuid.UUID]) -> None:
+    """Send wave 1 for freshly created children, after the commit. Best effort: ``dispatch_tick`` finds any child whose first wave
+    failed, because each is already ``dispatching``."""
+    for booking_id in booking_ids:
+        try:
+            dispatch.start_dispatch(db, booking_id)
+        except Exception:
+            db.rollback()
+            logger.exception("Care package child booking %s: first dispatch wave failed; dispatch_tick will retry", booking_id)
+
+
+def staff_paid_orders(db: Session, now: Optional[datetime] = None) -> int:
+    """Cron sweep: staff the active, paid orders that have no month-1 slot yet (settlement's staffing failed, or the process died
+    between the payment's commit and the staffing). Each order is locked (SKIP LOCKED) and re-checked, so it cannot race a settlement
+    or another worker. Returns how many orders were staffed. Running twice is a no-op."""
+    now = now or datetime.utcnow()
+    today = orders.home_today(now)
+    candidates = [row.id for row in db.query(CarePackageOrder.id).filter(
+        CarePackageOrder.status == orders.STATUS_ACTIVE, CarePackageOrder.payment_status == orders.PAYMENT_PAID,
+        CarePackageOrder.ends_on >= today,
+        ~exists().where(CarePackageSlot.order_id == CarePackageOrder.id))]
+    db.rollback()
+    staffed = 0
+    for order_id in candidates:
+        try:
+            order = (db.query(CarePackageOrder).filter(CarePackageOrder.id == order_id, CarePackageOrder.status == orders.STATUS_ACTIVE)
+                     .with_for_update(skip_locked=True).populate_existing().first())
+            if order is None:
+                db.rollback()
+                continue
+            ids = [b.id for b in create_month_slots(db, order, 1, now)]
+            db.commit()
+            staffed += 1 if ids else 0
+        except Exception:
+            db.rollback()
+            logger.exception("staff_paid_orders failed for order %s", order_id)
+            continue
+        start_dispatch_of(db, ids)
+    return staffed
+
+
+# --- one provider, one slot --------------------------------------------------------------------------------------------------------
+def _slot_of(db: Session, booking: Booking) -> Optional[CarePackageSlot]:
+    return db.get(CarePackageSlot, booking.package_slot_id) if booking.package_slot_id is not None else None
+
+
+def excluded_caregivers(db: Session, booking: Booking) -> Set[uuid.UUID]:
+    """Caregivers who already hold ANOTHER slot of this child's order in the same month: never offered this slot. Empty for any
+    booking that is not a package child."""
+    slot = _slot_of(db, booking)
+    if slot is None:
+        return set()
+    return {row[0] for row in db.query(CarePackageSlot.caregiver_id).filter(
+        CarePackageSlot.order_id == slot.order_id, CarePackageSlot.month_index == slot.month_index,
+        CarePackageSlot.id != slot.id, CarePackageSlot.caregiver_id.isnot(None))}
+
+
+def holds_another_slot(db: Session, booking: Booking, caregiver_id: uuid.UUID) -> bool:
+    """True when ``caregiver_id`` already holds another slot of this child's order in the same month. Takes the order row lock first
+    (the caller holds the booking lock, and every package accept takes the two in this order), so two accepts of two slots of one
+    order by one caregiver serialise: the second one sees the first and is refused. False for a booking that is not a package child."""
+    slot = _slot_of(db, booking)
+    if slot is None:
+        return False
+    db.query(CarePackageOrder.id).filter(CarePackageOrder.id == slot.order_id).with_for_update().first()
+    return caregiver_id in excluded_caregivers(db, booking)
+
+
+# --- what a caregiver is told -------------------------------------------------------------------------------------------------------
+def offer_label(db: Session, booking: Booking) -> Optional[str]:
+    """How a package offer reads to a caregiver ("Care package: Carer slot, month 1 of 6 (2 carers needed), 4-hour visits from Mon 08
+    Dec"), or None for a booking that is not a package child. Names the whole term: accepting is a commitment to it."""
+    slot = _slot_of(db, booking)
+    if slot is None:
+        return None
+    order = db.get(CarePackageOrder, slot.order_id)
+    count = sum(int(s["count"]) for s in (order.plan_snapshot or {}).get("provider_slots", []) if s["kind"] == slot.provider_kind)
+    word = KIND_WORD[slot.provider_kind]
+    hours = slot.visit_minutes / 60
+    length = f"{hours:g}-hour" if hours >= 1 else f"{slot.visit_minutes}-minute"
+    start = date.fromisoformat((booking.recurrence or {}).get("start_date", order.starts_on.isoformat()))
+    return (f"Care package: {word.capitalize()} slot, month {slot.month_index} of {order.term_months} "
+            f"({count} {word}{'' if count == 1 else 's'} needed), {length} visits from {start:%a %d %b}")
+
+
+# --- reads --------------------------------------------------------------------------------------------------------------------------
+def slots_of(db: Session, order_id: uuid.UUID) -> List[CarePackageSlot]:
+    return (db.query(CarePackageSlot).filter(CarePackageSlot.order_id == order_id)
+            .order_by(CarePackageSlot.month_index, CarePackageSlot.provider_kind, CarePackageSlot.ordinal).all())
+
+
+def staffing_state(slots: Sequence[CarePackageSlot]) -> str:
+    """Derived, never stored (design section 4): ``full`` when every slot of the CURRENT month (the first month that is not wholly
+    done or void) is filled or done, ``partial`` when some are, otherwise ``unstaffed``."""
+    live = [s for s in slots if s.status != SLOT_VOID]
+    if not live:
+        return "unstaffed"
+    open_months = sorted({s.month_index for s in live if s.status != SLOT_DONE})
+    month = open_months[0] if open_months else max(s.month_index for s in live)
+    current = [s for s in live if s.month_index == month]
+    held = [s for s in current if s.status in (SLOT_FILLED, SLOT_DONE)]
+    return "full" if len(held) == len(current) else ("partial" if held else "unstaffed")
+
+
+def patient_care_team(db: Session, order: CarePackageOrder) -> Dict[str, Any]:
+    """What the patient sees of the staffing of a PAID order: the derived state and one entry per slot. The caregiver is shown by
+    name only (the patient reaches chat, the visit code and tracking through ``booking_id``, as for any booking)."""
+    if order.payment_status != orders.PAYMENT_PAID:
+        return {"staffing": None, "care_team": []}
+    slots = slots_of(db, order.id)
+    names = {c.id: c.full_name for c in db.query(Caregiver.id, Caregiver.full_name).filter(
+        Caregiver.id.in_([s.caregiver_id for s in slots if s.caregiver_id]))} if slots else {}
+    return {"staffing": staffing_state(slots),
+            "care_team": [{"month_index": s.month_index, "provider_kind": s.provider_kind, "ordinal": s.ordinal, "status": s.status,
+                           "caregiver_name": names.get(s.caregiver_id), "booking_id": str(s.booking_id) if s.booking_id else None}
+                          for s in slots]}
+
+
+def admin_slots(db: Session, order_id: uuid.UUID) -> List[Dict[str, Any]]:
+    """Every slot of an order for the admin: unfilled ones first (the people who must act), then by month."""
+    slots = slots_of(db, order_id)
+    bookings = {b.id: b for b in db.query(Booking).filter(Booking.id.in_([s.booking_id for s in slots if s.booking_id]))} if slots else {}
+    names = {c.id: c.full_name for c in db.query(Caregiver.id, Caregiver.full_name).filter(
+        Caregiver.id.in_([s.caregiver_id for s in slots if s.caregiver_id]))} if slots else {}
+    rows = []
+    for s in slots:
+        b = bookings.get(s.booking_id)
+        rows.append({"id": str(s.id), "month_index": s.month_index, "provider_kind": s.provider_kind, "ordinal": s.ordinal,
+                     "status": s.status, "provider_pay_kobo": s.provider_pay_kobo, "visit_minutes": s.visit_minutes,
+                     "visit_days": s.visit_days, "filled_at": s.filled_at,
+                     "booking_id": str(s.booking_id) if s.booking_id else None,
+                     "booking_code": b.booking_code if b else None, "dispatch_state": b.dispatch_state if b else None,
+                     "caregiver_id": str(s.caregiver_id) if s.caregiver_id else None,
+                     "caregiver_name": names.get(s.caregiver_id)})
+    rows.sort(key=lambda r: (r["status"] not in NEEDS_STAFF, r["month_index"], r["provider_kind"], r["ordinal"]))
+    return rows
