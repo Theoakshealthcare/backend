@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "path": "/api/v1/packages/orders/496eb6f8-cb6a-461b-86a9-f81eea6c9e26/visits",
+    "path": "/api/v1/packages/orders/f6d57505-629f-4ef3-bcd8-96ff655dcb72/visits",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": null
   },
@@ -11,8 +11,8 @@
       "content-type": "application/json"
     },
     "body": {
-      "order_id": "496eb6f8-cb6a-461b-86a9-f81eea6c9e26",
-      "order_code": "PKG-O5L9AA8B",
+      "order_id": "f6d57505-629f-4ef3-bcd8-96ff655dcb72",
+      "order_code": "PKG-ESGXNMSS",
       "visits": []
     }
   },

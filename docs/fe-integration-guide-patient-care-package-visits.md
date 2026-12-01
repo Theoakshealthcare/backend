@@ -32,8 +32,8 @@ Nothing is sent by the patient app to make any of this happen. The patient app o
 <!-- capture: 002-visits-unpaid.json response.body -->
 ```json
 {
-  "order_id": "496eb6f8-cb6a-461b-86a9-f81eea6c9e26",
-  "order_code": "PKG-O5L9AA8B",
+  "order_id": "f6d57505-629f-4ef3-bcd8-96ff655dcb72",
+  "order_code": "PKG-ESGXNMSS",
   "visits": []
 }
 ```
@@ -55,11 +55,11 @@ Right after the payment (the webhook creates the rows in the same step; a Carers
 <!-- capture: 005-visits-paid.json response.body -->
 ```json
 {
-  "order_id": "496eb6f8-cb6a-461b-86a9-f81eea6c9e26",
-  "order_code": "PKG-O5L9AA8B",
+  "order_id": "f6d57505-629f-4ef3-bcd8-96ff655dcb72",
+  "order_code": "PKG-ESGXNMSS",
   "visits": [
     {
-      "id": "2f56b2b5-d37f-4655-8e85-46045535ba04",
+      "id": "879434ba-2909-440e-b04c-65b5b565b071",
       "month_index": 1,
       "kind": "doctor",
       "kind_label": "Doctor",
@@ -70,7 +70,7 @@ Right after the payment (the webhook creates the rows in the same step; a Carers
       "booking_id": null
     },
     {
-      "id": "50fbd75f-563f-4c26-80ff-a5d4eb5e3d91",
+      "id": "7024ae3a-dfe5-45a4-acb0-3890e2e55aa3",
       "month_index": 1,
       "kind": "physiotherapist",
       "kind_label": "Physiotherapist",
@@ -81,7 +81,7 @@ Right after the payment (the webhook creates the rows in the same step; a Carers
       "booking_id": null
     },
     {
-      "id": "2bcef787-896d-41c5-bc72-5cdf90581915",
+      "id": "df6b0171-9ff4-4822-849c-21e1ec655516",
       "month_index": 2,
       "kind": "doctor",
       "kind_label": "Doctor",
@@ -92,7 +92,7 @@ Right after the payment (the webhook creates the rows in the same step; a Carers
       "booking_id": null
     },
     {
-      "id": "71eb98b1-f185-4334-bc8f-d8b836d8bd2e",
+      "id": "22439560-6199-4550-8cb4-7cbcef3a2695",
       "month_index": 2,
       "kind": "physiotherapist",
       "kind_label": "Physiotherapist",
@@ -112,7 +112,7 @@ When Oakly sets a date the visit becomes `dispatching`, and `booking_id` and `sc
 ```json
 [
   {
-    "id": "2f56b2b5-d37f-4655-8e85-46045535ba04",
+    "id": "879434ba-2909-440e-b04c-65b5b565b071",
     "month_index": 1,
     "kind": "doctor",
     "kind_label": "Doctor",
@@ -123,7 +123,7 @@ When Oakly sets a date the visit becomes `dispatching`, and `booking_id` and `sc
     "booking_id": null
   },
   {
-    "id": "50fbd75f-563f-4c26-80ff-a5d4eb5e3d91",
+    "id": "7024ae3a-dfe5-45a4-acb0-3890e2e55aa3",
     "month_index": 1,
     "kind": "physiotherapist",
     "kind_label": "Physiotherapist",
@@ -131,7 +131,7 @@ When Oakly sets a date the visit becomes `dispatching`, and `booking_id` and `sc
     "status": "dispatching",
     "scheduled_for": "2026-12-04T10:00:00",
     "provider_name": null,
-    "booking_id": "f6c0b95a-73dd-43c5-adeb-0f0de6de7ddb"
+    "booking_id": "8ef70010-c23b-4057-8185-4a45e7558424"
   }
 ]
 ```
@@ -142,7 +142,7 @@ When a provider accepts it is `scheduled` with the provider's name:
 ```json
 [
   {
-    "id": "2f56b2b5-d37f-4655-8e85-46045535ba04",
+    "id": "879434ba-2909-440e-b04c-65b5b565b071",
     "month_index": 1,
     "kind": "doctor",
     "kind_label": "Doctor",
@@ -153,7 +153,7 @@ When a provider accepts it is `scheduled` with the provider's name:
     "booking_id": null
   },
   {
-    "id": "50fbd75f-563f-4c26-80ff-a5d4eb5e3d91",
+    "id": "7024ae3a-dfe5-45a4-acb0-3890e2e55aa3",
     "month_index": 1,
     "kind": "physiotherapist",
     "kind_label": "Physiotherapist",
@@ -161,7 +161,7 @@ When a provider accepts it is `scheduled` with the provider's name:
     "status": "scheduled",
     "scheduled_for": "2026-12-04T10:00:00",
     "provider_name": "Placeholder Physio One",
-    "booking_id": "f6c0b95a-73dd-43c5-adeb-0f0de6de7ddb"
+    "booking_id": "8ef70010-c23b-4057-8185-4a45e7558424"
   }
 ]
 ```
@@ -172,7 +172,7 @@ If the provider cancels before the visit, the SAME booking is offered to others:
 ```json
 [
   {
-    "id": "2f56b2b5-d37f-4655-8e85-46045535ba04",
+    "id": "879434ba-2909-440e-b04c-65b5b565b071",
     "month_index": 1,
     "kind": "doctor",
     "kind_label": "Doctor",
@@ -183,7 +183,7 @@ If the provider cancels before the visit, the SAME booking is offered to others:
     "booking_id": null
   },
   {
-    "id": "50fbd75f-563f-4c26-80ff-a5d4eb5e3d91",
+    "id": "7024ae3a-dfe5-45a4-acb0-3890e2e55aa3",
     "month_index": 1,
     "kind": "physiotherapist",
     "kind_label": "Physiotherapist",
@@ -191,7 +191,7 @@ If the provider cancels before the visit, the SAME booking is offered to others:
     "status": "dispatching",
     "scheduled_for": "2026-12-04T10:00:00",
     "provider_name": null,
-    "booking_id": "f6c0b95a-73dd-43c5-adeb-0f0de6de7ddb"
+    "booking_id": "8ef70010-c23b-4057-8185-4a45e7558424"
   }
 ]
 ```
@@ -201,11 +201,11 @@ The whole package at the end of the term (month 1: the doctor add-on `scheduled`
 <!-- capture: 040-visits-final.json response.body -->
 ```json
 {
-  "order_id": "496eb6f8-cb6a-461b-86a9-f81eea6c9e26",
-  "order_code": "PKG-O5L9AA8B",
+  "order_id": "f6d57505-629f-4ef3-bcd8-96ff655dcb72",
+  "order_code": "PKG-ESGXNMSS",
   "visits": [
     {
-      "id": "2f56b2b5-d37f-4655-8e85-46045535ba04",
+      "id": "879434ba-2909-440e-b04c-65b5b565b071",
       "month_index": 1,
       "kind": "doctor",
       "kind_label": "Doctor",
@@ -213,10 +213,10 @@ The whole package at the end of the term (month 1: the doctor add-on `scheduled`
       "status": "scheduled",
       "scheduled_for": "2026-12-06T10:00:00",
       "provider_name": "Placeholder Doctor",
-      "booking_id": "0d633915-e2b3-482c-bbdb-0569b8e7b9e0"
+      "booking_id": "1006dc17-dda0-40ce-b9be-0d0ad66a43d6"
     },
     {
-      "id": "50fbd75f-563f-4c26-80ff-a5d4eb5e3d91",
+      "id": "7024ae3a-dfe5-45a4-acb0-3890e2e55aa3",
       "month_index": 1,
       "kind": "physiotherapist",
       "kind_label": "Physiotherapist",
@@ -224,10 +224,10 @@ The whole package at the end of the term (month 1: the doctor add-on `scheduled`
       "status": "done",
       "scheduled_for": "2026-12-04T10:00:00",
       "provider_name": "Placeholder Physio Two",
-      "booking_id": "f6c0b95a-73dd-43c5-adeb-0f0de6de7ddb"
+      "booking_id": "8ef70010-c23b-4057-8185-4a45e7558424"
     },
     {
-      "id": "2bcef787-896d-41c5-bc72-5cdf90581915",
+      "id": "df6b0171-9ff4-4822-849c-21e1ec655516",
       "month_index": 2,
       "kind": "doctor",
       "kind_label": "Doctor",
@@ -238,7 +238,7 @@ The whole package at the end of the term (month 1: the doctor add-on `scheduled`
       "booking_id": null
     },
     {
-      "id": "71eb98b1-f185-4334-bc8f-d8b836d8bd2e",
+      "id": "22439560-6199-4550-8cb4-7cbcef3a2695",
       "month_index": 2,
       "kind": "physiotherapist",
       "kind_label": "Physiotherapist",
@@ -264,8 +264,8 @@ The whole package at the end of the term (month 1: the doctor add-on `scheduled`
 <!-- capture: 022-patient-booking-view.json response.body keys=id,booking_code,service_type,assistance_type,status,payment_status,total_amount,service_fee,platform_fee,scheduled_date,duration_minutes -->
 ```json
 {
-  "id": "f6c0b95a-73dd-43c5-adeb-0f0de6de7ddb",
-  "booking_code": "K136NMFD",
+  "id": "8ef70010-c23b-4057-8185-4a45e7558424",
+  "booking_code": "M7VYP6GM",
   "service_type": "physiotherapist",
   "assistance_type": "Care package visit: Physiotherapist",
   "status": "accepted",
@@ -307,10 +307,10 @@ A specialist or add-on visit reaches an approved provider who holds the visit's 
 <!-- capture: 016-provider-notifications.json response.body path=0 keys=id,booking_id,title,message,notification_type,response -->
 ```json
 {
-  "id": "3a16ebc7-342a-48fe-b641-719511e5ed22",
-  "booking_id": "f6c0b95a-73dd-43c5-adeb-0f0de6de7ddb",
+  "id": "fdf283c3-839b-4153-ad0f-878e4e714a0d",
+  "booking_id": "8ef70010-c23b-4057-8185-4a45e7558424",
   "title": "New care package slot",
-  "message": "Care package: Physiotherapist visit for PKG-O5L9AA8B, Fri 04 Dec - 0.22km away, ETA 5 min",
+  "message": "Care package: Physiotherapist visit for PKG-ESGXNMSS, Fri 04 Dec - 0.22km away, ETA 5 min",
   "notification_type": "new_booking",
   "response": null
 }
@@ -339,9 +339,9 @@ All routes are `/api/v1/admin/packages/visits...`. Reading needs `bookings.read`
 ```json
 [
   {
-    "id": "2f56b2b5-d37f-4655-8e85-46045535ba04",
-    "order_id": "496eb6f8-cb6a-461b-86a9-f81eea6c9e26",
-    "order_code": "PKG-O5L9AA8B",
+    "id": "879434ba-2909-440e-b04c-65b5b565b071",
+    "order_id": "f6d57505-629f-4ef3-bcd8-96ff655dcb72",
+    "order_code": "PKG-ESGXNMSS",
     "month_index": 1,
     "months_total": 2,
     "month_starts_on": "2026-12-02",
@@ -355,7 +355,7 @@ All routes are `/api/v1/admin/packages/visits...`. Reading needs `bookings.read`
     "duration_minutes": 60,
     "provider_pay_kobo": 4000000,
     "patient": {
-      "id": "e2503e25-3164-4311-a43b-c55bc661c301",
+      "id": "97172fec-03ec-4088-9d29-d13308600442",
       "full_name": "Placeholder P.",
       "phone": "+234****5001",
       "masked": true
@@ -369,12 +369,12 @@ All routes are `/api/v1/admin/packages/visits...`. Reading needs `bookings.read`
     "caregiver_name": null,
     "skipped_reason": null,
     "lapsed_at": null,
-    "label": "PKG-O5L9AA8B: Doctor visit (addon), month 1 of 2"
+    "label": "PKG-ESGXNMSS: Doctor visit (addon), month 1 of 2"
   },
   {
-    "id": "50fbd75f-563f-4c26-80ff-a5d4eb5e3d91",
-    "order_id": "496eb6f8-cb6a-461b-86a9-f81eea6c9e26",
-    "order_code": "PKG-O5L9AA8B",
+    "id": "7024ae3a-dfe5-45a4-acb0-3890e2e55aa3",
+    "order_id": "f6d57505-629f-4ef3-bcd8-96ff655dcb72",
+    "order_code": "PKG-ESGXNMSS",
     "month_index": 1,
     "months_total": 2,
     "month_starts_on": "2026-12-02",
@@ -388,7 +388,7 @@ All routes are `/api/v1/admin/packages/visits...`. Reading needs `bookings.read`
     "duration_minutes": 60,
     "provider_pay_kobo": 5866666,
     "patient": {
-      "id": "e2503e25-3164-4311-a43b-c55bc661c301",
+      "id": "97172fec-03ec-4088-9d29-d13308600442",
       "full_name": "Placeholder P.",
       "phone": "+234****5001",
       "masked": true
@@ -402,7 +402,7 @@ All routes are `/api/v1/admin/packages/visits...`. Reading needs `bookings.read`
     "caregiver_name": null,
     "skipped_reason": null,
     "lapsed_at": null,
-    "label": "PKG-O5L9AA8B: Physiotherapist visit (plan), month 1 of 2"
+    "label": "PKG-ESGXNMSS: Physiotherapist visit (plan), month 1 of 2"
   }
 ]
 ```
@@ -452,9 +452,9 @@ A status that does not exist is a plain FastAPI 422 (**`detail` is a list** here
 <!-- capture: 013-admin-set-date.json response.body -->
 ```json
 {
-  "id": "50fbd75f-563f-4c26-80ff-a5d4eb5e3d91",
-  "order_id": "496eb6f8-cb6a-461b-86a9-f81eea6c9e26",
-  "order_code": "PKG-O5L9AA8B",
+  "id": "7024ae3a-dfe5-45a4-acb0-3890e2e55aa3",
+  "order_id": "f6d57505-629f-4ef3-bcd8-96ff655dcb72",
+  "order_code": "PKG-ESGXNMSS",
   "month_index": 1,
   "months_total": 2,
   "month_starts_on": "2026-12-02",
@@ -468,21 +468,21 @@ A status that does not exist is a plain FastAPI 422 (**`detail` is a list** here
   "duration_minutes": 60,
   "provider_pay_kobo": 5866666,
   "patient": {
-    "id": "e2503e25-3164-4311-a43b-c55bc661c301",
+    "id": "97172fec-03ec-4088-9d29-d13308600442",
     "full_name": "Placeholder Patient",
-    "phone": "+2340000325001",
+    "phone": "+2340000955001",
     "masked": false
   },
   "city": "Lagos",
   "state": "Lagos",
-  "booking_id": "f6c0b95a-73dd-43c5-adeb-0f0de6de7ddb",
-  "booking_code": "K136NMFD",
+  "booking_id": "8ef70010-c23b-4057-8185-4a45e7558424",
+  "booking_code": "M7VYP6GM",
   "dispatch_state": "dispatching",
   "caregiver_id": null,
   "caregiver_name": null,
   "skipped_reason": null,
   "lapsed_at": null,
-  "label": "PKG-O5L9AA8B: Physiotherapist visit (plan), month 1 of 2"
+  "label": "PKG-ESGXNMSS: Physiotherapist visit (plan), month 1 of 2"
 }
 ```
 
@@ -545,9 +545,9 @@ After the dispatch window the visit is `unfilled`. The existing assign action ta
 ```json
 [
   {
-    "id": "2f56b2b5-d37f-4655-8e85-46045535ba04",
-    "order_id": "496eb6f8-cb6a-461b-86a9-f81eea6c9e26",
-    "order_code": "PKG-O5L9AA8B",
+    "id": "879434ba-2909-440e-b04c-65b5b565b071",
+    "order_id": "f6d57505-629f-4ef3-bcd8-96ff655dcb72",
+    "order_code": "PKG-ESGXNMSS",
     "month_index": 1,
     "months_total": 2,
     "month_starts_on": "2026-12-02",
@@ -561,21 +561,21 @@ After the dispatch window the visit is `unfilled`. The existing assign action ta
     "duration_minutes": 60,
     "provider_pay_kobo": 4000000,
     "patient": {
-      "id": "e2503e25-3164-4311-a43b-c55bc661c301",
+      "id": "97172fec-03ec-4088-9d29-d13308600442",
       "full_name": "Placeholder P.",
       "phone": "+234****5001",
       "masked": true
     },
     "city": "Lagos",
     "state": "Lagos",
-    "booking_id": "0d633915-e2b3-482c-bbdb-0569b8e7b9e0",
-    "booking_code": "BLLXUVDA",
+    "booking_id": "1006dc17-dda0-40ce-b9be-0d0ad66a43d6",
+    "booking_code": "YUNMVU4X",
     "dispatch_state": "unmatched",
     "caregiver_id": null,
     "caregiver_name": null,
     "skipped_reason": null,
     "lapsed_at": null,
-    "label": "PKG-O5L9AA8B: Doctor visit (addon), month 1 of 2"
+    "label": "PKG-ESGXNMSS: Doctor visit (addon), month 1 of 2"
   }
 ]
 ```
@@ -590,10 +590,10 @@ After the dispatch window the visit is `unfilled`. The existing assign action ta
 <!-- capture: 029-admin-assign-doctor.json response.body keys=id,status,dispatch_state,caregiver_id -->
 ```json
 {
-  "id": "0d633915-e2b3-482c-bbdb-0569b8e7b9e0",
+  "id": "1006dc17-dda0-40ce-b9be-0d0ad66a43d6",
   "status": "accepted",
   "dispatch_state": "matched",
-  "caregiver_id": "fdf19431-7870-4883-bf12-b31dc766e189"
+  "caregiver_id": "c3c4a119-2aad-4c24-8453-e9db1091bb37"
 }
 ```
 
@@ -602,17 +602,17 @@ The existing admin booking detail and queues label a visit's booking: `package.v
 <!-- capture: 019-admin-booking-detail.json response.body path=package -->
 ```json
 {
-  "order_id": "496eb6f8-cb6a-461b-86a9-f81eea6c9e26",
-  "order_code": "PKG-O5L9AA8B",
+  "order_id": "f6d57505-629f-4ef3-bcd8-96ff655dcb72",
+  "order_code": "PKG-ESGXNMSS",
   "slot_id": null,
-  "visit_id": "50fbd75f-563f-4c26-80ff-a5d4eb5e3d91",
+  "visit_id": "7024ae3a-dfe5-45a4-acb0-3890e2e55aa3",
   "month_index": 1,
   "months_total": 2,
   "provider_kind": "physiotherapist",
   "ordinal": 1,
   "slot_status": null,
   "visit_status": "scheduled",
-  "label": "PKG-O5L9AA8B: Physiotherapist visit, month 1 of 2"
+  "label": "PKG-ESGXNMSS: Physiotherapist visit, month 1 of 2"
 }
 ```
 
@@ -630,9 +630,9 @@ The existing admin booking detail and queues label a visit's booking: `package.v
 <!-- capture: 036-admin-skip.json response.body -->
 ```json
 {
-  "id": "2bcef787-896d-41c5-bc72-5cdf90581915",
-  "order_id": "496eb6f8-cb6a-461b-86a9-f81eea6c9e26",
-  "order_code": "PKG-O5L9AA8B",
+  "id": "df6b0171-9ff4-4822-849c-21e1ec655516",
+  "order_id": "f6d57505-629f-4ef3-bcd8-96ff655dcb72",
+  "order_code": "PKG-ESGXNMSS",
   "month_index": 2,
   "months_total": 2,
   "month_starts_on": "2027-01-02",
@@ -646,9 +646,9 @@ The existing admin booking detail and queues label a visit's booking: `package.v
   "duration_minutes": 60,
   "provider_pay_kobo": 4000000,
   "patient": {
-    "id": "e2503e25-3164-4311-a43b-c55bc661c301",
+    "id": "97172fec-03ec-4088-9d29-d13308600442",
     "full_name": "Placeholder Patient",
-    "phone": "+2340000325001",
+    "phone": "+2340000955001",
     "masked": false
   },
   "city": "Lagos",
@@ -660,7 +660,7 @@ The existing admin booking detail and queues label a visit's booking: `package.v
   "caregiver_name": null,
   "skipped_reason": "Patient is away that month",
   "lapsed_at": null,
-  "label": "PKG-O5L9AA8B: Doctor visit (addon), month 2 of 2"
+  "label": "PKG-ESGXNMSS: Doctor visit (addon), month 2 of 2"
 }
 ```
 
@@ -721,9 +721,9 @@ A visit still `pending_schedule`, `dispatching` or `unfilled` when its month end
 ```json
 [
   {
-    "id": "71eb98b1-f185-4334-bc8f-d8b836d8bd2e",
-    "order_id": "496eb6f8-cb6a-461b-86a9-f81eea6c9e26",
-    "order_code": "PKG-O5L9AA8B",
+    "id": "22439560-6199-4550-8cb4-7cbcef3a2695",
+    "order_id": "f6d57505-629f-4ef3-bcd8-96ff655dcb72",
+    "order_code": "PKG-ESGXNMSS",
     "month_index": 2,
     "months_total": 2,
     "month_starts_on": "2027-01-02",
@@ -737,7 +737,7 @@ A visit still `pending_schedule`, `dispatching` or `unfilled` when its month end
     "duration_minutes": 60,
     "provider_pay_kobo": 5866666,
     "patient": {
-      "id": "e2503e25-3164-4311-a43b-c55bc661c301",
+      "id": "97172fec-03ec-4088-9d29-d13308600442",
       "full_name": "Placeholder P.",
       "phone": "+234****5001",
       "masked": true
@@ -751,7 +751,7 @@ A visit still `pending_schedule`, `dispatching` or `unfilled` when its month end
     "caregiver_name": null,
     "skipped_reason": null,
     "lapsed_at": "2027-02-02T06:00:00",
-    "label": "PKG-O5L9AA8B: Physiotherapist visit (plan), month 2 of 2"
+    "label": "PKG-ESGXNMSS: Physiotherapist visit (plan), month 2 of 2"
   }
 ]
 ```

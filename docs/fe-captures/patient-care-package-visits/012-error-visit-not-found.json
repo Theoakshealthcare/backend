@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "PUT",
-    "path": "/api/v1/admin/packages/visits/9fabb275-9e33-4b5e-81f4-162901c74afc",
+    "path": "/api/v1/admin/packages/visits/70665b6c-fb2b-418c-965e-626cedeae150",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "scheduled_for": "2026-12-04T10:00:00Z"

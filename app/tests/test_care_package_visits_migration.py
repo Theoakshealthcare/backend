@@ -12,22 +12,13 @@ from sqlalchemy.exc import IntegrityError
 from app.tests.test_care_package_orders_migration import _order
 from app.tests.test_dropout_migration import _run, scratch  # noqa: F401  (scratch is a fixture)
 
-BEFORE, THIS = "0045_fallguard_alerts_drafts", "0048_care_package_visits"
+BEFORE, THIS = "0047_fallguard_audit_log", "0048_care_package_visits"
 
 
 def test_the_revision_chains_and_there_is_one_head():
     script = ScriptDirectory.from_config(Config("alembic.ini"))
-    # The parent is whichever migration was the head of develop when this merged (0045, or 0047 once #109 sits under it): the chain
-    # must reach 0045 from here, and there must be exactly one head.
-    parent = script.get_revision(THIS).down_revision
-    walk, seen = [parent], set()
-    while walk:
-        rev = walk.pop()
-        if rev in seen or rev is None:
-            continue
-        seen.add(rev)
-        walk.append(script.get_revision(rev).down_revision)
-    assert BEFORE in seen and len(script.get_heads()) == 1
+    assert script.get_revision(THIS).down_revision == BEFORE
+    assert len(script.get_heads()) == 1  # a later migration may sit on top; two heads would be a fork
 
 
 def test_upgrade_adds_the_table_and_the_booking_column_and_downgrade_removes_them(scratch):  # noqa: F811
@@ -42,7 +33,7 @@ def test_upgrade_adds_the_table_and_the_booking_column_and_downgrade_removes_the
     assert visit_fks == {"order_id": "care_package_orders", "booking_id": "bookings", "caregiver_id": "caregivers",
                          "recorded_by_admin_id": "admin_users"}
 
-    _run(scratch, command.downgrade, "0044_care_package_slots")
+    _run(scratch, command.downgrade, BEFORE)
     assert "care_package_visits" not in inspect(scratch).get_table_names()
     assert "package_visit_id" not in {c["name"] for c in inspect(scratch).get_columns("bookings")}
     _run(scratch, command.upgrade, THIS)  # and back up again

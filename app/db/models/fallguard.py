@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from sqlalchemy import CheckConstraint, Column, String, Integer, DateTime, ForeignKey, Boolean, Text, Index, event, text
+from sqlalchemy import BigInteger, CheckConstraint, Column, String, Integer, DateTime, ForeignKey, Boolean, Text, Index, event, text
 from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.orm import relationship
 from app.db.base import Base
@@ -247,3 +247,30 @@ def _refuse_alert_update(mapper, connection, target):
 @event.listens_for(FallGuardCarerAlert, "before_delete")
 def _refuse_alert_delete(mapper, connection, target):
     raise RuntimeError("fg_carer_alert is append-only")
+
+
+class FallGuardAuditLog(Base):
+    """The FallGuard audit trail (handover PDF section 9 ``fg_audit_log`` and section 14: every export is audited). Append-only: the ORM
+    and a trigger (migration 0047) refuse UPDATE and DELETE. Ids and an action word only: never a name, an answer or a tier.
+    ``object_id`` is the id of the thing acted on (an assessment, for an export)."""
+    __tablename__ = "fg_audit_log"
+    __table_args__ = (Index("ix_fg_audit_log_subject_occurred", "subject_id", "occurred_at"),)
+
+    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    actor_id = Column(UUID(as_uuid=True), nullable=True)
+    actor_role = Column(String, nullable=True)
+    action = Column(String, nullable=False)
+    object_type = Column(String, nullable=False)
+    object_id = Column(String, nullable=False)
+    subject_id = Column(UUID(as_uuid=True), nullable=True)
+    occurred_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+@event.listens_for(FallGuardAuditLog, "before_update")
+def _refuse_audit_update(mapper, connection, target):
+    raise RuntimeError("fg_audit_log is append-only")
+
+
+@event.listens_for(FallGuardAuditLog, "before_delete")
+def _refuse_audit_delete(mapper, connection, target):
+    raise RuntimeError("fg_audit_log is append-only")

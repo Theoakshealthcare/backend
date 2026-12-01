@@ -558,3 +558,107 @@ def test_the_patient_never_sees_the_providers_share_as_a_price(db, client, patie
         assert (view["total_amount"], view["service_fee"], view["platform_fee"]) == (0.0, 0.0, 0.0)
     cg = client.get(f"/api/v1/booking/booking/{first.booking_id}", headers=auth_headers(a.user)).json()
     assert cg["service_fee"] == 68000.0  # the caregiver still sees their month's pay
+
+
+# --- the structured marker the caregiver app badges a package slot with -----------------------------------------------------------------
+def _marker(kind="carer", month=1, term=6, needed=2):
+    word = kind
+    label = f"{word.capitalize()} slot, month {month} of {term} ({needed} {word}{'' if needed == 1 else 's'} needed)"
+    return {"kind": kind, "slot_label": label, "month_index": month, "term_months": term,
+            "term_label": f"{term} months" if term != 1 else "1 month", "slots_needed": needed}
+
+
+def test_every_payload_the_caregiver_app_reads_carries_the_package_marker_of_a_child(db, client, patient, fake_paystack):
+    a, b = candidate(db, 0), candidate(db, 1)
+    oid = paid_order(db, client, patient.user, term=6)
+    first, second = slots(db, oid)
+    mine, other = auth_headers(a.user), auth_headers(patient.user)
+    expected = _marker(term=6)
+
+    notifications = client.get("/api/v1/booking/caregiver/notifications", headers=mine).json()
+    assert {n["booking_id"] for n in notifications} == {str(first.booking_id), str(second.booking_id)}
+    assert all(n["booking"]["package"] == expected for n in notifications)
+    requests = client.get("/api/v1/booking/caregiver/bookings", params={"status": "new_requests"}, headers=mine).json()
+    assert len(requests) == 2 and all(r["package"] == expected for r in requests)
+    offers = client.get("/api/v1/caregiver/home", headers=mine).json()["open_offers"]
+    assert len(offers) == 2 and all(o["package"] == expected for o in offers)
+
+    # the marker is the offer text's own words, so the two cannot drift
+    message = notifications[0]["message"]
+    assert message.startswith(f"Care package: {expected['slot_label']}, ")
+
+    accepted = client.post(f"/api/v1/booking/caregiver/action/{first.booking_id}", json={"action": "accept"}, headers=mine)
+    assert accepted.status_code == 200, accepted.text
+    assert accepted.json()["booking"]["package"] == expected
+    detail = client.get(f"/api/v1/booking/booking/{first.booking_id}", headers=mine).json()
+    assert detail["package"] == expected
+    assert [r for r in client.get("/api/v1/booking/caregiver/bookings", headers=mine).json()
+            if r["id"] == str(first.booking_id)][0]["package"] == expected
+    home = client.get("/api/v1/caregiver/home", headers=mine).json()
+    held = [v for v in home["today_visits"] + home["upcoming_visits"] if v["id"] == str(first.booking_id)]
+    assert len(held) == 1 and held[0]["package"] == expected  # the accepted package job on Home carries the badge too
+    # another caregiver, still holding only the offer of the second slot, sees the same
+    assert client.get("/api/v1/caregiver/home", headers=auth_headers(b.user)).json()["open_offers"][0]["package"] == expected
+
+    patient_view = client.get(f"/api/v1/booking/booking/{first.booking_id}", headers=other).json()
+    listed = [x for x in client.get("/api/v1/booking/patient/bookings", headers=other).json() if x["id"] == str(first.booking_id)][0]
+    for view in (patient_view, listed):
+        assert view["package"] == expected
+        assert (view["total_amount"], view["service_fee"], view["platform_fee"]) == (0.0, 0.0, 0.0)
+    assert set(expected) == {"kind", "slot_label", "month_index", "term_months", "term_label", "slots_needed"}  # exactly these keys
+
+
+def test_the_marker_names_the_kind_the_term_and_how_many_are_needed(db, client, patient, fake_paystack):
+    candidate(db, 0, skill="nurse")
+    oid = paid_order(db, client, patient.user, tasks=NURSE_TASKS, term=1)
+    nurse_slots = [s for s in slots(db, oid) if s.provider_kind == "nurse"]
+    marker = staffing.package_marker(db, child(db, nurse_slots[0]))
+    assert marker is not None
+    assert marker["kind"] == "nurse" and (marker["term_months"], marker["term_label"]) == (1, "1 month")
+    assert marker["slot_label"] == f"Nurse slot, month 1 of 1 ({marker['slots_needed']} nurse{'' if marker['slots_needed'] == 1 else 's'} needed)"
+    assert marker["slots_needed"] == len(nurse_slots)
+
+
+def test_the_marker_carries_no_money_and_no_identity(db, client, patient, fake_paystack):
+    candidate(db)
+    oid = paid_order(db, client, patient.user)
+    order = reload(db, oid)
+    text = str(staffing.package_marker(db, child(db, slots(db, oid)[0])))
+    for secret in (order.order_code, str(order.id), str(oid), "68000", "6800000", "provider_pay", "caregiver_id", patient.full_name):
+        assert secret not in text
+
+
+def test_an_ordinary_booking_has_no_marker_on_any_payload_and_costs_no_query(db, client):
+    from sqlalchemy import event
+
+    from app.tests.factories import make_booking
+    cg = make_caregiver(db)
+    patient = make_patient(db)
+    booking = make_booking(db, patient, payment_status=PaymentStatus.PAID, dispatch_state="dispatching")
+    db.add(BookingNotification(booking_id=booking.id, caregiver_id=cg.id, title="t", message="m", notification_type="new_booking"))
+    db.commit()
+    mine = auth_headers(cg.user)
+    assert staffing.package_marker(db, booking) is None
+    seen = []
+
+    def record(conn, cursor, statement, *rest):
+        seen.append(statement)
+
+    engine = db.get_bind()
+    event.listen(engine, "before_cursor_execute", record)
+    try:
+        staffing.package_marker(db, booking)
+    finally:
+        event.remove(engine, "before_cursor_execute", record)
+    assert seen == []  # no slot lookup for an ordinary booking
+
+    assert client.get("/api/v1/booking/caregiver/notifications", headers=mine).json()[0]["booking"]["package"] is None
+    assert client.get("/api/v1/booking/caregiver/bookings", params={"status": "new_requests"}, headers=mine).json()[0]["package"] is None
+    assert client.get("/api/v1/caregiver/home", headers=mine).json()["open_offers"][0]["package"] is None
+    assert client.get(f"/api/v1/booking/booking/{booking.id}", headers=auth_headers(patient.user)).json()["package"] is None
+    accepted = client.post(f"/api/v1/booking/caregiver/action/{booking.id}", json={"action": "accept"}, headers=mine)
+    assert accepted.status_code == 200, accepted.text
+    assert accepted.json()["booking"]["package"] is None
+    home = client.get("/api/v1/caregiver/home", headers=mine).json()
+    visits = home["today_visits"] + home["upcoming_visits"]
+    assert [v["id"] for v in visits] == [str(booking.id)] and visits[0]["package"] is None

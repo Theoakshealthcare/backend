@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/booking/caregiver/action/e9b9c03e-959c-4817-93f7-1c5745ca8abb",
+    "path": "/api/v1/booking/caregiver/action/37ea8560-3607-499b-a050-dcf0dd436cf0",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "action": "accept"

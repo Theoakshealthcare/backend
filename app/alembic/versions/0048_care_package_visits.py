@@ -1,7 +1,7 @@
 """Care package visits: ``care_package_visits`` and ``bookings.package_visit_id``.
 
 Revision ID: 0048_care_package_visits
-Revises: 0045_fallguard_alerts_drafts
+Revises: 0047_fallguard_audit_log
 Create Date: 2026-12-01
 
 Slice 5 of the care-packages build (design: ``docs/plans/2026-11-30-care-packages.md`` 3.4, 4, 7 step 8). A visit is one specialist or
@@ -27,7 +27,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 revision: str = '0048_care_package_visits'
-down_revision: Union[str, None] = '0045_fallguard_alerts_drafts'
+down_revision: Union[str, None] = '0047_fallguard_audit_log'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

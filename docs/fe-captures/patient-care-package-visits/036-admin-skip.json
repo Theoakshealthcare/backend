@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/admin/packages/visits/2bcef787-896d-41c5-bc72-5cdf90581915/skip",
+    "path": "/api/v1/admin/packages/visits/df6b0171-9ff4-4822-849c-21e1ec655516/skip",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "reason": "Patient is away that month"
@@ -13,9 +13,9 @@
       "content-type": "application/json"
     },
     "body": {
-      "id": "2bcef787-896d-41c5-bc72-5cdf90581915",
-      "order_id": "496eb6f8-cb6a-461b-86a9-f81eea6c9e26",
-      "order_code": "PKG-O5L9AA8B",
+      "id": "df6b0171-9ff4-4822-849c-21e1ec655516",
+      "order_id": "f6d57505-629f-4ef3-bcd8-96ff655dcb72",
+      "order_code": "PKG-ESGXNMSS",
       "month_index": 2,
       "months_total": 2,
       "month_starts_on": "2027-01-02",
@@ -29,9 +29,9 @@
       "duration_minutes": 60,
       "provider_pay_kobo": 4000000,
       "patient": {
-        "id": "e2503e25-3164-4311-a43b-c55bc661c301",
+        "id": "97172fec-03ec-4088-9d29-d13308600442",
         "full_name": "Placeholder Patient",
-        "phone": "+2340000325001",
+        "phone": "+2340000955001",
         "masked": false
       },
       "city": "Lagos",
@@ -43,7 +43,7 @@
       "caregiver_name": null,
       "skipped_reason": "Patient is away that month",
       "lapsed_at": null,
-      "label": "PKG-O5L9AA8B: Doctor visit (addon), month 2 of 2"
+      "label": "PKG-ESGXNMSS: Doctor visit (addon), month 2 of 2"
     }
   },
   "note": "Final. Nothing is charged, credited or refunded."

@@ -298,6 +298,18 @@ class RefundSummary(BaseModel):
 
 
 # Booking Response
+class PackageMarker(BaseModel):
+    """Marks a booking as one slot of a paid care package (a "child booking"). Safe for a caregiver who has not accepted yet: no money, no
+    order id or code, no caregiver, no patient. ``slot_label`` is the offer text without its "Care package: " prefix and its visit-length
+    and date tail."""
+    kind: Literal["carer", "nurse"] = Field(description="Which provider the slot is for.")
+    slot_label: str = Field(description="For example \"Carer slot, month 1 of 6 (2 carers needed)\".", example="Carer slot, month 1 of 6 (2 carers needed)")
+    month_index: int = Field(description="1-based month of the term this slot covers.")
+    term_months: int = Field(description="Months the whole package runs.")
+    term_label: str = Field(description="For example \"6 months\" or \"1 month\".", example="6 months")
+    slots_needed: int = Field(description="How many providers of this kind the plan needs in a month.")
+
+
 class BookingResponse(BaseModel):
     id: uuid.UUID
     booking_code: str
@@ -350,6 +362,9 @@ class BookingResponse(BaseModel):
     visit_day: Optional[Dict[str, Any]] = Field(
         None, description="A recurring booking's current visit day (day_index, starts_at, ends_at, status, ...) with the counts "
                           "days_total / days_completed / days_missed / days_cancelled / days_remaining. Null for an ordinary booking.")
+    package: Optional[PackageMarker] = Field(
+        None, description="Set when this booking is one slot of a paid care package (what kind of slot, which month of how many); "
+                          "null for an ordinary booking. Never carries money or any identity.")
     cancel_fee_tier: Optional[Literal["none", "standard", "late"]] = Field(
         None, description="Which cancellation fee applied when the booker cancelled (none = free). Null while the booking is "
                           "not cancelled by its booker, and always null for caregivers.")
@@ -519,6 +534,7 @@ class CaregiverActionBooking(BaseModel):
     caregiver_earning: Optional[float] = None
     recurrence: Optional[Dict[str, Any]] = None
     visit_day: Optional[Dict[str, Any]] = None
+    package: Optional[PackageMarker] = None
     created_at: datetime
     updated_at: datetime
 
