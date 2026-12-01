@@ -1,0 +1,36 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/packages/orders/70501d15-2421-46aa-876c-a43f318d2ea9/cancellation-preview",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "can_cancel": true,
+      "blocked_code": null,
+      "blocked_message": null,
+      "kind": "paid",
+      "effective_on": "2026-12-02",
+      "months_used": 0,
+      "months_unused": 3,
+      "monthly_list_kobo": 22000000,
+      "paid_kobo": 65500000,
+      "unused_value_kobo": 66000000,
+      "discount_clawed_back_kobo": 0,
+      "refund_kobo": 65500000,
+      "already_refunded_kobo": 0,
+      "needs_approval": true,
+      "voids": {
+        "slots": 2,
+        "visits": 3
+      },
+      "message": "Nothing has started yet, so the whole package is cancelled and the whole payment is refunded once Oakly approves it."
+    }
+  },
+  "note": "A package that has not started: nothing is used, so the whole payment is the suggested refund and the upfront discount is not taken back."
+}

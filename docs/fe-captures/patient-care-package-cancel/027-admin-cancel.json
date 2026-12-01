@@ -1,0 +1,182 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/admin/packages/orders/e06f4034-12fa-4003-b7b2-e39625272e1e/cancel",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "reason": "Patient phoned to cancel"
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "outcome": "cancelled",
+      "order": {
+        "id": "e06f4034-12fa-4003-b7b2-e39625272e1e",
+        "order_code": "PKG-BK4LP2OF",
+        "patient_id": "84df332c-b78c-4327-be15-40ae09744d04",
+        "patient_name": "Placeholder Patient",
+        "patient_masked": false,
+        "family": "carer",
+        "tier": "gold",
+        "term_months": 3,
+        "total_kobo": 65500000,
+        "status": "cancelled",
+        "payment_status": "paid",
+        "paid_at": "2026-12-01T23:12:31.227627",
+        "refund_required": false,
+        "created_at": "2026-12-01T23:12:31.212418",
+        "ends_on": "2027-03-02",
+        "renews_order_id": null,
+        "address_visible": true,
+        "staffing": "unstaffed",
+        "staffed_months": [],
+        "refund_needs_finance_review": false,
+        "slots": [
+          {
+            "id": "f8ec506d-3de7-4a92-b844-5da216917030",
+            "month_index": 1,
+            "provider_kind": "carer",
+            "ordinal": 1,
+            "status": "void",
+            "provider_pay_kobo": 5866666,
+            "visit_minutes": 240,
+            "visit_days": 22,
+            "filled_at": null,
+            "booking_id": "25a21d52-f06d-4454-a097-321b6cd2f52f",
+            "booking_code": "LEY3DHH3",
+            "dispatch_state": "dispatching",
+            "caregiver_id": null,
+            "caregiver_name": null
+          },
+          {
+            "id": "4c19c371-92fe-4aff-b79a-4bcc602a67cd",
+            "month_index": 1,
+            "provider_kind": "carer",
+            "ordinal": 2,
+            "status": "void",
+            "provider_pay_kobo": 5866666,
+            "visit_minutes": 240,
+            "visit_days": 22,
+            "filled_at": null,
+            "booking_id": "6336d43c-5e61-42bd-bb9f-18c0e638122c",
+            "booking_code": "Z9BUCPBU",
+            "dispatch_state": "dispatching",
+            "caregiver_id": null,
+            "caregiver_name": null
+          }
+        ],
+        "plan": {
+          "display_name": "Carers Gold",
+          "provider_slots": [
+            {
+              "kind": "carer",
+              "count": 2
+            }
+          ],
+          "monthly_visits": [
+            {
+              "count": 1,
+              "kinds": [
+                "nutritionist",
+                "physiotherapist"
+              ]
+            }
+          ]
+        },
+        "starts_on": "2026-12-03",
+        "price": {
+          "monthly_package_kobo": 22000000,
+          "monthly_addons_kobo": 0,
+          "subtotal_kobo": 66000000,
+          "discount_kobo": 500000,
+          "total_kobo": 65500000
+        },
+        "addons": [],
+        "task_codes": [
+          "laundry"
+        ],
+        "specialist_choices": [
+          {
+            "kind": "physiotherapist",
+            "kinds": [
+              "nutritionist",
+              "physiotherapist"
+            ]
+          }
+        ],
+        "patient_address": "12 Placeholder Street, Ikeja",
+        "patient_city": "Lagos",
+        "patient_state": "Lagos",
+        "booking_for": "Myself",
+        "paystack_reference": "PKG_BK4LP2OF_84df332c",
+        "payment_expires_at": "2026-12-02T23:12:31.204419",
+        "paid_kobo": 65500000,
+        "paystack_fee_kobo": 25000,
+        "payment_failure_reason": null,
+        "refund_required_reason": null,
+        "pay_terms": {
+          "monthly": {
+            "units": [
+              {
+                "kind": "carer",
+                "unit": "slot",
+                "weight": "1.000",
+                "ordinal": 1,
+                "provider_pay_kobo": 5866666
+              },
+              {
+                "kind": "carer",
+                "unit": "slot",
+                "weight": "1.000",
+                "ordinal": 2,
+                "provider_pay_kobo": 5866666
+              },
+              {
+                "kind": "physiotherapist",
+                "unit": "visit",
+                "weight": "1.000",
+                "ordinal": 1,
+                "provider_pay_kobo": 5866666
+              }
+            ],
+            "pool_kobo": 17600000,
+            "package_kobo": 22000000,
+            "platform_kobo": 4400002
+          },
+          "weights": {
+            "carer": "1.000",
+            "nurse": "1.000",
+            "doctor": "1.000",
+            "nutritionist": "1.000",
+            "physiotherapist": "1.000"
+          },
+          "cut_percent": 20,
+          "addon_visits": []
+        },
+        "cancellation": {
+          "cancelled_at": "2026-12-01T23:12:31.312569",
+          "effective_on": "2026-12-02",
+          "months_used": 0,
+          "reason": "Patient phoned to cancel",
+          "cancelled_by": "admin",
+          "refund": {
+            "status": "pending_approval",
+            "suggested_kobo": 65500000,
+            "approved_kobo": null,
+            "refunded_kobo": 0,
+            "requested_at": "2026-12-01T23:12:31.338391",
+            "processed_at": null
+          }
+        },
+        "refund_kobo": 0,
+        "cancelled_by_admin_id": "f69292aa-310e-46ae-8e62-95e7e27df427",
+        "idempotency_key": "4e233a44becd4196b2f262e7d5ffb41f"
+      }
+    }
+  },
+  "note": "An admin cancels on the patient's behalf (`bookings.cancel`, audited). The refund request is raised as STAFF."
+}

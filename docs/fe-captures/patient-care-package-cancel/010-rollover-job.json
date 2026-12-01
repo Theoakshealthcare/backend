@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "IN-PROCESS",
+    "path": "app.services.care_package_rollover.rollover_due_orders",
+    "auth": null,
+    "body": null
+  },
+  "response": {
+    "status_code": null,
+    "headers": {},
+    "body": {
+      "orders_rolled": 1
+    }
+  },
+  "note": "SIMULATED time: this order's term was moved back (database update) so that today is in month 2 of 3, then the real rollover job (the worker runs it twice an hour) was run so that months 2 and 3 exist, as they would after a month of running."
+}

@@ -11,9 +11,16 @@ a timeout or a second worker can never send it twice; silence from Paystack leav
 ``needs_review`` and nothing else moves by itself. No lock is held across a call to Paystack.
 
 Lock order, as everywhere in the money code: booking, refund, refund attempts, caregiver ledger rows, wallets.
+
+**A refund belongs to a booking OR to a care package order** (slice 8; ``refunds.order_id``). Everything below is written for "the payment
+being refunded": a ``Booking``, or an ``OrderPayment`` (an order seen the way this code reads a booking: what was paid, the Paystack
+reference, who gets the money). ``Refund.subject_id`` is the id of whichever it is (a generated column), so one query finds the refunds
+of either. What differs for an order: no wallet credit, no caregiver take-back (the carers of a month that ran are still paid), and the
+patient is told through a feed notice instead of the booking-event outbox. The lock order for an order is order, refund, attempts.
 """
 import logging
 import time
+import uuid
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional, Tuple
@@ -21,12 +28,15 @@ from uuid import UUID
 
 from fastapi import Request
 from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.db.models.admin import AdminUser
 from app.db.models.booking import Booking, BookingStatus, PaymentStatus
+from app.db.models.care_package_order import CarePackageOrder
 from app.db.models.caregiver import TX_EARNING, TX_REFUND_TAKE_BACK, TX_VOIDED, CaregiverTransaction
+from app.db.models.notification import Notification
 from app.db.models.patient import Patient
 from app.db.models.refund import (
     ATTEMPT_FAILED, ATTEMPT_NEEDS_ATTENTION, ATTEMPT_PENDING, ATTEMPT_PROCESSED, ATTEMPT_PROCESSING, ATTEMPT_SENDING,
@@ -88,11 +98,97 @@ class RefundPaystackUnavailable(RefundError):
     """-> 503"""
 
 
+class OrderPayment:
+    """A care package order, read the way the refund code reads a booking: ``id``, ``patient_id``, ``total_amount_kobo`` (what the order PAID),
+    ``paystack_reference``. The order row is ``.order`` (the caller holds its lock)."""
+    is_order = True
+
+    def __init__(self, order: CarePackageOrder):
+        self.order = order
+
+    @property
+    def id(self) -> UUID:
+        return self.order.id
+
+    @property
+    def patient_id(self) -> UUID:
+        return self.order.patient_id
+
+    @property
+    def total_amount_kobo(self) -> int:
+        return int(self.order.paid_kobo or 0)
+
+    @property
+    def paystack_reference(self) -> Optional[str]:
+        return self.order.paystack_reference
+
+
+def _is_order(subject: Any) -> bool:
+    return isinstance(subject, OrderPayment)
+
+
+def _subject_ref(subject: Any) -> Dict[str, str]:
+    """How an audit entry names what the refund is of."""
+    return {"order_id": str(subject.id)} if _is_order(subject) else {"booking_id": str(subject.id)}
+
+
+def _new_refund(subject: Any, **fields: Any) -> Refund:
+    """A refund row for a booking or an order payment (exactly one of ``booking_id`` and ``order_id`` is set)."""
+    owner = {"order_id": subject.id} if _is_order(subject) else {"booking_id": subject.id}
+    return Refund(**owner, patient_id=subject.patient_id, **fields)
+
+
+def _subject_id(refund: Refund) -> UUID:
+    return refund.booking_id or refund.order_id
+
+
+def _load_subject(db: Session, subject_id: UUID) -> Optional[Any]:
+    """Lock the booking or the order that ``subject_id`` is (their ids never collide), or None."""
+    booking = db.query(Booking).filter(Booking.id == subject_id).with_for_update().populate_existing().first()
+    if booking is not None:
+        return booking
+    order = db.query(CarePackageOrder).filter(CarePackageOrder.id == subject_id).with_for_update().populate_existing().first()
+    return OrderPayment(order) if order is not None else None
+
+
+def _reference_of(db: Session, refund: Refund) -> Optional[str]:
+    """The Paystack reference of the payment the refund is of, read without a lock."""
+    if refund.order_id is not None:
+        return db.query(CarePackageOrder.paystack_reference).filter(CarePackageOrder.id == refund.order_id).scalar()
+    return db.query(Booking.paystack_reference).filter(Booking.id == refund.booking_id).scalar()
+
+
+_ORDER_NOTICES = {
+    "refund_flagged": ("refund_started", "Refund started", "We've started your refund."),
+    "refund_processed": ("refund_completed", "Refund complete", "Your refund has been sent."),
+    "refund_needs_bank_details": ("refund_needs_bank_details", "Bank details needed",
+                                  "We need your bank details to send your refund. Our team will contact you."),
+}
+
+
+def _emit(db: Session, subject: Any, event: str, key: str) -> None:
+    """Tell the patient what happened to a refund. A booking goes through the booking-event outbox; an order has none, so a feed notice is
+    written in this transaction, once per ``key`` (its id is derived from the key, so a replay inserts nothing). The words are lock-screen
+    safe and say nothing about the amount. No push: the caller holds locks."""
+    if not _is_order(subject):
+        booking_events.emit(db, subject, event, key)
+        return
+    kind, title, body = _ORDER_NOTICES[event]
+    user_id = (db.query(Patient.user_id).join(User, User.id == Patient.user_id)
+               .filter(Patient.id == subject.patient_id, User.is_active.is_(True)).scalar())
+    if user_id is None:
+        return
+    db.execute(insert(Notification).values(
+        id=uuid.uuid5(uuid.NAMESPACE_URL, f"package-refund:{key}"), user_id=user_id, type=kind, title=title, body=body,
+        data={"order_id": str(subject.id), "target": "package_order"}, created_at=datetime.utcnow()
+    ).on_conflict_do_nothing(index_elements=["id"]))
+
+
 def refundable_kobo(db: Session, booking: Booking) -> int:
     """What can still be refunded: the amount paid less every refund already committed (approved or further on) and every
     refund Paystack processed whatever its status (``counted_refund_clause``)."""
     committed = (db.query(func.coalesce(func.sum(Refund.amount_kobo), 0))
-                 .filter(Refund.booking_id == booking.id, counted_refund_clause()).scalar())
+                 .filter(Refund.subject_id == booking.id, counted_refund_clause()).scalar())
     return max(0, int(booking.total_amount_kobo) - int(committed or 0))
 
 
@@ -109,7 +205,7 @@ def _assert_within_total(db: Session, booking: Booking, refund: Refund) -> None:
 def _committed_others_kobo(db: Session, booking: Booking, refund: Refund) -> int:
     """Σ amount of this booking's OTHER refunds that are committed (the cumulative base for the limit, RF-D12)."""
     return int(db.query(func.coalesce(func.sum(Refund.amount_kobo), 0))
-               .filter(Refund.booking_id == booking.id, Refund.id != refund.id, counted_refund_clause()).scalar() or 0)
+               .filter(Refund.subject_id == booking.id, Refund.id != refund.id, counted_refund_clause()).scalar() or 0)
 
 
 def suggested_amount_kobo(booking: Booking, reason_code: str, entered_kobo: Optional[int]) -> Optional[int]:
@@ -134,7 +230,7 @@ def suggested_amount_kobo(booking: Booking, reason_code: str, entered_kobo: Opti
 
 
 def _open_refund(db: Session, booking_id: UUID) -> Optional[Refund]:
-    return db.query(Refund).filter(Refund.booking_id == booking_id, Refund.status.in_(REFUND_OPEN_STATUSES)).first()
+    return db.query(Refund).filter(Refund.subject_id == booking_id, Refund.status.in_(REFUND_OPEN_STATUSES)).first()
 
 
 def open_system_refund(db: Session, booking: Booking, reason_code: str, entered_kobo: Optional[int]) -> Optional[Refund]:
@@ -161,6 +257,27 @@ def open_system_refund(db: Session, booking: Booking, reason_code: str, entered_
         booking_id=booking.id, patient_id=booking.patient_id, reason_code=reason_code, origin=REFUND_ORIGIN_SYSTEM,
         suggested_amount_kobo=suggestion,
         status=REFUND_PENDING_APPROVAL)
+    db.add(refund)
+    db.flush()
+    return refund
+
+
+def open_order_refund(db: Session, order: CarePackageOrder, *, reason_code: str, origin: str, suggested_kobo: int,
+                      requested_by_admin_id: Optional[UUID] = None, note: Optional[str] = None) -> Optional[Refund]:
+    """Create the pending refund of a cancelled care package order. No commit: it runs in the caller's transaction with the ORDER locked.
+    Never more than is left to refund (what the order paid less every refund already committed or paid by Paystack). Returns None, and
+    creates nothing, when the order was not paid, already has an open refund, or has nothing left. A person still approves it (never
+    automatic); a refund raised by staff needs a different approver (RF-D11)."""
+    if reason_code not in REFUND_REASON_CODES:
+        raise ValueError(f"unknown refund reason {reason_code}")
+    subject = OrderPayment(order)
+    if order.payment_status != "paid" or not order.paid_kobo or _open_refund(db, order.id) is not None:
+        return None
+    amount = min(int(suggested_kobo), refundable_kobo(db, subject))
+    if amount <= 0:
+        return None
+    refund = _new_refund(subject, reason_code=reason_code, origin=origin, requested_by_admin_id=requested_by_admin_id,
+                         suggested_amount_kobo=amount, status=REFUND_PENDING_APPROVAL, note=note)
     db.add(refund)
     db.flush()
     return refund
@@ -199,7 +316,7 @@ def request_refund(db: Session, *, booking_id: UUID, amount_kobo: int, reason_co
     db.flush()
     AuditService(db).record(
         admin_user_id=admin.id, action="refund.request", entity_type="refund", entity_id=refund.id,
-        after={"booking_id": str(booking.id), "reason_code": reason_code, "amount_kobo": amount_kobo, "note": note},
+        after={**_subject_ref(booking), "reason_code": reason_code, "amount_kobo": amount_kobo, "note": note},
         request=request)
     db.commit()
     return refund
@@ -219,7 +336,7 @@ def take_back_preview_kobo(db: Session, refund: Refund, amount_kobo: int) -> int
     """What taking the caregiver's share back would be for ``amount_kobo`` (spec 7): the visit earning's share of the
     refund, capped at the earning less earlier take-backs on this booking. 0 when the booking is not completed or has no
     ``earning`` row. Read-only; the approver sees this number before confirming."""
-    booking = db.get(Booking, refund.booking_id)
+    booking = db.get(Booking, refund.booking_id) if refund.booking_id is not None else None  # an order's refund has no caregiver share to take back
     if booking is None or booking.status != BookingStatus.COMPLETED or int(booking.total_amount_kobo) <= 0:
         return 0
     earning = (db.query(CaregiverTransaction)
@@ -233,7 +350,7 @@ def take_back_preview_kobo(db: Session, refund: Refund, amount_kobo: int) -> int
                           CaregiverTransaction.status == TX_VOIDED).scalar() or 0)
     original = int(earning.amount) + reduced
     earlier = int(db.query(func.coalesce(func.sum(Refund.take_back_kobo), 0))
-                  .filter(Refund.booking_id == booking.id, Refund.id != refund.id, counted_refund_clause()).scalar() or 0)
+                  .filter(Refund.subject_id == booking.id, Refund.id != refund.id, counted_refund_clause()).scalar() or 0)
     share = _round_half_up_ratio(original, amount_kobo, int(booking.total_amount_kobo))
     return max(0, min(share, original - earlier))
 
@@ -253,7 +370,11 @@ def _mark_succeeded(db: Session, refund: Refund, booking: Booking, now: datetime
     refund.processed_at = now
     db.flush()
     refunded = int(db.query(func.coalesce(func.sum(Refund.amount_kobo), 0))
-                   .filter(Refund.booking_id == booking.id, Refund.status == REFUND_SUCCEEDED).scalar() or 0)
+                   .filter(Refund.subject_id == booking.id, Refund.status == REFUND_SUCCEEDED).scalar() or 0)
+    if _is_order(booking):  # the order keeps what has really been refunded; its payment stays "paid" (it was paid)
+        booking.order.refund_kobo = refunded
+        _emit(db, booking, "refund_processed", f"{refund.id}:complete")
+        return
     booking.payment_status = (PaymentStatus.REFUNDED if refunded >= int(booking.total_amount_kobo)
                               else PaymentStatus.PARTIALLY_REFUNDED)
     booking.refund_amount_kobo = refund.amount_kobo  # the family's "complete" notice reads the amount from here
@@ -261,15 +382,15 @@ def _mark_succeeded(db: Session, refund: Refund, booking: Booking, now: datetime
     if int(refund.take_back_kobo or 0) > 0:
         _apply_take_back(db, refund, booking, now)
     # Keyed by the refund, so a second refund on the same booking still tells the family.
-    booking_events.emit(db, booking, "refund_processed", f"{refund.id}:complete")
+    _emit(db, booking, "refund_processed", f"{refund.id}:complete")
 
 
 def _lock(db: Session, refund_id: UUID) -> tuple:
     """Booking, then refund (the lock order). Raises RefundNotFound."""
-    booking_id = db.query(Refund.booking_id).filter(Refund.id == refund_id).scalar()
-    if booking_id is None:
+    subject_id = db.query(Refund.subject_id).filter(Refund.id == refund_id).scalar()
+    if subject_id is None:
         raise RefundNotFound("Refund not found")
-    booking = db.query(Booking).filter(Booking.id == booking_id).with_for_update().populate_existing().one()
+    booking = _load_subject(db, subject_id)  # the booking, or the order's payment (the same lock position)
     refund = db.query(Refund).filter(Refund.id == refund_id).with_for_update().populate_existing().one()
     return booking, refund
 
@@ -289,6 +410,8 @@ def _require_wallet_enabled() -> None:
 def _check_wallet_owner(db: Session, booking: Booking) -> None:
     """Only an app booker has a wallet to credit: their own patient with an active account. A WhatsApp (or admin-made)
     booking has no app wallet owner."""
+    if _is_order(booking):
+        raise RefundInvalid("A care package is refunded to the original payment method, not to the wallet.")
     owner_active = (db.query(User.is_active).join(Patient, Patient.user_id == User.id)
                     .filter(Patient.id == booking.patient_id).scalar()) if booking.channel == "app" else None
     if owner_active is None:
@@ -355,6 +478,8 @@ def _approve(db: Session, refund_id: UUID, admin: AdminUser, amount_kobo: Option
 
     take_back_kobo = 0
     if take_back:
+        if _is_order(booking):
+            raise RefundInvalid("There is no caregiver share to take back from a care package refund")
         if booking.status != BookingStatus.COMPLETED:
             raise RefundInvalid("The caregiver's share can only be taken back for a completed visit")
         if not (take_back_reason or "").strip():
@@ -383,7 +508,7 @@ def _approve(db: Session, refund_id: UUID, admin: AdminUser, amount_kobo: Option
         patient_wallet.credit_refund_locked(db, booking.patient_id, amount, refund.id)
     AuditService(db).record(
         admin_user_id=admin.id, action="refund.approve", entity_type="refund", entity_id=refund.id, before=before,
-        after={"booking_id": str(booking.id), "status": refund.status, "amount_kobo": amount, "destination": destination,
+        after={**_subject_ref(booking), "status": refund.status, "amount_kobo": amount, "destination": destination,
                "take_back_from_caregiver": take_back, "take_back_kobo": take_back_kobo, "limit_kobo": limit_kobo,
                "cumulative_kobo": cumulative, "above_limit": cumulative > limit_kobo},
         reason=note, request=request)
@@ -405,7 +530,7 @@ def reject_refund(db: Session, refund_id: UUID, *, admin: AdminUser, reason: str
         AuditService(db).record(
             admin_user_id=admin.id, action="refund.reject", entity_type="refund", entity_id=refund.id,
             before={"status": REFUND_PENDING_APPROVAL},
-            after={"booking_id": str(booking.id), "status": refund.status, "amount_kobo": refund.suggested_amount_kobo},
+            after={**_subject_ref(booking), "status": refund.status, "amount_kobo": refund.suggested_amount_kobo},
             reason=reason.strip(), request=request)
         db.commit()
         return refund
@@ -424,17 +549,26 @@ def _lock_attempts(db: Session, refund_id: UUID) -> List[RefundAttempt]:
 
 
 def _claim_for_send(db: Session, now: datetime):
-    """Lock one approved original-method refund (booking first; a booking another worker holds is skipped, never waited
+    """Lock one approved original-method refund (its booking or order first; one another worker holds is skipped, never waited
     for), start attempt N as ``sending`` and COMMIT, so the call to Paystack happens with nothing locked and no other worker
-    can claim the same refund. None when there is nothing to send."""
-    booking = (db.query(Booking).join(Refund, Refund.booking_id == Booking.id)
-               .filter(Refund.status == REFUND_APPROVED, Refund.destination == REFUND_DEST_ORIGINAL)
-               .order_by(Refund.approved_at, Refund.id)
-               .with_for_update(skip_locked=True, of=Booking).populate_existing().first())
-    if booking is None:
+    can claim the same refund. Booking refunds are looked at first, then care package orders'. None when there is nothing to send."""
+    for model, column in ((Booking, Refund.booking_id), (CarePackageOrder, Refund.order_id)):
+        claim = _claim_from(db, now, model, column)
+        if claim is not None:
+            return claim
+    return None
+
+
+def _claim_from(db: Session, now: datetime, model, column):
+    row = (db.query(model).join(Refund, column == model.id)
+           .filter(Refund.status == REFUND_APPROVED, Refund.destination == REFUND_DEST_ORIGINAL)
+           .order_by(Refund.approved_at, Refund.id)
+           .with_for_update(skip_locked=True, of=model).populate_existing().first())
+    if row is None:
         db.rollback()
         return None
-    refund = (db.query(Refund).filter(Refund.booking_id == booking.id, Refund.status == REFUND_APPROVED,
+    booking = OrderPayment(row) if model is CarePackageOrder else row
+    refund = (db.query(Refund).filter(Refund.subject_id == booking.id, Refund.status == REFUND_APPROVED,
                                       Refund.destination == REFUND_DEST_ORIGINAL)
               .with_for_update().populate_existing().first())
     if refund is None:
@@ -490,10 +624,10 @@ def dispatch_due(db: Session, *, paystack: Optional[PaystackService] = None, lim
 
 def _lock_family(db: Session, refund_id: UUID):
     """Booking, then refund, then its attempts (the lock order) from a refund id. None when the refund is gone."""
-    booking_id = db.query(Refund.booking_id).filter(Refund.id == refund_id).scalar()
-    if booking_id is None:
+    subject_id = db.query(Refund.subject_id).filter(Refund.id == refund_id).scalar()
+    if subject_id is None:
         return None
-    booking = db.query(Booking).filter(Booking.id == booking_id).with_for_update().populate_existing().one()
+    booking = _load_subject(db, subject_id)
     refund = db.query(Refund).filter(Refund.id == refund_id).with_for_update().populate_existing().one()
     return booking, refund, _lock_attempts(db, refund_id)
 
@@ -527,7 +661,7 @@ def _record_send(db: Session, refund_id: UUID, attempt_id: UUID, result: Dict[st
             if attempt.status in (ATTEMPT_SENDING, ATTEMPT_UNKNOWN):
                 attempt.status = ATTEMPT_PENDING
             if refund.status == REFUND_PROCESSING and attempt is attempts[-1]:
-                booking_events.emit(db, booking, "refund_flagged", f"{refund.id}:processing")  # "being processed"
+                _emit(db, booking, "refund_flagged", f"{refund.id}:processing")  # "being processed"
                 reported = _normal_status(result.get("status"))
                 paid = _kobo(result.get("amount_kobo"))  # Paystack's amount, not ours: a difference goes to review
                 if reported in ("processing", "needs-attention", "processed", "failed") and not (
@@ -590,7 +724,7 @@ def _flag_review(db: Session, refund: Refund, why: str) -> str:
         refund.status = REFUND_NEEDS_REVIEW
         refund.failure_reason = why[:500]
     elif refund.status in (REFUND_SUCCEEDED, REFUND_CLOSED, REFUND_REJECTED):
-        other_open = (db.query(Refund.id).filter(Refund.booking_id == refund.booking_id, Refund.id != refund.id,
+        other_open = (db.query(Refund.id).filter(Refund.subject_id == _subject_id(refund), Refund.id != refund.id,
                                                  Refund.status.in_(REFUND_OPEN_STATUSES)).first())
         if other_open is None:
             refund.status = REFUND_NEEDS_REVIEW
@@ -614,7 +748,7 @@ def _settle_locked(db: Session, booking: Booking, refund: Refund, attempts: List
         return "review"
     if transaction_reference and booking.paystack_reference != transaction_reference:
         return _flag_review(db, refund, f"Paystack reported {status} for transaction {transaction_reference}, which is not "
-                                    "this booking's payment.")
+                                    "this payment.")
     current = attempts[-1] if attempts else None
     if current is None:
         return _flag_review(db, refund, f"Paystack reported {status} for a refund Oakly never sent from this refund. Check "
@@ -680,7 +814,7 @@ def _settle_locked(db: Session, booking: Booking, refund: Refund, attempts: List
         adopt()
         current.status = ATTEMPT_NEEDS_ATTENTION
         refund.status, refund.failure_reason = REFUND_NEEDS_ATTENTION, None
-        booking_events.emit(db, booking, "refund_needs_bank_details", f"{refund.id}:needs_attention")
+        _emit(db, booking, "refund_needs_bank_details", f"{refund.id}:needs_attention")
         return "applied"
     if state == REFUND_NEEDS_ATTENTION:  # Paystack took the bank details and is processing again
         if status != "processing":
@@ -699,14 +833,15 @@ def _locate_for_event(db: Session, transaction_reference: Optional[str], pid: Op
     """(booking id, refund id or None, attempt id or None) for a Paystack event, read WITHOUT locks (the caller then locks in
     order and re-checks everything). By Paystack's refund id when an attempt holds it, else by the transaction reference."""
     if pid:
-        row = (db.query(Refund.booking_id, Refund.id, RefundAttempt.id).join(RefundAttempt, RefundAttempt.refund_id == Refund.id)
+        row = (db.query(Refund.subject_id, Refund.id, RefundAttempt.id).join(RefundAttempt, RefundAttempt.refund_id == Refund.id)
                .filter(RefundAttempt.paystack_refund_id == pid).order_by(RefundAttempt.created_at.desc()).first())
         if row is not None:
             return row
     if transaction_reference:
-        ids = db.query(Booking.id).filter(Booking.paystack_reference == transaction_reference).limit(2).all()
+        ids = (db.query(Booking.id).filter(Booking.paystack_reference == transaction_reference).limit(2).all()
+               + db.query(CarePackageOrder.id).filter(CarePackageOrder.paystack_reference == transaction_reference).limit(2).all())
         if len(ids) > 1:
-            logger.error("refund event: more than one booking has Paystack reference %s; ignored", transaction_reference)
+            logger.error("refund event: more than one booking or order has Paystack reference %s; ignored", transaction_reference)
             return None
         if ids:
             return ids[0][0], None, None
@@ -717,7 +852,7 @@ def _already_settled(db: Session, booking: Booking, status: str, pid: Optional[s
     """A repeat of a ``processed`` we already applied (the booking's refund is finished, so it is no longer "open")."""
     if status != "processed":
         return False
-    for refund in db.query(Refund).filter(Refund.booking_id == booking.id, Refund.status == REFUND_SUCCEEDED).all():
+    for refund in db.query(Refund).filter(Refund.subject_id == booking.id, Refund.status == REFUND_SUCCEEDED).all():
         current = max(refund.attempts, key=lambda a: a.attempt, default=None)
         if (current is not None and current.status == ATTEMPT_PROCESSED and (pid is None or current.paystack_refund_id == pid)
                 and (amount_kobo is None or amount_kobo == int(refund.amount_kobo or 0))):
@@ -742,7 +877,7 @@ def _record_outside_refund(db: Session, booking: Booking, pid: Optional[str], am
     another open refund on the booking the row is ``closed`` (not open, so no index clash); its processed attempt makes it
     count (``counted_refund_clause``) and a flagged closed refund is acknowledged through resolve."""
     why = f"Paystack refunded this payment outside Oakly ({amount_kobo} kobo). Check the Paystack dashboard."
-    refund = Refund(booking_id=booking.id, patient_id=booking.patient_id, reason_code="other", origin=REFUND_ORIGIN_SYSTEM,
+    refund = _new_refund(booking, reason_code="other", origin=REFUND_ORIGIN_SYSTEM,
                     suggested_amount_kobo=amount_kobo, amount_kobo=amount_kobo, destination=REFUND_DEST_ORIGINAL,
                     status=status, review_flagged_at=now, review_reason=why, failure_reason=why)
     db.add(refund)
@@ -751,7 +886,7 @@ def _record_outside_refund(db: Session, booking: Booking, pid: Optional[str], am
     logger.error("booking %s: %s", booking.id, why)
     db.flush()
     committed = int(db.query(func.coalesce(func.sum(Refund.amount_kobo), 0))
-                    .filter(Refund.booking_id == booking.id, counted_refund_clause()).scalar() or 0)
+                    .filter(Refund.subject_id == booking.id, counted_refund_clause()).scalar() or 0)
     if committed > int(booking.total_amount_kobo):
         logger.error("booking %s: refunds now total %s kobo, more than the %s kobo it paid", booking.id, committed,
                      booking.total_amount_kobo)
@@ -786,10 +921,10 @@ def apply_refund_event(db: Session, *, status: str, transaction_reference: Optio
             logger.warning("refund event %s for an unknown refund (%s): ignored", status, pid or transaction_reference)
             return "ignored"
         booking_id, refund_id, found_attempt_id = found
-        booking = db.query(Booking).filter(Booking.id == booking_id).with_for_update().populate_existing().one()
+        booking = _load_subject(db, booking_id)
         query = db.query(Refund)
         query = (query.filter(Refund.id == refund_id) if refund_id is not None
-                 else query.filter(Refund.booking_id == booking.id, Refund.status.in_(REFUND_OPEN_STATUSES)))
+                 else query.filter(Refund.subject_id == booking.id, Refund.status.in_(REFUND_OPEN_STATUSES)))
         refund = query.with_for_update().populate_existing().first()
         if refund is None:
             result = "duplicate" if _already_settled(db, booking, status, pid, amount_kobo) else "ignored"
@@ -797,7 +932,7 @@ def apply_refund_event(db: Session, *, status: str, transaction_reference: Optio
                 # Found by reference only, and Paystack processed money no open refund accounts for: it must be counted, or a
                 # later refund could pay more than the family paid (anti-goal 1). A refund we gave up on (or never approved)
                 # that Paystack paid after all keeps its row; otherwise the money gets a row of its own.
-                gone = [r for r in db.query(Refund).filter(Refund.booking_id == booking.id,
+                gone = [r for r in db.query(Refund).filter(Refund.subject_id == booking.id,
                                                            Refund.status.in_((REFUND_CLOSED, REFUND_REJECTED)))
                         .order_by(Refund.created_at.desc()).with_for_update().populate_existing().all()
                         if int(r.amount_kobo if r.amount_kobo is not None else (r.suggested_amount_kobo or 0)) == amount_kobo]
@@ -886,8 +1021,9 @@ def reconcile(db: Session, *, paystack: Optional[PaystackService] = None, now: O
     now = now or datetime.utcnow()
     latest = select(func.max(RefundAttempt.attempt)).where(RefundAttempt.refund_id == Refund.id).correlate(Refund).scalar_subquery()
     due = (db.query(Refund.id, Refund.amount_kobo, RefundAttempt.id, RefundAttempt.paystack_refund_id,
-                    RefundAttempt.created_at, Booking.paystack_reference)
-           .join(RefundAttempt, RefundAttempt.refund_id == Refund.id).join(Booking, Booking.id == Refund.booking_id)
+                    RefundAttempt.created_at, func.coalesce(Booking.paystack_reference, CarePackageOrder.paystack_reference))
+           .join(RefundAttempt, RefundAttempt.refund_id == Refund.id)
+           .outerjoin(Booking, Booking.id == Refund.booking_id).outerjoin(CarePackageOrder, CarePackageOrder.id == Refund.order_id)
            .filter(Refund.status.in_((REFUND_PROCESSING, REFUND_NEEDS_ATTENTION)), RefundAttempt.attempt == latest,
                    RefundAttempt.status.in_(tuple(_RANK)), RefundAttempt.created_at <= now - RECONCILE_AFTER)
            .order_by(RefundAttempt.paystack_refund_id.isnot(None), Refund.last_reconciled_at.asc().nullsfirst(),
@@ -925,9 +1061,9 @@ def _reconcile_one(db: Session, paystack: PaystackService, now: datetime, refund
     listed = paystack.list_refunds(reference)
     if listed.get("outcome") != "found":
         return 0  # Paystack could not be reached: silence is not "no record"
-    booking_id = db.query(Refund.booking_id).filter(Refund.id == refund_id).scalar()
+    booking_id = db.query(Refund.subject_id).filter(Refund.id == refund_id).scalar()
     taken = {p for (p,) in db.query(RefundAttempt.paystack_refund_id).join(Refund, Refund.id == RefundAttempt.refund_id)
-             .filter(Refund.booking_id == booking_id, RefundAttempt.paystack_refund_id.isnot(None))}
+             .filter(Refund.subject_id == booking_id, RefundAttempt.paystack_refund_id.isnot(None))}
     db.rollback()
     # A transaction can carry several Paystack refunds: ours is one not already tied to an attempt, for our amount.
     candidates = [r for r in listed.get("refunds", []) if r["paystack_refund_id"] not in taken
@@ -983,7 +1119,7 @@ def _fingerprint(refund: Refund, attempts: List[RefundAttempt]) -> tuple:
 def _tied_pids(db: Session, booking_id: UUID) -> frozenset:
     """Paystack refund ids already tied to one of this booking's attempts."""
     return frozenset(p for (p,) in db.query(RefundAttempt.paystack_refund_id).join(Refund, Refund.id == RefundAttempt.refund_id)
-                     .filter(Refund.booking_id == booking_id, RefundAttempt.paystack_refund_id.isnot(None)))
+                     .filter(Refund.subject_id == booking_id, RefundAttempt.paystack_refund_id.isnot(None)))
 
 
 def _see(db: Session, refund_id: UUID) -> _Seen:
@@ -993,8 +1129,8 @@ def _see(db: Session, refund_id: UUID) -> _Seen:
         db.rollback()
         raise RefundNotFound("Refund not found")
     attempts = db.query(RefundAttempt).filter(RefundAttempt.refund_id == refund_id).order_by(RefundAttempt.attempt).all()
-    reference = db.query(Booking.paystack_reference).filter(Booking.id == refund.booking_id).scalar()
-    taken = _tied_pids(db, refund.booking_id)
+    reference = _reference_of(db, refund)
+    taken = _tied_pids(db, _subject_id(refund))
     last = attempts[-1] if attempts else None
     paid = next((a for a in reversed(attempts) if a.status == ATTEMPT_PROCESSED), None)
     seen = _Seen(fingerprint=_fingerprint(refund, attempts), status=refund.status, destination=refund.destination,
@@ -1004,7 +1140,7 @@ def _see(db: Session, refund_id: UUID) -> _Seen:
                  approved_by=refund.approved_by_admin_id, requested_by=refund.requested_by_admin_id,
                  own_pids=frozenset(a.paystack_refund_id for a in attempts if a.paystack_refund_id),
                  processed_attempt_id=paid.id if paid else None, processed_pid=paid.paystack_refund_id if paid else None,
-                 cumulative_kobo=int(refund.amount_kobo or 0) + int(db.query(func.coalesce(func.sum(Refund.amount_kobo), 0)).filter(Refund.booking_id == refund.booking_id, Refund.id != refund.id, counted_refund_clause()).scalar() or 0))
+                 cumulative_kobo=int(refund.amount_kobo or 0) + int(db.query(func.coalesce(func.sum(Refund.amount_kobo), 0)).filter(Refund.subject_id == _subject_id(refund), Refund.id != refund.id, counted_refund_clause()).scalar() or 0))
     db.rollback()
     return seen
 
@@ -1165,7 +1301,7 @@ def retry_refund(db: Session, refund_id: UUID, *, admin: AdminUser, paystack: Op
         AuditService(db).record(
             admin_user_id=admin.id, action="refund.retry", entity_type="refund", entity_id=refund.id,
             before={"status": REFUND_FAILED, "attempt": len(attempts)},
-            after={"booking_id": str(booking.id), "status": refund.status, "next_attempt": len(attempts) + 1},
+            after={**_subject_ref(booking), "status": refund.status, "next_attempt": len(attempts) + 1},
             request=request)
         db.commit()
         return refund
@@ -1247,7 +1383,7 @@ def submit_bank_details(db: Session, refund_id: UUID, *, admin: AdminUser, bank_
         db.flush()
         AuditService(db).record(
             admin_user_id=admin.id, action="refund.bank_details", entity_type="refund", entity_id=refund.id, before=before,
-            after={"booking_id": str(booking.id), "status": refund.status, "attempt": attempt.attempt, "bank_code": bank_code, "bank_id": str(bank_id),
+            after={**_subject_ref(booking), "status": refund.status, "attempt": attempt.attempt, "bank_code": bank_code, "bank_id": str(bank_id),
                    "account_last4": account_number[-4:], "account_name": account_name},
             request=request)
         db.commit()
@@ -1286,7 +1422,7 @@ def switch_to_wallet(db: Session, refund_id: UUID, *, admin: AdminUser, paystack
         patient_wallet.credit_refund_locked(db, booking.patient_id, int(refund.amount_kobo), refund.id)  # the last lock
         AuditService(db).record(
             admin_user_id=admin.id, action="refund.switch_to_wallet", entity_type="refund", entity_id=refund.id, before=before,
-            after={"booking_id": str(booking.id), "status": refund.status, "destination": refund.destination,
+            after={**_subject_ref(booking), "status": refund.status, "destination": refund.destination,
                    "amount_kobo": refund.amount_kobo}, request=request)
         db.commit()
         return refund
@@ -1315,7 +1451,7 @@ def close_refund(db: Session, refund_id: UUID, *, admin: AdminUser, reason: str,
         AuditService(db).record(
             admin_user_id=admin.id, action="refund.close", entity_type="refund", entity_id=refund.id,
             before={"status": REFUND_FAILED},
-            after={"booking_id": str(booking.id), "status": refund.status, "amount_kobo": refund.amount_kobo},
+            after={**_subject_ref(booking), "status": refund.status, "amount_kobo": refund.amount_kobo},
             reason=reason, request=request)
         db.commit()
         return refund
@@ -1414,7 +1550,7 @@ def resolve_refund(db: Session, refund_id: UUID, *, admin: AdminUser, outcome: s
                 refund.failure_reason = None
                 _mark_succeeded(db, refund, booking, now)  # exactly once, closed or not: the money really left
                 paid = int(db.query(func.coalesce(func.sum(Refund.amount_kobo), 0))
-                           .filter(Refund.booking_id == booking.id, Refund.status == REFUND_SUCCEEDED).scalar() or 0)
+                           .filter(Refund.subject_id == booking.id, Refund.status == REFUND_SUCCEEDED).scalar() or 0)
                 if paid > int(booking.total_amount_kobo):
                     logger.error("refund %s: refunds that succeeded (%s kobo) exceed what booking %s paid (%s kobo)",
                                  refund.id, paid, booking.id, booking.total_amount_kobo)
@@ -1430,7 +1566,7 @@ def resolve_refund(db: Session, refund_id: UUID, *, admin: AdminUser, outcome: s
         db.flush()
         AuditService(db).record(
             admin_user_id=admin.id, action="refund.resolve", entity_type="refund", entity_id=refund.id, before=before,
-            after={"booking_id": str(booking.id), "status": refund.status, "outcome": outcome,
+            after={**_subject_ref(booking), "status": refund.status, "outcome": outcome,
                    "paystack": {"kind": said.kind, "status": said.status, "amount_kobo": said.amount_kobo}},
             reason=note, request=request)
         db.commit()

@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "IN-PROCESS",
+    "path": "app.services.refunds.dispatch_due",
+    "auth": null,
+    "body": null
+  },
+  "response": {
+    "status_code": null,
+    "headers": {},
+    "body": {
+      "refunds_sent_to_paystack": 1,
+      "refunds_on_the_fake_paystack": 1
+    }
+  },
+  "note": "SIMULATED: the real send job (the worker runs it every minute) run in this process against the local fake Paystack; the refund is sent once."
+}

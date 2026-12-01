@@ -2,7 +2,7 @@
 response models. Money is naira at this edge (a number with at most 2 decimals going in, a 2dp number coming out); the service
 and the database hold integer kobo."""
 
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, List, Literal, Optional
 from uuid import UUID
@@ -95,9 +95,28 @@ class BookingContextOut(BaseModel):
     refundable_naira: float
 
 
+class OrderContextOut(BaseModel):
+    """What a refund of a care package ORDER is about (instead of a booking)."""
+    code: str
+    plan: str
+    status: str
+    term_months: int
+    months_used: Optional[int] = Field(description="months that had started when the order was cancelled: used, never refunded")
+    cancel_effective_on: Optional[date]
+    cancelled_by: Optional[str]
+    cancel_reason: Optional[str]
+    total_naira: float = Field(description="what the order PAID")
+    paystack_fee_naira: Optional[float]
+    refunded_naira: float = Field(description="committed to refunds of this order (approved or further on, this one included)")
+    refundable_naira: float
+    staffed_months: List[int] = Field(description="months in which a caregiver took a position: look at these before approving more than the unused months")
+
+
 class RefundOut(BaseModel):
     id: UUID
-    booking_id: UUID
+    booking_id: Optional[UUID] = Field(description="null for a care package order's refund (see order_id)")
+    order_id: Optional[UUID] = None
+    order_code: Optional[str] = None
     booking_code: Optional[str]
     status: RefundStatusName
     reason_code: str
@@ -123,7 +142,8 @@ class RefundOut(BaseModel):
 
 
 class RefundDetail(RefundOut):
-    booking: BookingContextOut
+    booking: Optional[BookingContextOut] = Field(description="null for a care package order's refund (see order)")
+    order: Optional[OrderContextOut] = None
     suggestion_why: str
     attempts: List[AttemptOut]
     take_back_reason: Optional[str]

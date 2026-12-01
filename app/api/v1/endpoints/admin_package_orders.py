@@ -9,7 +9,10 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, require_permission
 from app.db.models.admin import AdminUser
-from app.schemas.care_package import AdminOrderDetail, AdminOrderList
+from fastapi import Request
+
+from app.schemas.care_package import AdminCancelIn, AdminOrderDetail, AdminOrderList, CancelPreviewOut
+from app.services import care_package_cancel
 from app.services import care_package_orders as orders
 
 router = APIRouter()
@@ -40,3 +43,29 @@ def get_order(order_id: UUID, admin: AdminUser = Depends(require_permission("boo
         return orders.admin_detail(db, order_id, admin)
     except orders.OrderError as exc:
         raise HTTPException(exc.status_code, detail={"code": exc.code, "message": exc.message})
+
+
+def _http(exc: orders.OrderError) -> HTTPException:
+    return HTTPException(exc.status_code, detail={"code": exc.code, "message": exc.message, **exc.extra})
+
+
+@router.get("/{order_id}/cancellation-preview", response_model=CancelPreviewOut, summary="What cancelling this order would do")
+def cancellation_preview(order_id: UUID, admin: AdminUser = Depends(require_permission("bookings.read")), db: Session = Depends(get_db)) -> Any:
+    from app.db.models.care_package_order import CarePackageOrder
+    order = db.get(CarePackageOrder, order_id)
+    if order is None:
+        raise HTTPException(404, detail={"code": "order_not_found", "message": "We could not find that order."})
+    return care_package_cancel.preview(db, order)
+
+
+@router.post("/{order_id}/cancel", summary="Cancel an order on the patient's behalf (audited; the refund still needs a second admin to approve)")
+def cancel_order(order_id: UUID, body: AdminCancelIn, request: Request, admin: AdminUser = Depends(require_permission("bookings.cancel")),
+                 db: Session = Depends(get_db)) -> Any:
+    """Same rules as the patient's cancel. The refund request is raised as STAFF, so a different admin must approve it (RF-D11); it still goes
+    through the Finance limit like any refund. A reason is required and is audited (`package_order.cancel`)."""
+    try:
+        result = care_package_cancel.cancel(db, order_id, by="admin", reason=body.reason, admin=admin, request=request)
+        db.expire_all()
+        return {"outcome": result["outcome"], "order": orders.admin_detail(db, order_id, admin)}
+    except orders.OrderError as exc:
+        raise _http(exc)

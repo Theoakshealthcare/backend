@@ -192,7 +192,10 @@ def set_date(db: Session, visit_id: uuid.UUID, scheduled_for: datetime, admin: A
         if visit.status != VISIT_PENDING_SCHEDULE:
             raise VisitError(409, "visit_not_schedulable", _why_not_schedulable(visit))
         order = _order_of(db, visit)
-        if order.status != orders.STATUS_ACTIVE or order.payment_status != orders.PAYMENT_PAID:
+        # a cancelled package still serves the months that had started (slice 8): its visits of those months may be dated
+        running = order.status == orders.STATUS_ACTIVE or (
+            order.status == orders.STATUS_CANCELLED and order.cancel_months_used is not None and visit.month_index <= order.cancel_months_used)
+        if not running or order.payment_status != orders.PAYMENT_PAID:
             raise VisitError(409, "order_not_active", "This package order is not active, so its visits cannot be scheduled.")
         if order.patient_latitude is None or order.patient_longitude is None or not order.patient_address:
             raise VisitError(409, "order_has_no_address", "This order has no care address any more, so no visit can be offered.")
@@ -328,7 +331,8 @@ def lapse_due(db: Session, now: Optional[datetime] = None) -> int:
     now = now or datetime.utcnow()
     today = orders.home_today(now)
     rows = (db.query(CarePackageVisit.id, CarePackageVisit.month_index, CarePackageOrder).join(CarePackageOrder, CarePackageOrder.id == CarePackageVisit.order_id)
-            .filter(CarePackageVisit.status.in_(NEEDS_ACTION), CarePackageOrder.status == orders.STATUS_ACTIVE,
+            .filter(CarePackageVisit.status.in_(NEEDS_ACTION),
+                    CarePackageOrder.status.in_((orders.STATUS_ACTIVE, orders.STATUS_CANCELLED)),  # a cancelled order still has its used months
                     CarePackageOrder.payment_status == orders.PAYMENT_PAID, CarePackageOrder.starts_on <= today).all())
     due = [visit_id for visit_id, month, order in rows if month_ends_at(order, month) <= now]
     db.rollback()

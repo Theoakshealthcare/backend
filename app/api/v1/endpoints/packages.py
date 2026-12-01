@@ -14,7 +14,8 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_patient, get_current_user, get_db
 from app.db.models.user import User
 from app.schemas.care_package import (
-    CatalogueOut, OrderCreatedOut, OrderCreateIn, OrderListOut, OrderOut, OrderVerifyOut, PatientVisitsOut, PaymentLinkIn, QuoteIn, QuoteOut)
+    CancelIn, CancelPreviewOut, CancelResultOut, CatalogueOut, OrderCreatedOut, OrderCreateIn, OrderListOut, OrderOut, OrderVerifyOut, PatientVisitsOut, PaymentLinkIn, QuoteIn, QuoteOut)
+from app.services import care_package_cancel
 from app.services import care_package_orders as orders
 from app.services import care_package_payment as payment
 from app.services import care_package_visits, care_packages
@@ -114,6 +115,39 @@ def get_order_visits(order_id: UUID, user: User = Depends(get_current_patient), 
     package with no visits. Never shows what a provider is paid."""
     try:
         return care_package_visits.patient_visits(db, orders.get_own(db, user, order_id))
+    except orders.OrderError as exc:
+        raise _http(exc)
+
+
+@router.get("/orders/{order_id}/cancellation-preview", response_model=CancelPreviewOut, responses={404: _ORDER_ERRORS[404]},
+            summary="What cancelling this order would do, before the patient confirms")
+def get_cancellation_preview(order_id: UUID, user: User = Depends(get_current_patient), db: Session = Depends(get_db)) -> Any:
+    """For the "Cancel package" confirmation screen. A paid order keeps serving the month that has started (`effective_on` is its last day);
+    the months after it are cancelled; the unused months are refunded at the monthly price, less the upfront term discount that no longer
+    applies (`unused_value_kobo`, `discount_clawed_back_kobo`, `refund_kobo`). **`refund_kobo` is a suggestion: a person at Oakly approves the
+    refund and may approve less.** `can_cancel` false says why in `blocked_code`."""
+    try:
+        return care_package_cancel.preview(db, orders.get_own(db, user, order_id))
+    except orders.OrderError as exc:
+        raise _http(exc)
+
+
+@router.post("/orders/{order_id}/cancel", response_model=CancelResultOut, responses={
+    404: _ORDER_ERRORS[404],
+    409: {"description": "detail.code order_not_cancellable, nothing_to_cancel (last month), renewal_paid (cancel the paid renewal first; detail.renewal_order_id)"},
+    503: {"description": "detail.code payment_check_unavailable (an unpaid order: Paystack could not be asked whether it was paid); nothing changed"}},
+    summary="Cancel a package: it ends with the month that has started; the unused months are refunded after approval")
+def cancel_order(order_id: UUID, body: Optional[CancelIn] = Body(None), user: User = Depends(get_current_patient),
+                 db: Session = Depends(get_db)) -> Any:
+    """Cancels the order. **A paid package keeps serving the month that has started; the later months are cancelled** (their carers
+    released, their visits cancelled) and a refund REQUEST for the unused months is created: a person at Oakly approves it, nothing is
+    refunded automatically. An unpaid order is just closed. Repeating the call changes nothing (`outcome: already_cancelled`). Read the
+    result in `order.cancellation`."""
+    try:
+        patient = orders.patient_of(db, user)
+        result = care_package_cancel.cancel(db, order_id, by="patient", reason=body.reason if body else None, patient_id=patient.id)
+        db.expire_all()
+        return {"outcome": result["outcome"], "order": orders.view(orders.get_own(db, user, order_id))}
     except orders.OrderError as exc:
         raise _http(exc)
 

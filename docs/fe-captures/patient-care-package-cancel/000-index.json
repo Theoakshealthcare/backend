@@ -1,0 +1,153 @@
+{
+  "generated_by": "scripts/capture_care_package_cancel.py",
+  "run_tag": "c4c5a8",
+  "captured_at": "2026-12-01T23:12:31.406056Z",
+  "paystack": "LOCAL FAKE (app/tests/fake_meta.py)",
+  "captures": [
+    {
+      "file": "001-create-order-a.json",
+      "label": "create-order-a",
+      "status": 201
+    },
+    {
+      "file": "002-webhook-paid-a.json",
+      "label": "webhook-paid-a",
+      "status": 200
+    },
+    {
+      "file": "003-preview-before-the-start.json",
+      "label": "preview-before-the-start",
+      "status": 200
+    },
+    {
+      "file": "004-cancel-other-patient.json",
+      "label": "cancel-other-patient",
+      "status": 404
+    },
+    {
+      "file": "005-cancel-before-the-start.json",
+      "label": "cancel-before-the-start",
+      "status": 200
+    },
+    {
+      "file": "006-cancel-again.json",
+      "label": "cancel-again",
+      "status": 200
+    },
+    {
+      "file": "007-preview-of-a-cancelled-order.json",
+      "label": "preview-of-a-cancelled-order",
+      "status": 200
+    },
+    {
+      "file": "008-create-order-b.json",
+      "label": "create-order-b",
+      "status": 201
+    },
+    {
+      "file": "009-webhook-paid-b.json",
+      "label": "webhook-paid-b",
+      "status": 200
+    },
+    {
+      "file": "010-rollover-job.json",
+      "label": "rollover-job",
+      "status": null
+    },
+    {
+      "file": "011-order-before-cancel.json",
+      "label": "order-before-cancel",
+      "status": 200
+    },
+    {
+      "file": "012-preview-in-month-two.json",
+      "label": "preview-in-month-two",
+      "status": 200
+    },
+    {
+      "file": "013-cancel-in-month-two.json",
+      "label": "cancel-in-month-two",
+      "status": 200
+    },
+    {
+      "file": "014-order-after-cancel.json",
+      "label": "order-after-cancel",
+      "status": 200
+    },
+    {
+      "file": "015-visits-after-cancel.json",
+      "label": "visits-after-cancel",
+      "status": 200
+    },
+    {
+      "file": "016-admin-refund-queue.json",
+      "label": "admin-refund-queue",
+      "status": 200
+    },
+    {
+      "file": "017-admin-refund-detail.json",
+      "label": "admin-refund-detail",
+      "status": 200
+    },
+    {
+      "file": "018-admin-approve.json",
+      "label": "admin-approve",
+      "status": 200
+    },
+    {
+      "file": "019-send-job.json",
+      "label": "send-job",
+      "status": null
+    },
+    {
+      "file": "020-webhook-refund-processed.json",
+      "label": "webhook-refund-processed",
+      "status": 200
+    },
+    {
+      "file": "021-order-refunded.json",
+      "label": "order-refunded",
+      "status": 200
+    },
+    {
+      "file": "022-notifications.json",
+      "label": "notifications",
+      "status": 200
+    },
+    {
+      "file": "023-cancel-unpaid.json",
+      "label": "cancel-unpaid",
+      "status": 200
+    },
+    {
+      "file": "024-cancel-last-month.json",
+      "label": "cancel-last-month",
+      "status": 409
+    },
+    {
+      "file": "025-admin-cancel-without-permission.json",
+      "label": "admin-cancel-without-permission",
+      "status": 403
+    },
+    {
+      "file": "026-admin-cancel-needs-a-reason.json",
+      "label": "admin-cancel-needs-a-reason",
+      "status": 422
+    },
+    {
+      "file": "027-admin-cancel.json",
+      "label": "admin-cancel",
+      "status": 200
+    },
+    {
+      "file": "028-admin-approve-own-request.json",
+      "label": "admin-approve-own-request",
+      "status": 403
+    },
+    {
+      "file": "029-admin-approve-by-another.json",
+      "label": "admin-approve-by-another",
+      "status": 200
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/patient/notifications?limit=6",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "cb53e86b-e2a7-5a67-aa55-8342b1875ddf",
+          "type": "refund_completed",
+          "title": "Refund complete",
+          "body": "Your refund has been sent.",
+          "data": {
+            "target": "package_order",
+            "order_id": "118f435d-7611-48e6-95f6-297abf156906"
+          },
+          "read_at": null,
+          "created_at": "2026-12-01T23:12:30.954904"
+        },
+        {
+          "id": "d082a1e6-c748-59a6-a58e-3d4f8c5943df",
+          "type": "refund_started",
+          "title": "Refund started",
+          "body": "We've started your refund.",
+          "data": {
+            "target": "package_order",
+            "order_id": "118f435d-7611-48e6-95f6-297abf156906"
+          },
+          "read_at": null,
+          "created_at": "2026-12-01T23:12:30.933355"
+        },
+        {
+          "id": "35cd0926-cb80-507c-851a-7916094e8407",
+          "type": "package_cancelled",
+          "title": "Your care package is cancelled",
+          "body": "Your care continues until 06 Dec. We'll review your refund and tell you when it is sent.",
+          "data": {
+            "target": "package_order",
+            "order_id": "118f435d-7611-48e6-95f6-297abf156906"
+          },
+          "read_at": null,
+          "created_at": "2026-12-01T23:12:30.811213"
+        },
+        {
+          "id": "7bdfff76-58b3-51df-a3bc-67095a89bd92",
+          "type": "package_cancelled",
+          "title": "Your care package is cancelled",
+          "body": "Your care continues until 02 Dec. We'll review your refund and tell you when it is sent.",
+          "data": {
+            "target": "package_order",
+            "order_id": "70501d15-2421-46aa-876c-a43f318d2ea9"
+          },
+          "read_at": null,
+          "created_at": "2026-12-01T23:12:29.605176"
+        }
+      ],
+      "total": 4,
+      "limit": 6,
+      "offset": 0,
+      "unread_count": 4
+    }
+  },
+  "note": "The in-app notices: cancelled, refund started, refund complete. Each `data.target` is `package_order`."
+}

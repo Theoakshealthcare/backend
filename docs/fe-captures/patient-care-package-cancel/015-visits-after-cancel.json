@@ -1,0 +1,54 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/packages/orders/118f435d-7611-48e6-95f6-297abf156906/visits",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "order_id": "118f435d-7611-48e6-95f6-297abf156906",
+      "order_code": "PKG-NENTBD7G",
+      "visits": [
+        {
+          "id": "ae9c554f-6dc8-40ec-991e-e88cfcf3e606",
+          "month_index": 1,
+          "kind": "physiotherapist",
+          "kind_label": "Physiotherapist",
+          "source": "plan",
+          "status": "pending_schedule",
+          "scheduled_for": null,
+          "provider_name": null,
+          "booking_id": null
+        },
+        {
+          "id": "58e4153e-152a-44d0-b91e-c46afc396698",
+          "month_index": 2,
+          "kind": "physiotherapist",
+          "kind_label": "Physiotherapist",
+          "source": "plan",
+          "status": "pending_schedule",
+          "scheduled_for": null,
+          "provider_name": null,
+          "booking_id": null
+        },
+        {
+          "id": "9ff3c15a-9870-4104-9ce5-bd10e54aa8d2",
+          "month_index": 3,
+          "kind": "physiotherapist",
+          "kind_label": "Physiotherapist",
+          "source": "plan",
+          "status": "skipped",
+          "scheduled_for": null,
+          "provider_name": null,
+          "booking_id": null
+        }
+      ]
+    }
+  },
+  "note": "Month 3's visit is `skipped` (the package was cancelled); months 1 and 2 are untouched."
+}

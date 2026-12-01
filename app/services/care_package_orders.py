@@ -379,6 +379,13 @@ def _renewal_fields(session: Optional[Session], order: CarePackageOrder, now: da
     return out
 
 
+def _cancellation(session: Optional[Session], order: CarePackageOrder) -> Optional[Dict[str, Any]]:
+    if session is None:
+        return None
+    from app.services import care_package_cancel  # local: that module imports this one
+    return care_package_cancel.cancellation_view(session, order)
+
+
 def view(order: CarePackageOrder, now: Optional[datetime] = None) -> Dict[str, Any]:
     """The order as its patient reads it. The pay terms and the Paystack bookkeeping are never in it."""
     now = now or datetime.utcnow()
@@ -388,7 +395,7 @@ def view(order: CarePackageOrder, now: Optional[datetime] = None) -> Dict[str, A
     team = (care_package_staffing.patient_care_team(session, order) if session is not None
             else {"staffing": None, "care_team": []})
     return {
-        **team, **_renewal_fields(session, order, now), "id": str(order.id), "order_code": order.order_code, "status": order.status, "payment_status": order.payment_status,
+        **team, **_renewal_fields(session, order, now), "cancellation": _cancellation(session, order), "id": str(order.id), "order_code": order.order_code, "status": order.status, "payment_status": order.payment_status,
         "family": order.family, "tier": order.tier,
         "plan": {"display_name": order.plan_snapshot["display_name"], "provider_slots": order.plan_snapshot["provider_slots"],
                  "monthly_visits": order.plan_snapshot["monthly_visits"]},
@@ -474,4 +481,6 @@ def admin_detail(db: Session, order_id: uuid.UUID, admin: AdminUser) -> Dict[str
             "payment_expires_at": order.payment_expires_at, "paid_kobo": order.paid_kobo,
             "paystack_fee_kobo": order.paystack_fee_kobo, "payment_failure_reason": order.payment_failure_reason,
             "refund_required_reason": order.refund_required_reason, "pay_terms": order.pay_terms,
+            "cancellation": _cancellation(db, order), "refund_kobo": int(order.refund_kobo or 0),
+            "cancelled_by_admin_id": str(order.cancelled_by_admin_id) if order.cancelled_by_admin_id else None,
             "idempotency_key": order.idempotency_key}
