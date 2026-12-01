@@ -83,6 +83,11 @@ def settle_order_payment(db: Session, order_id: uuid.UUID, paid_kobo: Optional[i
     fee = _whole_kobo(fees_kobo)
     if fee is not None and fee >= 0:
         order.paystack_fee_kobo = fee
+    # A renewal's deadline is the instant the old term ends: paid after it, the term it would start is gone (it would lose a day it paid for),
+    # so it is not activated even if the expiry sweep has not run yet. Money is recorded and flagged below, like any payment after expiry.
+    late_renewal = order.renews_order_id is not None and order.payment_expires_at <= now
+    if late_renewal and order.status == orders.STATUS_PENDING_PAYMENT:
+        order.status = orders.STATUS_EXPIRED
     activated = order.status == orders.STATUS_PENDING_PAYMENT
     made, dispatch_ids, created = staffing.MonthMade(), [], 0
     if activated:

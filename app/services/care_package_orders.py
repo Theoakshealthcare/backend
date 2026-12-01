@@ -219,16 +219,36 @@ def _renewable(db: Session, patient: Patient, body: OrderCreateIn, now: datetime
     return old
 
 
+def _settle_unpaid_renewal_first(db: Session, patient: Patient, old_id: uuid.UUID) -> None:
+    """Before an unpaid renewal is replaced, ask Paystack whether the patient already paid it (a late webhook): if so it is settled, and the
+    caller then finds a paid renewal (409 ``already_renewed``) instead of expiring money that is already at Paystack. Paystack not
+    answering refuses (503): not knowing is not "unpaid". Runs with no row lock held."""
+    live = (db.query(CarePackageOrder.id).join(Patient, Patient.id == CarePackageOrder.patient_id)
+            .filter(CarePackageOrder.renews_order_id == old_id, CarePackageOrder.patient_id == patient.id,
+                    CarePackageOrder.status == STATUS_PENDING_PAYMENT, CarePackageOrder.payment_status == PAYMENT_PENDING).scalar())
+    db.rollback()
+    if live is None:
+        return
+    from app.services import care_package_payment  # local: that module imports this one
+    if care_package_payment.verify_and_settle(db, live) == care_package_payment.SettleOutcome.UNREACHABLE:
+        raise OrderError(503, "payment_check_unavailable",
+                         "We could not check your payment with our payment provider. Please try again in a moment.")
+
+
 def create_order(db: Session, user: User, body: OrderCreateIn, now: Optional[datetime] = None) -> Tuple[CarePackageOrder, bool]:
     """Create the order, committed as ``pending_payment`` with no payment link yet (the caller starts the payment).
     Returns ``(order, created)``: ``created`` is False for a replay of an earlier request with the same key. With ``renews_order_id`` it
     is the renewal of that order (see the module doc)."""
     now = now or datetime.utcnow()
+    if body.idempotency_key.startswith(AUTO_RENEWAL_KEY_PREFIX):  # those keys are the server's own (one per automatic renewal)
+        raise OrderError(422, "invalid_idempotency_key", f"An idempotency key may not start with {AUTO_RENEWAL_KEY_PREFIX!r}.")
     patient = patient_of(db, user)
     fingerprint = request_hash(body)
     earlier = _by_key(db, patient.id, body.idempotency_key)
     if earlier is not None:
         return _replay(earlier, fingerprint), False
+    if body.renews_order_id is not None:
+        _settle_unpaid_renewal_first(db, patient, body.renews_order_id)
     renews = _renewable(db, patient, body, now) if body.renews_order_id is not None else None
     return _create(db, patient, body, fingerprint, now, renews)
 
