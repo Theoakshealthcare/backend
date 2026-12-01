@@ -9,7 +9,7 @@
     "status_code": null,
     "headers": {},
     "body": {
-      "advanced": 7
+      "advanced": 5
     }
   },
   "note": "SIMULATED clock: the real dispatch tick (the worker runs it every minute) run in this process 31 minutes after the order was paid."

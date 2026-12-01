@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/booking/caregiver/action/3f59bd38-2a0c-434e-adc4-a5eb6301d1b5",
+    "path": "/api/v1/booking/caregiver/action/2fc7a345-8506-48b1-9a40-5a6743ea4157",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "action": "accept"
@@ -15,21 +15,21 @@
     "body": {
       "message": "Booking accept successfully",
       "booking": {
-        "id": "3f59bd38-2a0c-434e-adc4-a5eb6301d1b5",
-        "booking_code": "834QO5SB",
+        "id": "2fc7a345-8506-48b1-9a40-5a6743ea4157",
+        "booking_code": "28EVWTDC",
         "channel": "app",
-        "patient_id": "f2e91577-5fc6-4ed7-ab0d-94c31aff2229",
+        "patient_id": "885bc13b-0f82-4ca9-b5ab-5fbb011a4abe",
         "patient_details": {
-          "patient_id": "f2e91577-5fc6-4ed7-ab0d-94c31aff2229",
+          "patient_id": "885bc13b-0f82-4ca9-b5ab-5fbb011a4abe",
           "full_name": "Placeholder Patient",
-          "phone_number": "+2340000826001",
+          "phone_number": "+2340000016001",
           "profile_image_url": null,
           "emergency_contact_name": null,
           "emergency_contact_phone": null
         },
-        "caregiver_id": "b671db67-2219-43b7-a764-2f51a3957a58",
+        "caregiver_id": "b6f63b67-d7b2-47ce-b579-a3f25cde1ffa",
         "caregiver_details": {
-          "caregiver_id": "b671db67-2219-43b7-a764-2f51a3957a58",
+          "caregiver_id": "b6f63b67-d7b2-47ce-b579-a3f25cde1ffa",
           "full_name": "Placeholder Carer One",
           "specialization": "Elderly Care",
           "profile_image_url": null,
@@ -37,7 +37,7 @@
           "current_longitude": 3.4723,
           "distance_from_patient": 0.22,
           "estimated_arrival_time": 5,
-          "last_location_update": "2026-12-01T15:25:06.760337",
+          "last_location_update": "2026-12-01T17:46:27.151414",
           "is_online": true
         },
         "service_type": "caregiver",
@@ -71,7 +71,7 @@
         "refund_required": false,
         "refund_required_reason": null,
         "dispatch_state": "matched",
-        "dispatch_started_at": "2026-12-01T15:25:09.071918",
+        "dispatch_started_at": "2026-12-01T17:46:28.549300",
         "visit_code": null,
         "arrived_at": null,
         "caregiver_earning": 68000.0,
@@ -103,8 +103,16 @@
           "days_cancelled": 0,
           "days_remaining": 22
         },
-        "created_at": "2026-12-01T15:25:09.096692",
-        "updated_at": "2026-12-01T15:25:09.408239"
+        "package": {
+          "kind": "carer",
+          "slot_label": "Carer slot, month 1 of 1 (2 carers needed)",
+          "month_index": 1,
+          "term_months": 1,
+          "term_label": "1 month",
+          "slots_needed": 2
+        },
+        "created_at": "2026-12-01T17:46:28.555173",
+        "updated_at": "2026-12-01T17:46:28.663946"
       }
     }
   }
