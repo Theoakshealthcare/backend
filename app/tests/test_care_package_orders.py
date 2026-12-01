@@ -349,7 +349,8 @@ def test_admin_reads_orders_with_the_pay_terms_and_filters(db, client, patient, 
     assert client.get(f"{base}?q={first['order_code'][:7].lower()}", headers=headers).json()["total"] >= 1
     assert client.get(f"{base}?status=bogus", headers=headers).status_code == 422
     one = client.get(f"{base}/{first['id']}", headers=headers).json()
-    assert one["pay_terms"]["cut_percent"] == 20 and one["idempotency_key"] and one["patient_name"] == patient.full_name
+    assert one["pay_terms"]["cut_percent"] == 20 and one["idempotency_key"] and one["patient_name"] == "Test P."  # a Support admin lacks people.pii: shortened, as on an admin booking (test_care_package_staffing_admin)
+    assert one["patient_masked"] is True and one["patient_address"] is None and one["address_visible"] is False
     assert "condition_codes" not in one  # health data stays out of the admin read in this slice
     assert client.get(f"{base}/{uuid.uuid4()}", headers=headers).status_code == 404
 

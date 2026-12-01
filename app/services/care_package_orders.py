@@ -33,6 +33,7 @@ from sqlalchemy.orm import Session, object_session
 
 from app.core.config import settings
 from app.core.security import decrypt, encrypt
+from app.db.models.admin import AdminUser
 from app.db.models.care_package import CarePackageAddon, CarePackagePlan
 from app.db.models.care_package_order import CarePackageOrder, CarePackagePayWeight
 from app.db.models.patient import Patient
@@ -291,14 +292,25 @@ def view(order: CarePackageOrder, now: Optional[datetime] = None) -> Dict[str, A
 
 
 # --- admin reads ------------------------------------------------------------------------------------------------------------------
-def _admin_row(order: CarePackageOrder, patient_name: Optional[str]) -> Dict[str, Any]:
-    return {"id": str(order.id), "order_code": order.order_code, "patient_id": str(order.patient_id), "patient_name": patient_name,
+def _patient_name(name: Optional[str], admin: AdminUser) -> Tuple[Optional[str], bool]:
+    """The patient's name as this admin may read it, and whether it was shortened: exactly the rule of the admin booking endpoints
+    (``admin_bookings._party``): the full name only with ``people.pii``, otherwise "Ada O."."""
+    from app.services.admin_bookings import mask_name  # local: admin_bookings imports the staffing service, which imports this module
+    if name is None or "people.pii" in admin.permissions:
+        return name, False
+    return mask_name(name), True
+
+
+def _admin_row(order: CarePackageOrder, patient_name: Optional[str], admin: AdminUser) -> Dict[str, Any]:
+    name, masked = _patient_name(patient_name, admin)
+    return {"id": str(order.id), "order_code": order.order_code, "patient_id": str(order.patient_id), "patient_name": name,
+            "patient_masked": masked,
             "family": order.family, "tier": order.tier, "term_months": order.term_months, "total_kobo": order.total_kobo,
             "status": order.status, "payment_status": order.payment_status, "paid_at": order.paid_at,
             "refund_required": bool(order.refund_required), "created_at": order.created_at}
 
 
-def admin_list(db: Session, *, status: Optional[str], payment_status: Optional[str], refund_required: Optional[bool],
+def admin_list(db: Session, admin: AdminUser, *, status: Optional[str], payment_status: Optional[str], refund_required: Optional[bool],
                patient_id: Optional[uuid.UUID], q: Optional[str], limit: int, offset: int) -> Dict[str, Any]:
     query = db.query(CarePackageOrder, Patient.full_name).join(Patient, Patient.id == CarePackageOrder.patient_id)
     if status:
@@ -313,10 +325,10 @@ def admin_list(db: Session, *, status: Optional[str], payment_status: Optional[s
         query = query.filter(CarePackageOrder.order_code.ilike(q.strip().upper() + "%"))
     total = query.count()
     rows = query.order_by(CarePackageOrder.created_at.desc(), CarePackageOrder.id).offset(offset).limit(limit).all()
-    return {"items": [_admin_row(order, name) for order, name in rows], "total": total, "limit": limit, "offset": offset}
+    return {"items": [_admin_row(order, name, admin) for order, name in rows], "total": total, "limit": limit, "offset": offset}
 
 
-def admin_detail(db: Session, order_id: uuid.UUID) -> Dict[str, Any]:
+def admin_detail(db: Session, order_id: uuid.UUID, admin: AdminUser) -> Dict[str, Any]:
     row = (db.query(CarePackageOrder, Patient.full_name).join(Patient, Patient.id == CarePackageOrder.patient_id)
            .filter(CarePackageOrder.id == order_id).first())
     if row is None:
@@ -324,14 +336,19 @@ def admin_detail(db: Session, order_id: uuid.UUID) -> Dict[str, Any]:
     order, name = row
     from app.services import care_package_staffing  # local: staffing imports this module
     slots = care_package_staffing.slots_of(db, order.id)
-    return {**_admin_row(order, name),
+    staffed = care_package_staffing.staffed_months(slots)
+    see_address = "bookings.address" in admin.permissions  # as on a booking: the area is always shown, the street and coordinates only with it
+    return {**_admin_row(order, name, admin),
+            "address_visible": see_address,
             "staffing": care_package_staffing.staffing_state(slots) if order.payment_status == PAYMENT_PAID else None,
-            "slots": care_package_staffing.admin_slots(db, order.id),
+            "staffed_months": staffed, "refund_needs_finance_review": bool(staffed),
+            "slots": care_package_staffing.admin_slots(db, order.id, pii="people.pii" in admin.permissions),
             "plan": {"display_name": order.plan_snapshot["display_name"], "provider_slots": order.plan_snapshot["provider_slots"],
                      "monthly_visits": order.plan_snapshot["monthly_visits"]},
             "starts_on": order.starts_on, "ends_on": order.ends_on, "price": _price(order), "addons": order.addons,
             "task_codes": order.task_codes, "specialist_choices": order.specialist_choices,
-            "patient_address": order.patient_address, "patient_city": order.patient_city, "patient_state": order.patient_state,
+            "patient_address": order.patient_address if see_address else None,
+            "patient_city": order.patient_city, "patient_state": order.patient_state,
             "booking_for": order.booking_for, "paystack_reference": order.paystack_reference,
             "payment_expires_at": order.payment_expires_at, "paid_kobo": order.paid_kobo,
             "paystack_fee_kobo": order.paystack_fee_kobo, "payment_failure_reason": order.payment_failure_reason,

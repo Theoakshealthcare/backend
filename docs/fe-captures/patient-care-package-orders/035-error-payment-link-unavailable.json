@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/packages/orders/571e2f11-88c6-411d-99d8-53a3e28368b4/payment-link",
+    "path": "/api/v1/packages/orders/2b456906-b306-4279-b8d4-c96e32303554/payment-link",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": null
   },

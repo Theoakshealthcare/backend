@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/admin/bookings/0d414cac-4d6d-457c-91b2-ccdd741f3253/assign",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "caregiver_id": "b671db67-2219-43b7-a764-2f51a3957a58",
+      "reason": "Manual assignment",
+      "force": false
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "0d414cac-4d6d-457c-91b2-ccdd741f3253",
+      "booking_code": "JUZ5QVUH",
+      "status": "pending",
+      "payment_status": "paid",
+      "dispatch_state": "unmatched",
+      "caregiver_id": null,
+      "needs_address_check": false,
+      "refund_required": false,
+      "refund_required_reason": null,
+      "refund_amount_kobo": null,
+      "no_show_flagged_at": null,
+      "notified_caregivers": 1
+    }
+  },
+  "note": "A caregiver with the skill: the slot is OFFERED to them (they still accept). `notified_caregivers` is 1."
+}

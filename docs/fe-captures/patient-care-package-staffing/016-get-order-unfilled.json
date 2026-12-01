@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "path": "/api/v1/packages/orders/770698c5-aa64-469a-a90c-be8be5a0708e",
+    "path": "/api/v1/packages/orders/7cff7222-8514-4652-84ae-f707b6878b86",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": null
   },
@@ -11,8 +11,8 @@
       "content-type": "application/json"
     },
     "body": {
-      "id": "770698c5-aa64-469a-a90c-be8be5a0708e",
-      "order_code": "PKG-Y7O6Z10P",
+      "id": "7cff7222-8514-4652-84ae-f707b6878b86",
+      "order_code": "PKG-XJWH488H",
       "status": "active",
       "payment_status": "paid",
       "family": "carer",
@@ -49,14 +49,14 @@
       "patient_city": "Lagos",
       "patient_state": "Lagos",
       "booking_for": "Myself",
-      "paystack_reference": "PKG_Y7O6Z10P_97a7a9de",
+      "paystack_reference": "PKG_XJWH488H_f2e91577",
       "payment_url": null,
       "payment_access_code": null,
-      "payment_expires_at": "2026-12-02T14:20:06.549806",
-      "paid_at": "2026-12-01T14:20:06.656940",
+      "payment_expires_at": "2026-12-02T15:25:09.835846",
+      "paid_at": "2026-12-01T15:25:09.868037",
       "paid_kobo": 17000000,
       "refund_required": false,
-      "created_at": "2026-12-01T14:20:06.592920",
+      "created_at": "2026-12-01T15:25:09.849603",
       "staffing": "unstaffed",
       "care_team": [
         {
@@ -65,7 +65,7 @@
           "ordinal": 1,
           "status": "unfilled",
           "caregiver_name": null,
-          "booking_id": "ff9101d7-374d-4f5b-8f8c-6a20a040ebae"
+          "booking_id": "0d414cac-4d6d-457c-91b2-ccdd741f3253"
         },
         {
           "month_index": 1,
@@ -73,7 +73,7 @@
           "ordinal": 2,
           "status": "unfilled",
           "caregiver_name": null,
-          "booking_id": "96dae458-4e51-470e-b7bf-2fe02a223392"
+          "booking_id": "7d3bfd96-caf9-4a0d-a5cb-70da78e05fdb"
         }
       ]
     }
