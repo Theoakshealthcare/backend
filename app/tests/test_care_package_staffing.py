@@ -168,7 +168,7 @@ def test_a_replayed_settlement_verify_or_sweep_never_makes_a_second_set(db, clie
 def test_create_month_slots_called_twice_makes_nothing_the_second_time(db, client, patient, fake_paystack):
     oid = paid_order(db, client, patient.user)
     order = reload(db, oid)
-    assert staffing.create_month_slots(db, order, 1, datetime.utcnow()) == []
+    assert staffing.create_month_slots(db, order, 1, datetime.utcnow()).created == []
     db.commit()
     assert len(slots(db, oid)) == 2
 

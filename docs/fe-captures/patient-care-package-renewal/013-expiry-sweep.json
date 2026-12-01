@@ -1,0 +1,18 @@
+{
+  "request": {
+    "method": "IN-PROCESS",
+    "path": "app.services.care_package_payment.expire_unpaid_orders",
+    "auth": null,
+    "body": null
+  },
+  "response": {
+    "status_code": null,
+    "headers": {},
+    "body": {
+      "renewal_status_after": "expired",
+      "paid_kobo": null,
+      "old_order_status": "active"
+    }
+  },
+  "note": "SIMULATED clock: the real expiry sweep (every five minutes in the worker) with the clock one second after the old term ended (2027-01-01T23:00:00Z). The unpaid renewal is `expired`, nothing was charged, and the old order is untouched: the package simply ends with its last month."
+}

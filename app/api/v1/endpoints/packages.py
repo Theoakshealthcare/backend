@@ -53,7 +53,8 @@ def _http(exc: orders.OrderError) -> HTTPException:
 _ORDER_ERRORS = {
     404: {"description": "detail.code order_not_found (also for another patient's order) or patient_profile_not_found"},
     409: {"description": "detail.code idempotency_key_reused, price_changed (detail.current_total_kobo), order_already_paid, "
-                         "order_not_payable, payment_window_expired, payment_link_in_progress or payment_under_review"},
+                         "order_not_payable, payment_window_expired, payment_link_in_progress or payment_under_review; "
+                         "renewing (`renews_order_id`): order_not_renewable, renewal_not_open (detail.opens_on), already_renewed (detail.renewal_order_id)"},
     422: {"description": "detail.code: the quote's codes (no_tasks_selected, unknown_task, unknown_condition, unknown_addon, "
                          "addon_not_available, tier_unavailable, package_unavailable, invalid_term) or choice_required, invalid_choice, "
                          "choice_not_needed, invalid_start_date; anything else in the body is a plain validation error"},
@@ -70,7 +71,11 @@ def create_order(response: Response, body: OrderCreateIn, user: User = Depends(g
     Paystack checkout). The order is `pending_payment` until the payment is confirmed (webhook, or `verify-payment`); unpaid after
     `payment_expires_at` it expires. **201** for a new order, **200** when the same `idempotency_key` and request were already
     made (the first order comes back, never a second). The body has no price and no patient: anything unlisted is a 422. If
-    `expected_total_kobo` is sent and is no longer the server's total: 409 `price_changed`, nothing created."""
+    `expected_total_kobo` is sent and is no longer the server's total: 409 `price_changed`, nothing created.
+
+    **Renewing.** Send `renews_order_id` to renew a paid, running order with the tier, term, tasks and add-ons in this body (the patient may
+    change them). The new term starts the day the old one ends and the link works until then; a renewal of that order that is not paid yet
+    (the one made automatically a week before the end) is replaced; one that is paid is 409 `already_renewed`."""
     try:
         order, created = orders.create_order(db, user, body)
         payment_error = payment.start_payment(db, order, body.channels) if created else None

@@ -2,6 +2,7 @@
 
 from datetime import date, datetime
 from typing import List, Literal, Optional
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
@@ -169,6 +170,10 @@ class OrderCreateIn(BaseModel):
     patient_state: str = Field(min_length=1, max_length=100)
     booking_for: str = Field(min_length=1, max_length=100, examples=["Myself"])
     channels: Optional[PaymentChannels] = Field(None, description=_CHANNELS_DESCRIPTION)
+    renews_order_id: Optional[UUID] = Field(
+        None, description="renew THIS order with the tier, term, tasks and add-ons sent here (the normal checkout, so the patient may change tier or term). "
+                          "The new term starts the day the old one ends; `starts_on` must be left out (or be that day). Needs a paid, running order inside "
+                          "its renewal window; an unpaid renewal of it is replaced")
 
 
 class PaymentLinkIn(BaseModel):
@@ -207,6 +212,33 @@ class CareTeamSlotOut(BaseModel):
     booking_id: Optional[str] = Field(description="the child booking: the visit code, chat and tracking are read through it like any booking")
 
 
+class RenewalOfOut(BaseModel):
+    """On a renewal: what it renews and what changed in the price, so the patient sees a price change BEFORE paying."""
+    order_id: str
+    order_code: str
+    previous_term_months: int
+    previous_monthly_total_kobo: int = Field(description="package plus add-ons, per month, on the order being renewed")
+    monthly_total_kobo: int = Field(description="the same on this renewal, at today's catalogue price")
+    monthly_change_kobo: int = Field(description="monthly_total_kobo - previous_monthly_total_kobo; positive means it costs more now")
+    price_changed: bool
+    previous_total_kobo: int
+    total_kobo: int
+
+
+class RenewalOut(BaseModel):
+    """On the order being renewed: its most recent renewal."""
+    id: str
+    order_code: str
+    status: str = Field(description="pending_payment | active | expired | cancelled | completed")
+    payment_status: str
+    term_months: int
+    starts_on: date
+    ends_on: date
+    total_kobo: int
+    payment_expires_at: datetime
+    payment_url: Optional[str] = Field(description="the Paystack checkout link; present only while the renewal can still be paid")
+
+
 class OrderOut(BaseModel):
     id: str
     order_code: str = Field(examples=["PKG-7K2M9QXA"])
@@ -239,6 +271,10 @@ class OrderOut(BaseModel):
     created_at: datetime
     staffing: Optional[str] = Field(description="null until the order is paid; then unstaffed | partial | full for the CURRENT month: full when every carer/nurse position of it has a caregiver")
     care_team: List[CareTeamSlotOut] = Field(description="one entry per carer/nurse position per month created so far (empty until paid, and for a moment after)")
+    renews_order_id: Optional[str] = Field(None, description="set on a renewal: the order it continues")
+    renewal_of: Optional[RenewalOfOut] = Field(None, description="set on a renewal: what it renews and how the price moved")
+    renewal: Optional[RenewalOut] = Field(None, description="the order's most recent renewal (any status), or null when it has none")
+    renewal_opens_on: Optional[date] = Field(None, description="for a paid running order: the first day its renewal can exist (null otherwise)")
 
 
 class OrderCreatedOut(OrderOut):
@@ -272,6 +308,8 @@ class AdminOrderRow(BaseModel):
     paid_at: Optional[datetime]
     refund_required: bool
     created_at: datetime
+    ends_on: date = Field(description="the last day of the term (for the 'ending in 7 days' filter)")
+    renews_order_id: Optional[str] = Field(None, description="set on a renewal: the order it continues")
 
 
 class AdminOrderList(BaseModel):

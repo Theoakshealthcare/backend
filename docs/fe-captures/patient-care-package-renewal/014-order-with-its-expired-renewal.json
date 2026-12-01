@@ -1,0 +1,97 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/packages/orders/760c8469-628c-44a6-8a68-e9b74c832b46",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "760c8469-628c-44a6-8a68-e9b74c832b46",
+      "order_code": "PKG-NF9JW83Q",
+      "status": "active",
+      "payment_status": "paid",
+      "family": "carer",
+      "tier": "basic",
+      "plan": {
+        "display_name": "Carers Basic",
+        "provider_slots": [
+          {
+            "kind": "carer",
+            "count": 2
+          }
+        ],
+        "monthly_visits": []
+      },
+      "term_months": 1,
+      "starts_on": "2026-12-02",
+      "ends_on": "2027-01-01",
+      "price": {
+        "monthly_package_kobo": 17000000,
+        "monthly_addons_kobo": 0,
+        "subtotal_kobo": 17000000,
+        "discount_kobo": 0,
+        "total_kobo": 17000000
+      },
+      "addons": [],
+      "task_codes": [
+        "laundry"
+      ],
+      "condition_codes": [],
+      "specialist_choices": [],
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_latitude": 6.4474,
+      "patient_longitude": 3.4723,
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself",
+      "paystack_reference": "PKG_NF9JW83Q_5dbfd5b8",
+      "payment_url": null,
+      "payment_access_code": null,
+      "payment_expires_at": "2026-12-02T22:34:33.303719",
+      "paid_at": "2026-12-01T22:34:33.345177",
+      "paid_kobo": 17000000,
+      "refund_required": false,
+      "created_at": "2026-12-01T22:34:33.322463",
+      "staffing": "unstaffed",
+      "care_team": [
+        {
+          "month_index": 1,
+          "provider_kind": "carer",
+          "ordinal": 1,
+          "status": "open",
+          "caregiver_name": null,
+          "booking_id": "2e1cb9f4-af29-466d-b03d-3b82903c825f"
+        },
+        {
+          "month_index": 1,
+          "provider_kind": "carer",
+          "ordinal": 2,
+          "status": "open",
+          "caregiver_name": null,
+          "booking_id": "e9516ab7-d7f1-4199-a3c3-b73447f1ede1"
+        }
+      ],
+      "renews_order_id": null,
+      "renewal_of": null,
+      "renewal": {
+        "id": "a71746bf-ceac-4970-afbc-a170bcab280e",
+        "order_code": "PKG-WJXG3G9O",
+        "status": "expired",
+        "payment_status": "pending",
+        "term_months": 1,
+        "starts_on": "2027-01-02",
+        "ends_on": "2027-02-01",
+        "total_kobo": 18000000,
+        "payment_expires_at": "2027-01-01T23:00:00",
+        "payment_url": null
+      },
+      "renewal_opens_on": "2026-12-25"
+    }
+  },
+  "note": "The old order shows the expired renewal: `renewal.payment_url` is null. The job never makes a second one for this order."
+}

@@ -1,0 +1,47 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/orders",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "idempotency_key": "d632c01f2b6343a3acf6ad382b48e62e",
+      "task_codes": [
+        "laundry"
+      ],
+      "condition_codes": [],
+      "term_months": 3,
+      "tier": "gold",
+      "addon_codes": [],
+      "specialist_choices": [
+        {
+          "kinds": [
+            "nutritionist",
+            "physiotherapist"
+          ],
+          "kind": "physiotherapist"
+        }
+      ],
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_latitude": 6.4474,
+      "patient_longitude": 3.4723,
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself",
+      "renews_order_id": "ba88d351-2670-4831-8a6d-a1a7196d0840"
+    }
+  },
+  "response": {
+    "status_code": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "renewal_not_open",
+        "message": "You can renew from 25 Dec 2026.",
+        "opens_on": "2026-12-25"
+      }
+    }
+  },
+  "note": "A package that ends in a month cannot be renewed yet: `detail.opens_on` is the first day."
+}

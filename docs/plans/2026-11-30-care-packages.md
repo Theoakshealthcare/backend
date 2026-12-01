@@ -76,6 +76,8 @@ A visit child booking is an ordinary `bookings` row (same `package_slot_id`-styl
 
 **As built (slice 6, no migration, [SOP](../sop/2026-12-01-care-package-rollover.md)):** `create_month` (the generalisation of `create_month_slots`) builds month k+1 from the order's snapshots; `rollover_due_orders` runs it twice an hour for each order inside the lead window (`CARE_PACKAGE_ROLLOVER_LEAD_DAYS`, 7). A month's recipe is capped to the month's own length so two months never overlap. Question 7 default applied: one earning per child to whoever closes it, no pro-ration, with the existing changed-hands hold left as the Finance review.
 
+**As built (slice 7, migration `0050`, [SOP](../sop/2026-12-01-care-package-renewal.md)):** `care_package_orders` gains `renews_order_id` (self FK, one live renewal per order by a partial unique index) and `renewal_notified_at` (the once-only claim for the patient's notice). A renewal is an ordinary order made by the same `_create`; `renew_due_orders` (cron, twice an hour) makes it `CARE_PACKAGE_RENEWAL_LEAD_DAYS` (7) before `ends_on` for a running paid order that has no renewal of any status, priced at the then-current catalogue, starting `ends_on + 1`, expiring at the moment the old term ends, with a link and a once-only push, notice and (verified) e-mail. The patient changes tier or term through `POST /packages/orders` with `renews_order_id`. The first month of a paid renewal pre-assigns last term's carers (`continuing_caregiver` reads the previous month as the last month of the renewed order).
+
 ## 4. State machines
 
 **Order** `status`: `pending_payment` (created, link issued, `payment_expires_at` set; unpaid past it -> `expired`, the existing expiry job pattern) -> `active` (paid; slots and visits created; the term runs `starts_on`..`ends_on`) -> `completed` (past `ends_on`, nothing owed). `active`/`pending_payment` -> `cancelled` (patient or admin; money in section 11). Staffing is **derived**, not a status: `staffing` = `unstaffed` (no slot of the current month filled), `partial`, `full` (every slot of the current month filled), shown on the order.
@@ -247,9 +249,11 @@ Slice 5 (built, [SOP](../sop/2026-12-01-care-package-visits.md)): patient `GET /
 
 Slice 2 (built, [SOP](../sop/2026-12-01-care-package-catalogue-admin.md)): admin `GET /admin/packages/catalogue`, `PUT /admin/packages/plans/{id}`, `/addons/{code}`, `/discounts`, `/tasks/{code}`, `/conditions/{code}`, `/pay-weights`, `POST /admin/packages/pay-weights/preview` (reads `bookings.read`, writes `pricing.write`).
 
-Planned: patient `POST /packages/orders/{id}/renewal`, `POST /packages/orders/{id}/cancel`; admin `POST /admin/packages/orders/{id}/slots/{slot_id}/assign`, `POST /admin/packages/orders/{id}/cancel`; caregiver: child booking payloads gain `package: {order_code, month_index, months_total, provider_kind, term_start}`.
+Slice 7 (built, [SOP](../sop/2026-12-01-care-package-renewal.md)): `POST /packages/orders` takes an optional `renews_order_id` (instead of the planned `POST /packages/orders/{id}/renewal`), order responses carry `renews_order_id`, `renewal_of`, `renewal`, `renewal_opens_on`; admin list filters `is_renewal`, `ends_within_days`.
 
-Config (Settings, env): `CARE_PACKAGE_VIP_WHATSAPP` (slice 1), `CARE_PACKAGE_MAX_TERM_MONTHS` = 12 (slice 1), `CARE_PACKAGE_MIXED_NO_CONDITION_FAMILY` = `nurse` (slice 1); later `CARE_PACKAGE_RENEWAL_LEAD_DAYS` = 7, `CARE_PACKAGE_PAYMENT_WINDOW_HOURS`, `CARE_PACKAGE_STAFFING_GRACE_DAYS`.
+Planned: patient `POST /packages/orders/{id}/cancel`; admin `POST /admin/packages/orders/{id}/slots/{slot_id}/assign`, `POST /admin/packages/orders/{id}/cancel`; caregiver: child booking payloads gain `package: {order_code, month_index, months_total, provider_kind, term_start}`.
+
+Config (Settings, env): `CARE_PACKAGE_VIP_WHATSAPP` (slice 1), `CARE_PACKAGE_MAX_TERM_MONTHS` = 12 (slice 1), `CARE_PACKAGE_MIXED_NO_CONDITION_FAMILY` = `nurse` (slice 1); later `CARE_PACKAGE_RENEWAL_LEAD_DAYS` = 7 (built), `CARE_PACKAGE_PAYMENT_WINDOW_HOURS`, `CARE_PACKAGE_STAFFING_GRACE_DAYS`.
 
 ## 11. Failure modes
 
@@ -282,7 +286,7 @@ Migrations: slice 1 is `0038_care_package_catalogue` (five tables, seeded, downg
 | 4b | Staffing: admin and drop-out | admin unmatched labels, manual assign, drop-out guard, refund guard | M | touches refunds, own review |
 | 5 | Specialist visits | `care_package_visits`, child booking per visit via dispatch, admin sets the date and assigns manually, patient read. **Depends on the `specialists` session** (types enabled, catalogue rows) and the pay rule of section 8 (already decided) | M to L | credits earnings (existing machinery) |
 | 6 | Monthly rollover and provider pay | month k+1 children, pre-assignment, crediting each child's `provider_pay_kobo` through the existing earnings code (`visit_share_percent = 100` snapshot), short-visit rule exemption for month-long children | M | **yes** |
-| 7 | Renewal | renewal order and pay-link, reminders, expiry | M | **yes** |
+| 7 | Renewal (**built**, see the SOP) | renewal order and pay-link, notices, expiry | M | **yes** |
 | 8 | Cancel and refund | patient/admin cancel, pro-rated refund, void children | M | **yes** |
 | A | Patient app | questionnaire (tasks, conditions, no provider category), tiers, term/add-ons, checkout, My package | L (monorepo, several PRs) | |
 | B | Admin console | screens in section 9 | L | |

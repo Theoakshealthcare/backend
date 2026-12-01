@@ -1,0 +1,76 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/packages/orders?is_renewal=true&limit=3",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "a71746bf-ceac-4970-afbc-a170bcab280e",
+          "order_code": "PKG-WJXG3G9O",
+          "patient_id": "5dbfd5b8-e8d3-4982-a9e8-2de11445289f",
+          "patient_name": "Placeholder P.",
+          "patient_masked": true,
+          "family": "carer",
+          "tier": "basic",
+          "term_months": 1,
+          "total_kobo": 18000000,
+          "status": "pending_payment",
+          "payment_status": "pending",
+          "paid_at": null,
+          "refund_required": false,
+          "created_at": "2026-12-01T22:34:34.378270",
+          "ends_on": "2027-02-01",
+          "renews_order_id": "760c8469-628c-44a6-8a68-e9b74c832b46"
+        },
+        {
+          "id": "ae26e646-1327-4a21-b4a4-c04b9a6e374c",
+          "order_code": "PKG-223UCW62",
+          "patient_id": "5dbfd5b8-e8d3-4982-a9e8-2de11445289f",
+          "patient_name": "Placeholder P.",
+          "patient_masked": true,
+          "family": "carer",
+          "tier": "basic",
+          "term_months": 1,
+          "total_kobo": 18000000,
+          "status": "pending_payment",
+          "payment_status": "pending",
+          "paid_at": null,
+          "refund_required": false,
+          "created_at": "2026-12-01T22:34:34.356866",
+          "ends_on": "2027-02-01",
+          "renews_order_id": "de85c390-dde5-43ed-9880-28cab2231505"
+        },
+        {
+          "id": "cb8222a4-27d0-4cb8-bb0d-6dcba070fc2a",
+          "order_code": "PKG-6WIA26HC",
+          "patient_id": "681570de-f750-41b6-ab40-460626068bab",
+          "patient_name": "Placeholder P.",
+          "patient_masked": true,
+          "family": "carer",
+          "tier": "basic",
+          "term_months": 1,
+          "total_kobo": 18000000,
+          "status": "expired",
+          "payment_status": "pending",
+          "paid_at": null,
+          "refund_required": false,
+          "created_at": "2026-12-01T22:34:18.072727",
+          "ends_on": "2027-02-01",
+          "renews_order_id": "6e0bfded-a51f-4a6d-b387-1977d09c8190"
+        }
+      ],
+      "total": 4,
+      "limit": 3,
+      "offset": 0
+    }
+  },
+  "note": "The console list, filtered to renewals. `renews_order_id` and `ends_on` are on every row."
+}

@@ -1,0 +1,121 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/orders",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "idempotency_key": "8b29f6e3ae32401ba8fc2747c9a038d2",
+      "task_codes": [
+        "laundry"
+      ],
+      "condition_codes": [],
+      "term_months": 3,
+      "tier": "gold",
+      "addon_codes": [],
+      "specialist_choices": [
+        {
+          "kinds": [
+            "nutritionist",
+            "physiotherapist"
+          ],
+          "kind": "physiotherapist"
+        }
+      ],
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_latitude": 6.4474,
+      "patient_longitude": 3.4723,
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself",
+      "renews_order_id": "e02819f3-2d5a-494d-9aa7-bbc85e2fe991"
+    }
+  },
+  "response": {
+    "status_code": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "4faaf925-60e9-4fbd-a5be-8cb48164833a",
+      "order_code": "PKG-RW57T5RU",
+      "status": "pending_payment",
+      "payment_status": "pending",
+      "family": "carer",
+      "tier": "gold",
+      "plan": {
+        "display_name": "Carers Gold",
+        "provider_slots": [
+          {
+            "kind": "carer",
+            "count": 2
+          }
+        ],
+        "monthly_visits": [
+          {
+            "count": 1,
+            "kinds": [
+              "nutritionist",
+              "physiotherapist"
+            ]
+          }
+        ]
+      },
+      "term_months": 3,
+      "starts_on": "2026-12-05",
+      "ends_on": "2027-03-04",
+      "price": {
+        "monthly_package_kobo": 22000000,
+        "monthly_addons_kobo": 0,
+        "subtotal_kobo": 66000000,
+        "discount_kobo": 500000,
+        "total_kobo": 65500000
+      },
+      "addons": [],
+      "task_codes": [
+        "laundry"
+      ],
+      "condition_codes": [],
+      "specialist_choices": [
+        {
+          "kind": "physiotherapist",
+          "kinds": [
+            "nutritionist",
+            "physiotherapist"
+          ]
+        }
+      ],
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_latitude": 6.4474,
+      "patient_longitude": 3.4723,
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself",
+      "paystack_reference": "PKG_RW57T5RU_5dbfd5b8",
+      "payment_url": "https://checkout.paystack.com/ac_cc59e8826c9a",
+      "payment_access_code": "ac_cc59e8826c9a",
+      "payment_expires_at": "2026-12-04T23:00:00",
+      "paid_at": null,
+      "paid_kobo": null,
+      "refund_required": false,
+      "created_at": "2026-12-01T22:34:35.003105",
+      "staffing": null,
+      "care_team": [],
+      "renews_order_id": "e02819f3-2d5a-494d-9aa7-bbc85e2fe991",
+      "renewal_of": {
+        "order_id": "e02819f3-2d5a-494d-9aa7-bbc85e2fe991",
+        "order_code": "PKG-DMLBIATB",
+        "previous_term_months": 1,
+        "previous_monthly_total_kobo": 17000000,
+        "monthly_total_kobo": 22000000,
+        "monthly_change_kobo": 5000000,
+        "price_changed": true,
+        "previous_total_kobo": 17000000,
+        "total_kobo": 65500000
+      },
+      "renewal": null,
+      "renewal_opens_on": null,
+      "payment_error": null
+    }
+  },
+  "note": "The patient renews THIS order as Gold for 3 months through the normal checkout (`renews_order_id`). It starts the day the old term ends and its link works until then."
+}

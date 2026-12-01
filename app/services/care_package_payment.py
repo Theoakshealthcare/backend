@@ -84,13 +84,14 @@ def settle_order_payment(db: Session, order_id: uuid.UUID, paid_kobo: Optional[i
     if fee is not None and fee >= 0:
         order.paystack_fee_kobo = fee
     activated = order.status == orders.STATUS_PENDING_PAYMENT
-    children: list = []
+    made, dispatch_ids, created = staffing.MonthMade(), [], 0
     if activated:
         order.status = orders.STATUS_ACTIVE  # (an earlier unmatched payment's refund flag, if any, is left for a person to clear)
         # Staffing (slice 4a) is staged in a SAVEPOINT of this transaction: the first month's slots and child bookings are committed
         # with the payment, but a failure there is logged and never undoes the payment (``staff_paid_orders`` retries it).
-        children = staffing.stage_first_month(db, order, now)
+        made = staffing.stage_first_month(db, order, now)
         visits.stage_rows(db, order)  # slice 5: the specialist and add-on visit rows of every month (no date, no booking yet)
+        dispatch_ids, created = [b.id for b in made.to_dispatch], len(made.created)
     else:
         order.refund_required = True
         order.refund_required_reason = REASON_AFTER_EXPIRY if order.status == orders.STATUS_EXPIRED else REASON_AFTER_CANCEL
@@ -98,8 +99,9 @@ def settle_order_payment(db: Session, order_id: uuid.UUID, paid_kobo: Optional[i
     if not activated:
         logger.error("Care package order %s was %s but payment arrived; needs a manual review", order_id, order.status)
         return SettleOutcome.PAID_NOT_ACTIVATED
-    logger.info("Care package order %s paid and active; %d child booking(s) created", order_id, len(children))
-    staffing.start_dispatch_of(db, children)  # after the commit, like a paid booking: the tick retries a first wave that fails
+    logger.info("Care package order %s paid and active; %d child booking(s) created", order_id, created)
+    staffing.start_dispatch_of(db, dispatch_ids)  # after the commit, like a paid booking: the tick retries a first wave that fails
+    staffing.push_continuations(db, made.notices)  # a renewal's carers who continue (none for an ordinary order)
     return SettleOutcome.PAID
 
 

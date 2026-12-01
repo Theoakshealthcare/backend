@@ -1,0 +1,48 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/orders",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "idempotency_key": "b35f1aa5e76c4b659aef8466b5e33f20",
+      "task_codes": [
+        "laundry"
+      ],
+      "condition_codes": [],
+      "term_months": 3,
+      "tier": "gold",
+      "addon_codes": [],
+      "specialist_choices": [
+        {
+          "kinds": [
+            "nutritionist",
+            "physiotherapist"
+          ],
+          "kind": "physiotherapist"
+        }
+      ],
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_latitude": 6.4474,
+      "patient_longitude": 3.4723,
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself",
+      "renews_order_id": "e02819f3-2d5a-494d-9aa7-bbc85e2fe991",
+      "starts_on": "2026-12-01"
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "invalid_start_date",
+        "message": "A renewal starts the day after your current package ends.",
+        "starts_on": "2026-12-05"
+      }
+    }
+  },
+  "note": "SIMULATED: this order's term was moved (database update) to end in three days. A renewal starts the day after it ends, or the date is left out."
+}

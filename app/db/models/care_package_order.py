@@ -10,7 +10,7 @@ from datetime import datetime
 
 from sqlalchemy import (
     BigInteger, Boolean, CheckConstraint, Column, Date, DateTime, Float, ForeignKey, Index, Integer, Numeric, String, Text,
-    UniqueConstraint,
+    UniqueConstraint, text,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.sql import expression
@@ -48,6 +48,10 @@ class CarePackageOrder(Base):
                         name="ck_care_package_orders_active_is_paid"),
         CheckConstraint("jsonb_typeof(addons) = 'array' AND jsonb_typeof(task_codes) = 'array' "
                         "AND jsonb_typeof(specialist_choices) = 'array'", name="ck_care_package_orders_json"),
+        CheckConstraint("renews_order_id IS NULL OR renews_order_id <> id", name="ck_care_package_orders_not_self_renewal"),
+        # ONE live renewal per order (an expired or cancelled one frees the slot).
+        Index("uq_care_package_orders_one_live_renewal", "renews_order_id", unique=True,
+              postgresql_where=text("renews_order_id IS NOT NULL AND status IN ('pending_payment','active','completed')")),
         Index("ix_care_package_orders_patient_created", "patient_id", "created_at"),
         Index("ix_care_package_orders_status_expiry", "status", "payment_expires_at"),
     )
@@ -104,6 +108,10 @@ class CarePackageOrder(Base):
     request_hash = Column(String, nullable=False)
     # The platform cut, the weights and each unit's computed provider pay at creation (design section 8). Internal.
     pay_terms = Column(JSONB, nullable=False)
+
+    # Renewal (slice 7): the order this one continues, and when the patient was told about an automatically made renewal (claimed once).
+    renews_order_id = Column(UUID(as_uuid=True), ForeignKey("care_package_orders.id", name="fk_care_package_orders_renews"), nullable=True)
+    renewal_notified_at = Column(DateTime, nullable=True)
 
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
     updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
