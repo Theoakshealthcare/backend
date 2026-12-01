@@ -2542,6 +2542,8 @@ A caregiver may save a payout account whose holder name does not look like their
 | `POST /admin/payouts/bank-reviews/{caregiver_id}/approve` | `payouts.execute` (Finance, Super Admin) | body `{"reason": "...", "review_token": "<the review_token of the queue item>"}`; payouts to the account resume |
 | `POST /admin/payouts/bank-reviews/{caregiver_id}/reject` | `payouts.execute` | same body; no payout is made to the account and the caregiver must save a different one |
 
+Both decisions now tell the caregiver (a push and an e-mail, once per decision; a second decision is the `409` above and sends nothing). The reviewer's `reason` is **never** sent to the caregiver. Delivery is best effort after the decision commits: a failed push or e-mail does not change the `200`, so the console need not show anything about it.
+
 The id in the path is the **caregiver's id**, not a bank-account id (a caregiver has one account; saving again replaces it).
 
 The queue (capture `970`). **`caregiver_name` is the name on the Oakly profile and `account_name` is the name the bank holds**: show them side by side. `account_number` is masked. `balance_kobo` is the caregiver's available balance. `submitted_at` is when the account was saved and does not change when a decision is made; `decided_at` is `null` until then:
@@ -2551,16 +2553,16 @@ The queue (capture `970`). **`caregiver_name` is the name on the Oakly profile a
 {
   "items": [
     {
-      "caregiver_id": "ebe8699f-8d9e-49d3-87be-2ad3a582333c",
+      "caregiver_id": "c1ed6740-c6fe-47f8-bb02-97bf487fba68",
       "caregiver_name": "Placeholder Tosin",
       "account_name": "SAMPLE OTHERPERSON",
       "bank_name": "Placeholder Bank",
       "account_number": "******0011",
       "status": "pending",
-      "balance_kobo": 0,
-      "submitted_at": "2026-11-25T17:13:31.151399",
+      "balance_kobo": 1250000,
+      "submitted_at": "2026-12-01T15:42:37.092735",
       "decided_at": null,
-      "review_token": "dd74b5247e20c65a93c39d8cdfe044cc"
+      "review_token": "d6aa6ccc62e46ef41909c2a82da8e601"
     }
   ],
   "total": 1
@@ -2585,16 +2587,16 @@ Approval returns the item with `status` `approved` and `decided_at` set (capture
 <!-- capture: 972-finance-bank-review-approve.json response.body -->
 ```json
 {
-  "caregiver_id": "ebe8699f-8d9e-49d3-87be-2ad3a582333c",
+  "caregiver_id": "c1ed6740-c6fe-47f8-bb02-97bf487fba68",
   "caregiver_name": "Placeholder Tosin",
   "account_name": "SAMPLE OTHERPERSON",
   "bank_name": "Placeholder Bank",
   "account_number": "******0011",
   "status": "approved",
-  "balance_kobo": 0,
-  "submitted_at": "2026-11-25T17:13:31.151399",
-  "decided_at": "2026-11-25T17:13:31.216489",
-  "review_token": "dd74b5247e20c65a93c39d8cdfe044cc"
+  "balance_kobo": 1250000,
+  "submitted_at": "2026-12-01T15:42:37.092735",
+  "decided_at": "2026-12-01T15:42:37.261543",
+  "review_token": "d6aa6ccc62e46ef41909c2a82da8e601"
 }
 ```
 
