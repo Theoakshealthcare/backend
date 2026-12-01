@@ -3368,7 +3368,7 @@ All amounts on these endpoints are **integer kobo** (100 kobo = 1 naira). `GET /
 | `payout_in_progress_kobo` | kobo reserved in a payout that is `pending_approval` or `pending` (it has left `available_balance`) |
 | `payouts_blocked_until` | UTC time until which no payout is made because the bank account was just changed, **or was first saved while the wallet already held money**; `null` when not blocked |
 | `payout_account_hold` | **New (2026-12-01).** `null`, `"pending"` or `"rejected"`. `"pending"`: the saved payout account is in another name than the profile and Finance is checking it. `"rejected"`: Finance did not accept it. In both no payout is made to the account. `null`: not held, **or no account saved yet**. Always present |
-| `payout_held_kobo` | **New (2026-12-01).** kobo; the **available balance** that is waiting only because of the hold (the same number as `available_balance` while held; `0` when `payout_account_hold` is `null`). Pending and on-hold earnings are not counted: they are already in `pending_balance` and `held_balance`. Always present |
+| `payout_held_kobo` | **New (2026-12-01).** kobo; the available balance **less any refund the caregiver still owes** that the hold keeps out of payouts (equal to `available_balance` when nothing is owed; `0` when `payout_account_hold` is `null`). It is not a promise of a payout date: the minimum payout and the 24 hour pause still apply once the hold clears. Pending and on-hold earnings are not counted: they are already in `pending_balance` and `held_balance`. Always present |
 
 All five payout fields are **new**: they are present on every response (never absent). The wallet before a payout (65,000.00 NGN available: the seeded 25,000.00 and a released 40,000.00 earning). **`payouts_blocked_until` is set in this capture** because the caregiver saved their first bank account while the wallet already held money (section 10.3); the capture script then moved that cool-down into the past in the database (**[db-simulated]**, stated in the note of `worker-payout-batch-job`) so the batch could include them, which is why the wallet captures after the batch show `null`:
 
@@ -3598,10 +3598,10 @@ _capture `178-a-bank-account-change.json`_
   "account_number": "0000000011",
   "account_name": "S**** O****",
   "verified": true,
-  "payouts_blocked_until": "2026-12-02T15:38:40.828666",
+  "payouts_blocked_until": "2026-12-02T15:42:37.092735",
   "name_review_status": "pending",
-  "created_at": "2026-12-01T15:38:40.828666",
-  "updated_at": "2026-12-01T15:38:40.828666"
+  "created_at": "2026-12-01T15:42:37.092735",
+  "updated_at": "2026-12-01T15:42:37.092735"
 }
 ```
 
@@ -3624,10 +3624,10 @@ After approval (capture `976`) and after a rejection (capture `981`; this one al
   "account_number": "0000000011",
   "account_name": "SAMPLE OTHERPERSON",
   "verified": true,
-  "payouts_blocked_until": "2026-12-02T15:38:40.828666",
+  "payouts_blocked_until": "2026-12-02T15:42:37.092735",
   "name_review_status": "approved",
-  "created_at": "2026-12-01T15:38:40.828666",
-  "updated_at": "2026-12-01T15:38:40.828666"
+  "created_at": "2026-12-01T15:42:37.092735",
+  "updated_at": "2026-12-01T15:42:37.092735"
 }
 ```
 
@@ -3641,10 +3641,10 @@ _capture `976-a-bank-get-approved.json`_
   "account_number": "0000000012",
   "account_name": "A**** S**** N****",
   "verified": true,
-  "payouts_blocked_until": "2026-12-02T15:38:43.009550",
+  "payouts_blocked_until": "2026-12-02T15:42:38.505423",
   "name_review_status": "rejected",
-  "created_at": "2026-12-01T15:38:40.828666",
-  "updated_at": "2026-12-01T15:38:43.009550"
+  "created_at": "2026-12-01T15:42:37.092735",
+  "updated_at": "2026-12-01T15:42:38.505423"
 }
 ```
 
@@ -3684,7 +3684,7 @@ No account yet (capture `972`), then held for review (capture `974`):
 ```json
 {
   "available_balance": 1250000,
-  "payouts_blocked_until": "2026-12-02T15:38:40.828666",
+  "payouts_blocked_until": "2026-12-02T15:42:37.092735",
   "payout_account_hold": "pending",
   "payout_held_kobo": 1250000
 }
@@ -3696,7 +3696,7 @@ After approval (capture `977`) and after a rejection (capture `980`):
 ```json
 {
   "available_balance": 1250000,
-  "payouts_blocked_until": "2026-12-02T15:38:40.828666",
+  "payouts_blocked_until": "2026-12-02T15:42:37.092735",
   "payout_account_hold": null,
   "payout_held_kobo": 0
 }
@@ -3706,7 +3706,7 @@ After approval (capture `977`) and after a rejection (capture `980`):
 ```json
 {
   "available_balance": 1250000,
-  "payouts_blocked_until": "2026-12-02T15:38:43.009550",
+  "payouts_blocked_until": "2026-12-02T15:42:38.505423",
   "payout_account_hold": "rejected",
   "payout_held_kobo": 1250000
 }
@@ -3723,7 +3723,7 @@ After approval (capture `977`) and after a rejection (capture `980`):
     {
       "to": "ExponentPushToken[placeholder-bank-decision]",
       "title": "Payout account approved",
-      "body": "Your payout account has been checked and approved. Payouts to it will go out on the next payout day.",
+      "body": "Your payout account has been checked and approved. We can now pay into it.",
       "data": {
         "type": "bank_account_approved"
       },

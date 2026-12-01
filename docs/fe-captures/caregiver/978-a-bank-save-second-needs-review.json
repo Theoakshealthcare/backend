@@ -19,10 +19,10 @@
       "account_number": "0000000012",
       "account_name": "A**** S**** N****",
       "verified": true,
-      "payouts_blocked_until": "2026-12-02T15:38:43.009550",
+      "payouts_blocked_until": "2026-12-02T15:42:38.505423",
       "name_review_status": "pending",
-      "created_at": "2026-12-01T15:38:40.828666",
-      "updated_at": "2026-12-01T15:38:43.009550"
+      "created_at": "2026-12-01T15:42:37.092735",
+      "updated_at": "2026-12-01T15:42:38.505423"
     }
   },
   "note": "FAKE PAYSTACK: the holder name is what the local fake returns for this placeholder account. Saving another flagged account replaces the first and starts a new review (pending again). A change of account also starts the 24 hour pause (payouts_blocked_until)."

@@ -408,7 +408,8 @@ def get_wallet_summary(
         payout_in_progress_kobo=payouts.in_progress_kobo(db, caregiver.id),
         payouts_blocked_until=acct.payout_blocked_until if bank_accounts.is_cooling_down(acct) else None,
         payout_account_hold=acct.name_review_status if bank_accounts.is_on_name_hold(acct) else None,
-        payout_held_kobo=bal.available_kobo if bank_accounts.is_on_name_hold(acct) else 0,
+        # What the next batch would reserve for this caregiver: the balance less a refund debt (payouts._reserve nets it off first).
+        payout_held_kobo=max(bal.available_kobo - int(wallet.owed_kobo or 0), 0) if bank_accounts.is_on_name_hold(acct) else 0,
     )
 
 

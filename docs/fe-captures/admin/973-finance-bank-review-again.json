@@ -1,11 +1,11 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/admin/payouts/bank-reviews/dd04bd41-34ac-407d-9c04-f146798d4017/approve",
+    "path": "/api/v1/admin/payouts/bank-reviews/c1ed6740-c6fe-47f8-bb02-97bf487fba68/approve",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "reason": "Placeholder: second click",
-      "review_token": "bd419449f55aac121a8a6434c791f4ee"
+      "review_token": "d6aa6ccc62e46ef41909c2a82da8e601"
     }
   },
   "response": {

@@ -137,3 +137,14 @@ def test_the_hold_clears_on_approval_and_never_shows_for_a_matching_account_or_n
     assert _wallet(client, ok)["payout_account_hold"] is None and _wallet(client, ok)["payout_held_kobo"] == 0
     bare = make_caregiver(db)
     assert _wallet(client, bare)["payout_account_hold"] is None
+
+
+def test_the_held_amount_is_net_of_a_refund_debt(db, client, fake_paystack):
+    cg = _flagged(db, client, fake_paystack, balance=1_000_000)
+    db.query(CaregiverWallet).filter_by(caregiver_id=cg.id).update({"owed_kobo": 300_000})
+    db.commit()
+    w = _wallet(client, cg)
+    assert w["available_balance"] == 1_000_000 and w["payout_held_kobo"] == 700_000
+    db.query(CaregiverWallet).filter_by(caregiver_id=cg.id).update({"owed_kobo": 2_000_000})
+    db.commit()
+    assert _wallet(client, cg)["payout_held_kobo"] == 0

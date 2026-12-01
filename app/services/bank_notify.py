@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 APPROVED, REJECTED = "approved", "rejected"
 COPY = {
     APPROVED: ("Payout account approved",
-               "Your payout account has been checked and approved. Payouts to it will go out on the next payout day."),
+               "Your payout account has been checked and approved. We can now pay into it."),
     REJECTED: ("Payout account not accepted",
                "We could not accept the payout account you saved because the account name does not match your profile. "
                "Please add an account in your own name in the Bank account screen, or contact support if you think this is a mistake."),

@@ -2553,16 +2553,16 @@ The queue (capture `970`). **`caregiver_name` is the name on the Oakly profile a
 {
   "items": [
     {
-      "caregiver_id": "dd04bd41-34ac-407d-9c04-f146798d4017",
+      "caregiver_id": "c1ed6740-c6fe-47f8-bb02-97bf487fba68",
       "caregiver_name": "Placeholder Tosin",
       "account_name": "SAMPLE OTHERPERSON",
       "bank_name": "Placeholder Bank",
       "account_number": "******0011",
       "status": "pending",
       "balance_kobo": 1250000,
-      "submitted_at": "2026-12-01T15:38:40.828666",
+      "submitted_at": "2026-12-01T15:42:37.092735",
       "decided_at": null,
-      "review_token": "bd419449f55aac121a8a6434c791f4ee"
+      "review_token": "d6aa6ccc62e46ef41909c2a82da8e601"
     }
   ],
   "total": 1
@@ -2587,16 +2587,16 @@ Approval returns the item with `status` `approved` and `decided_at` set (capture
 <!-- capture: 972-finance-bank-review-approve.json response.body -->
 ```json
 {
-  "caregiver_id": "dd04bd41-34ac-407d-9c04-f146798d4017",
+  "caregiver_id": "c1ed6740-c6fe-47f8-bb02-97bf487fba68",
   "caregiver_name": "Placeholder Tosin",
   "account_name": "SAMPLE OTHERPERSON",
   "bank_name": "Placeholder Bank",
   "account_number": "******0011",
   "status": "approved",
   "balance_kobo": 1250000,
-  "submitted_at": "2026-12-01T15:38:40.828666",
-  "decided_at": "2026-12-01T15:38:41.348574",
-  "review_token": "bd419449f55aac121a8a6434c791f4ee"
+  "submitted_at": "2026-12-01T15:42:37.092735",
+  "decided_at": "2026-12-01T15:42:37.261543",
+  "review_token": "d6aa6ccc62e46ef41909c2a82da8e601"
 }
 ```
 

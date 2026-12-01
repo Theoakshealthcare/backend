@@ -24,7 +24,7 @@
       "payout_min_kobo": 500000,
       "next_payout_on": "2026-12-07",
       "payout_in_progress_kobo": 0,
-      "payouts_blocked_until": "2026-12-02T15:38:43.009550",
+      "payouts_blocked_until": "2026-12-02T15:42:38.505423",
       "payout_account_hold": "rejected",
       "payout_held_kobo": 1250000
     }
