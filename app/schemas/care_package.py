@@ -261,7 +261,8 @@ class AdminOrderRow(BaseModel):
     id: str
     order_code: str
     patient_id: str
-    patient_name: Optional[str]
+    patient_name: Optional[str] = Field(description="shortened (\"Ada O.\") unless the admin has `people.pii`, like the patient on an admin booking")
+    patient_masked: bool = Field(description="true when `patient_name` was shortened")
     family: str
     tier: str
     term_months: int
@@ -297,7 +298,38 @@ class AdminSlotOut(BaseModel):
     caregiver_name: Optional[str]
 
 
+class StaffingQueueItem(BaseModel):
+    slot_id: str
+    status: str = Field(description="unfilled | replacing | open, most urgent first")
+    month_index: int
+    months_total: int
+    provider_kind: str
+    ordinal: int
+    required_skill: str = Field(description="the caregiver skill the slot needs: `caregiver` for a carer slot, `nurse` for a nurse slot")
+    provider_pay_kobo: int
+    order_id: str
+    order_code: str
+    patient: dict = Field(description="{id, full_name, phone, masked}: shortened unless the admin has people.pii")
+    city: str
+    state: str
+    booking_id: str = Field(description="assign with the existing `POST /admin/bookings/{booking_id}/assign`")
+    booking_code: str
+    dispatch_state: Optional[str]
+    first_visit_at: datetime
+    waiting_minutes: int
+    label: str
+
+
+class StaffingQueueOut(BaseModel):
+    items: List[StaffingQueueItem]
+    total: int
+    limit: int
+    offset: int
+
+
 class AdminOrderDetail(AdminOrderRow):
+    staffed_months: List[int] = Field(description="months in which a caregiver took a position; a refund touching them needs Finance review")
+    refund_needs_finance_review: bool = Field(description="true when any month is staffed: do not refund this order without Finance looking at it")
     staffing: Optional[str] = Field(description="null until paid; unstaffed | partial | full for the current month")
     slots: List[AdminSlotOut] = Field(description="every slot, those still needing a caregiver first")
     plan: OrderPlanOut
@@ -307,6 +339,7 @@ class AdminOrderDetail(AdminOrderRow):
     addons: List[OrderAddonOut]
     task_codes: List[str]
     specialist_choices: List[dict]
+    address_visible: bool = Field(description="false: the admin lacks `bookings.address`, so `patient_address` is null (the city and state are always shown)")
     patient_address: Optional[str]
     patient_city: str
     patient_state: str

@@ -40,7 +40,7 @@ from app.db.models.care_package_order import CarePackageOrder
 from app.db.models.care_package_slot import (
     NEEDS_STAFF, SLOT_DONE, SLOT_FILLED, SLOT_VOID, CarePackageSlot,
 )
-from app.db.models.caregiver import Caregiver
+from app.db.models.caregiver import Caregiver, CaregiverSkill
 from app.services import booking_policy, care_packages, dispatch, visit_days
 from app.services import care_package_orders as orders
 from app.services.recurring_visits import create_recurring_booking
@@ -214,6 +214,39 @@ def holds_another_slot(db: Session, booking: Booking, caregiver_id: uuid.UUID) -
     return caregiver_id in excluded_caregivers(db, booking)
 
 
+def lacks_skill(db: Session, booking: Booking, caregiver_id: uuid.UUID) -> bool:
+    """True for a package child when the caregiver does not hold the skill its service type needs (carer slot: ``caregiver``,
+    nurse slot: ``nurse``). Matching already offers a slot only to caregivers with the skill; this is the rule for an admin who picks
+    the person. False for a booking that is not a package child (an ordinary booking's assignment rules are unchanged)."""
+    if booking.package_slot_id is None:
+        return False
+    return db.query(CaregiverSkill.id).filter(CaregiverSkill.caregiver_id == caregiver_id,
+                                              CaregiverSkill.service_type == booking.service_type).first() is None
+
+
+def package_labels(db: Session, bookings: Sequence[Booking]) -> Dict[uuid.UUID, Dict[str, Any]]:
+    """For the bookings that are package children, which order and slot they are: ``{booking_id: label}`` (one query for the page).
+    Bookings that are not children are absent."""
+    by_slot = {b.package_slot_id: b.id for b in bookings if b.package_slot_id is not None}
+    if not by_slot:
+        return {}
+    rows = (db.query(CarePackageSlot, CarePackageOrder.order_code, CarePackageOrder.term_months)
+            .join(CarePackageOrder, CarePackageOrder.id == CarePackageSlot.order_id)
+            .filter(CarePackageSlot.id.in_(by_slot)).all())
+    return {by_slot[s.id]: {"order_id": s.order_id, "order_code": code, "slot_id": s.id, "month_index": s.month_index,
+                            "months_total": months, "provider_kind": s.provider_kind, "ordinal": s.ordinal, "slot_status": s.status,
+                            "label": f"{code}: {s.provider_kind.capitalize()} {s.ordinal}, month {s.month_index} of {months}"}
+            for s, code, months in rows}
+
+
+def staffed_months(slots: Sequence[CarePackageSlot]) -> List[int]:
+    """The months in which a caregiver has EVER taken a position (a slot that is filled or done, or that was filled before it went
+    ``replacing`` or ``void``: ``filled_at`` is kept): money for these is not given back without Finance looking at the order
+    (design section 11: a consumed month is not refunded pro rata). Judged on the history, not the current status, so a drop-out or
+    a cancel never makes a worked month disappear at the moment a refund is decided."""
+    return sorted({s.month_index for s in slots if s.filled_at is not None or s.status == SLOT_DONE})
+
+
 # --- what a caregiver is told -------------------------------------------------------------------------------------------------------
 def offer_label(db: Session, booking: Booking) -> Optional[str]:
     """How a package offer reads to a caregiver ("Care package: Carer slot, month 1 of 6 (2 carers needed), 4-hour visits from Mon 08
@@ -264,8 +297,10 @@ def patient_care_team(db: Session, order: CarePackageOrder) -> Dict[str, Any]:
                           for s in slots]}
 
 
-def admin_slots(db: Session, order_id: uuid.UUID) -> List[Dict[str, Any]]:
-    """Every slot of an order for the admin: unfilled ones first (the people who must act), then by month."""
+def admin_slots(db: Session, order_id: uuid.UUID, pii: bool = False) -> List[Dict[str, Any]]:
+    """Every slot of an order for the admin: unfilled ones first (the people who must act), then by month. The caregiver's name is
+    shortened ("Ada O.") unless ``pii``, like the caregiver on an admin booking."""
+    from app.services.admin_bookings import mask_name  # local: admin_bookings imports this module
     slots = slots_of(db, order_id)
     bookings = {b.id: b for b in db.query(Booking).filter(Booking.id.in_([s.booking_id for s in slots if s.booking_id]))} if slots else {}
     names = {c.id: c.full_name for c in db.query(Caregiver.id, Caregiver.full_name).filter(
@@ -279,6 +314,6 @@ def admin_slots(db: Session, order_id: uuid.UUID) -> List[Dict[str, Any]]:
                      "booking_id": str(s.booking_id) if s.booking_id else None,
                      "booking_code": b.booking_code if b else None, "dispatch_state": b.dispatch_state if b else None,
                      "caregiver_id": str(s.caregiver_id) if s.caregiver_id else None,
-                     "caregiver_name": names.get(s.caregiver_id)})
+                     "caregiver_name": (names.get(s.caregiver_id) if pii or s.caregiver_id not in names else mask_name(names[s.caregiver_id]))})
     rows.sort(key=lambda r: (r["status"] not in NEEDS_STAFF, r["month_index"], r["provider_kind"], r["ordinal"]))
     return rows

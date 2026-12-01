@@ -77,7 +77,7 @@ from app.schemas.admin_booking import (
     WaveOut,
 )
 from app.services import booking_cancellation as cancellation
-from app.services import booking_events, dispatch, dropout, earnings, patient_booking_cancel, visit_days
+from app.services import booking_events, care_package_staffing, dispatch, dropout, earnings, patient_booking_cancel, visit_days
 from app.services.booking_cancellation import flag_refund
 from app.services.notification_service import NotificationService
 from app.services import push as push_service
@@ -229,7 +229,7 @@ class AdminBookingService:
     def _patient_phone(patient: Patient, user_phone: Optional[str]) -> Optional[str]:
         return patient.phone_number or user_phone
 
-    def _list_item(self, admin: AdminUser, row: Tuple, now: datetime) -> Dict[str, Any]:
+    def _list_item(self, admin: AdminUser, row: Tuple, now: datetime, labels: Optional[Dict[UUID, Dict[str, Any]]] = None) -> Dict[str, Any]:
         b, patient, user_phone, cg = row
         pii = "people.pii" in admin.permissions
         return {
@@ -253,6 +253,7 @@ class AdminBookingService:
             "refund_required": b.refund_required,
             "no_show_flagged_at": b.no_show_flagged_at,
             "no_show_suspected": no_show_suspected(b, now),
+            "package": (labels or {}).get(b.id),
         }
 
     def _search_filter(self, q: str, pii: bool):
@@ -320,7 +321,8 @@ class AdminBookingService:
                   "total_amount_kobo": Booking.total_amount_kobo}[sort]
         ordering = column.asc() if order == "asc" else column.desc()
         rows = query.order_by(ordering, Booking.id).limit(limit).offset(offset).all()
-        items = [BookingListItem(**self._list_item(admin, r, now)) for r in rows]
+        labels = care_package_staffing.package_labels(self.db, [r[0] for r in rows])
+        items = [BookingListItem(**self._list_item(admin, r, now, labels)) for r in rows]
         return BookingList(items=items, total=total, limit=limit, offset=offset)
 
     def unmatched_queue(
@@ -349,13 +351,14 @@ class AdminBookingService:
         total = query.count()
         rows = query.order_by(Booking.scheduled_date.asc(), Booking.id).limit(limit).offset(offset).all()
         items = []
+        labels = care_package_staffing.package_labels(self.db, [r[0] for r in rows])
         for row in rows:
             b = row[0]
             queue_reason = "address_check" if b.needs_address_check else (
                 "unmatched" if b.dispatch_state == dispatch.UNMATCHED else "sla_breached")
             since = b.dispatch_started_at or b.created_at
             items.append(UnmatchedItem(
-                **self._list_item(admin, row, now), queue_reason=queue_reason,
+                **self._list_item(admin, row, now, labels), queue_reason=queue_reason,
                 waiting_minutes=_minutes(now - since)))
         return UnmatchedList(items=items, total=total, limit=limit, offset=offset)
 
@@ -501,6 +504,7 @@ class AdminBookingService:
             reschedule_credit_due_kobo=booking_reschedule.credit_owed_kobo(self.db, b.id),
             reschedules=self._reschedules(b),
             recurrence=b.recurrence,
+            package=care_package_staffing.package_labels(self.db, [b]).get(b.id),
             visit_days=[VisitDayOut(**visit_days.day_view(d)) for d in visit_days.days_of(self.db, b)]
             if b.recurrence is not None else [],
         )
@@ -597,10 +601,12 @@ class AdminBookingService:
 
     def _refuse_held_package_slot(self, booking: Booking, caregiver_id: UUID) -> None:
         """A care package child cannot go to a caregiver who already holds another slot of the same order in the same month (take the
-        order lock first, like a caregiver's accept: two simultaneous assignments cannot both succeed)."""
-        from app.services import care_package_staffing
+        order lock first, like a caregiver's accept: two simultaneous assignments cannot both succeed), nor to one without the skill the
+        slot needs (a nurse slot is a clinical post; this is checked for a forced assignment too)."""
         if care_package_staffing.holds_another_slot(self.db, booking, caregiver_id):
             raise Conflict("This caregiver already holds another slot of this care package")
+        if care_package_staffing.lacks_skill(self.db, booking, caregiver_id):
+            raise Conflict(f"This caregiver does not hold the {booking.service_type} skill this care package slot needs")
 
     def _out(self, b: Booking, notified: int = 0) -> BookingActionOut:
         return BookingActionOut(
@@ -793,7 +799,6 @@ class AdminBookingService:
             BookingNotification.notification_type == "new_booking").first())
         label = None
         if booking.package_slot_id is not None:
-            from app.services import care_package_staffing
             label = care_package_staffing.offer_label(self.db, booking)
         if existing is not None:
             existing.response = None

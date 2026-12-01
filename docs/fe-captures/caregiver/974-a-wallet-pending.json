@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/caregiver/wallet",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "balance": 1250000,
+      "total_earned": 0,
+      "total_withdrawn": 0,
+      "currency": "NGN",
+      "available_balance": 1250000,
+      "pending_balance": 0,
+      "held_balance": 0,
+      "total_pending": 0,
+      "next_available_at": null,
+      "payout_cadence": "weekly",
+      "payout_min_kobo": 500000,
+      "next_payout_on": "2026-12-07",
+      "payout_in_progress_kobo": 0,
+      "payouts_blocked_until": "2026-12-02T15:42:37.092735",
+      "payout_account_hold": "pending",
+      "payout_held_kobo": 1250000
+    }
+  },
+  "note": "The account is held for review: payout_account_hold is 'pending' and payout_held_kobo is the available balance that waits only because of the hold (the same number as available_balance). Show 'Your payout account is being checked'."
+}

@@ -3367,6 +3367,8 @@ All amounts on these endpoints are **integer kobo** (100 kobo = 1 naira). `GET /
 | `next_payout_on` | the next payout day, a UTC date (`2026-10-19`). A date, not a time: the batch is made that morning and still needs approval |
 | `payout_in_progress_kobo` | kobo reserved in a payout that is `pending_approval` or `pending` (it has left `available_balance`) |
 | `payouts_blocked_until` | UTC time until which no payout is made because the bank account was just changed, **or was first saved while the wallet already held money**; `null` when not blocked |
+| `payout_account_hold` | **New (2026-12-01).** `null`, `"pending"` or `"rejected"`. `"pending"`: the saved payout account is in another name than the profile and Finance is checking it. `"rejected"`: Finance did not accept it. In both no payout is made to the account. `null`: not held, **or no account saved yet**. Always present |
+| `payout_held_kobo` | **New (2026-12-01).** kobo; the available balance **less any refund the caregiver still owes** that the hold keeps out of payouts (equal to `available_balance` when nothing is owed; `0` when `payout_account_hold` is `null`). It is not a promise of a payout date: the minimum payout and the 24 hour pause still apply once the hold clears. Pending and on-hold earnings are not counted: they are already in `pending_balance` and `held_balance`. Always present |
 
 All five payout fields are **new**: they are present on every response (never absent). The wallet before a payout (65,000.00 NGN available: the seeded 25,000.00 and a released 40,000.00 earning). **`payouts_blocked_until` is set in this capture** because the caregiver saved their first bank account while the wallet already held money (section 10.3); the capture script then moved that cool-down into the past in the database (**[db-simulated]**, stated in the note of `worker-payout-batch-job`) so the batch could include them, which is why the wallet captures after the batch show `null`:
 
@@ -3586,9 +3588,9 @@ _capture `178-a-bank-account-change.json`_
 
 #### The holder-name review (`name_review_status`)
 
-`GET` and `PUT /caregiver/bank-account` now carry **`name_review_status`**: `null` (the bank's name matched the profile; nothing to review), `"pending"`, `"approved"` or `"rejected"`. **Captures `125`, `127` and `178` above were taken before this field existed, so they do not show it.** Captures `972`, `973`, `974` and `975` do. A save of an account whose holder is not the caregiver is **accepted** (`200`), and the account is **held**: no payout is made to it until Finance approves it. **While the account is `pending` or `rejected`, `account_name` is masked** (the first letter of each word, then stars), in `PUT` and in `GET`, exactly as in the lookup: otherwise saving an account number would be a free way to read the name behind it. The real name is returned once the status is `approved`. Show whatever `account_name` says; do not try to unmask it.
+`GET` and `PUT /caregiver/bank-account` now carry **`name_review_status`**: `null` (the bank's name matched the profile; nothing to review), `"pending"`, `"approved"` or `"rejected"`. **Captures `125`, `127` and `178` above were taken before this field existed, so they do not show it.** Captures `973`, `976`, `978` and `981` do. A save of an account whose holder is not the caregiver is **accepted** (`200`), and the account is **held**: no payout is made to it until Finance approves it. **While the account is `pending` or `rejected`, `account_name` is masked** (the first letter of each word, then stars), in `PUT` and in `GET`, exactly as in the lookup: otherwise saving an account number would be a free way to read the name behind it. The real name is returned once the status is `approved`. Show whatever `account_name` says; do not try to unmask it.
 
-<!-- capture: 972-a-bank-save-needs-review.json response.body -->
+<!-- capture: 973-a-bank-save-needs-review.json response.body -->
 ```json
 {
   "bank_name": "Placeholder Bank",
@@ -3596,14 +3598,14 @@ _capture `178-a-bank-account-change.json`_
   "account_number": "0000000011",
   "account_name": "S**** O****",
   "verified": true,
-  "payouts_blocked_until": null,
+  "payouts_blocked_until": "2026-12-02T15:42:37.092735",
   "name_review_status": "pending",
-  "created_at": "2026-11-25T17:13:31.151399",
-  "updated_at": "2026-11-25T17:13:31.151399"
+  "created_at": "2026-12-01T15:42:37.092735",
+  "updated_at": "2026-12-01T15:42:37.092735"
 }
 ```
 
-_capture `972-a-bank-save-needs-review.json`_
+_capture `973-a-bank-save-needs-review.json`_
 
 | `name_review_status` | Payouts | What the app shows |
 |---|---|---|
@@ -3612,9 +3614,9 @@ _capture `972-a-bank-save-needs-review.json`_
 | `"approved"` | paid as normal | nothing |
 | `"rejected"` | **held for good**: the caregiver must save a different account | "We could not confirm that this account is yours, so we cannot pay into it. Save a different account, or contact support." plus a Contact support action |
 
-After approval (capture `973`) and after a rejection (capture `975`; this one also shows `payouts_blocked_until`, because saving a different account starts the 24 hour pause):
+After approval (capture `976`) and after a rejection (capture `981`; this one also shows `payouts_blocked_until`, because saving a different account starts the 24 hour pause):
 
-<!-- capture: 973-a-bank-get-approved.json response.body -->
+<!-- capture: 976-a-bank-get-approved.json response.body -->
 ```json
 {
   "bank_name": "Placeholder Bank",
@@ -3622,16 +3624,16 @@ After approval (capture `973`) and after a rejection (capture `975`; this one al
   "account_number": "0000000011",
   "account_name": "SAMPLE OTHERPERSON",
   "verified": true,
-  "payouts_blocked_until": null,
+  "payouts_blocked_until": "2026-12-02T15:42:37.092735",
   "name_review_status": "approved",
-  "created_at": "2026-11-25T17:13:31.151399",
-  "updated_at": "2026-11-25T17:13:31.151399"
+  "created_at": "2026-12-01T15:42:37.092735",
+  "updated_at": "2026-12-01T15:42:37.092735"
 }
 ```
 
-_capture `973-a-bank-get-approved.json`_
+_capture `976-a-bank-get-approved.json`_
 
-<!-- capture: 975-a-bank-get-rejected.json response.body -->
+<!-- capture: 981-a-bank-get-rejected.json response.body -->
 ```json
 {
   "bank_name": "Placeholder Bank",
@@ -3639,22 +3641,123 @@ _capture `973-a-bank-get-approved.json`_
   "account_number": "0000000012",
   "account_name": "A**** S**** N****",
   "verified": true,
-  "payouts_blocked_until": "2026-11-26T17:13:31.252269",
+  "payouts_blocked_until": "2026-12-02T15:42:38.505423",
   "name_review_status": "rejected",
-  "created_at": "2026-11-25T17:13:31.151399",
-  "updated_at": "2026-11-25T17:13:31.252269"
+  "created_at": "2026-12-01T15:42:37.092735",
+  "updated_at": "2026-12-01T15:42:38.505423"
 }
 ```
 
-_capture `975-a-bank-get-rejected.json`_
+_capture `981-a-bank-get-rejected.json`_
 
 Things the app must surface:
 
-- **Saving a different account while one is approved replaces it and holds the new one.** `974` shows a second flagged save: the first account is gone and the status is `pending` again. Warn before saving if the caregiver already has an approved account.
+- **Saving a different account while one is approved replaces it and holds the new one.** `978` shows a second flagged save: the first account is gone and the status is `pending` again. Warn before saving if the caregiver already has an approved account.
 - **A matching account clears an earlier review** (`name_review_status` goes back to `null`) **[not live: automated test `test_saving_a_matching_account_clears_an_earlier_review`]**.
-- **There is no push or e-mail to the caregiver when Finance decides** (not built). The app only learns it by reading the account again; refresh it when the screen opens, and show the wallet's available balance as it is: money held by a pending account stays in the balance and is paid in the first batch after approval **[not live: automated test `test_an_account_held_for_review_is_not_paid_until_approved`]**.
-- The wallet summary does **not** yet say that a payout is held for a name review (only `payouts_blocked_until` for the 24 hour pause). Until it does, send the caregiver to the bank account screen.
+- **The caregiver is told when Finance decides** (2026-12-01): one push and one e-mail, sent once per decision (a second decision on the same account is refused with `409` and sends nothing). See "Held payout on the wallet and the decision push" below. Money held by a pending account stays in the balance and is paid in the first batch after approval **[not live: automated test `test_an_account_held_for_review_is_not_paid_until_approved`]**.
 - Finance is told by e-mail (to admins who hold `payouts.execute`) when an account is flagged **[not live: automated test; no mail transport in the capture stack]**.
+
+#### Held payout on the wallet and the decision push (2026-12-01)
+
+`GET /caregiver/wallet` now says when the payout account is held, so the wallet can explain why money is waiting. Two fields, both **always present** on the wallet response (never absent), at the top level next to `available_balance`: `payout_account_hold` and `payout_held_kobo` (table in section 10.2). These captures were taken with 12,500.00 NGN (1,250,000 kobo) seeded in the wallet **[db-seeded]**; the other wallet fields are trimmed here, see the capture files for the whole body.
+
+| State | `payout_account_hold` | `payout_held_kobo` | What the wallet shows |
+|---|---|---|---|
+| No account saved, or a matching account | `null` | `0` | nothing about a hold |
+| Saved in another name, Finance has not decided | `"pending"` | the available balance | "Your payout account is being checked. We will pay out as soon as it is confirmed." |
+| Finance did not accept it | `"rejected"` | the available balance | "Your payout account was not accepted. Add an account in your own name." and an action that opens the bank account screen |
+| Finance approved it | `null` | `0` | nothing about a hold |
+
+No account yet (capture `972`), then held for review (capture `974`):
+
+<!-- capture: 972-a-wallet-no-account.json response.body keys=available_balance,payouts_blocked_until,payout_account_hold,payout_held_kobo -->
+```json
+{
+  "available_balance": 1250000,
+  "payouts_blocked_until": null,
+  "payout_account_hold": null,
+  "payout_held_kobo": 0
+}
+```
+
+<!-- capture: 974-a-wallet-pending.json response.body keys=available_balance,payouts_blocked_until,payout_account_hold,payout_held_kobo -->
+```json
+{
+  "available_balance": 1250000,
+  "payouts_blocked_until": "2026-12-02T15:42:37.092735",
+  "payout_account_hold": "pending",
+  "payout_held_kobo": 1250000
+}
+```
+
+After approval (capture `977`) and after a rejection (capture `980`):
+
+<!-- capture: 977-a-wallet-approved.json response.body keys=available_balance,payouts_blocked_until,payout_account_hold,payout_held_kobo -->
+```json
+{
+  "available_balance": 1250000,
+  "payouts_blocked_until": "2026-12-02T15:42:37.092735",
+  "payout_account_hold": null,
+  "payout_held_kobo": 0
+}
+```
+
+<!-- capture: 980-a-wallet-rejected.json response.body keys=available_balance,payouts_blocked_until,payout_account_hold,payout_held_kobo -->
+```json
+{
+  "available_balance": 1250000,
+  "payouts_blocked_until": "2026-12-02T15:42:38.505423",
+  "payout_account_hold": "rejected",
+  "payout_held_kobo": 1250000
+}
+```
+
+**Nesting trap.** `payouts_blocked_until` (the 24 hour pause after a change) and the hold are independent: `974` and `980` carry both. The pause ends by itself; **the hold ends only when Finance decides (or the caregiver saves another account)**. Show the hold message first when both are present.
+
+**The push** (data `type` is the only thing the app routes on). One push after approval (capture `975`) and one after rejection (capture `979`). Both are what the API sent to a **local fake Expo** after the decision was committed **[not a real device delivery]**:
+
+<!-- capture: 975-a-push-after-approval.json request.body -->
+```json
+[
+  [
+    {
+      "to": "ExponentPushToken[placeholder-bank-decision]",
+      "title": "Payout account approved",
+      "body": "Your payout account has been checked and approved. We can now pay into it.",
+      "data": {
+        "type": "bank_account_approved"
+      },
+      "sound": "default",
+      "priority": "high"
+    }
+  ]
+]
+```
+
+<!-- capture: 979-a-push-after-rejection.json request.body -->
+```json
+[
+  [
+    {
+      "to": "ExponentPushToken[placeholder-bank-decision]",
+      "title": "Payout account not accepted",
+      "body": "We could not accept the payout account you saved because the account name does not match your profile. Please add an account in your own name in the Bank account screen, or contact support if you think this is a mistake.",
+      "data": {
+        "type": "bank_account_rejected"
+      },
+      "sound": "default",
+      "priority": "high"
+    }
+  ]
+]
+```
+
+| `data.type` | When | Open |
+|---|---|---|
+| `bank_account_approved` | Finance approved the held account | the Bank account screen (it shows the real name now) |
+| `bank_account_rejected` | Finance rejected the held account | the Bank account screen, with the "add an account in your own name" prompt |
+
+The same heading and message are e-mailed to the caregiver (the `caregiver_decision` template) **[not live: no mail transport in the capture stack; automated test `test_a_decision_pushes_and_emails_the_caregiver_without_the_other_name`]**. The wording never names the other account holder and never repeats Finance's written reason. A push is never the source of truth: refresh the wallet and the bank account when the app opens or the push arrives. A failed push or e-mail never fails Finance's decision, so a caregiver can be decided without ever being told: that is why the wallet must show the state too.
 
 The wallet then shows the block (`payouts_blocked_until`, capture `179-a-wallet-payouts-blocked.json`). Show "Payouts are paused until <time> because you changed your bank account."
 
@@ -4012,7 +4115,9 @@ suspend a caregiver mid-job). The app should show the message and stop the visit
 | Wallet, bank account (not set, bank list, resolve, resolve error, save, change with cool-down), withdraw removed (`410`) | Yes, **against a fake Paystack** | 121-130, 178-180. **Balance seeded in the DB; the bank list, name lookup and recipient are the fake's answers** |
 | First bank account saved while the wallet holds money starts the 24 hour cool-down (`payouts_blocked_until` set); with an empty wallet it does not | Cool-down: Yes, **against a fake Paystack** (127). Empty wallet: **No (tests)** | 127, 166; `test_payout_hardening.py`. The cool-down was then moved into the past in the DB (**[db-simulated]**) so the batch could run |
 | Resolve/save error messages other than the 10-digit one (unknown bank, unknown account, `429`, `503`) | **No** | Automated tests, `test_payout_bank_accounts.py` |
-| Holder-name review (2026-11-25): short-form match passes, a different holder is saved as `pending` with a masked name at the lookup, Finance approves and rejects, a re-save replaces the account and restarts the review | Yes, **against a fake Paystack**, real HTTP to a local API on a throwaway Postgres | 970-975 (caregiver) and 970-974 (admin), `scripts/capture_bank_name_review.py` |
+| Holder-name review (2026-11-25): short-form match passes, a different holder is saved as `pending` with a masked name at the lookup, Finance approves and rejects, a re-save replaces the account and restarts the review | Yes, **against a fake Paystack**, real HTTP to a local API | 970, 971, 973, 976, 978, 981 (caregiver) and 970-974 (admin), `scripts/capture_bank_name_review.py` |
+| Wallet `payout_account_hold` / `payout_held_kobo` in each state (none, pending, approved, rejected); the decision push body after approval and rejection | Yes, real HTTP to a local API from the feature branch, central Postgres, **fake Paystack and fake Expo** | 972, 974, 977, 980 (wallet), 975, 979 (push) |
+| The decision e-mail to the caregiver; a second decision sends nothing; a failing push never fails the decision | **No** (automated tests) | `test_bank_decision_notify.py` |
 | A matching save clears an earlier review; a held account is skipped by the payout batch; Finance is e-mailed when an account is flagged | **No** | Automated tests, `test_payout_bank_accounts.py`, `test_bank_name_review.py` |
 | Payout reserved by the batch, approved by an admin, sent to Paystack, settled by a signed `transfer.success` webhook (delivered twice) | Yes, **against a fake Paystack** | 166-177 (the batch step is the real function run once in the worker container, standing in for the cron that acts on a payout day) |
 | A live Paystack transfer, a live webhook, Paystack's real bank list and name lookup | **No** | No live Paystack account exercised. Shapes come from Paystack's documentation as implemented in the fake |

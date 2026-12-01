@@ -204,6 +204,9 @@ class CaregiverWalletSummary(BaseModel):
     next_payout_on: Optional[date] = None  # the next payout day (UTC date)
     payout_in_progress_kobo: int = 0  # taken out of the balance for a payout that is awaiting approval or on its way
     payouts_blocked_until: Optional[datetime] = None  # set for 24 hours after the bank account is changed
+    # A payout account saved in a name that does not look like the caregiver's is held for a Finance review (no payout is made to it).
+    payout_account_hold: Optional[Literal['pending', 'rejected']] = None  # pending = under review; rejected = not accepted; null = not held (or no account)
+    payout_held_kobo: int = 0  # the available balance (less any refund debt) that the hold keeps out of payouts; 0 when not held. Other rules (the minimum, the 24 h pause) still apply once the hold clears
 
 
 class CaregiverTransactionOut(BaseModel):

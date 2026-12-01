@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Backend work package** | branch `feature/fallguard-result-pdf` (migration `0047_fallguard_audit_log`, stacked on backend #108 / `0045`) |
+| **Backend work package** | branch `feature/fallguard-result-pdf` (migration `0047_fallguard_audit_log`, on `0045`) |
 | **Audience** | `apps/patient`, the result screen's "Download PDF" and "Share" (handover PDF screen S11). **The app buttons are not built yet**; this guide is the contract. |
 | **Base URL** | `http://127.0.0.1:8000` for the local run; the path starts with `/api/v1` |
 | **Source of truth** | Every status, header and error below was **copied from a real response** captured by `scripts/capture_fallguard_pdf.py` against the running API (accounts registered through the endpoints, a scratch database migrated to head). Files: [`docs/fe-captures/fallguard-pdf/`](fe-captures/fallguard-pdf/). The PDF is binary, so its capture holds the headers, the size, and **the text read back out of the downloaded file with `pdftotext`**, which is what is really printed. |

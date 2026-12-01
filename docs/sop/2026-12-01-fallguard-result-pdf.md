@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **What shipped** | `GET /fallguard/assessments/{id}/pdf`: the patient's own result as a PDF, made on demand and never stored, every successful download audited in a new append-only `fg_audit_log` (migration `0047_fallguard_audit_log`). The dead seed script `scripts/seed_fallguard_questions.py` is removed. Branch `feature/fallguard-result-pdf`, **stacked on backend #108** (`feature/fallguard-alerts-drafts`); retarget at `develop` once #108 merges. FE guide: [fe-integration-guide-fallguard-pdf.md](../fe-integration-guide-fallguard-pdf.md) (live captures). |
+| **What shipped** | `GET /fallguard/assessments/{id}/pdf`: the patient's own result as a PDF, made on demand and never stored, every successful download audited in a new append-only `fg_audit_log` (migration `0047_fallguard_audit_log`). The dead seed script `scripts/seed_fallguard_questions.py` is removed. Branch `feature/fallguard-result-pdf`, on `develop` after backend #108 merged (single head `0045`, this adds `0047`). FE guide: [fe-integration-guide-fallguard-pdf.md](../fe-integration-guide-fallguard-pdf.md) (live captures). |
 | **Not built, on purpose** | **The tier override** (needs clinical decisions, listed below) and **dropping the v1 tables** (the handover forbids a destructive migration during the pilot). Neither is half-done. The patient app's "Download PDF" and "Share" buttons are also not built (they need a simulator pass of their own). |
 | **Why** | Handover PDF section 8 (`GET /assessments/{id}/pdf`), section 17 ("Generated on demand, not stored"), section 14 ("audit every ... export"), screen S11 (Download PDF, Share). |
 | **Verification** | `test_fallguard_pdf.py` (15) and `test_fallguard_audit_migration.py` (3); the printed text is read back with `pdftotext` locally (skipped where poppler is missing, as on CI); live captures: `docs/fe-captures/fallguard-pdf/` (9 files). The one Opus review is in "Review". |
@@ -20,7 +20,7 @@ Exactly the handover's list: name, assessment date (the Lagos date), tier, reaso
 | Generated per request, never stored; `Cache-Control: no-store`; the file name holds only a date. | PDF section 17; the file is health data. |
 | Own results only; another patient's id and an unknown id give the identical 404. No consent needed (a person may always have their own result). | Same rule as `GET .../result`. |
 | **`fg_audit_log` is the PDF's own table** (id, actor, role, action, object, subject, time), append-only by trigger and ORM guard. One row per successful download; failures write none. | PDF sections 9 and 14. Rejected: the admin audit log (its actor is an admin, here it is the patient) and a log line (not an audit trail). Later exports, overrides and access grants should use the same table. |
-| Migration `0047` sits on `0045` (stacked) and skips `0046`. | The lead may give `0046` to the care-package admin PR; re-point `down_revision` if the order changes (tests assert a parent and one head only). |
+| Migration `0047` sits on `0045` and skips `0046`. | The lead may give `0046` to the care-package admin PR; re-point `down_revision` if the order changes (tests assert a parent and one head only). |
 | Answer summary lists every coded answer in Parts A to C in questionnaire order, "I don't know" for a skipped Part B item. | The PDF says "answer summary" and gives no format. |
 
 ## What's involved

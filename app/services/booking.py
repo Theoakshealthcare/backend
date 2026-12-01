@@ -625,6 +625,9 @@ class BookingService:
                     if care_package_staffing.holds_another_slot(self.db, booking, caregiver_id):
                         raise BookingActionForbidden("You already hold another slot of this care package",
                                                      code="package_slot_already_held")
+                    if care_package_staffing.lacks_skill(self.db, booking, caregiver_id):  # the skill was removed after the offer
+                        raise BookingActionForbidden("You no longer hold the skill this care package slot needs",
+                                                     code="package_skill_missing")
 
                 booking.caregiver_id = caregiver_id
                 booking.status = BookingStatus.ACCEPTED

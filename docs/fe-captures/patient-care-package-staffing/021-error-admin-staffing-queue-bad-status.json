@@ -1,0 +1,31 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/packages/staffing-queue?status=done",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": [
+        {
+          "type": "string_pattern_mismatch",
+          "loc": [
+            "query",
+            "status"
+          ],
+          "msg": "String should match pattern '^(unfilled|replacing|open)$'",
+          "input": "done",
+          "ctx": {
+            "pattern": "^(unfilled|replacing|open)$"
+          }
+        }
+      ]
+    }
+  },
+  "note": "Only `unfilled`, `replacing` and `open` are queue states. Plain FastAPI 422 (`detail` is a LIST)."
+}
