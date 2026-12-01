@@ -1,0 +1,37 @@
+{
+  "request": {
+    "method": "SQL",
+    "path": "SELECT ... FROM fg_override ORDER BY seq",
+    "auth": null,
+    "body": null
+  },
+  "response": {
+    "status_code": null,
+    "headers": {},
+    "body": [
+      {
+        "clinician_role": "nurse",
+        "original_tier": "LOW",
+        "previous_tier": "LOW",
+        "new_tier": "HIGH",
+        "reason_code": "RECENT_FALL_NOT_CAPTURED",
+        "gate_tier": "LOW",
+        "lowered_below_gate": false,
+        "has_sealed_note": true,
+        "note_starts_with": "gAAAAA"
+      },
+      {
+        "clinician_role": "nurse",
+        "original_tier": "LOW",
+        "previous_tier": "HIGH",
+        "new_tier": "INTERMEDIATE",
+        "reason_code": "SCORE_OVERSTATED_RISK",
+        "gate_tier": "LOW",
+        "lowered_below_gate": false,
+        "has_sealed_note": true,
+        "note_starts_with": "gAAAAA"
+      }
+    ]
+  },
+  "note": "A direct read: two rows (the second supersedes the first, nothing deleted), `lowered_below_gate` false, the note is sealed (`gAAAAA` is a Fernet token)."
+}

@@ -18,6 +18,8 @@ from app.schemas.admin_caregiver import (
     SpecialtiesOut,
     BackgroundCheckDecision,
     DocumentDecision,
+    FallGuardTrainingIn,
+    FallGuardTrainingOut,
     IdentityDecision,
     IdentityReset,
     ReasonIn,
@@ -189,6 +191,16 @@ def set_skills(
     skills = _run(lambda: service.set_skills(
         caregiver_id, admin.id, [s.model_dump() for s in body.skills], request))
     return {"skills": [{"service_type": s.service_type, "sub_specialty": s.sub_specialty} for s in skills]}
+
+
+@router.put("/{caregiver_id}/fallguard-training", response_model=FallGuardTrainingOut)
+def set_fallguard_training(
+    caregiver_id: UUID, body: FallGuardTrainingIn, request: Request,
+    admin: AdminUser = Depends(require_permission("caregivers.approve")),
+    service: CaregiverApprovalService = Depends(get_service),
+) -> Any:
+    """Set or clear FallGuard training (lets an approved nurse, physiotherapist or doctor review a client's tier). Audited; idempotent."""
+    return _run(lambda: service.set_fallguard_trained(caregiver_id, admin.id, body.trained, body.reason, request))
 
 
 @router.post("/{caregiver_id}/approve")

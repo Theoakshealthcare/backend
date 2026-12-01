@@ -297,6 +297,10 @@ class Settings(BaseSettings):
     # Server drafts of an in-progress assessment (PDF section 17 'draft.expiry_days'): the encrypted answers are deleted this many
     # days after the last save.
     FALLGUARD_DRAFT_EXPIRY_DAYS: int = 30
+    # A clinician's review of a FallGuard tier (``services/fallguard_override``): at most this many overrides per clinician per hour, and
+    # per assessment per hour (stops a tier being flipped back and forth).
+    FALLGUARD_OVERRIDE_MAX_PER_CLINICIAN_PER_HOUR: int = 20
+    FALLGUARD_OVERRIDE_MAX_PER_ASSESSMENT_PER_HOUR: int = 5
     # Medication background check (clinician pack s2): an AI scan of a plan's medicines for drug-drug interactions and dose
     # inconsistencies. OFF by default: switching it on sends medicine names, strengths, doses and frequencies (never the
     # patient's name, date of birth, diagnosis or notes) to an outside AI service, which is the owner's privacy decision. When

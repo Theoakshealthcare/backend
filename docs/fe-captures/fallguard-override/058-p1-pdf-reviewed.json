@@ -1,0 +1,38 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/fallguard/assessments/<id>/pdf",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/pdf"
+    },
+    "body": {
+      "bytes": 22240,
+      "text_read_back_with_pdftotext": [
+        " Oakly FallGuard result",
+        " Name: Ada Placeholder",
+        " Assessment date: 1 December 2026",
+        " Reviewed by your clinician",
+        "",
+        " Intermediate risk",
+        " Some factors raise your risk. You have some factors that raise your risk of falling.",
+        " The steps below can reduce it.",
+        " Original result: Low risk",
+        " Reviewed on: 1 December 2026",
+        "",
+        " What you can do",
+        " • Strength and balance exercise is the best-proven way to reduce falls. Join a",
+        "    structured programme such as a supervised class, Tai Chi or a physiotherapist-led",
+        "    plan.",
+        "",
+        " Your answers",
+        " In the last 12 months, have you fallen (landed on the     No"
+      ]
+    }
+  },
+  "note": "The PDF prints the reviewed tier and the original; never the note or the reason."
+}

@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_patient, get_db, require_permission
+from app.api.deps import get_current_caregiver, get_current_patient, get_db, require_permission
 from app.db.models.patient import Patient
 from app.schemas.fallguard import (
     FallGuardAssessmentCreate,
@@ -12,10 +12,11 @@ from app.schemas.fallguard import (
     FallGuardCarerAlertRequest,
     FallGuardConsentRecord,
     FallGuardDraftSave,
+    FallGuardOverrideRequest,
     FallGuardQuestionResponse,
     FallGuardRedFlagEventCreate,
 )
-from app.services import fallguard_audit, fallguard_drafts, fallguard_pdf, fallguard_red_flags
+from app.services import fallguard_audit, fallguard_drafts, fallguard_override, fallguard_pdf, fallguard_red_flags
 from app.services.fallguard_carer_alert import CarerAlertService, alert_view
 from app.services.fallguard_errors import parse_idempotency_key
 from app.services.fallguard_consent import ConsentError, FallGuardConsentService, consent_view
@@ -177,9 +178,11 @@ def get_assessment_pdf(
     try:
         blocks = fallguard_pdf.build_document(
             name=db_patient.full_name or "", created_at=assessment.created_at, answers=assessment.answers_json or {},
-            result=(stored or {}).get("scoring"), recommendations=(stored or {}).get("recommendations") or {},
+            result=(stored or {}).get("scoring"),
+            recommendations=fallguard_override.shown_recommendations(assessment, stored) or {},
             questionnaire_version=assessment.questionnaire_version, algorithm_version=assessment.algorithm_version,
-            content_version=assessment.content_version)
+            content_version=assessment.content_version,
+            override=fallguard_override.overridden_view(fallguard_override.effective_override(assessment)))
     except fallguard_pdf.NothingToPrint:
         raise HTTPException(status_code=404, detail={
             "code": "fallguard_no_summary", "message": "This check has no summary to download."})
@@ -312,6 +315,72 @@ def get_history(
     if not db_patient:
         raise HTTPException(status_code=404, detail="Patient not found")
     return [assessment_view(a) for a in service.get_assessment_history(db_patient.id)]
+
+
+_CLINICIAN_ERRORS = {
+    403: {"description": "detail.code fallguard_clinician_not_eligible (fields.reason: not_approved, not_a_clinician, licence_not_verified, "
+                         "not_trained) or fallguard_consent_required (fields.consent_type SHARING: the client has not agreed to share)"},
+    404: {"description": "detail.code fallguard_patient_not_available (no such client, or no visit booked with you within 48 hours: "
+                         "the same answer for both) or fallguard_no_assessment"},
+}
+
+
+# Clinician: may I review results? (the carer app decides whether to show the screen)
+@router.get("/clinician/me")
+def clinician_me(current_user=Depends(get_current_caregiver), db: Session = Depends(get_db)) -> Dict[str, Any]:
+    state = fallguard_override.clinician_state(db, current_user)
+    state["message"] = None if state["eligible"] else fallguard_override.NOT_ELIGIBLE_MESSAGES[state["reason"]]
+    return state
+
+
+# Clinician: a client's newest result, with its reviews so far (needs a visit with the client and their SHARING consent). Audited.
+@router.get("/clinician/patients/{patient_id}/latest", responses=_CLINICIAN_ERRORS)
+def clinician_latest_result(patient_id: UUID, current_user=Depends(get_current_caregiver),
+                            db: Session = Depends(get_db)) -> Dict[str, Any]:
+    try:
+        return fallguard_override.latest_for_clinician(db, current_user, patient_id)
+    except FallGuardSubmissionError as exc:
+        raise _http(exc)
+
+
+_OVERRIDE_ERRORS = {
+    **_CLINICIAN_ERRORS,
+    409: {"description": "detail.code fallguard_not_latest (only the client's newest result can be reviewed) or idempotency_key_reused"},
+    422: {"description": "detail.code fallguard_invalid_tier, fallguard_invalid_reason, fallguard_note_required, fallguard_note_too_long, "
+                         "fallguard_override_below_gate (fields.lowest_allowed_tier), fallguard_override_no_change or "
+                         "fallguard_not_overridable"},
+    429: {"description": "detail.code fallguard_override_rate_limited"},
+}
+
+
+# Clinician: review a result's tier (raise it, or lower it to no lower than the safety check's floor). A second review supersedes the first.
+@router.post("/assessments/{assessment_id}/override", responses=_OVERRIDE_ERRORS)
+def override_assessment(assessment_id: UUID, body: FallGuardOverrideRequest, response: Response,
+                        idempotency_key: Optional[str] = Header(None, alias="Idempotency-Key"),
+                        current_user=Depends(get_current_caregiver), db: Session = Depends(get_db)) -> Dict[str, Any]:
+    """201 for a new review, 200 with `replayed: true` when the same clinician's identical review already stands. The patient is told
+    ("Reviewed by your clinician") by push and in their feed; the note is never shown to them. An `Idempotency-Key` (8 to 128
+    characters) makes a retry return the first answer even if another clinician reviewed in between."""
+    try:
+        key = parse_idempotency_key(idempotency_key)
+        row, replayed, assessment = fallguard_override.apply_override(
+            db, current_user, assessment_id, new_tier=body.new_tier, reason_code=body.reason_code, note=body.note,
+            idempotency_key=key)
+    except FallGuardSubmissionError as exc:
+        raise _http(exc)
+    response.status_code = status.HTTP_200_OK if replayed else status.HTTP_201_CREATED
+    return fallguard_override.override_response(row, replayed, assessment, db)
+
+
+# Admin: every review of a result with its clinician and note (admins and clinicians see the note, the patient never does). Audited.
+@router.get("/admin/assessments/{assessment_id}/overrides",
+            responses={404: {"description": "detail.code fallguard_assessment_not_found"}})
+def admin_assessment_overrides(assessment_id: UUID, current_user=Depends(require_permission("clinical.read")),
+                               db: Session = Depends(get_db)) -> Dict[str, Any]:
+    try:
+        return fallguard_override.admin_history(db, current_user.id, assessment_id)
+    except FallGuardSubmissionError as exc:
+        raise _http(exc)
 
 
 # Admin: the questionnaire is read-only (see _RETIRED)

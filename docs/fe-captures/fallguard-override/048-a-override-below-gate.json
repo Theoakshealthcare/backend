@@ -1,0 +1,29 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/assessments/8bc8baf6-c984-475f-9c35-3511134e1395/override",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "new_tier": "INTERMEDIATE",
+      "reason_code": "SCORE_OVERSTATED_RISK",
+      "note": "Placeholder note."
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "fallguard_override_below_gate",
+        "message": "The tier cannot go lower than the safety check allows for this person.",
+        "fields": {
+          "gate_tier": "HIGH",
+          "lowest_allowed_tier": "HIGH"
+        }
+      }
+    }
+  },
+  "note": "REFUSED: a clinician may not lower a result below the floor the safety gate set. `lowered_below_gate` is therefore never true."
+}

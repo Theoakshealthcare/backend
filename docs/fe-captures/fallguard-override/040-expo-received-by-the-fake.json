@@ -1,0 +1,30 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "<the local fake Expo receiver>",
+    "auth": null,
+    "body": [
+      {
+        "to": "ExponentPushToken[placeholder-patient-b7f331]",
+        "title": "Oakly",
+        "body": "A clinician has reviewed your result. Tap to see it.",
+        "data": {
+          "type": "fallguard_result_reviewed",
+          "target": "fallguard_result",
+          "assessment_id": "f8370ae9-ff7d-401b-9857-593741d7fbc2",
+          "notification_id": "d222b332-ddb8-43d8-89ad-ad3278d63e40"
+        },
+        "sound": "default",
+        "priority": "high"
+      }
+    ]
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {},
+    "body": {
+      "messages_received": 1
+    }
+  },
+  "note": "What the API sent the PATIENT's device: one generic message, no tier, no note, no reason."
+}

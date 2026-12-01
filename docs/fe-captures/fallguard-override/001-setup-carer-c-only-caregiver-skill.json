@@ -1,0 +1,28 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/admin/caregivers/e5baf49d-a965-4c68-9d7e-6d58dc2f6018/skills",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "skills": [
+        {
+          "service_type": "caregiver"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "skills": [
+        {
+          "service_type": "caregiver",
+          "sub_specialty": null
+        }
+      ]
+    }
+  }
+}

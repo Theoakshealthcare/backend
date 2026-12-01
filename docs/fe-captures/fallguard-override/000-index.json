@@ -1,0 +1,327 @@
+{
+  "generated_by": "scripts/capture_fallguard_override.py",
+  "run_tag": "b7f331",
+  "captured_at": "2026-12-01T20:26:58.373137Z",
+  "captures": [
+    {
+      "file": "001-setup-carer-c-only-caregiver-skill.json",
+      "label": "setup-carer-c-only-caregiver-skill",
+      "status": 200
+    },
+    {
+      "file": "002-setup-carer-push-token.json",
+      "label": "setup-carer-push-token",
+      "status": 200
+    },
+    {
+      "file": "003-setup-patient-push-token.json",
+      "label": "setup-patient-push-token",
+      "status": 200
+    },
+    {
+      "file": "004-setup-consents.json",
+      "label": "setup-consents",
+      "status": 200
+    },
+    {
+      "file": "005-setup-consent-service.json",
+      "label": "setup-consent-service",
+      "status": 200
+    },
+    {
+      "file": "006-setup-consent-service.json",
+      "label": "setup-consent-service",
+      "status": 200
+    },
+    {
+      "file": "007-a-me-not-trained.json",
+      "label": "a-me-not-trained",
+      "status": 200
+    },
+    {
+      "file": "008-c-me-only-a-carer.json",
+      "label": "c-me-only-a-carer",
+      "status": 200
+    },
+    {
+      "file": "009-p-me-as-patient.json",
+      "label": "p-me-as-patient",
+      "status": 403
+    },
+    {
+      "file": "010-none-me-no-token.json",
+      "label": "none-me-no-token",
+      "status": 401
+    },
+    {
+      "file": "011-admin-detail-before.json",
+      "label": "admin-detail-before",
+      "status": 200
+    },
+    {
+      "file": "012-admin-training-as-finance.json",
+      "label": "admin-training-as-finance",
+      "status": 403
+    },
+    {
+      "file": "013-admin-training-set.json",
+      "label": "admin-training-set",
+      "status": 200
+    },
+    {
+      "file": "014-admin-training-set-again.json",
+      "label": "admin-training-set-again",
+      "status": 200
+    },
+    {
+      "file": "015-admin-training-set-for-b.json",
+      "label": "admin-training-set-for-b",
+      "status": 200
+    },
+    {
+      "file": "016-admin-training-unknown-caregiver.json",
+      "label": "admin-training-unknown-caregiver",
+      "status": 404
+    },
+    {
+      "file": "017-admin-training-bad-body.json",
+      "label": "admin-training-bad-body",
+      "status": 422
+    },
+    {
+      "file": "018-admin-detail-after.json",
+      "label": "admin-detail-after",
+      "status": 200
+    },
+    {
+      "file": "019-a-me-trained.json",
+      "label": "a-me-trained",
+      "status": 200
+    },
+    {
+      "file": "020-p1-submit-low.json",
+      "label": "p1-submit-low",
+      "status": 200
+    },
+    {
+      "file": "021-a-latest-no-visit.json",
+      "label": "a-latest-no-visit",
+      "status": 404
+    },
+    {
+      "file": "022-a-latest-unknown-patient.json",
+      "label": "a-latest-unknown-patient",
+      "status": 404
+    },
+    {
+      "file": "023-seed-visit-p1-carer-a.json",
+      "label": "seed-visit-p1-carer-a",
+      "status": null
+    },
+    {
+      "file": "024-a-latest-no-sharing.json",
+      "label": "a-latest-no-sharing",
+      "status": 403
+    },
+    {
+      "file": "025-a-override-no-sharing.json",
+      "label": "a-override-no-sharing",
+      "status": 403
+    },
+    {
+      "file": "026-p1-consent-sharing.json",
+      "label": "p1-consent-sharing",
+      "status": 200
+    },
+    {
+      "file": "027-b-latest-no-visit-with-this-client.json",
+      "label": "b-latest-no-visit-with-this-client",
+      "status": 404
+    },
+    {
+      "file": "028-c-latest-not-a-clinician.json",
+      "label": "c-latest-not-a-clinician",
+      "status": 403
+    },
+    {
+      "file": "029-a-latest.json",
+      "label": "a-latest",
+      "status": 200
+    },
+    {
+      "file": "030-a-override-invalid-tier.json",
+      "label": "a-override-invalid-tier",
+      "status": 422
+    },
+    {
+      "file": "031-a-override-invalid-reason.json",
+      "label": "a-override-invalid-reason",
+      "status": 422
+    },
+    {
+      "file": "032-a-override-note-missing.json",
+      "label": "a-override-note-missing",
+      "status": 422
+    },
+    {
+      "file": "033-a-override-note-too-long.json",
+      "label": "a-override-note-too-long",
+      "status": 422
+    },
+    {
+      "file": "034-a-override-no-change.json",
+      "label": "a-override-no-change",
+      "status": 422
+    },
+    {
+      "file": "035-b-override-no-visit.json",
+      "label": "b-override-no-visit",
+      "status": 404
+    },
+    {
+      "file": "036-c-override-not-a-clinician.json",
+      "label": "c-override-not-a-clinician",
+      "status": 403
+    },
+    {
+      "file": "037-p-override-as-patient.json",
+      "label": "p-override-as-patient",
+      "status": 403
+    },
+    {
+      "file": "038-none-override-no-token.json",
+      "label": "none-override-no-token",
+      "status": 401
+    },
+    {
+      "file": "039-a-override-raise.json",
+      "label": "a-override-raise",
+      "status": 201
+    },
+    {
+      "file": "040-expo-received-by-the-fake.json",
+      "label": "expo-received-by-the-fake",
+      "status": 200
+    },
+    {
+      "file": "041-a-override-replay.json",
+      "label": "a-override-replay",
+      "status": 200
+    },
+    {
+      "file": "042-a-override-key-reused.json",
+      "label": "a-override-key-reused",
+      "status": 409
+    },
+    {
+      "file": "043-a-override-bad-key.json",
+      "label": "a-override-bad-key",
+      "status": 422
+    },
+    {
+      "file": "044-a-override-lower.json",
+      "label": "a-override-lower",
+      "status": 201
+    },
+    {
+      "file": "045-a-latest-after.json",
+      "label": "a-latest-after",
+      "status": 200
+    },
+    {
+      "file": "046-p1-submit-gate-high.json",
+      "label": "p1-submit-gate-high",
+      "status": 200
+    },
+    {
+      "file": "047-a-override-not-latest.json",
+      "label": "a-override-not-latest",
+      "status": 409
+    },
+    {
+      "file": "048-a-override-below-gate.json",
+      "label": "a-override-below-gate",
+      "status": 422
+    },
+    {
+      "file": "049-a-override-below-gate-low.json",
+      "label": "a-override-below-gate-low",
+      "status": 422
+    },
+    {
+      "file": "050-p2-submit-under-60.json",
+      "label": "p2-submit-under-60",
+      "status": 200
+    },
+    {
+      "file": "051-seed-visit-p2-carer-a.json",
+      "label": "seed-visit-p2-carer-a",
+      "status": null
+    },
+    {
+      "file": "052-p2-consent-sharing.json",
+      "label": "p2-consent-sharing",
+      "status": 200
+    },
+    {
+      "file": "053-a-override-not-overridable.json",
+      "label": "a-override-not-overridable",
+      "status": 422
+    },
+    {
+      "file": "054-p1-result-reviewed.json",
+      "label": "p1-result-reviewed",
+      "status": 200
+    },
+    {
+      "file": "055-p1-result-unreviewed.json",
+      "label": "p1-result-unreviewed",
+      "status": 200
+    },
+    {
+      "file": "056-p1-history.json",
+      "label": "p1-history",
+      "status": 200
+    },
+    {
+      "file": "057-p1-notifications.json",
+      "label": "p1-notifications",
+      "status": 200
+    },
+    {
+      "file": "058-p1-pdf-reviewed.json",
+      "label": "p1-pdf-reviewed",
+      "status": 200
+    },
+    {
+      "file": "059-reviewer-reads-reviews.json",
+      "label": "reviewer-reads-reviews",
+      "status": 200
+    },
+    {
+      "file": "060-finance-reads-reviews.json",
+      "label": "finance-reads-reviews",
+      "status": 403
+    },
+    {
+      "file": "061-admin-training-clear.json",
+      "label": "admin-training-clear",
+      "status": 200
+    },
+    {
+      "file": "062-a-override-after-clear.json",
+      "label": "a-override-after-clear",
+      "status": 403
+    },
+    {
+      "file": "063-db-audit-rows.json",
+      "label": "db-audit-rows",
+      "status": null
+    },
+    {
+      "file": "064-db-override-rows.json",
+      "label": "db-override-rows",
+      "status": null
+    }
+  ]
+}

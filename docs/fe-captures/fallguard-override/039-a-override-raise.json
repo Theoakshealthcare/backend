@@ -1,0 +1,38 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/assessments/f8370ae9-ff7d-401b-9857-593741d7fbc2/override",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "new_tier": "HIGH",
+      "reason_code": "RECENT_FALL_NOT_CAPTURED",
+      "note": "Fell in the bathroom on Sunday (daughter confirms); walks with a frame. Placeholder note."
+    }
+  },
+  "response": {
+    "status_code": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "override": {
+        "id": "f8a28acb-48c9-495d-8a5a-447db6fcde9a",
+        "tier": "HIGH",
+        "previous_tier": "LOW",
+        "reason_code": "RECENT_FALL_NOT_CAPTURED",
+        "reason": "A recent fall is not in the answers",
+        "note": "Fell in the bathroom on Sunday (daughter confirms); walks with a frame. Placeholder note.",
+        "clinician": {
+          "name": "Placeholder Nurse",
+          "role": "nurse"
+        },
+        "created_at": "2026-12-01T20:26:57.661245",
+        "current": true
+      },
+      "replayed": false,
+      "original_tier": "LOW",
+      "shown_tier": "HIGH"
+    }
+  },
+  "note": "Raising LOW to HIGH. 201; the original tier is kept in the record, and the note is stored sealed."
+}

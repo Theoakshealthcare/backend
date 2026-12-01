@@ -1,0 +1,26 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/fallguard/clinician/patients/0dab9a16-74d8-4db4-bb4d-701b7bb17f48/latest",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "fallguard_consent_required",
+        "message": "This client has not agreed to share their result with clinicians.",
+        "fields": {
+          "consent_type": "SHARING",
+          "reason": "missing",
+          "text_version": "consent-v0.1-draft"
+        }
+      }
+    }
+  },
+  "note": "A visit, but the client has not agreed to share: 403 `fallguard_consent_required` with `consent_type` SHARING."
+}

@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/assessments/f8370ae9-ff7d-401b-9857-593741d7fbc2/override",
+    "auth": null,
+    "body": {
+      "new_tier": "HIGH",
+      "reason_code": "RECENT_FALL_NOT_CAPTURED",
+      "note": "Fell in the bathroom on Sunday (daughter confirms); walks with a frame. Placeholder note."
+    }
+  },
+  "response": {
+    "status_code": 401,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": "Not authenticated"
+    }
+  }
+}

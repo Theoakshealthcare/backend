@@ -8,6 +8,9 @@ from app.core.clock import utcnow
 from app.db.models.fallguard import FallGuardAuditLog
 
 EXPORT_PDF = "RESULT_PDF_EXPORTED"
+VIEWED_BY_CLINICIAN = "RESULT_VIEWED_BY_CLINICIAN"  # a clinician read a client's result (a non-subject read of health data)
+OVERRIDES_READ_BY_ADMIN = "OVERRIDES_READ_BY_ADMIN"  # an admin read the reviews and their notes of a result
+OVERRIDDEN = "TIER_OVERRIDDEN"  # a clinician reviewed the tier (the tier itself is not written here)
 
 
 def record(db: Session, *, action: str, object_type: str, object_id, actor_id=None, actor_role: Optional[str] = None,
