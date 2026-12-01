@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/admin/packages/visits/2bcef787-896d-41c5-bc72-5cdf90581915/skip",
+    "path": "/api/v1/admin/packages/visits/df6b0171-9ff4-4822-849c-21e1ec655516/skip",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "reason": "Patient is away that month"

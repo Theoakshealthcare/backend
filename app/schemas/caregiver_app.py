@@ -5,6 +5,7 @@ import uuid
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.db.models.booking import BookingStatus
+from app.schemas.booking import PackageMarker
 
 
 class AvailabilityRequest(BaseModel):
@@ -34,6 +35,9 @@ class HomeVisit(BaseModel):
         None, description="A recurring booking's recipe; null for an ordinary visit. scheduled_date is then the current day's start.")
     visit_day: Optional[Dict[str, Any]] = Field(
         None, description="A recurring booking's current visit day with days_total / days_completed / days_remaining; null otherwise.")
+    package: Optional[PackageMarker] = Field(
+        None, description="Set when the visit is one slot of a paid care package (kind, month of the term, how many are needed); "
+                          "null for an ordinary visit. Never carries money or any identity.")
 
 
 class HomeOffer(BaseModel):
@@ -49,6 +53,9 @@ class HomeOffer(BaseModel):
     offered_at: datetime
     recurrence: Optional[Dict[str, Any]] = Field(
         None, description="Set when the offer is a recurring booking (several visit days for one caregiver); null otherwise.")
+    package: Optional[PackageMarker] = Field(
+        None, description="Set when the offer is one slot of a paid care package (kind, month of the term, how many are needed); "
+                          "null for an ordinary offer. Never carries money or any identity.")
 
 
 class HomeRole(BaseModel):

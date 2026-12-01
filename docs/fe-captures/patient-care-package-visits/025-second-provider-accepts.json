@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/booking/caregiver/action/f6c0b95a-73dd-43c5-adeb-0f0de6de7ddb",
+    "path": "/api/v1/booking/caregiver/action/8ef70010-c23b-4057-8185-4a45e7558424",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "action": "accept"
@@ -15,21 +15,21 @@
     "body": {
       "message": "Booking accept successfully",
       "booking": {
-        "id": "f6c0b95a-73dd-43c5-adeb-0f0de6de7ddb",
-        "booking_code": "K136NMFD",
+        "id": "8ef70010-c23b-4057-8185-4a45e7558424",
+        "booking_code": "M7VYP6GM",
         "channel": "app",
-        "patient_id": "e2503e25-3164-4311-a43b-c55bc661c301",
+        "patient_id": "97172fec-03ec-4088-9d29-d13308600442",
         "patient_details": {
-          "patient_id": "e2503e25-3164-4311-a43b-c55bc661c301",
+          "patient_id": "97172fec-03ec-4088-9d29-d13308600442",
           "full_name": "Placeholder Patient",
-          "phone_number": "+2340000325001",
+          "phone_number": "+2340000955001",
           "profile_image_url": null,
           "emergency_contact_name": null,
           "emergency_contact_phone": null
         },
-        "caregiver_id": "a84973ec-e39c-427f-872a-957487f98390",
+        "caregiver_id": "07ed869e-6897-4b8d-8b74-2743ec3d9eed",
         "caregiver_details": {
-          "caregiver_id": "a84973ec-e39c-427f-872a-957487f98390",
+          "caregiver_id": "07ed869e-6897-4b8d-8b74-2743ec3d9eed",
           "full_name": "Placeholder Physio Two",
           "specialization": "Elderly Care",
           "profile_image_url": null,
@@ -37,7 +37,7 @@
           "current_longitude": 3.4723,
           "distance_from_patient": 0.44,
           "estimated_arrival_time": 5,
-          "last_location_update": "2026-12-01T18:19:38.289218",
+          "last_location_update": "2026-12-01T19:28:56.964855",
           "is_online": true
         },
         "service_type": "physiotherapist",
@@ -71,14 +71,15 @@
         "refund_required": false,
         "refund_required_reason": null,
         "dispatch_state": "matched",
-        "dispatch_started_at": "2026-12-01T18:19:40.160361",
+        "dispatch_started_at": "2026-12-01T19:28:58.785371",
         "visit_code": null,
         "arrived_at": null,
         "caregiver_earning": 58666.66,
         "recurrence": null,
         "visit_day": null,
-        "created_at": "2026-12-01T18:19:40.002546",
-        "updated_at": "2026-12-01T18:19:40.198174"
+        "package": null,
+        "created_at": "2026-12-01T19:28:58.632250",
+        "updated_at": "2026-12-01T19:28:58.816254"
       }
     }
   }

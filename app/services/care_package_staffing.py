@@ -351,6 +351,22 @@ def staffed_months(slots: Sequence[CarePackageSlot]) -> List[int]:
 
 
 # --- what a caregiver is told -------------------------------------------------------------------------------------------------------
+def _slots_needed(order: CarePackageOrder, kind: str) -> int:
+    """How many providers of ``kind`` the plan needs in a month (the order's sold ``provider_slots``)."""
+    return sum(int(s["count"]) for s in (order.plan_snapshot or {}).get("provider_slots", []) if s["kind"] == kind)
+
+
+def _slot_label(slot: CarePackageSlot, order: CarePackageOrder) -> str:
+    """The words that name a slot to a caregiver: "Carer slot, month 1 of 6 (2 carers needed)". The one source of both the offer text
+    (``offer_label``) and the structured ``package.slot_label`` (``package_marker``), so the two can never drift."""
+    count, word = _slots_needed(order, slot.provider_kind), KIND_WORD[slot.provider_kind]
+    return f"{word.capitalize()} slot, month {slot.month_index} of {order.term_months} ({count} {word}{'' if count == 1 else 's'} needed)"
+
+
+def _term_label(months: int) -> str:
+    return f"{months} month{'' if months == 1 else 's'}"
+
+
 def offer_label(db: Session, booking: Booking) -> Optional[str]:
     """How a package offer reads to a caregiver ("Care package: Carer slot, month 1 of 6 (2 carers needed), 4-hour visits from Mon 08
     Dec"), or None for a booking that is not a package child. Names the whole term: accepting is a commitment to it."""
@@ -361,13 +377,27 @@ def offer_label(db: Session, booking: Booking) -> Optional[str]:
     if slot is None:
         return None
     order = db.get(CarePackageOrder, slot.order_id)
-    count = sum(int(s["count"]) for s in (order.plan_snapshot or {}).get("provider_slots", []) if s["kind"] == slot.provider_kind)
-    word = KIND_WORD[slot.provider_kind]
     hours = slot.visit_minutes / 60
     length = f"{hours:g}-hour" if hours >= 1 else f"{slot.visit_minutes}-minute"
     start = date.fromisoformat((booking.recurrence or {}).get("start_date", order.starts_on.isoformat()))
-    return (f"Care package: {word.capitalize()} slot, month {slot.month_index} of {order.term_months} "
-            f"({count} {word}{'' if count == 1 else 's'} needed), {length} visits from {start:%a %d %b}")
+    return f"Care package: {_slot_label(slot, order)}, {length} visits from {start:%a %d %b}"
+
+
+def package_marker(db: Session, booking: Booking) -> Optional[Dict[str, Any]]:
+    """The structured marker the caregiver app badges a package slot with, on every booking payload it reads (``package``): ``None``
+    for an ordinary booking (no query is made for it), else ``kind``, ``slot_label``, ``month_index``, ``term_months``, ``term_label``
+    and ``slots_needed``. Deliberately no money, no order id or code, no caregiver and no patient: it is shown to a caregiver who has
+    not accepted yet, and to the patient on their own view. One query for a package child."""
+    if booking.package_slot_id is None:
+        return None
+    row = (db.query(CarePackageSlot, CarePackageOrder).join(CarePackageOrder, CarePackageOrder.id == CarePackageSlot.order_id)
+           .filter(CarePackageSlot.id == booking.package_slot_id).first())
+    if row is None:
+        return None
+    slot, order = row
+    return {"kind": slot.provider_kind, "slot_label": _slot_label(slot, order), "month_index": slot.month_index,
+            "term_months": order.term_months, "term_label": _term_label(order.term_months),
+            "slots_needed": _slots_needed(order, slot.provider_kind)}
 
 
 # --- reads --------------------------------------------------------------------------------------------------------------------------

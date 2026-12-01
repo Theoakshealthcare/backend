@@ -6,7 +6,7 @@
     "body": {
       "event": "charge.success",
       "data": {
-        "reference": "PKG_ME64P9YN_b4e8c370",
+        "reference": "PKG_6MRX4A7R_a6fe5166",
         "amount": 17000000,
         "currency": "NGN",
         "status": "success",

@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "path": "/api/v1/packages/orders/496eb6f8-cb6a-461b-86a9-f81eea6c9e26/visits",
+    "path": "/api/v1/packages/orders/f6d57505-629f-4ef3-bcd8-96ff655dcb72/visits",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": null
   },
@@ -11,11 +11,11 @@
       "content-type": "application/json"
     },
     "body": {
-      "order_id": "496eb6f8-cb6a-461b-86a9-f81eea6c9e26",
-      "order_code": "PKG-O5L9AA8B",
+      "order_id": "f6d57505-629f-4ef3-bcd8-96ff655dcb72",
+      "order_code": "PKG-ESGXNMSS",
       "visits": [
         {
-          "id": "2f56b2b5-d37f-4655-8e85-46045535ba04",
+          "id": "879434ba-2909-440e-b04c-65b5b565b071",
           "month_index": 1,
           "kind": "doctor",
           "kind_label": "Doctor",
@@ -26,7 +26,7 @@
           "booking_id": null
         },
         {
-          "id": "50fbd75f-563f-4c26-80ff-a5d4eb5e3d91",
+          "id": "7024ae3a-dfe5-45a4-acb0-3890e2e55aa3",
           "month_index": 1,
           "kind": "physiotherapist",
           "kind_label": "Physiotherapist",
@@ -37,7 +37,7 @@
           "booking_id": null
         },
         {
-          "id": "2bcef787-896d-41c5-bc72-5cdf90581915",
+          "id": "df6b0171-9ff4-4822-849c-21e1ec655516",
           "month_index": 2,
           "kind": "doctor",
           "kind_label": "Doctor",
@@ -48,7 +48,7 @@
           "booking_id": null
         },
         {
-          "id": "71eb98b1-f185-4334-bc8f-d8b836d8bd2e",
+          "id": "22439560-6199-4550-8cb4-7cbcef3a2695",
           "month_index": 2,
           "kind": "physiotherapist",
           "kind_label": "Physiotherapist",

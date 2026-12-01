@@ -13,9 +13,9 @@
     "body": {
       "items": [
         {
-          "id": "2f56b2b5-d37f-4655-8e85-46045535ba04",
-          "order_id": "496eb6f8-cb6a-461b-86a9-f81eea6c9e26",
-          "order_code": "PKG-O5L9AA8B",
+          "id": "879434ba-2909-440e-b04c-65b5b565b071",
+          "order_id": "f6d57505-629f-4ef3-bcd8-96ff655dcb72",
+          "order_code": "PKG-ESGXNMSS",
           "month_index": 1,
           "months_total": 2,
           "month_starts_on": "2026-12-02",
@@ -29,21 +29,21 @@
           "duration_minutes": 60,
           "provider_pay_kobo": 4000000,
           "patient": {
-            "id": "e2503e25-3164-4311-a43b-c55bc661c301",
+            "id": "97172fec-03ec-4088-9d29-d13308600442",
             "full_name": "Placeholder P.",
             "phone": "+234****5001",
             "masked": true
           },
           "city": "Lagos",
           "state": "Lagos",
-          "booking_id": "0d633915-e2b3-482c-bbdb-0569b8e7b9e0",
-          "booking_code": "BLLXUVDA",
+          "booking_id": "1006dc17-dda0-40ce-b9be-0d0ad66a43d6",
+          "booking_code": "YUNMVU4X",
           "dispatch_state": "unmatched",
           "caregiver_id": null,
           "caregiver_name": null,
           "skipped_reason": null,
           "lapsed_at": null,
-          "label": "PKG-O5L9AA8B: Doctor visit (addon), month 1 of 2"
+          "label": "PKG-ESGXNMSS: Doctor visit (addon), month 1 of 2"
         }
       ],
       "total": 1,

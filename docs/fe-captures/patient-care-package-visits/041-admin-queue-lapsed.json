@@ -13,9 +13,9 @@
     "body": {
       "items": [
         {
-          "id": "71eb98b1-f185-4334-bc8f-d8b836d8bd2e",
-          "order_id": "496eb6f8-cb6a-461b-86a9-f81eea6c9e26",
-          "order_code": "PKG-O5L9AA8B",
+          "id": "22439560-6199-4550-8cb4-7cbcef3a2695",
+          "order_id": "f6d57505-629f-4ef3-bcd8-96ff655dcb72",
+          "order_code": "PKG-ESGXNMSS",
           "month_index": 2,
           "months_total": 2,
           "month_starts_on": "2027-01-02",
@@ -29,7 +29,7 @@
           "duration_minutes": 60,
           "provider_pay_kobo": 5866666,
           "patient": {
-            "id": "e2503e25-3164-4311-a43b-c55bc661c301",
+            "id": "97172fec-03ec-4088-9d29-d13308600442",
             "full_name": "Placeholder P.",
             "phone": "+234****5001",
             "masked": true
@@ -43,43 +43,10 @@
           "caregiver_name": null,
           "skipped_reason": null,
           "lapsed_at": "2027-02-02T06:00:00",
-          "label": "PKG-O5L9AA8B: Physiotherapist visit (plan), month 2 of 2"
-        },
-        {
-          "id": "14f595d0-e2e8-41b1-b5e9-30de10df6333",
-          "order_id": "4f4aae40-8d60-40ac-9ef5-fca2504c1e49",
-          "order_code": "PKG-4YYZKMVB",
-          "month_index": 2,
-          "months_total": 2,
-          "month_starts_on": "2027-01-02",
-          "month_ends_on": "2027-02-01",
-          "kind": "physiotherapist",
-          "source": "plan",
-          "status": "lapsed",
-          "needs_date": false,
-          "required_skill": "physiotherapist",
-          "scheduled_for": null,
-          "duration_minutes": 60,
-          "provider_pay_kobo": 5866666,
-          "patient": {
-            "id": "cfec7dcc-47fe-4ecb-be8d-f3696074e117",
-            "full_name": "Placeholder P.",
-            "phone": "+234****2001",
-            "masked": true
-          },
-          "city": "Lagos",
-          "state": "Lagos",
-          "booking_id": null,
-          "booking_code": null,
-          "dispatch_state": null,
-          "caregiver_id": null,
-          "caregiver_name": null,
-          "skipped_reason": null,
-          "lapsed_at": "2027-02-02T06:00:00",
-          "label": "PKG-4YYZKMVB: Physiotherapist visit (plan), month 2 of 2"
+          "label": "PKG-ESGXNMSS: Physiotherapist visit (plan), month 2 of 2"
         }
       ],
-      "total": 2,
+      "total": 1,
       "limit": 25,
       "offset": 0
     }

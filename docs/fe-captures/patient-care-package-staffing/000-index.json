@@ -1,7 +1,7 @@
 {
   "generated_by": "scripts/capture_care_package_staffing.py",
-  "run_tag": "09d65a",
-  "captured_at": "2026-12-01T18:20:31.224933Z",
+  "run_tag": "ccd612",
+  "captured_at": "2026-12-01T19:28:43.387572Z",
   "paystack": "LOCAL FAKE (app/tests/fake_meta.py)",
   "captures": [
     {
@@ -132,6 +132,21 @@
     {
       "file": "026-admin-order-detail-fully-staffed.json",
       "label": "admin-order-detail-fully-staffed",
+      "status": 200
+    },
+    {
+      "file": "027-caregiver-home-open-offers.json",
+      "label": "caregiver-home-open-offers",
+      "status": 200
+    },
+    {
+      "file": "028-caregiver-accepted-booking-detail.json",
+      "label": "caregiver-accepted-booking-detail",
+      "status": 200
+    },
+    {
+      "file": "029-patient-own-booking-detail.json",
+      "label": "patient-own-booking-detail",
       "status": 200
     }
   ]

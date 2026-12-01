@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/booking/f6c0b95a-73dd-43c5-adeb-0f0de6de7ddb/reschedule",
+    "path": "/api/v1/booking/8ef70010-c23b-4057-8185-4a45e7558424/reschedule",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "new_scheduled_date": "2026-12-07T10:00:00Z"

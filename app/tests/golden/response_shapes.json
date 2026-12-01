@@ -30,6 +30,7 @@
       "duration_hours": "int",
       "duration_minutes": "int",
       "id": "str",
+      "package": "null",
       "patient_address": "str",
       "patient_city": "str",
       "patient_details": {
@@ -88,6 +89,7 @@
       "duration_hours": "int",
       "duration_minutes": "int",
       "id": "str",
+      "package": "null",
       "patient_address": "str",
       "patient_city": "str",
       "patient_details": "null",

@@ -15,7 +15,7 @@ from app.schemas.fallguard import (
     FallGuardQuestionResponse,
     FallGuardRedFlagEventCreate,
 )
-from app.services import fallguard_drafts, fallguard_red_flags
+from app.services import fallguard_audit, fallguard_drafts, fallguard_pdf, fallguard_red_flags
 from app.services.fallguard_carer_alert import CarerAlertService, alert_view
 from app.services.fallguard_errors import parse_idempotency_key
 from app.services.fallguard_consent import ConsentError, FallGuardConsentService, consent_view
@@ -154,6 +154,42 @@ def get_assessment_result(
         raise HTTPException(status_code=404, detail={
             "code": "fallguard_assessment_not_found", "message": "That assessment was not found."})
     return assessment_view(assessment)
+
+
+# Patient: the result summary as a PDF (their own only). Generated now and never stored; every download is audited.
+@router.get("/assessments/{assessment_id}/pdf", responses={
+    200: {"content": {"application/pdf": {}}, "description": "The PDF itself (Content-Disposition: attachment)."},
+    404: {"description": "detail.code fallguard_assessment_not_found (not yours, or no such id) or fallguard_no_summary (a check from "
+                         "before FallGuard 2.0 has no summary)"}})
+def get_assessment_pdf(
+    assessment_id: UUID,
+    current_user=Depends(get_current_patient),
+    service: FallGuardService = Depends(get_fallguard_service),
+):
+    db_patient = service.db.query(Patient).filter(Patient.user_id == current_user.id).first()
+    if not db_patient:
+        raise HTTPException(status_code=404, detail="Patient not found")
+    assessment = service.get_patient_assessment(db_patient.id, assessment_id)
+    if assessment is None:
+        raise HTTPException(status_code=404, detail={
+            "code": "fallguard_assessment_not_found", "message": "That assessment was not found."})
+    stored = assessment.result_json
+    try:
+        blocks = fallguard_pdf.build_document(
+            name=db_patient.full_name or "", created_at=assessment.created_at, answers=assessment.answers_json or {},
+            result=(stored or {}).get("scoring"), recommendations=(stored or {}).get("recommendations") or {},
+            questionnaire_version=assessment.questionnaire_version, algorithm_version=assessment.algorithm_version,
+            content_version=assessment.content_version)
+    except fallguard_pdf.NothingToPrint:
+        raise HTTPException(status_code=404, detail={
+            "code": "fallguard_no_summary", "message": "This check has no summary to download."})
+    pdf = fallguard_pdf.render(blocks)
+    fallguard_audit.record(service.db, action=fallguard_audit.EXPORT_PDF, object_type="assessment", object_id=assessment.id,
+                           actor_id=current_user.id, actor_role="CLIENT", subject_id=db_patient.id)
+    service.db.commit()
+    filename = fallguard_pdf.file_name(assessment.created_at)
+    return Response(content=pdf, media_type="application/pdf", headers={
+        "Content-Disposition": f'attachment; filename="{filename}"', "Cache-Control": "no-store"})
 
 
 _EVENT_ERRORS = {
