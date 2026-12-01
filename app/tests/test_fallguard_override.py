@@ -188,6 +188,16 @@ def test_another_clinicians_booking_or_a_visit_for_a_relative_does_not_count(cli
     assert post(client, mine.user, a.id, **good()).status_code == 404
 
 
+def test_a_visit_left_in_progress_long_ago_no_longer_opens_the_result(client, db, patient):
+    cg = make_clinician(db)
+    visit(db, patient, cg, starts_in=timedelta(days=-3), status=BookingStatus.IN_PROGRESS)  # a visit nobody ever closed
+    visit(db, patient, cg, starts_in=timedelta(days=-2), status=BookingStatus.EN_ROUTE)
+    a = make_result(db, patient)
+    assert post(client, cg.user, a.id, **good()).status_code == 404
+    visit(db, patient, cg, starts_in=timedelta(hours=-5), status=BookingStatus.IN_PROGRESS)  # ended 3 hours ago: within the grace
+    assert post(client, cg.user, a.id, **good()).status_code == 201
+
+
 @pytest.mark.parametrize("starts_in,status", [
     (timedelta(hours=40), BookingStatus.ACCEPTED), (timedelta(hours=-1), BookingStatus.IN_PROGRESS),
     (timedelta(hours=-1), BookingStatus.EN_ROUTE), (timedelta(minutes=-30), BookingStatus.ACCEPTED)])

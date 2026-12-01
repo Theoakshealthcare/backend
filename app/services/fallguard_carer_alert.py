@@ -55,6 +55,7 @@ ALERT_MESSAGE = "Please check on {name} now."  # PDF Appendix C key carer.alert
 FALLBACK_NAME = "your client"
 
 _CURRENT = (BookingStatus.EN_ROUTE, BookingStatus.IN_PROGRESS)
+VISIT_GRACE_HOURS = 6  # a visit that ran late is still "current" this long after it was due to end (clinician access only)
 
 
 def alert_view(row: FallGuardCarerAlert, replayed: bool = False) -> Dict[str, Any]:
@@ -103,8 +104,12 @@ def caregiver_has_visit(db: Session, patient: Patient, caregiver_id: UUID, now: 
     The tier override uses it as its "who may see and review this person's result" rule."""
     base = _patient_bookings(db, patient).where(Booking.caregiver_id == caregiver_id)
     horizon = now + timedelta(hours=settings.FALLGUARD_CARER_ALERT_NEXT_BOOKING_HORIZON_HOURS)
+    # A visit left "in progress" or "en route" (a carer who never finished it) must not open a client's result for ever: it counts only
+    # until VISIT_GRACE_HOURS after its scheduled end.
+    still_on = and_(Booking.status.in_(_CURRENT), Booking.scheduled_end_date >= now - timedelta(hours=VISIT_GRACE_HOURS),
+                    Booking.scheduled_date <= horizon)
     window = or_(
-        Booking.status.in_(_CURRENT),
+        still_on,
         and_(Booking.status == BookingStatus.ACCEPTED, Booking.scheduled_date <= now, Booking.scheduled_end_date >= now),
         and_(Booking.status == BookingStatus.ACCEPTED, Booking.scheduled_date > now, Booking.scheduled_date <= horizon))
     return db.scalar(select(func.count()).select_from(base.where(window).subquery())) > 0
