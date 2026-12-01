@@ -595,6 +595,13 @@ class AdminBookingService:
             raise Conflict("Caregiver account is closed")
         return cg
 
+    def _refuse_held_package_slot(self, booking: Booking, caregiver_id: UUID) -> None:
+        """A care package child cannot go to a caregiver who already holds another slot of the same order in the same month (take the
+        order lock first, like a caregiver's accept: two simultaneous assignments cannot both succeed)."""
+        from app.services import care_package_staffing
+        if care_package_staffing.holds_another_slot(self.db, booking, caregiver_id):
+            raise Conflict("This caregiver already holds another slot of this care package")
+
     def _out(self, b: Booking, notified: int = 0) -> BookingActionOut:
         return BookingActionOut(
             id=b.id, booking_code=b.booking_code, status=b.status.value, payment_status=b.payment_status.value,
@@ -713,6 +720,7 @@ class AdminBookingService:
                 raise Conflict(why)
             before = _snapshot(booking)
             self._lock_caregiver(body.caregiver_id)
+            self._refuse_held_package_slot(booking, body.caregiver_id)
             if body.force:
                 self._accept_effects(booking, body.caregiver_id, now, "assigned_by_admin")
                 NotificationService(self.db).caregiver_accepted(booking)  # the booker hears who is coming + the code
@@ -751,6 +759,7 @@ class AdminBookingService:
                 raise Conflict("The booking is already assigned to this caregiver")
             before = _snapshot(booking)
             self._lock_caregiver(body.caregiver_id)
+            self._refuse_held_package_slot(booking, body.caregiver_id)
             for n in self.db.query(BookingNotification).filter(
                     BookingNotification.booking_id == booking.id, BookingNotification.caregiver_id == previous,
                     BookingNotification.notification_type == "new_booking"):
@@ -782,16 +791,21 @@ class AdminBookingService:
         existing = (self.db.query(BookingNotification).filter(
             BookingNotification.booking_id == booking.id, BookingNotification.caregiver_id == caregiver_id,
             BookingNotification.notification_type == "new_booking").first())
+        label = None
+        if booking.package_slot_id is not None:
+            from app.services import care_package_staffing
+            label = care_package_staffing.offer_label(self.db, booking)
         if existing is not None:
             existing.response = None
             existing.response_at = None
         else:
             self._notify_caregiver(
-                booking, caregiver_id, "New Booking Request",
-                f"New {booking.service_type} request assigned to you by Oakly operations", kind="new_booking")
+                booking, caregiver_id, "New care package slot" if label else "New Booking Request",
+                f"{label} (assigned to you by Oakly operations)" if label
+                else f"New {booking.service_type} request assigned to you by Oakly operations", kind="new_booking")
         offers.append({
             "booking_id": booking.id, "caregiver_ids": [caregiver_id], "service_type": booking.service_type,
-            "area": booking.patient_city, "scheduled_date": booking.scheduled_date,
+            "area": booking.patient_city, "scheduled_date": booking.scheduled_date, "package_label": label,
         })
 
     # --- cancel ------------------------------------------------------------------------------------
@@ -807,6 +821,8 @@ class AdminBookingService:
             paid = booking.payment_status == PaymentStatus.PAID
             if body.refund != "none" and not paid:
                 raise InvalidInput("Nothing to refund: the booking has not been paid for")
+            if body.refund != "none" and booking.package_slot_id is not None:
+                raise InvalidInput("This visit belongs to a care package: refunds go through the package order, not the booking")
             if body.refund == "partial" and body.refund_amount_kobo >= booking.total_amount_kobo:
                 raise InvalidInput("A partial refund must be less than the amount paid; choose a full refund")
             before = _snapshot(booking)

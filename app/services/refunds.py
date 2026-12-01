@@ -146,6 +146,8 @@ def open_system_refund(db: Session, booking: Booking, reason_code: str, entered_
     (my_bookings, notification_service). Retiring the flag belongs to the task that settles refunds."""
     if reason_code not in REFUND_REASON_CODES:
         raise ValueError(f"unknown refund reason {reason_code}")
+    if booking.package_slot_id is not None:
+        return None  # a care package child: the order owns the money (see booking_cancellation.flag_refund)
     if (booking.payment_status not in (PaymentStatus.PAID, PaymentStatus.PARTIALLY_REFUNDED)
             or _open_refund(db, booking.id) is not None):
         return None
@@ -174,6 +176,9 @@ def request_refund(db: Session, *, booking_id: UUID, amount_kobo: int, reason_co
     if booking is None:
         db.rollback()
         raise RefundNotFound("Booking not found")
+    if booking.package_slot_id is not None:
+        db.rollback()
+        raise RefundInvalid("This visit belongs to a care package: it is refunded through the package order, not here")
     if booking.payment_status not in (PaymentStatus.PAID, PaymentStatus.PARTIALLY_REFUNDED):
         db.rollback()
         raise RefundInvalid("This booking has no payment to refund")

@@ -6,7 +6,7 @@
     "body": {
       "event": "charge.success",
       "data": {
-        "reference": "PKG_TGEBPFKQ_5491732f",
+        "reference": "PKG_DYKEYH6D_051ef335",
         "amount": 17000000,
         "currency": "NGN",
         "status": "success",

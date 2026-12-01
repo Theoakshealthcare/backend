@@ -198,6 +198,15 @@ class OrderAddonOut(BaseModel):
     monthly_price_kobo: int
 
 
+class CareTeamSlotOut(BaseModel):
+    month_index: int = Field(description="1-based month of the term this position belongs to")
+    provider_kind: str = Field(description="carer | nurse")
+    ordinal: int = Field(description="1-based, per kind: carer 1 of 2, carer 2 of 2")
+    status: str = Field(description="open | filled | done | unfilled | replacing | void. `filled` and `done` have a caregiver; `open`, `unfilled` and `replacing` mean we are still finding someone")
+    caregiver_name: Optional[str] = Field(description="null until someone accepts, and while a replacement is being found")
+    booking_id: Optional[str] = Field(description="the child booking: the visit code, chat and tracking are read through it like any booking")
+
+
 class OrderOut(BaseModel):
     id: str
     order_code: str = Field(examples=["PKG-7K2M9QXA"])
@@ -228,6 +237,8 @@ class OrderOut(BaseModel):
     paid_kobo: Optional[int]
     refund_required: bool = Field(description="true when money arrived for an order that could not take it (expired): tell the patient support will contact them")
     created_at: datetime
+    staffing: Optional[str] = Field(description="null until the order is paid; then unstaffed | partial | full for the CURRENT month: full when every carer/nurse position of it has a caregiver")
+    care_team: List[CareTeamSlotOut] = Field(description="one entry per carer/nurse position per month created so far (empty until paid, and for a moment after)")
 
 
 class OrderCreatedOut(OrderOut):
@@ -269,7 +280,26 @@ class AdminOrderList(BaseModel):
     offset: int
 
 
+class AdminSlotOut(BaseModel):
+    id: str
+    month_index: int
+    provider_kind: str
+    ordinal: int
+    status: str
+    provider_pay_kobo: int
+    visit_minutes: int
+    visit_days: int
+    filled_at: Optional[datetime]
+    booking_id: Optional[str]
+    booking_code: Optional[str]
+    dispatch_state: Optional[str]
+    caregiver_id: Optional[str]
+    caregiver_name: Optional[str]
+
+
 class AdminOrderDetail(AdminOrderRow):
+    staffing: Optional[str] = Field(description="null until paid; unstaffed | partial | full for the current month")
+    slots: List[AdminSlotOut] = Field(description="every slot, those still needing a caregiver first")
     plan: OrderPlanOut
     starts_on: date
     ends_on: date

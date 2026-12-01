@@ -6,7 +6,7 @@
     "body": {
       "event": "charge.success",
       "data": {
-        "reference": "PKG_Z6NTI76D_5491732f",
+        "reference": "PKG_I76FUB3B_051ef335",
         "amount": 17000000,
         "currency": "USD",
         "status": "success"

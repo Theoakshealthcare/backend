@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "path": "/api/v1/admin/packages/orders/ba268386-4705-4966-8738-afc3b13f0e30",
+    "path": "/api/v1/admin/packages/orders/d822413c-708a-4159-8482-20507b689ede",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": null
   },
@@ -11,9 +11,9 @@
       "content-type": "application/json"
     },
     "body": {
-      "id": "ba268386-4705-4966-8738-afc3b13f0e30",
-      "order_code": "PKG-DVA9P7VH",
-      "patient_id": "5491732f-5560-4f48-b8cf-f321315dfe3d",
+      "id": "d822413c-708a-4159-8482-20507b689ede",
+      "order_code": "PKG-80H40IQY",
+      "patient_id": "051ef335-c8b4-417f-9f55-bb68bfc4a13d",
       "patient_name": "Placeholder Patient A",
       "family": "carer",
       "tier": "basic",
@@ -23,7 +23,9 @@
       "payment_status": "pending",
       "paid_at": null,
       "refund_required": true,
-      "created_at": "2026-11-30T15:33:56.213112",
+      "created_at": "2026-12-01T14:23:43.349857",
+      "staffing": null,
+      "slots": [],
       "plan": {
         "display_name": "Carers Basic",
         "provider_slots": [
@@ -34,8 +36,8 @@
         ],
         "monthly_visits": []
       },
-      "starts_on": "2026-12-01",
-      "ends_on": "2026-12-31",
+      "starts_on": "2026-12-02",
+      "ends_on": "2027-01-01",
       "price": {
         "monthly_package_kobo": 17000000,
         "monthly_addons_kobo": 0,
@@ -52,8 +54,8 @@
       "patient_city": "Lagos",
       "patient_state": "Lagos",
       "booking_for": "Myself",
-      "paystack_reference": "PKG_DVA9P7VH_5491732f",
-      "payment_expires_at": "2026-12-01T15:33:56.199711",
+      "paystack_reference": "PKG_80H40IQY_051ef335",
+      "payment_expires_at": "2026-12-02T14:23:43.340947",
       "paid_kobo": null,
       "paystack_fee_kobo": null,
       "payment_failure_reason": "Amount mismatch: expected 17000000 kobo NGN, paystack reported 100 NGN",
@@ -90,7 +92,7 @@
         "cut_percent": 20,
         "addon_visits": []
       },
-      "idempotency_key": "870a5ae23fb540caafc51cf1ab8e4b85"
+      "idempotency_key": "ea39d48024864d789a17f5fb1db54f4a"
     }
   },
   "note": "An order whose charge arrived for the wrong amount (the webhook is not captured here; see `webhook-wrong-amount`): still `pending`, with the reason in `payment_failure_reason`."

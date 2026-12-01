@@ -620,6 +620,11 @@ class BookingService:
                     raise BookingStateConflict("Booking is no longer available")
                 if booking.payment_status != PaymentStatus.PAID:
                     raise BookingStateConflict("Booking has not been paid for")
+                if booking.package_slot_id is not None:
+                    from app.services import care_package_staffing  # local: it imports the dispatch module, which imports this one
+                    if care_package_staffing.holds_another_slot(self.db, booking, caregiver_id):
+                        raise BookingActionForbidden("You already hold another slot of this care package",
+                                                     code="package_slot_already_held")
 
                 booking.caregiver_id = caregiver_id
                 booking.status = BookingStatus.ACCEPTED

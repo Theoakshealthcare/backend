@@ -17,7 +17,7 @@ def test_worker_settings_import_and_register_the_cron_jobs():
     assert names == {"expire_unpaid_bookings_job", "dispatch_tick_job", "whatsapp_events_job", "dropout_tick_job",
                      "earnings_release_job", "payout_batch_job", "payout_dispatch_job", "payout_reconcile_job",
                      "refund_dispatch_job", "refund_reconcile_job", "kyc_reconcile_job", "voice_note_sweep_job", "location_nudge_job",
-                     "care_alert_sweep_job", "visit_day_sweep_job", "expire_unpaid_orders_job"}
+                     "care_alert_sweep_job", "visit_day_sweep_job", "expire_unpaid_orders_job", "staff_paid_orders_job"}
     assert worker.WorkerSettings.redis_settings.host
     for cron_job in worker.WorkerSettings.cron_jobs:
         if cron_job.coroutine.__name__ == "earnings_release_job":
@@ -41,6 +41,10 @@ def test_worker_settings_import_and_register_the_cron_jobs():
             continue
         if cron_job.coroutine.__name__ == "expire_unpaid_orders_job":
             assert cron_job.minute == set(range(1, 60, 5)) and cron_job.second == 45  # every five minutes, off the other jobs' slots
+            continue
+        if cron_job.coroutine.__name__ == "staff_paid_orders_job":
+            # every five minutes, off the other jobs' slots: settlement staffs an order at once, this only retries a failure
+            assert cron_job.minute == set(range(3, 60, 5)) and cron_job.second == 55
             continue
         if cron_job.coroutine.__name__ == "voice_note_sweep_job":
             assert cron_job.minute == set(range(1, 60, 5)) and cron_job.second == 25  # every five minutes, off the other jobs' slots

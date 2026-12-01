@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/admin/bookings/6888e06e-b1ce-4125-881a-e374f327ea01/assign",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "caregiver_id": "1363fa6c-5948-4c0b-8c6c-785594f5723a",
+      "reason": "Manual assignment",
+      "force": true
+    }
+  },
+  "response": {
+    "status_code": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": "This caregiver already holds another slot of this care package"
+    }
+  },
+  "note": "An admin assigns the caregiver who already holds slot 1 of this order to slot 2: refused."
+}

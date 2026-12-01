@@ -51,6 +51,7 @@ class Booking(Base):
         CheckConstraint(
             "dropout_state IN ('redispatching','awaiting_choice','waiting','handed_over','closed')",
             name="ck_bookings_dropout_state"),
+        Index("uq_bookings_package_slot_id", "package_slot_id", unique=True),  # one child booking per slot
         Index("ix_bookings_dropout_open", "scheduled_date",
               postgresql_where=text("dropout_state IN ('redispatching','awaiting_choice','waiting')")),
     )
@@ -145,6 +146,10 @@ class Booking(Base):
     # ``{"pattern", "start_date", "end_date", "start_local", "minutes_per_day", "tz", ...}``. NULL for every ordinary booking, which
     # then has no ``booking_visit_days`` rows. The booking's status / scheduled_* / visit-flow columns mirror the CURRENT day.
     recurrence = Column(JSON, nullable=True)
+
+    # The care package slot this booking staffs (``app/db/models/care_package_slot.py``): set only on the child bookings a paid care
+    # package order creates, NULL for every ordinary booking. The order owns the money of a child, never the booking refund path.
+    package_slot_id = Column(UUID(as_uuid=True), ForeignKey("care_package_slots.id", name="fk_bookings_package_slot", use_alter=True), nullable=True)
 
     # How many free reschedules the booker has used (``app/services/booking_reschedule.py``); the limit is a policy setting.
     reschedule_count = Column(Integer, nullable=False, default=0, server_default="0")

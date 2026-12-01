@@ -54,8 +54,14 @@ UNMATCHED = "unmatched"
 def find_candidates(db: Session, booking: Booking, now: Optional[datetime] = None,
                     radius_km: Optional[float] = None) -> List[Dict[str, Any]]:
     """Everyone eligible for the booking right now, best match first. ``radius_km`` widens the search
-    (an admin re-dispatch); the default is MATCH_RADIUS_KM."""
-    return BookingService(db).smart_caregiver_matching(booking, now=now, radius_km=radius_km)
+    (an admin re-dispatch); the default is MATCH_RADIUS_KM. A care package slot is never offered to a caregiver who already holds
+    another slot of the same order in the same month."""
+    found = BookingService(db).smart_caregiver_matching(booking, now=now, radius_km=radius_km)
+    if booking.package_slot_id is not None:
+        from app.services import care_package_staffing  # local: it imports this module
+        taken = care_package_staffing.excluded_caregivers(db, booking)
+        found = [c for c in found if c["caregiver_id"] not in taken]
+    return found
 
 
 def _run_start(db: Session, booking: Booking) -> Optional[datetime]:
@@ -133,6 +139,10 @@ def _send_wave(db: Session, booking: Booking, wave_no: int, now: datetime,
         for n in db.query(BookingNotification).filter(BookingNotification.booking_id == booking.id,
                                                        BookingNotification.notification_type == "new_booking")
     } if renotify else {}  # offers only: an informational notice row must never be turned into a new request
+    package_label = None
+    if booking.package_slot_id is not None:
+        from app.services import care_package_staffing  # local: it imports this module
+        package_label = care_package_staffing.offer_label(db, booking)  # "Care package: Carer slot, month 1 of 6 ..."
     for c in chosen:
         previous = existing.get(c["caregiver_id"])
         if previous is not None:
@@ -142,8 +152,10 @@ def _send_wave(db: Session, booking: Booking, wave_no: int, now: datetime,
         db.add(BookingNotification(
             booking_id=booking.id,
             caregiver_id=c["caregiver_id"],
-            title="New Booking Request",
+            title="New care package slot" if package_label else "New Booking Request",
             message=(
+                f"{package_label} - {c['distance_km']}km away, ETA {c.get('estimated_arrival_minutes', 'N/A')} min"
+                if package_label else
                 f"New {booking.service_type} request - {c['distance_km']}km away, "
                 f"ETA {c.get('estimated_arrival_minutes', 'N/A')} min"
             ),
@@ -163,6 +175,7 @@ def _send_wave(db: Session, booking: Booking, wave_no: int, now: datetime,
             "service_type": booking.service_type,
             "area": booking.patient_city,
             "scheduled_date": booking.scheduled_date,
+            "package_label": package_label,
         })
     return True
 
@@ -179,10 +192,12 @@ def _push_offers(db: Session, offers: List[Dict[str, Any]]) -> None:
             ]
             scheduled = offer["scheduled_date"]
             local = scheduled.replace(tzinfo=timezone.utc).astimezone(ZoneInfo(settings.HOME_TIMEZONE))
+            label = offer.get("package_label")
             push_service.get_push_service().send_to_users(
                 db, user_ids,
-                title="New visit request",
-                body=f"{offer['service_type'].capitalize()} visit in {offer['area']}, {local:%a %d %b, %H:%M}",
+                title="New care package slot" if label else "New visit request",
+                body=(f"{label} in {offer['area']}" if label
+                      else f"{offer['service_type'].capitalize()} visit in {offer['area']}, {local:%a %d %b, %H:%M}"),
                 data={
                     "type": "job_offer",
                     "booking_id": str(offer["booking_id"]),

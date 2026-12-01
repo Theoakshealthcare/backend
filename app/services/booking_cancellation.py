@@ -204,7 +204,14 @@ _REFUND_REASON = {"admin_cancelled_full": "admin_cancelled", "admin_cancelled_pa
 
 def flag_refund(booking: Booking, reason: str, amount_kobo: Optional[int]) -> None:
     """Put the booking in the admin refund queue. ``amount_kobo`` None means "a person decides the amount".
-    Also creates the pending refund row in the caller's transaction (idempotent; nothing for an unpaid booking)."""
+    Also creates the pending refund row in the caller's transaction (idempotent; nothing for an unpaid booking).
+
+    A care package child booking is never refunded from here: the ORDER took the money (the child's amounts are the caregiver's
+    share, not a price anyone paid), so a refund row for it would pay out money nobody paid for it. The cancel itself goes
+    ahead; what is owed to the patient is decided on the order."""
+    if booking.package_slot_id is not None:
+        logger.warning("booking %s is a care package child: no refund flagged (%s); the order owns the money", booking.booking_code, reason)
+        return
     booking.refund_required = True
     booking.refund_required_reason = reason
     booking.refund_amount_kobo = amount_kobo

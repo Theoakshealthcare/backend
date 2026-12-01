@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "path": "/api/v1/packages/orders/d3f3c22e-3bbd-4814-a54f-41ccbe02d5a1",
+    "path": "/api/v1/packages/orders/56403b0d-a934-437b-a1ba-d058f0e26352",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": null
   },
@@ -11,8 +11,8 @@
       "content-type": "application/json"
     },
     "body": {
-      "id": "d3f3c22e-3bbd-4814-a54f-41ccbe02d5a1",
-      "order_code": "PKG-X4METWVG",
+      "id": "56403b0d-a934-437b-a1ba-d058f0e26352",
+      "order_code": "PKG-K4FW5F2H",
       "status": "pending_payment",
       "payment_status": "pending",
       "family": "carer",
@@ -28,8 +28,8 @@
         "monthly_visits": []
       },
       "term_months": 1,
-      "starts_on": "2026-12-01",
-      "ends_on": "2026-12-31",
+      "starts_on": "2026-12-02",
+      "ends_on": "2027-01-01",
       "price": {
         "monthly_package_kobo": 17000000,
         "monthly_addons_kobo": 0,
@@ -49,14 +49,16 @@
       "patient_city": "Lagos",
       "patient_state": "Lagos",
       "booking_for": "Myself",
-      "paystack_reference": "PKG_X4METWVG_5491732f",
+      "paystack_reference": "PKG_K4FW5F2H_051ef335",
       "payment_url": null,
       "payment_access_code": null,
-      "payment_expires_at": "2026-12-01T15:33:54.850144",
+      "payment_expires_at": "2026-12-02T14:23:41.359048",
       "paid_at": null,
       "paid_kobo": null,
       "refund_required": true,
-      "created_at": "2026-11-30T15:33:54.888199"
+      "created_at": "2026-12-01T14:23:41.368661",
+      "staffing": null,
+      "care_team": []
     }
   },
   "note": "Still pending, but `refund_required` is true (money arrived that matches nothing) and the link is gone: show \"we received a payment we could not match; support will contact you\". Support sees the reason in the admin read."

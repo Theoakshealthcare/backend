@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/booking/caregiver/action/e79e46ee-23eb-4cfa-aeaf-2a56d278c1e7",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "action": "accept"
+    }
+  },
+  "response": {
+    "status_code": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": "You already hold another slot of this care package"
+    }
+  },
+  "note": "The same caregiver was offered both slots (wave 1 went to everyone eligible). One provider never holds two slots of an order: refused. NOTE the body: `detail` is a PLAIN STRING here (the caregiver accept action's long-standing shape)."
+}
