@@ -1,0 +1,18 @@
+{
+  "request": {
+    "method": "IN-PROCESS",
+    "path": "app.services.care_package_rollover.rollover_due_orders",
+    "auth": null,
+    "body": null
+  },
+  "response": {
+    "status_code": null,
+    "headers": {},
+    "body": {
+      "orders_rolled_a_day_before_the_window": 0,
+      "orders_rolled_in_the_window": 2,
+      "orders_rolled_on_a_second_run": 0
+    }
+  },
+  "note": "SIMULATED clock: the real rollover job (the worker runs it twice an hour) run in this process with the clock at 2026-12-26T09:00:00Z, seven days before month 2 starts. A day earlier nothing is due; in the window it staffs month 2 of every running multi-month order; run again it creates nothing. (`orders_rolled_in_the_window` counts every running order of the database, including earlier runs of this script.)"
+}

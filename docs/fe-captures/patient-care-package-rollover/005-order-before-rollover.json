@@ -1,0 +1,82 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/packages/orders/13166eaf-e63f-490a-99a1-9719b5da8929",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "13166eaf-e63f-490a-99a1-9719b5da8929",
+      "order_code": "PKG-C0F27ELU",
+      "status": "active",
+      "payment_status": "paid",
+      "family": "carer",
+      "tier": "basic",
+      "plan": {
+        "display_name": "Carers Basic",
+        "provider_slots": [
+          {
+            "kind": "carer",
+            "count": 2
+          }
+        ],
+        "monthly_visits": []
+      },
+      "term_months": 3,
+      "starts_on": "2026-12-02",
+      "ends_on": "2027-03-01",
+      "price": {
+        "monthly_package_kobo": 17000000,
+        "monthly_addons_kobo": 0,
+        "subtotal_kobo": 51000000,
+        "discount_kobo": 500000,
+        "total_kobo": 50500000
+      },
+      "addons": [],
+      "task_codes": [
+        "laundry"
+      ],
+      "condition_codes": [],
+      "specialist_choices": [],
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_latitude": 6.4474,
+      "patient_longitude": 3.4723,
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself",
+      "paystack_reference": "PKG_C0F27ELU_df74d6e2",
+      "payment_url": null,
+      "payment_access_code": null,
+      "payment_expires_at": "2026-12-02T18:34:59.842064",
+      "paid_at": "2026-12-01T18:34:59.898564",
+      "paid_kobo": 50500000,
+      "refund_required": false,
+      "created_at": "2026-12-01T18:34:59.867337",
+      "staffing": "full",
+      "care_team": [
+        {
+          "month_index": 1,
+          "provider_kind": "carer",
+          "ordinal": 1,
+          "status": "filled",
+          "caregiver_name": "Placeholder Carer One",
+          "booking_id": "5d2759bb-61d5-4b20-872f-c8d2a27091a8"
+        },
+        {
+          "month_index": 1,
+          "provider_kind": "carer",
+          "ordinal": 2,
+          "status": "filled",
+          "caregiver_name": "Placeholder Carer Two",
+          "booking_id": "31d40acf-97fe-4320-83fc-7757b4984c1a"
+        }
+      ]
+    }
+  },
+  "note": "Month 1 is full. Only month 1 exists: months 2 and 3 are created by the rollover job when their time comes."
+}

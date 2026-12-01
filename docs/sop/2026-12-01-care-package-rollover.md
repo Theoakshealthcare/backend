@@ -1,0 +1,55 @@
+# SOP: care package monthly rollover and provider pay (slice 6)
+
+| | |
+|---|---|
+| **What shipped** | A cron (`rollover_package_orders_job`, twice an hour) staffs month k+1 of a multi-month care package order about seven days before month k ends: it creates that month's slots and recurring child bookings from what the order was SOLD with. The caregiver who held the **same position** (kind and ordinal) last month is **pre-assigned** (the child is created `accepted`, with a fresh visit code, both sides told) when still approved, active, holding the skill and not holding another position of the order that month; anyone else goes through the ordinary dispatch. Provider pay needed no new crediting code: each child carries its position's `provider_pay_kobo` as `service_fee_kobo` with `visit_share_percent` 100, so the existing earnings credit exactly the share when the child closes (proved by tests for month 2). No migration. Branch `feature/care-package-rollover`, **stacked on `feature/care-package-visits` (slice 5)**; the PR targets that branch until the lead retargets it. Design: [care packages](../plans/2026-11-30-care-packages.md) sections 7 step 5, 8, 11, 14 |
+| **Why** | Slice 4a staffed month 1 only, so a 6-month order had one month of care. Provider pay (section 8) was decided but its month 2 onwards path (the same children, the same share) had never been exercised |
+| **Status** | Backend tested on a scratch Postgres (files below); captured live ([FE guide](../fe-integration-guide-patient-care-package-rollover.md)) with a local fake Paystack and a **simulated clock** (the real job run in the script at the lead window of month 2). Not run in a real worker, not on staging |
+
+## Plan section 14 defaults applied
+| # | Question | Applied |
+|---|---|---|
+| 7 | Replacement mid-month | **One earning per child, credited to whoever closes it, whole, no pro-ration.** The existing "changed hands" hold from slice 4a-pre stays: the credit is recorded `held` with that reason and Finance releases it whole. I did not remove the hold: it is the only place a person looks at a month that changed hands, and releasing is one click, whereas paying a replacement automatically for a month someone else mostly worked cannot be undone. **Tell the owner each replaced month needs that release** |
+| 6 | A slot unfilled after the term starts | Unchanged (not built here) |
+
+## How, and the decisions that matter
+| Decision | Why / alternative rejected |
+|---|---|
+| **When**: month `m` (2 to the term) is due `CARE_PACKAGE_ROLLOVER_LEAD_DAYS` (7, new setting in both env examples) before its first Lagos day, until its last day. A month already over is never created. Months are created in order, and only if month `m-1` has slots (month 1 is `staff_paid_orders`' job) | A cron that was down for days still catches up in order; it never staffs a month nobody can work |
+| **Built from what was SOLD**: pattern, minutes and pay come from `plan_snapshot.slot_schedule` and `pay_terms`, so a later weight, cut or `CARE_PACKAGE_SLOT_PATTERN` change affects no sold order (a test pins it) | Same rule as month 1 |
+| **Every month, month 1 included, is capped to what is left of its window from the day its visits really start**: `term_days` is `min(sold term days, days from the first visit day to the window's last day)`. February's visits never run into March's, a month created late or an order paid late never spills past its window (nor past `ends_on`). Month k+1 starts on its first calendar day (or tomorrow, if later); the recipe normalises to the first weekday | Slots are 30 days and calendar months are 28 to 31, so consecutive children could overlap for one person (an Opus review finding extended the cap from months 2+ to month 1 and to a late start). A 31-day month's last day has no visit (the sold term is 30 days): left as sold |
+| **Pre-assignment** (`care_package_staffing.continuing_caregiver`): the previous month's slot of the same kind and ordinal, `filled` or `done`; the caregiver locked `FOR SHARE` (as a caregiver's own accept does); approved, user active, holds the service skill, holds no other `filled` slot of the order in the new month. The child is created like month 1's, then given what an accept gives (`_assign_continuing`: caregiver, `accepted`, `matched`, `clear_on_assignment`, a fresh visit code, `visit_days.on_assigned`, the booker told by `NotificationService.caregiver_accepted`) | A replacement who took over mid-month is the holder, so they continue (a test). The slot follows the child through the existing before_flush listener (no slot code was touched) |
+| **"Available" means eligible, not free of other work.** Matching has no calendar of a caregiver's other bookings anywhere (it matches on skill, distance, a fresh location), so a clash with other work is not detected here either; the caregiver can still leave through the ordinary drop-out, which reopens the month for a replacement | Do not invent a calendar in a money slice. Flag for the owner |
+| **The caregiver is told**: one `BookingNotification` row (`new_booking` type with `response = continued`, so it is in the feed but not in the new-requests list) plus a push after the commit (best effort) | Nothing to accept |
+| **Non-continued positions** are `dispatching` and get wave 1 after the commit by `start_dispatch_of`; a failed wave is retried by `dispatch_tick` (the children are already `dispatching`) | As month 1 |
+| **Idempotent and race-safe**: each order is locked `FOR UPDATE SKIP LOCKED` and re-checked; slots are get-or-create under `unique (order, month, kind, ordinal)`; one order's failure rolls back that order only (its month is all or nothing) and the next order still runs | Tests: run twice, three workers at once, a failure halfway through one order |
+| **Provider pay**: no crediting code. A month-N child closes through the existing series close (`visit_days.close_series`, `credit_visit`): exactly `provider_pay_kobo` once (6,800,000 kobo for a Carers Basic carer), `pending_clearance` for the usual hold window. **Short-visit exemption**: a month-long child is never held as a "short visit"; it is held only on attendance (fewer than half the scheduled days worked) or when it changed hands, both slice 4a-pre rules (a test pins the reason is the attendance one) | The exemption the plan asks for was already provided by the series rules; this slice proves it for rolled months and adds no second rule |
+
+## What's involved
+| Area | Where |
+|---|---|
+| Service | `app/services/care_package_rollover.py` (`months_due`, `roll_order`, `rollover_due_orders`); `app/services/care_package_staffing.py`: `create_month` (new; `create_month_slots` is now a thin wrapper returning the created bookings, unchanged for month 1), `continuing_caregiver`, `_assign_continuing`, `push_continuations`, `MonthMade` |
+| Worker | `app/worker.py` (`rollover_package_orders_job`, cron minutes 13 and 43, second 25) |
+| Config | `CARE_PACKAGE_ROLLOVER_LEAD_DAYS` in `app/core/config.py`, `.env.example`, `deploy/env.example` |
+| API | none new: `care_team` and the admin `slots` gain entries for later months (additive) |
+| Docs | design doc, the checklist, [FE guide](../fe-integration-guide-patient-care-package-rollover.md) with captures in `docs/fe-captures/patient-care-package-rollover/` (`scripts/capture_care_package_rollover.py`, checked in CI), the staffing guide's two "month 1 only" sentences |
+
+## Verification
+Local, fast checks only (CI runs the full suite): `ruff check --select E9,F63,F7,F82`, `scripts.ci_smoke`, `render_fe_guide --check` for the package guides, and `test_care_package_rollover.py` (25), `test_care_package_staffing.py`, `test_care_package_staffing_admin.py`, `test_care_package_visits.py`, `test_worker.py`, `test_staging_env_example.py`, `test_settings_env_file.py`. The new tests prove: nothing before the lead window and month 2 inside it, month 3 only in its own window and never a fourth, a finished month never created, one-month, unpaid and cancelled orders left alone, an order whose month 1 never staffed not rolled, each position pre-assigned to last month's holder (code, notices, slot `filled`), suspended / lost skill / closed account falling back to dispatch while the other position still continues, a position nobody held dispatched normally, a replacement who took over being the one who continues, run twice and three workers at once creating one set, a failure in one order leaving no half month and not stopping the others, pay and pattern from the sale after a weight and pattern change, the term cap, no overlap between consecutive months, a completed month 2 child crediting 6,800,000 kobo once, short attendance held with the attendance reason (never a short-visit hold), a replacement who closes the month credited whole and held as changed hands.
+
+**Not verified:** a real worker run of the job, a push to a device, staging, a real Paystack payment, any app. A calendar clash for a continuing caregiver is not detected (no such check exists).
+
+## Review (one Opus pass, money paths)
+Verified against the code and fixed: (1) a caregiver who dropped out of last month's series (the series closes under the last person who worked it, so the slot is `done` under them) could be carried into the next month: `continuing_caregiver` now refuses anyone with a drop-out on the previous child; (2) the term cap was measured from the window start, so a month created late ran past its window: it is measured from the real first visit day, and a month with no day left is logged and skipped; (3) month 1 was uncapped (overlap with month 2 for a continuing caregiver, a visit run past `ends_on` when paid late): now capped like the others; (4) a month the cron missed entirely blocked every later month silently: only an unstaffed month 1 blocks now, and a missed month is simply not created. Not changed: (5) a 31-day month's last day has no visit (design: the sold term is 30 days). No second review round (each fix has a test).
+
+## Operate / roll back
+- Config: `CARE_PACKAGE_ROLLOVER_LEAD_DAYS` (days before a month starts that it is staffed, default 7).
+- Support: a month that should exist but does not: check the order is `active` and `paid`, month `m-1` has slots, and the worker log line `rollover failed for order` (the next run retries).
+- Roll back: revert the PR; nothing else changes (no migration). Months already created stay as ordinary slots and children.
+
+## Follow-ups
+- Each replaced month needs a Finance release of the held credit (changed hands): decide with the owner whether it should be automatic (design question 7 is still the owner's).
+- The patient is not told that a new month's team was set (no new notification type); the app reads `care_team`.
+- No clash detection for a continuing caregiver's other work (matching has no calendar).
+- Month-end handling of an unfilled rolled month (design 11 "STAFFING_GRACE_DAYS" alert) is not built.
+- Renewal (slice 7) and cancel/refund (slice 8): later slices.

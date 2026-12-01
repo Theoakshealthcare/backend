@@ -1,0 +1,83 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/orders",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "idempotency_key": "8285eac2a1fb4e27a0ab0f59a54be400",
+      "task_codes": [
+        "laundry"
+      ],
+      "condition_codes": [],
+      "term_months": 3,
+      "tier": "basic",
+      "addon_codes": [],
+      "specialist_choices": [],
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_latitude": 6.4474,
+      "patient_longitude": 3.4723,
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself",
+      "expected_total_kobo": 50500000
+    }
+  },
+  "response": {
+    "status_code": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "13166eaf-e63f-490a-99a1-9719b5da8929",
+      "order_code": "PKG-C0F27ELU",
+      "status": "pending_payment",
+      "payment_status": "pending",
+      "family": "carer",
+      "tier": "basic",
+      "plan": {
+        "display_name": "Carers Basic",
+        "provider_slots": [
+          {
+            "kind": "carer",
+            "count": 2
+          }
+        ],
+        "monthly_visits": []
+      },
+      "term_months": 3,
+      "starts_on": "2026-12-02",
+      "ends_on": "2027-03-01",
+      "price": {
+        "monthly_package_kobo": 17000000,
+        "monthly_addons_kobo": 0,
+        "subtotal_kobo": 51000000,
+        "discount_kobo": 500000,
+        "total_kobo": 50500000
+      },
+      "addons": [],
+      "task_codes": [
+        "laundry"
+      ],
+      "condition_codes": [],
+      "specialist_choices": [],
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_latitude": 6.4474,
+      "patient_longitude": 3.4723,
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself",
+      "paystack_reference": "PKG_C0F27ELU_df74d6e2",
+      "payment_url": null,
+      "payment_access_code": null,
+      "payment_expires_at": "2026-12-02T18:34:59.842064",
+      "paid_at": null,
+      "paid_kobo": null,
+      "refund_required": false,
+      "created_at": "2026-12-01T18:34:59.867337",
+      "staffing": null,
+      "care_team": [],
+      "payment_error": "Network error: HTTPConnectionPool(host='127.0.0.1', port=9914): Max retries exceeded with url: /transaction/initialize (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=9914): Failed to establish a new connection: [Errno 61] Connection refused\"))"
+    }
+  },
+  "note": "Carers Basic for THREE months (two carers a month). SIMULATED Paystack (a local fake)."
+}

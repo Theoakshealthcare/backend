@@ -1,0 +1,98 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/packages/orders/8fbbc65a-c4ec-457e-9317-ae3dcb639c36",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "8fbbc65a-c4ec-457e-9317-ae3dcb639c36",
+      "order_code": "PKG-MUJONX3B",
+      "status": "active",
+      "payment_status": "paid",
+      "family": "carer",
+      "tier": "basic",
+      "plan": {
+        "display_name": "Carers Basic",
+        "provider_slots": [
+          {
+            "kind": "carer",
+            "count": 2
+          }
+        ],
+        "monthly_visits": []
+      },
+      "term_months": 3,
+      "starts_on": "2026-12-02",
+      "ends_on": "2027-03-01",
+      "price": {
+        "monthly_package_kobo": 17000000,
+        "monthly_addons_kobo": 0,
+        "subtotal_kobo": 51000000,
+        "discount_kobo": 500000,
+        "total_kobo": 50500000
+      },
+      "addons": [],
+      "task_codes": [
+        "laundry"
+      ],
+      "condition_codes": [],
+      "specialist_choices": [],
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_latitude": 6.4474,
+      "patient_longitude": 3.4723,
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself",
+      "paystack_reference": "PKG_MUJONX3B_df74d6e2",
+      "payment_url": null,
+      "payment_access_code": null,
+      "payment_expires_at": "2026-12-02T18:35:00.383022",
+      "paid_at": "2026-12-01T18:35:00.415384",
+      "paid_kobo": 50500000,
+      "refund_required": false,
+      "created_at": "2026-12-01T18:35:00.395681",
+      "staffing": "partial",
+      "care_team": [
+        {
+          "month_index": 1,
+          "provider_kind": "carer",
+          "ordinal": 1,
+          "status": "filled",
+          "caregiver_name": "Placeholder Carer Three",
+          "booking_id": "7822669f-77ab-41c9-9f0e-cd59c28c27c7"
+        },
+        {
+          "month_index": 1,
+          "provider_kind": "carer",
+          "ordinal": 2,
+          "status": "open",
+          "caregiver_name": null,
+          "booking_id": "97aac112-ae4d-43ce-86dc-0f5aba4e209e"
+        },
+        {
+          "month_index": 2,
+          "provider_kind": "carer",
+          "ordinal": 1,
+          "status": "filled",
+          "caregiver_name": "Placeholder Carer Three",
+          "booking_id": "5dabd2e0-ba76-41d9-ad0c-939b93a001c5"
+        },
+        {
+          "month_index": 2,
+          "provider_kind": "carer",
+          "ordinal": 2,
+          "status": "open",
+          "caregiver_name": null,
+          "booking_id": "93e8b125-cf51-47a7-91ef-cd32c51e090d"
+        }
+      ]
+    }
+  },
+  "note": "A second order where only carer 1's position was ever filled: month 2's carer 1 continues with the same person, carer 2's position had nobody, so it is `open` and offered through the ordinary dispatch."
+}

@@ -1,0 +1,58 @@
+{
+  "generated_by": "scripts/capture_care_package_rollover.py",
+  "run_tag": "bced45",
+  "captured_at": "2026-12-01T18:35:01.565115Z",
+  "paystack": "LOCAL FAKE (app/tests/fake_meta.py)",
+  "captures": [
+    {
+      "file": "001-create-order-one.json",
+      "label": "create-order-one",
+      "status": 201
+    },
+    {
+      "file": "002-webhook-paid-one.json",
+      "label": "webhook-paid-one",
+      "status": 200
+    },
+    {
+      "file": "003-carer-one-accepts.json",
+      "label": "carer-one-accepts",
+      "status": 200
+    },
+    {
+      "file": "004-carer-two-accepts.json",
+      "label": "carer-two-accepts",
+      "status": 200
+    },
+    {
+      "file": "005-order-before-rollover.json",
+      "label": "order-before-rollover",
+      "status": 200
+    },
+    {
+      "file": "006-rollover-job.json",
+      "label": "rollover-job",
+      "status": null
+    },
+    {
+      "file": "007-order-after-rollover.json",
+      "label": "order-after-rollover",
+      "status": 200
+    },
+    {
+      "file": "008-order-after-rollover-partly-filled.json",
+      "label": "order-after-rollover-partly-filled",
+      "status": 200
+    },
+    {
+      "file": "009-carer-notifications.json",
+      "label": "carer-notifications",
+      "status": 200
+    },
+    {
+      "file": "010-admin-order-detail.json",
+      "label": "admin-order-detail",
+      "status": 200
+    }
+  ]
+}
