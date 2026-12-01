@@ -324,10 +324,10 @@ def admin_detail(db: Session, order_id: uuid.UUID) -> Dict[str, Any]:
     order, name = row
     from app.services import care_package_staffing  # local: staffing imports this module
     slots = care_package_staffing.slots_of(db, order.id)
+    staffed = care_package_staffing.staffed_months(slots)
     return {**_admin_row(order, name),
             "staffing": care_package_staffing.staffing_state(slots) if order.payment_status == PAYMENT_PAID else None,
-            "staffed_months": care_package_staffing.staffed_months(slots),
-            "refund_needs_finance_review": bool(care_package_staffing.staffed_months(slots)),
+            "staffed_months": staffed, "refund_needs_finance_review": bool(staffed),
             "slots": care_package_staffing.admin_slots(db, order.id),
             "plan": {"display_name": order.plan_snapshot["display_name"], "provider_slots": order.plan_snapshot["provider_slots"],
                      "monthly_visits": order.plan_snapshot["monthly_visits"]},

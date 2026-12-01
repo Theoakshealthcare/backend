@@ -177,3 +177,22 @@ def test_the_order_says_when_a_staffed_month_means_finance_must_review_any_refun
     accept(db, slots(db, oid)[0].booking_id, a.id)
     after = client.get(f"{ADMIN}/packages/orders/{oid}", headers=auth_headers(admin)).json()
     assert (after["staffed_months"], after["refund_needs_finance_review"]) == ([1], True)
+
+
+def test_a_worked_month_stays_flagged_after_a_dropout_or_a_cancel(db, client, patient, fake_paystack):
+    a, b = candidate(db, 0), candidate(db, 1)
+    oid = paid_order(db, client, patient.user)
+    first, second = slots(db, oid)
+    admin = make_admin(db)
+
+    def flags():
+        d = client.get(f"{ADMIN}/packages/orders/{oid}", headers=auth_headers(admin)).json()
+        return d["staffed_months"], d["refund_needs_finance_review"]
+
+    accept(db, first.booking_id, a.id)
+    BookingService(db).handle_booking_action(first.booking_id, a.id, BookingActionRequest(action="cancel"))  # a drops out
+    assert slots(db, oid)[0].status == "replacing" and flags() == ([1], True)  # worked once: still flagged
+    accept(db, second.booking_id, b.id)
+    r = client.post(f"{ADMIN}/bookings/{second.booking_id}/cancel", headers=auth_headers(admin),
+                    json={"reason_code": "other", "reason": "test", "refund": "none"})
+    assert r.status_code == 200 and slots(db, oid)[1].status == "void" and flags() == ([1], True)

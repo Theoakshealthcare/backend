@@ -240,9 +240,11 @@ def package_labels(db: Session, bookings: Sequence[Booking]) -> Dict[uuid.UUID, 
 
 
 def staffed_months(slots: Sequence[CarePackageSlot]) -> List[int]:
-    """The months in which a caregiver has taken a position (a slot that is or was filled): money for these is not given back
-    without Finance looking at the order (design section 11: a consumed month is not refunded pro rata)."""
-    return sorted({s.month_index for s in slots if s.status in (SLOT_FILLED, SLOT_DONE)})
+    """The months in which a caregiver has EVER taken a position (a slot that is filled or done, or that was filled before it went
+    ``replacing`` or ``void``: ``filled_at`` is kept): money for these is not given back without Finance looking at the order
+    (design section 11: a consumed month is not refunded pro rata). Judged on the history, not the current status, so a drop-out or
+    a cancel never makes a worked month disappear at the moment a refund is decided."""
+    return sorted({s.month_index for s in slots if s.filled_at is not None or s.status == SLOT_DONE})
 
 
 # --- what a caregiver is told -------------------------------------------------------------------------------------------------------
