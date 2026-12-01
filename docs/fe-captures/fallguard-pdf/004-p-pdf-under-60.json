@@ -1,0 +1,48 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/fallguard/assessments/<id>/pdf",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-disposition": "attachment; filename=\"fallguard-result-2026-12-01.pdf\"",
+      "cache-control": "no-store",
+      "content-type": "application/pdf"
+    },
+    "body": {
+      "bytes": 19571,
+      "starts_with": "%PDF-",
+      "text_read_back_with_pdftotext": [
+        " Oakly FallGuard result",
+        " Name: Ada Placeholder",
+        " Assessment date: 1 December 2026",
+        " This screener is designed for people aged 60 and over. If you have fallen or feel",
+        " unsteady, please speak to a nurse or doctor.",
+        "",
+        " Your answers",
+        " In the last 12 months, have you fallen (landed on the    No",
+        " ground or a lower level by accident)?",
+        " In the last 12 months, have you fainted or blacked       No",
+        " out, or nearly done so?",
+        " Do you feel unsteady when standing or walking?           Never",
+        " Do you worry about falling?                              Not at all",
+        "",
+        "",
+        " About this summary",
+        " This screener helps you understand your risk. It cannot examine you or replace",
+        " advice from a doctor or nurse. If you feel unwell, get medical help.",
+        " Questions 2.0.0, scoring 2.0.0, content 2.0.0",
+        "",
+        "",
+        "",
+        "",
+        "Oakly FallGuard result summary                                                       Page 1",
+        ""
+      ]
+    }
+  },
+  "note": "An under-60 summary: the referral sentence and no tier."
+}

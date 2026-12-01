@@ -1,0 +1,52 @@
+{
+  "generated_by": "scripts/capture_fallguard_pdf.py",
+  "run_tag": "de9302",
+  "captured_at": "2026-12-01T16:57:09.845248Z",
+  "captures": [
+    {
+      "file": "001-p-submit-appendix-a.json",
+      "label": "p-submit-appendix-a",
+      "status": 200
+    },
+    {
+      "file": "002-p-submit-under-60.json",
+      "label": "p-submit-under-60",
+      "status": 200
+    },
+    {
+      "file": "003-p-pdf.json",
+      "label": "p-pdf",
+      "status": 200
+    },
+    {
+      "file": "004-p-pdf-under-60.json",
+      "label": "p-pdf-under-60",
+      "status": 200
+    },
+    {
+      "file": "005-p2-pdf-other-patient.json",
+      "label": "p2-pdf-other-patient",
+      "status": 404
+    },
+    {
+      "file": "006-p-pdf-unknown-id.json",
+      "label": "p-pdf-unknown-id",
+      "status": 404
+    },
+    {
+      "file": "007-c-pdf-as-carer.json",
+      "label": "c-pdf-as-carer",
+      "status": 403
+    },
+    {
+      "file": "008-none-pdf-no-token.json",
+      "label": "none-pdf-no-token",
+      "status": 401
+    },
+    {
+      "file": "009-db-audit-rows.json",
+      "label": "db-audit-rows",
+      "status": null
+    }
+  ]
+}
