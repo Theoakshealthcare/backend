@@ -1,0 +1,25 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/assessments/f8370ae9-ff7d-401b-9857-593741d7fbc2/override",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "new_tier": "INTERMEDIATE",
+      "reason_code": "RECENT_FALL_NOT_CAPTURED",
+      "note": "Fell in the bathroom on Sunday (daughter confirms); walks with a frame. Placeholder note."
+    }
+  },
+  "response": {
+    "status_code": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "idempotency_key_reused",
+        "message": "This Idempotency-Key was already used for a different review. Use a new key."
+      }
+    }
+  },
+  "note": "The same key for a different review."
+}

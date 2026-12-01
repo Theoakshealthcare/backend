@@ -17,7 +17,7 @@ from app.db.models.audit import AdminAuditLog
 from app.db.models.booking import Booking, BookingStatus
 from app.db.models.user import User
 from app.db.models.caregiver import SERVICE_TYPE_LABELS, Caregiver, CaregiverDocument, CaregiverSkill
-from app.services import kyc_admin, provider_roles
+from app.services import fallguard_override, kyc_admin, provider_roles
 from app.services.audit import AuditService
 
 PROFILE_STATUSES = (
@@ -224,6 +224,7 @@ class CaregiverApprovalService:
             "requested_skills": list(cg.applying_as or []),
             # One line per requested or granted role: is a licence needed, what is it called, where does it stand.
             "licence_checklist": provider_roles.checklist(self.db, cg, skills),
+            "fallguard": self.fallguard_block(cg),
             "audit_history": [
                 {
                     "id": h.id, "action": h.action, "admin_user_id": h.admin_user_id,
@@ -406,6 +407,36 @@ class CaregiverApprovalService:
         cg.updated_at = datetime.utcnow()
         self.db.commit()
         return new
+
+    def fallguard_block(self, cg: Caregiver) -> Dict[str, Any]:
+        """The FallGuard training flag and whether, with their role and licence, this person may review a result."""
+        state = fallguard_override.state_for(self.db, cg)
+        return {"trained": bool(cg.fallguard_trained), "trained_at": cg.fallguard_trained_at,
+                "trained_by": cg.fallguard_trained_by, "can_review_results": state["eligible"],
+                "clinical_roles": state["roles"], "blocked_by": state["reason"],
+                "blocked_message": None if state["eligible"] else fallguard_override.NOT_ELIGIBLE_MESSAGES[state["reason"]]}
+
+    def set_fallguard_trained(self, caregiver_id: UUID, admin_user_id: UUID, trained: bool, reason: Optional[str],
+                              request: Request) -> Dict[str, Any]:
+        """Set or clear the FallGuard training flag. Audited with who, when and the reason. Idempotent: setting the value it already
+        has changes and writes nothing. Does not need the caregiver to be a clinician yet (``can_review_results`` says what is missing)."""
+        cg = self._lock(caregiver_id)
+        if bool(cg.fallguard_trained) != trained:
+            before = {"fallguard_trained": bool(cg.fallguard_trained)}
+            cg.fallguard_trained = trained
+            cg.fallguard_trained_at = datetime.utcnow() if trained else None
+            cg.fallguard_trained_by = admin_user_id if trained else None
+            self.audit.record(
+                admin_user_id=admin_user_id, action="caregiver.fallguard_training_set" if trained else "caregiver.fallguard_training_cleared",
+                entity_type="caregiver", entity_id=cg.id, before=before, after={"fallguard_trained": trained}, reason=reason,
+                request=request)
+            cg.updated_at = datetime.utcnow()
+            self.db.commit()
+            self.db.refresh(cg)
+        else:
+            self.db.rollback()
+            cg = self.db.get(Caregiver, caregiver_id)
+        return self.fallguard_block(cg)
 
     # --- lifecycle -------------------------------------------------------------
 

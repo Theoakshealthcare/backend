@@ -1,0 +1,47 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/patient/notifications",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "5cd99537-5af7-461b-ab65-21ba028b7068",
+          "type": "fallguard_result_reviewed",
+          "title": "Oakly",
+          "body": "A clinician has reviewed your result. Tap to see it.",
+          "data": {
+            "target": "fallguard_result",
+            "assessment_id": "f8370ae9-ff7d-401b-9857-593741d7fbc2"
+          },
+          "read_at": null,
+          "created_at": "2026-12-01T20:26:57.802773"
+        },
+        {
+          "id": "d222b332-ddb8-43d8-89ad-ad3278d63e40",
+          "type": "fallguard_result_reviewed",
+          "title": "Oakly",
+          "body": "A clinician has reviewed your result. Tap to see it.",
+          "data": {
+            "target": "fallguard_result",
+            "assessment_id": "f8370ae9-ff7d-401b-9857-593741d7fbc2"
+          },
+          "read_at": null,
+          "created_at": "2026-12-01T20:26:57.666759"
+        }
+      ],
+      "total": 2,
+      "limit": 20,
+      "offset": 0,
+      "unread_count": 2
+    }
+  },
+  "note": "The feed row written with the push. `data.target` is `fallguard_result`: open the result `data.assessment_id`."
+}

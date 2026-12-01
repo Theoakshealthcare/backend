@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from sqlalchemy import BigInteger, CheckConstraint, Column, String, Integer, DateTime, ForeignKey, Boolean, Text, Index, event, text
+from sqlalchemy import BigInteger, CheckConstraint, Column, Identity, String, Integer, DateTime, ForeignKey, Boolean, Text, Index, event, text
 from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.orm import relationship
 from app.db.base import Base
@@ -53,6 +53,8 @@ class FallGuardAssessment(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     answers = relationship("FallGuardAnswer", back_populates="assessment")
+    # A clinician's reviews of the tier, oldest first (the last one stands). The result above is never edited: see FallGuardOverride.
+    overrides = relationship("FallGuardOverride", order_by="FallGuardOverride.seq", viewonly=True)
 
     @property
     def answers_json(self):
@@ -274,3 +276,68 @@ def _refuse_audit_update(mapper, connection, target):
 @event.listens_for(FallGuardAuditLog, "before_delete")
 def _refuse_audit_delete(mapper, connection, target):
     raise RuntimeError("fg_audit_log is append-only")
+
+
+FG_OVERRIDE_TIERS = ("LOW", "INTERMEDIATE", "HIGH")
+FG_OVERRIDE_REASONS = (
+    "RECENT_FALL_NOT_CAPTURED", "COGNITIVE_IMPAIRMENT_AFFECTED_ANSWERS", "INFORMANT_DISAGREES", "SCORE_UNDERSTATED_RISK",
+    "SCORE_OVERSTATED_RISK", "OBJECTIVE_TEST_FINDINGS", "OTHER",
+)
+
+
+class FallGuardOverride(Base):
+    """A clinician's review of a result's tier (handover PDF rule 14, SR-9, ``fg_override``). The stored result is never edited
+    (SR-8): an override is a separate record, and the latest one for an assessment is the tier shown. A second override supersedes
+    the first by being newer; nothing is deleted, so the history of who changed what stays whole.
+
+    Append-only: the ORM refuses UPDATE and DELETE, and migration 0049 adds a trigger that refuses DELETE and any UPDATE except to
+    ``note_encrypted`` (the two things that must touch it: key rotation, and erasure of the person's free text, which sets it NULL).
+    ``note_encrypted`` is the clinician's note, sealed (Fernet) like the answers: shown to clinicians and admins, never to the patient.
+    ``lowered_below_gate`` is always false: a review may not go under the floor the safety gate set (a CHECK enforces it)."""
+    __tablename__ = "fg_override"
+    __table_args__ = (
+        CheckConstraint("new_tier IN ('LOW', 'INTERMEDIATE', 'HIGH')", name="ck_fg_override_new_tier"),
+        CheckConstraint(
+            "reason_code IN ('RECENT_FALL_NOT_CAPTURED', 'COGNITIVE_IMPAIRMENT_AFFECTED_ANSWERS', 'INFORMANT_DISAGREES', "
+            "'SCORE_UNDERSTATED_RISK', 'SCORE_OVERSTATED_RISK', 'OBJECTIVE_TEST_FINDINGS', 'OTHER')", name="ck_fg_override_reason_code"),
+        CheckConstraint("lowered_below_gate = false", name="ck_fg_override_never_below_gate"),
+        Index("ix_fg_override_assessment_seq", "assessment_id", "seq"),
+        Index("uq_fg_override_idempotency", "assessment_id", "clinician_id", "idempotency_key", unique=True,
+              postgresql_where=text("idempotency_key IS NOT NULL")),
+        Index("ix_fg_override_clinician_created", "clinician_id", "created_at"),
+    )
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    # Strictly increasing: orders the overrides of one assessment (two in the same microsecond still have an order).
+    seq = Column(BigInteger, Identity(always=True), nullable=False, unique=True)
+    assessment_id = Column(UUID(as_uuid=True), ForeignKey("fallguard_assessments.id"), nullable=False)
+    patient_id = Column(UUID(as_uuid=True), ForeignKey("patients.id"), nullable=False)
+    clinician_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)  # the clinician's account (the audit actor)
+    clinician_role = Column(String, nullable=False)  # nurse, physiotherapist or doctor: the capacity they acted in
+    original_tier = Column(String, nullable=False)  # the stored final_tier of the result
+    previous_tier = Column(String, nullable=False)  # the tier shown just before this review (the original, or an earlier override)
+    gate_tier = Column(String, nullable=False)  # the floor the safety gate set
+    new_tier = Column(String, nullable=False)
+    reason_code = Column(String, nullable=False)
+    note_encrypted = Column(Text, nullable=True)  # NULL only after the person's data was erased
+    idempotency_key = Column(String(128), nullable=True)  # the clinician's retry key: one review per (assessment, clinician, key)
+    lowered_below_gate = Column(Boolean, nullable=False, default=False, server_default="false")
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+    @property
+    def note(self):
+        return decrypt(self.note_encrypted) if self.note_encrypted else None
+
+    @note.setter
+    def note(self, value):
+        self.note_encrypted = encrypt(value) if value else None
+
+
+@event.listens_for(FallGuardOverride, "before_update")
+def _refuse_override_update(mapper, connection, target):
+    raise RuntimeError("fg_override is append-only")
+
+
+@event.listens_for(FallGuardOverride, "before_delete")
+def _refuse_override_delete(mapper, connection, target):
+    raise RuntimeError("fg_override is append-only")

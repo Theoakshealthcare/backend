@@ -1,0 +1,24 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/assessments/f0253e84-dc4f-4da7-a600-1bb7c3c054e5/override",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "new_tier": "HIGH",
+      "reason_code": "OTHER",
+      "note": "Placeholder note."
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "fallguard_not_overridable",
+        "message": "This check has no tier to review."
+      }
+    }
+  }
+}

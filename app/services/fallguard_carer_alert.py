@@ -55,6 +55,7 @@ ALERT_MESSAGE = "Please check on {name} now."  # PDF Appendix C key carer.alert
 FALLBACK_NAME = "your client"
 
 _CURRENT = (BookingStatus.EN_ROUTE, BookingStatus.IN_PROGRESS)
+VISIT_GRACE_HOURS = 6  # a visit that ran late is still "current" this long after it was due to end (clinician access only)
 
 
 def alert_view(row: FallGuardCarerAlert, replayed: bool = False) -> Dict[str, Any]:
@@ -95,6 +96,23 @@ def carer_bookings(db: Session, patient: Patient, now: datetime) -> List[Booking
     if not upcoming:
         return []
     return [b for b in upcoming if b.scheduled_date == upcoming[0].scheduled_date]
+
+
+def caregiver_has_visit(db: Session, patient: Patient, caregiver_id: UUID, now: datetime) -> bool:
+    """True when this caregiver has a current booking with the patient (en route, in progress, or accepted with its window covering
+    now) or an accepted one starting within the same next-booking horizon the alert uses. The patient's own visits only. Read-only.
+    The tier override uses it as its "who may see and review this person's result" rule."""
+    base = _patient_bookings(db, patient).where(Booking.caregiver_id == caregiver_id)
+    horizon = now + timedelta(hours=settings.FALLGUARD_CARER_ALERT_NEXT_BOOKING_HORIZON_HOURS)
+    # A visit left "in progress" or "en route" (a carer who never finished it) must not open a client's result for ever: it counts only
+    # until VISIT_GRACE_HOURS after its scheduled end.
+    still_on = and_(Booking.status.in_(_CURRENT), Booking.scheduled_end_date >= now - timedelta(hours=VISIT_GRACE_HOURS),
+                    Booking.scheduled_date <= horizon)
+    window = or_(
+        still_on,
+        and_(Booking.status == BookingStatus.ACCEPTED, Booking.scheduled_date <= now, Booking.scheduled_end_date >= now),
+        and_(Booking.status == BookingStatus.ACCEPTED, Booking.scheduled_date > now, Booking.scheduled_date <= horizon))
+    return db.scalar(select(func.count()).select_from(base.where(window).subquery())) > 0
 
 
 def carer_user_ids(db: Session, bookings: List[Booking]) -> List[UUID]:

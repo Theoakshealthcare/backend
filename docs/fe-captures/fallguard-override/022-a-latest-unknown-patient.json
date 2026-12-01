@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/fallguard/clinician/patients/8702f3f8-fd6f-4fbc-b94e-f7921995d188/latest",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "fallguard_patient_not_available",
+        "message": "You can only open the result of a client you have a visit booked with in the next two days."
+      }
+    }
+  }
+}

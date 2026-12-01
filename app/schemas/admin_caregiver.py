@@ -235,6 +235,23 @@ class ProviderRoleWrite(_Strict):
     _reason = field_validator("reason")(_non_blank)
 
 
+class FallGuardTrainingOut(BaseModel):
+    """The FallGuard training flag and whether this person can review a client's result today (flag, approved clinical role with a
+    verified licence). ``blocked_by`` is the first thing missing: not_approved, not_a_clinician, licence_not_verified or not_trained."""
+    trained: bool
+    trained_at: Optional[datetime] = None
+    trained_by: Optional[UUID] = None
+    can_review_results: bool
+    clinical_roles: List[str] = []
+    blocked_by: Optional[str] = None
+    blocked_message: Optional[str] = None
+
+
+class FallGuardTrainingIn(_Strict):
+    trained: bool
+    reason: Optional[str] = Field(default=None, max_length=2000)
+
+
 class ApplicationDetail(BaseModel):
     profile: CaregiverProfile
     consents: ConsentsOut
@@ -247,4 +264,5 @@ class ApplicationDetail(BaseModel):
     requested_skills: List[ServiceType] = []
     # Per requested or granted role: is a licence needed, what it is called and where it stands.
     licence_checklist: List[LicenceChecklistItem] = []
+    fallguard: Optional[FallGuardTrainingOut] = None
     audit_history: List[AuditEntry]

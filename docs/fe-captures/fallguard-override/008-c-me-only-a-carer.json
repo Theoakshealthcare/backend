@@ -1,0 +1,23 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/fallguard/clinician/me",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "eligible": false,
+      "reason": "not_a_clinician",
+      "fallguard_trained": false,
+      "roles": [],
+      "role": null,
+      "message": "Only approved nurses, physiotherapists and doctors can review a FallGuard result."
+    }
+  },
+  "note": "An approved carer (not a nurse, physio or doctor)."
+}
