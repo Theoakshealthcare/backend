@@ -23,6 +23,7 @@ from app.services.booking_expiry import expire_unpaid_bookings
 from app.services.care_package_payment import expire_unpaid_orders
 from app.services.care_package_staffing import staff_paid_orders
 from app.services import care_alert_delivery
+from app.services import fallguard_drafts
 from app.services.care_alert_missed_tasks import sweep as care_alert_sweep
 from app.services.dispatch import dispatch_tick
 from app.services.dropout import tick as dropout_tick
@@ -156,6 +157,11 @@ async def care_alert_sweep_job(ctx: dict) -> int:
     return len(created)
 
 
+async def fallguard_draft_purge_job(ctx: dict) -> int:
+    """Delete FallGuard drafts that passed their 30-day expiry (the encrypted answers go; nothing is kept as 'abandoned')."""
+    return await asyncio.to_thread(_run_with_session, fallguard_drafts.purge_expired)
+
+
 async def whatsapp_events_job(ctx: dict) -> dict:
     """Booking messages that are due (payment received, link expiring, booking cancelled unpaid) and the sweep of
     drafts nobody finished. Runs every 15 seconds; claims make overlapping runs safe."""
@@ -271,7 +277,7 @@ class WorkerSettings:
                  kyc_reconcile_job,
                  func(transcribe_voice_note_job, timeout=200, max_tries=60, keep_result=0),
                  voice_note_sweep_job, location_nudge_job, care_alert_sweep_job, visit_day_sweep_job, expire_unpaid_orders_job,
-                 staff_paid_orders_job]
+                 staff_paid_orders_job, fallguard_draft_purge_job]
     # Every minute, on the minute. A cron run is unique per scheduled minute across workers, and
     # the jobs are idempotent and lock-safe on top of that.
     cron_jobs = [
@@ -293,6 +299,7 @@ class WorkerSettings:
         cron(kyc_reconcile_job, minute={3, 13, 23, 33, 43, 53}, second=15),  # every 10 minutes (design 6)
         cron(voice_note_sweep_job, minute={1, 6, 11, 16, 21, 26, 31, 36, 41, 46, 51, 56}, second=25),  # every 5 minutes
         cron(care_alert_sweep_job, minute={2, 7, 12, 17, 22, 27, 32, 37, 42, 47, 52, 57}, second=10),  # every 5 minutes; a visit is judged once
+        cron(fallguard_draft_purge_job, hour=2, minute=17, second=5),  # once a day (02:17 UTC)
         cron(location_nudge_job, minute={4, 19, 34, 49}, second=35),  # every 15 minutes; a failed push is retried on the next run
     ]
     redis_settings = RedisSettings.from_dsn(settings.REDIS_URL)

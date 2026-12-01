@@ -284,6 +284,15 @@ class Settings(BaseSettings):
     # leaves the value to legal (E4), so this number is a PLACEHOLDER. It is the only source of the years the consent text states
     # ({retention_years}) and is stored on each SERVICE consent row. Change it only together with a new consent text version.
     FALLGUARD_ASSESSMENT_RETENTION_YEARS: int = 7
+    # 'Alert my carer' (handover PDF section 6 and 17): at most one alert per patient per this many minutes (PDF default 5), plus a
+    # cap on attempts of any outcome per hour so a stuck client cannot hammer the push provider. The next booking only counts as
+    # 'next' when it starts within the horizon; a carer booked three weeks out is not someone to ask to 'check on you now'.
+    FALLGUARD_CARER_ALERT_MIN_INTERVAL_MINUTES: int = 5
+    FALLGUARD_CARER_ALERT_MAX_ATTEMPTS_PER_HOUR: int = 12
+    FALLGUARD_CARER_ALERT_NEXT_BOOKING_HORIZON_HOURS: int = 48
+    # Server drafts of an in-progress assessment (PDF section 17 'draft.expiry_days'): the encrypted answers are deleted this many
+    # days after the last save.
+    FALLGUARD_DRAFT_EXPIRY_DAYS: int = 30
     # Medication background check (clinician pack s2): an AI scan of a plan's medicines for drug-drug interactions and dose
     # inconsistencies. OFF by default: switching it on sends medicine names, strengths, doses and frequencies (never the
     # patient's name, date of birth, diagnosis or notes) to an outside AI service, which is the owner's privacy decision. When

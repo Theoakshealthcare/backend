@@ -6,7 +6,8 @@ from .prescription import Prescription
 from .prescription_settings import PrescriptionSettings
 from .patient_vital import PatientVital
 from .patient_caregiver_access import PatientCaregiverAccess
-from .fallguard import FallGuardQuestion, FallGuardAssessment, FallGuardAnswer, FallGuardConsent
+from .fallguard import (FallGuardQuestion, FallGuardAssessment, FallGuardAnswer, FallGuardConsent, FallGuardRedFlagEvent,
+                        FallGuardDraft, FallGuardCarerAlert)
 
 # Automatically import all models in this directory
 models_dir = os.path.dirname(__file__)

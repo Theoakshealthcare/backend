@@ -6,21 +6,25 @@ code release (SR-14), so there is no seed script and no admin editing. The scori
 refusals to a stable 422, stores the result in one transaction, and never stores or returns a tier when scoring fails (SR-5).
 """
 
+import hashlib
+import json
 import logging
 import re
 from datetime import date, datetime, timedelta
 from typing import Any, Dict, List, Optional
 from zoneinfo import ZoneInfo
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.db.models.fallguard import FallGuardAssessment
+from app.db.models.fallguard import FallGuardAssessment, FallGuardDraft
 from app.schemas.fallguard import FallGuardAssessmentCreate
 from app.services import fallguard_questionnaire as questionnaire
 from app.services import fallguard_recommendations as recommendations
 from app.services import fallguard_scoring as scoring
 from app.services.fallguard_consent import ConsentError, FallGuardConsentService
+from app.services.fallguard_errors import FallGuardSubmissionError, parse_idempotency_key  # noqa: F401  (re-exported)
 from app.services.fallguard_questionnaire import (  # noqa: F401  (used by the endpoints)
     config_view,
     questions_view,
@@ -31,17 +35,6 @@ log = logging.getLogger(__name__)
 
 SUBMIT_RATE_LIMIT_PER_HOUR = 10  # handover PDF section 17: "Submit: 10 per hour per subject"
 AI_PENDING_REVIEW = "PENDING_CLINICIAN_REVIEW"  # the PDF and the owner: AI-generated FallGuard text is reviewed before launch
-
-
-class FallGuardSubmissionError(Exception):
-    """A submission the server refuses. ``code`` and ``message`` are stable: the app may switch on them. HTTP 422 unless
-    ``http_status`` says otherwise (429 rate limit, 503 scoring unavailable)."""
-
-    def __init__(self, code: str, message: str, question_id=None, fields: Optional[Dict[str, str]] = None,
-                 http_status: int = 422):
-        super().__init__(message)
-        self.code, self.message, self.question_id = code, message, question_id
-        self.fields, self.http_status = dict(fields or {}), http_status
 
 
 def assessment_date() -> date:
@@ -94,9 +87,30 @@ def assessment_view(assessment: FallGuardAssessment) -> Dict[str, Any]:
     }
 
 
+def request_hash(data: FallGuardAssessmentCreate) -> str:
+    """What the submit said (answers and the date of birth it carried; never the ignored ``score``), so a key reused with a
+    different body is told apart from a true retry. A hash, not the answers: nothing health-related is kept for this."""
+    body = {"date_of_birth": data.date_of_birth.isoformat() if data.date_of_birth else None,
+            "answers": sorted(([a.question_id, a.answer] for a in data.answers), key=lambda pair: str(pair[0]))}
+    return hashlib.sha256(json.dumps(body, sort_keys=True, default=str).encode()).hexdigest()
+
+
 class FallGuardService:
     def __init__(self, db: Session):
         self.db = db
+        self.replayed = False  # True when the last submit returned an earlier result for the same Idempotency-Key
+
+    def _by_key(self, patient_id, key: str) -> Optional[FallGuardAssessment]:
+        return (self.db.query(FallGuardAssessment)
+                .filter(FallGuardAssessment.patient_id == patient_id, FallGuardAssessment.idempotency_key == key).first())
+
+    def _replay(self, stored: FallGuardAssessment, digest: str) -> FallGuardAssessment:
+        if stored.request_hash != digest:
+            raise FallGuardSubmissionError(
+                "idempotency_key_reused", "This Idempotency-Key was already used for a different assessment. Use a new key.",
+                http_status=409)
+        self.replayed = True
+        return stored
 
     # --- building the scoring input from the app's answers list -----------------------------------------------------------
 
@@ -147,7 +161,16 @@ class FallGuardService:
     # --- patient: submit ---------------------------------------------------------------------------------------------------
 
     async def submit_assessment(self, patient_id, data: FallGuardAssessmentCreate,
-                                profile_date_of_birth: Optional[date] = None) -> FallGuardAssessment:
+                                profile_date_of_birth: Optional[date] = None,
+                                idempotency_key: Optional[str] = None) -> FallGuardAssessment:
+        self.replayed = False
+        digest = request_hash(data)
+        if idempotency_key is not None:
+            # A retry of a submit that already stored a result returns that result: it needs no consent, rate-limit slot or
+            # scoring (it is the person's own record, read back), and it is decided before anything else can refuse it.
+            stored = self._by_key(patient_id, idempotency_key)
+            if stored is not None:
+                return self._replay(stored, digest)
         # SR-10: consent is checked here, at the API layer, before anything is read or scored. The app's screen is not the control.
         try:
             FallGuardConsentService(self.db).require(patient_id, "SERVICE")
@@ -169,13 +192,21 @@ class FallGuardService:
                 questionnaire_version=result["questionnaire_version"], algorithm_version=result["algorithm_version"],
                 content_version=questionnaire.CONTENT_VERSION, eligible=result["eligible"],
                 gate_tier=result["gate_tier"], score_tier=result["score_tier"], final_tier=result["final_tier"],
-                urgent=result["urgent"], incomplete=result.get("incomplete", False))
+                urgent=result["urgent"], incomplete=result.get("incomplete", False),
+                idempotency_key=idempotency_key, request_hash=digest if idempotency_key else None)
             assessment.answers_json = payload
             assessment.result_json = {"scoring": result, "recommendations": recs}
             self.db.add(assessment)
+            # The unfinished draft is replaced by this result: deleted in the same transaction, so a stored result never
+            # leaves its answers behind as a draft (and a failed store keeps the draft for the retry).
+            self.db.query(FallGuardDraft).filter(FallGuardDraft.patient_id == patient_id).delete(synchronize_session=False)
             self.db.commit()  # the result is stored whole or not at all
         except Exception as exc:
             self.db.rollback()
+            if isinstance(exc, IntegrityError) and idempotency_key is not None:
+                winner = self._by_key(patient_id, idempotency_key)  # two retries raced: the first one's result is the answer
+                if winner is not None:
+                    return self._replay(winner, digest)
             log.error("FallGuard result could not be stored: %s", type(exc).__name__)
             raise _scoring_unavailable() from exc
         if settings.FALLGUARD_AI_ADVICE_ENABLED:
@@ -198,6 +229,10 @@ class FallGuardService:
     def get_assessment_history(self, patient_id) -> List[FallGuardAssessment]:
         return (self.db.query(FallGuardAssessment).filter(FallGuardAssessment.patient_id == patient_id)
                 .order_by(FallGuardAssessment.created_at.desc()).all())
+
+    def get_patient_assessment(self, patient_id, assessment_id) -> Optional[FallGuardAssessment]:
+        return (self.db.query(FallGuardAssessment).filter(
+            FallGuardAssessment.id == assessment_id, FallGuardAssessment.patient_id == patient_id).first())
 
     def get_assessment(self, assessment_id) -> Optional[FallGuardAssessment]:
         return self.db.query(FallGuardAssessment).filter(FallGuardAssessment.id == assessment_id).first()

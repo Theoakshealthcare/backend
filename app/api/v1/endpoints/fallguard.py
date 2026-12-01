@@ -1,6 +1,7 @@
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
+from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_patient, get_db, require_permission
@@ -8,9 +9,15 @@ from app.db.models.patient import Patient
 from app.schemas.fallguard import (
     FallGuardAssessmentCreate,
     FallGuardAssessmentResponse,
+    FallGuardCarerAlertRequest,
     FallGuardConsentRecord,
+    FallGuardDraftSave,
     FallGuardQuestionResponse,
+    FallGuardRedFlagEventCreate,
 )
+from app.services import fallguard_drafts, fallguard_red_flags
+from app.services.fallguard_carer_alert import CarerAlertService, alert_view
+from app.services.fallguard_errors import parse_idempotency_key
 from app.services.fallguard_consent import ConsentError, FallGuardConsentService, consent_view
 from app.services.fallguard import (
     FallGuardService,
@@ -30,6 +37,17 @@ _RETIRED = {"code": "fallguard_questionnaire_is_versioned",
 
 def get_fallguard_service(db: Session = Depends(get_db)) -> FallGuardService:
     return FallGuardService(db)
+
+
+def _http(exc: FallGuardSubmissionError) -> HTTPException:
+    """One refusal shape for every FallGuard route: ``detail = {code, message[, question_id][, fields]}``."""
+    detail: Dict[str, Any] = {"code": exc.code, "message": exc.message}
+    if exc.question_id is not None:
+        detail["question_id"] = str(exc.question_id)
+    if exc.fields:
+        detail["fields"] = exc.fields
+    headers = {"Retry-After": str(exc.fields["retry_after_seconds"])} if "retry_after_seconds" in exc.fields else None
+    return HTTPException(status_code=exc.http_status, detail=detail, headers=headers)
 
 
 # Patient: the questionnaire (list form, the older shape plus additive fields)
@@ -99,23 +117,153 @@ _SUBMIT_ERRORS = {
 @router.post("/submit", response_model=FallGuardAssessmentResponse, responses=_SUBMIT_ERRORS)
 async def submit_assessment(
     data: FallGuardAssessmentCreate,
+    response: Response,
+    idempotency_key: Optional[str] = Header(None, alias="Idempotency-Key"),
+    current_user=Depends(get_current_patient),
+    service: FallGuardService = Depends(get_fallguard_service),
+):
+    """Score and store an assessment. `Idempotency-Key` (8 to 128 characters) makes a retry return the first result (200, header
+    `Idempotent-Replay: true`) instead of storing a second one; the same key with different answers is 409 `idempotency_key_reused`."""
+    db_patient = service.db.query(Patient).filter(Patient.user_id == current_user.id).first()
+    if not db_patient:
+        raise HTTPException(status_code=404, detail="Patient not found")
+    # The server scores; any ``score`` the client sends is ignored, and no tier is stored if scoring fails (SR-3, SR-5).
+    try:
+        key = parse_idempotency_key(idempotency_key)
+        assessment = await service.submit_assessment(db_patient.id, data, db_patient.date_of_birth, key)
+    except FallGuardSubmissionError as exc:
+        raise _http(exc)
+    if service.replayed:
+        response.headers["Idempotent-Replay"] = "true"
+    return assessment_view(assessment)
+
+
+# Patient: one stored result by id (their own only; another patient's id is 404, never 403)
+@router.get("/assessments/{assessment_id}/result", response_model=FallGuardAssessmentResponse,
+            responses={404: {"description": "detail.code fallguard_assessment_not_found: no assessment of yours has this id"}})
+def get_assessment_result(
+    assessment_id: UUID,
     current_user=Depends(get_current_patient),
     service: FallGuardService = Depends(get_fallguard_service),
 ):
     db_patient = service.db.query(Patient).filter(Patient.user_id == current_user.id).first()
     if not db_patient:
         raise HTTPException(status_code=404, detail="Patient not found")
-    # The server scores; any ``score`` the client sends is ignored, and no tier is stored if scoring fails (SR-3, SR-5).
-    try:
-        assessment = await service.submit_assessment(db_patient.id, data, db_patient.date_of_birth)
-    except FallGuardSubmissionError as exc:
-        detail: Dict[str, Any] = {"code": exc.code, "message": exc.message}
-        if exc.question_id is not None:
-            detail["question_id"] = str(exc.question_id)
-        if exc.fields:
-            detail["fields"] = exc.fields
-        raise HTTPException(status_code=exc.http_status, detail=detail)
+    assessment = service.get_patient_assessment(db_patient.id, assessment_id)
+    if assessment is None:
+        raise HTTPException(status_code=404, detail={
+            "code": "fallguard_assessment_not_found", "message": "That assessment was not found."})
     return assessment_view(assessment)
+
+
+_EVENT_ERRORS = {
+    409: {"description": "detail.code idempotency_key_reused: the client_event_id was used for a different event"},
+    422: {"description": "detail.code INVALID_RED_FLAG, INVALID_ANSWER, fallguard_invalid_action, fallguard_red_flag_event_empty "
+                         "or fallguard_invalid_idempotency_key"},
+}
+
+
+# Patient: record that the red-flag outcome was shown (PDF POST /red-flag-events). Safe to retry; the offline queue sends these late.
+@router.post("/red-flag-events", status_code=status.HTTP_201_CREATED, responses=_EVENT_ERRORS)
+def post_red_flag_event(
+    body: FallGuardRedFlagEventCreate,
+    response: Response,
+    idempotency_key: Optional[str] = Header(None, alias="Idempotency-Key"),
+    current_user=Depends(get_current_patient),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    """201 for a new event, 200 with `replayed: true` for a retry of one already stored. Urgent and prompt-attention are worked out
+    by the server from `triggered` (and `c5`); the phone's own evaluation decides what the person sees."""
+    patient = _own_patient(db, current_user)
+    try:
+        header_key = parse_idempotency_key(idempotency_key)
+        event_id = body.client_event_id
+        if event_id is None and header_key is not None:
+            try:
+                event_id = UUID(header_key)
+            except ValueError:
+                raise FallGuardSubmissionError(
+                    "fallguard_invalid_idempotency_key", "For a red-flag event the Idempotency-Key must be a UUID.",
+                    fields={"Idempotency-Key": "invalid"})
+        row, created = fallguard_red_flags.record_event(
+            db, patient.id, triggered=body.triggered, c5=body.c5, action=body.action, occurred_at=body.occurred_at,
+            client_event_id=event_id, on_demand=body.on_demand)
+    except FallGuardSubmissionError as exc:
+        raise _http(exc)
+    if not created:
+        response.status_code = status.HTTP_200_OK
+    return fallguard_red_flags.event_view(row, replayed=not created)
+
+
+_ALERT_ERRORS = {
+    403: {"description": "detail.code fallguard_consent_required with fields.consent_type SHARING (reason missing, withdrawn or "
+                         "outdated): show the sharing consent, then send again"},
+    404: {"description": "detail.code fallguard_red_flag_event_not_found"},
+    409: {"description": "detail.code fallguard_no_carer_booking: no carer on a current booking or one starting within 48 hours"},
+    422: {"description": "detail.code fallguard_invalid_idempotency_key"},
+    429: {"description": "detail.code fallguard_alert_rate_limited (fields.retry_after_seconds, Retry-After header): one alert "
+                         "per 5 minutes"},
+    502: {"description": "detail.code fallguard_alert_not_delivered: carers were found but no device accepted the message; "
+                         "tell the person to call their carer or the emergency number"},
+}
+
+
+# Patient: 'Alert my carer' (needs an active SHARING consent; only the carers on the current or next booking are told)
+@router.post("/alert-carer", responses=_ALERT_ERRORS)
+def alert_carer(
+    response: Response,
+    body: Optional[FallGuardCarerAlertRequest] = None,
+    idempotency_key: Optional[str] = Header(None, alias="Idempotency-Key"),
+    current_user=Depends(get_current_patient),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    """Sends one generic push ("Please check on <first name> now.") to the carer(s) on the patient's current booking, else the next
+    one. `Idempotency-Key` makes a retry return the first alert (`replayed: true`) without sending again."""
+    patient = _own_patient(db, current_user)
+    try:
+        key = parse_idempotency_key(idempotency_key)
+        row, replayed = CarerAlertService(db).alert(
+            patient, idempotency_key=key, red_flag_event_id=body.red_flag_event_id if body else None)
+    except FallGuardSubmissionError as exc:
+        raise _http(exc)
+    return alert_view(row, replayed)
+
+
+_DRAFT_ERRORS = {
+    403: {"description": "detail.code fallguard_consent_required (SERVICE): a draft holds health answers, so saving needs consent"},
+    422: {"description": "detail.code fallguard_invalid_draft"},
+}
+
+
+# Patient: the in-progress assessment, saved after every answer so it follows the person to another phone
+@router.get("/draft", responses={404: {"description": "detail.code fallguard_no_draft: nothing saved, or it expired"}})
+def get_draft(current_user=Depends(get_current_patient), db: Session = Depends(get_db)) -> Dict[str, Any]:
+    draft = fallguard_drafts.get_draft(db, _own_patient(db, current_user).id)
+    if draft is None:
+        raise HTTPException(status_code=404, detail={"code": "fallguard_no_draft", "message": "There is no saved assessment."})
+    return draft
+
+
+@router.put("/draft", responses=_DRAFT_ERRORS)
+def put_draft(body: FallGuardDraftSave, current_user=Depends(get_current_patient),
+              db: Session = Depends(get_db)) -> Dict[str, Any]:
+    """Create or replace the draft (needs the SERVICE consent). It expires 30 days after the last save and is deleted when an
+    assessment is submitted."""
+    patient = _own_patient(db, current_user)
+    try:
+        return fallguard_drafts.save_draft(
+            db, patient.id, questionnaire_version=body.questionnaire_version, date_of_birth=body.date_of_birth,
+            answers=[{"question_id": a.question_id, "answer": a.answer} for a in body.answers], step=body.step,
+            trail=body.trail)
+    except FallGuardSubmissionError as exc:
+        raise _http(exc)
+
+
+@router.delete("/draft", status_code=status.HTTP_204_NO_CONTENT)
+def delete_draft(current_user=Depends(get_current_patient), db: Session = Depends(get_db)) -> Response:
+    """Discard the draft. Always 204, whether or not there was one (and never needs a consent)."""
+    fallguard_drafts.discard_draft(db, _own_patient(db, current_user).id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # Patient: assessment history, newest first
