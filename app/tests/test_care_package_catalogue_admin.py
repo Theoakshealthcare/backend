@@ -2,6 +2,8 @@
 pay weights), the version check, the validation and tier rules, idempotency, and the one property that matters most: an order
 already sold keeps the price and pay shares it was sold with."""
 
+import uuid
+
 import pytest
 from sqlalchemy import func
 
@@ -443,7 +445,7 @@ def test_the_weights_are_idempotent_and_check_the_version(client, hdr, db):
 
 @pytest.mark.parametrize("weights, code", [
     ({k: v for k, v in ONES.items() if k != "doctor"}, "weights_incomplete"),
-    ({**ONES, "dentist": "1"}, "weights_incomplete"),
+    ({**{k: v for k, v in ONES.items() if k != "doctor"}, "dentist": "1"}, "weights_incomplete"),
 ])
 def test_an_incomplete_set_of_weights_is_refused_with_a_code(client, hdr, weights, code):
     r = put_weights(client, hdr, read(client, hdr)["pay"]["version"], weights)
@@ -456,6 +458,17 @@ def test_a_bad_weight_is_a_422_and_changes_nothing(client, hdr, bad):
     r = put_weights(client, hdr, read(client, hdr)["pay"]["version"], {**ONES, "carer": bad})
     assert r.status_code == 422, (bad, r.text)
     assert {w["weight"] for w in read(client, hdr)["pay"]["weights"]} == {"1.000"}
+
+
+@pytest.mark.parametrize("bad", ["0", "-1", "100.001", "1.2345", "abc", "NaN", "Infinity", None, True])
+def test_the_preview_refuses_the_same_weights_a_save_refuses(client, hdr, bad):
+    r = client.post(f"{ADMIN}/pay-weights/preview", json={"weights": {**ONES, "carer": bad}}, headers=hdr)
+    assert r.status_code == 422, (bad, r.text)
+
+
+def test_the_preview_refuses_a_flood_of_unknown_kinds(client, hdr):
+    r = client.post(f"{ADMIN}/pay-weights/preview", json={"weights": {f"kind{i}": "1" for i in range(500)}}, headers=hdr)
+    assert r.status_code == 422
 
 
 def test_a_weight_edit_without_a_reason_is_refused(client, hdr):
@@ -486,3 +499,43 @@ def test_the_edit_leaves_every_other_row_alone(client, hdr, db):
     db.expire_all()
     assert db.query(func.count(CarePackagePlan.id)).filter(CarePackagePlan.updated_by.isnot(None)).scalar() == 1
     assert db.query(func.count(CarePackageAddon.id)).filter(CarePackageAddon.updated_by.isnot(None)).scalar() == 0
+
+
+# --- a row already loaded in the session must not hide a newer committed one (Opus review finding) -----------------------------
+def test_the_version_check_judges_the_locked_row_not_a_copy_loaded_earlier(client, hdr, db, admin):
+    from app.db.session import SessionLocal
+    from app.schemas.care_package_admin import PlanWrite, TaskWrite
+    from app.services import care_package_catalogue_admin as svc
+
+    cat = read(client, hdr)
+    plan = plan_of(cat, "carer", "basic")
+    body = PlanWrite(**plan_body(plan, monthly_price_kobo=19000000))
+    db.get(CarePackagePlan, plan["id"])  # the first, unlocked read: the session now holds the old price
+    assert put_plan(client, hdr, plan, monthly_price_kobo=18000000).status_code == 200  # another admin commits first
+    db.rollback()  # (the caller's own session still has the old object in its identity map)
+    db.get(CarePackagePlan, plan["id"])
+    other = SessionLocal()
+    try:
+        row = other.get(CarePackagePlan, plan["id"])
+        row.monthly_price_kobo = 18500000  # a second commit the caller's session has not seen
+        other.commit()
+    finally:
+        other.close()
+    with pytest.raises(svc.CatalogueError) as err:
+        svc.update_plan(db, admin, uuid.UUID(plan["id"]), body)
+    assert err.value.status_code == 409
+    db.expire_all()
+    assert db.get(CarePackagePlan, plan["id"]).monthly_price_kobo == 18500000
+
+    task = next(t for t in cat["tasks"] if t["code"] == "laundry")
+    tbody = TaskWrite(label="Mine", enabled=True, sort_order=task["sort_order"], version=task["version"])
+    db.query(CarePackageTask).filter_by(code="laundry").first()  # the unlocked read: the session holds the task
+    other = SessionLocal()
+    try:
+        other.query(CarePackageTask).filter_by(code="laundry").update({"label": "Theirs"})
+        other.commit()
+    finally:
+        other.close()
+    with pytest.raises(svc.CatalogueError) as err:
+        svc.update_task(db, admin, "laundry", tbody)
+    assert err.value.status_code == 409

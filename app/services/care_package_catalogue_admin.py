@@ -240,7 +240,9 @@ def _price_pairs(prices: Dict[Tuple[str, str], int], names: Dict[Tuple[str, str]
 def update_plan(db: Session, admin: AdminUser, plan_id: UUID, body: PlanWrite, request: Optional[Request] = None) -> Dict[str, Any]:
     if db.get(CarePackagePlan, plan_id) is None:
         raise _not_found("Plan")
-    rows = db.query(CarePackagePlan).order_by(CarePackagePlan.id).with_for_update().all()  # 9 rows; one lock order
+    # 9 rows, one lock order. populate_existing: the row read above sits in the session, and a lock that returns a newer committed
+    # row must overwrite it, or the version check below would judge the stale copy.
+    rows = db.query(CarePackagePlan).order_by(CarePackagePlan.id).populate_existing().with_for_update().all()
     row = next(r for r in rows if r.id == plan_id)
     before = plan_snapshot(row)
     wanted = {"display_name": body.display_name, "description": body.description, "monthly_price_kobo": body.monthly_price_kobo,
@@ -340,7 +342,7 @@ def update_task(db: Session, admin: AdminUser, code: str, body: TaskWrite, reque
         raise _not_found("Task")
     # Lock the whole category (stable order) so two admins cannot each switch off "the other" last task.
     siblings = (db.query(CarePackageTask).filter(CarePackageTask.category == row.category)
-                .order_by(CarePackageTask.id).with_for_update().all())
+                .order_by(CarePackageTask.id).populate_existing().with_for_update().all())
     row = next(r for r in siblings if r.code == code)
     before = task_snapshot(row)
     wanted = {"label": body.label, "enabled": body.enabled, "sort_order": body.sort_order}

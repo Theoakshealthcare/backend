@@ -142,25 +142,35 @@ class ConditionWrite(_Optional):
         return _name(value)
 
 
+def _check_weights(value: Dict[str, Decimal]) -> Dict[str, Decimal]:
+    for kind, weight in value.items():
+        if not weight.is_finite() or weight <= 0 or weight > MAX_WEIGHT:
+            raise ValueError(f"the weight of {kind} must be more than 0 and at most {MAX_WEIGHT}")
+        if weight.as_tuple().exponent < -3:
+            raise ValueError(f"the weight of {kind} may have at most 3 decimal places")
+    return value
+
+
 class PayWeightsWrite(_Reasoned):
     """All five weights at once: an order made while only some were changed would be priced with a mixed set."""
-    weights: Dict[str, Decimal] = Field(description="kind -> weight, for every kind (carer, nurse, nutritionist, physiotherapist, doctor)")
+    weights: Dict[str, Decimal] = Field(max_length=5, description="kind -> weight, for every kind (carer, nurse, nutritionist, physiotherapist, doctor)")
 
     @field_validator("weights")
     @classmethod
     def _weights(cls, value: Dict[str, Decimal]) -> Dict[str, Decimal]:
-        for kind, weight in value.items():
-            if not weight.is_finite() or weight <= 0 or weight > MAX_WEIGHT:
-                raise ValueError(f"the weight of {kind} must be more than 0 and at most {MAX_WEIGHT}")
-            if weight.as_tuple().exponent < -3:
-                raise ValueError(f"the weight of {kind} may have at most 3 decimal places")
-        return value
+        return _check_weights(value)
 
 
 class PayWeightsPreviewIn(BaseModel):
+    """Proposed weights to preview: held to the same limits as a save, so a preview can never be what a save would refuse."""
     model_config = ConfigDict(extra="forbid")
 
-    weights: Dict[str, Decimal]
+    weights: Dict[str, Decimal] = Field(max_length=5)
+
+    @field_validator("weights")
+    @classmethod
+    def _weights(cls, value: Dict[str, Decimal]) -> Dict[str, Decimal]:
+        return _check_weights(value)
 
 
 # --- reads ----------------------------------------------------------------------------------------------------------------
