@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/booking/68d940cf-1fe1-4221-8a3e-752ab161dcaa/visit-days/9c857581-3469-46a7-b2e9-6aee92a65e4a/reschedule",
+    "path": "/api/v1/booking/1bf368f9-9fea-4066-a7b1-5d312139f7f0/visit-days/59610325-81cf-4a54-853c-bd6b9942458f/reschedule",
     "query": null,
     "auth": "Bearer <PATIENT_ACCESS_TOKEN_JWT>",
     "body": {

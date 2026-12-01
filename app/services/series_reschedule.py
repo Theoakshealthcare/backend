@@ -11,16 +11,18 @@ caregiver holds the whole series, one day moving does not end that, and the recu
   MORE than ``reschedule_free_hours`` from now (exactly that is refused); fewer than ``reschedule_max_free`` moves of THIS day
   were made (each day behaves like a single booking). Same admin settings as a single booking.
 * **The new time**: different, MORE than the free window from now, at most ``reschedule_max_days_ahead`` days from now; the
-  local date lies inside the series' term (``recurrence.start_date`` to ``end_date``: the family paid for that span); no other
+  local START date lies inside the series' term (``recurrence.start_date`` to ``end_date``: the family paid for that span); no other
   visit of the series is on that date or overlaps it; the assigned caregiver has no other accepted visit overlapping it (their
   single bookings and the open days of their other series; the system has no availability calendar, so a clash with their own
-  visits is all there is to check). The visit keeps its length.
+  visits is all there is to check). That last check runs only when the person confirms, never in the terms preview (a free
+  preview would be a calendar-scanning oracle), and its answer never says what the other visit is. The visit keeps its length.
 * **Order**: ``day_index`` is the order of the days, and the booking mirrors the lowest open one. After a move the OPEN days are
   renumbered in date order among their own index slots (done days keep theirs), and the mirror is re-pointed. While a visit is
   under way a move that would change which day is current is refused (``visit_under_way``).
 * **Price**: a series is priced when it is ordered (a package), not by the per-visit price engine, and the order owns the money.
   Moving a day never changes it: the answer carries the same ``price`` object as a single reschedule with a difference of 0.
-* **Idempotent**: the same ``request_id`` replays the stored result; a repeat of the same target time for a day that was
+* **Idempotent**: the same ``request_id`` replays the stored result while the day is still where that move put it (after a later
+  move of the same day the id is ``request_id_reused``); a repeat of the same target time for a day that was
   already moved there replays too. ``booking_reschedules`` has no day column (no migration), so a move's audit row is the
   booking's reschedule row (old and new start of the day); a day's own history is the chain of rows that led to its current time.
 * **Locks**: the booking row first, nothing else. Pushes go out after the commit.
@@ -189,7 +191,8 @@ def _caregiver_busy(db: Session, booking: Booking, start: datetime, end: datetim
 
 
 def _new_time_problem(db: Session, booking: Booking, day: BookingVisitDay, days: List[BookingVisitDay], new: datetime,
-                      policy: booking_policy.PolicyValues, now: datetime) -> Optional[Tuple[int, str, str]]:
+                      policy: booking_policy.PolicyValues, now: datetime, *,
+                      check_caregiver: bool = True) -> Optional[Tuple[int, str, str]]:
     if new == day.starts_at:
         return 422, "same_time", "That is the time the visit already has. Please choose a different time."
     if new - now <= timedelta(hours=policy.reschedule_free_hours):
@@ -201,7 +204,7 @@ def _new_time_problem(db: Session, booking: Booking, day: BookingVisitDay, days:
                 "Please contact support to book further ahead.")
     start, end = term_of(booking)
     new_end = new + (day.ends_at - day.starts_at)
-    if not start <= local_date(booking, new) <= end or local_date(booking, new_end - timedelta(seconds=1)) > end:
+    if not start <= local_date(booking, new) <= end:   # the START date, like the recipe's own days (a long day may end after it)
         return (422, "new_time_outside_series",
                 f"This visit can only move to a day between {start.strftime('%-d %b %Y')} and {end.strftime('%-d %b %Y')}, "
                 "the dates of this booking. Please contact support to change the dates.")
@@ -212,7 +215,7 @@ def _new_time_problem(db: Session, booking: Booking, day: BookingVisitDay, days:
         if other.day_date == new_date or _overlaps(new, new_end, other.starts_at, other.ends_at):
             return (422, "another_visit_that_day",
                     "This booking already has a visit on that day. Please choose a day without a visit.")
-    if _caregiver_busy(db, booking, new, new_end):
+    if check_caregiver and _caregiver_busy(db, booking, new, new_end):
         return (409, "caregiver_unavailable",
                 "Your caregiver cannot make that time. Please choose another time, or contact support.")
     return None
@@ -226,8 +229,16 @@ def _quote(booking: Booking) -> Quote:
 
 
 def _window_limits(booking: Booking, policy: booking_policy.PolicyValues, now: datetime) -> Dict[str, Any]:
-    return {"earliest_new_time": now + timedelta(hours=policy.reschedule_free_hours),
-            "latest_new_time": now + timedelta(days=policy.reschedule_max_days_ahead)}
+    """The range a picker may offer: the free window and the day limit, narrowed to the booking's dates (local midnight of the
+    first date to local midnight after the last). The earliest is exclusive, the latest inclusive, like the single reschedule."""
+    start, end = term_of(booking)
+    zone = _zone(booking)
+
+    def utc(day: date) -> datetime:
+        return datetime(day.year, day.month, day.day, tzinfo=zone).astimezone(timezone.utc).replace(tzinfo=None)
+
+    return {"earliest_new_time": max(now + timedelta(hours=policy.reschedule_free_hours), utc(start)),
+            "latest_new_time": min(now + timedelta(days=policy.reschedule_max_days_ahead), utc(end + timedelta(days=1)) - timedelta(seconds=1))}
 
 
 def _day_row(booking: Booking, day: BookingVisitDay, used: int, policy: booking_policy.PolicyValues,
@@ -284,7 +295,9 @@ def terms_view(db: Session, user: User, booking_id: uuid.UUID, day_id: uuid.UUID
         return out
     out["price"] = _quote(booking).as_dict()
     if new_scheduled_date is not None:
-        bad = _new_time_problem(db, booking, day, days, naive_utc(new_scheduled_date), policy, now)
+        # The caregiver's own visits are NOT checked in a preview: a free read-only check would let anyone scan the caregiver's
+        # calendar slot by slot. They are checked when the person confirms (``reschedule``), which answers one generic sentence.
+        bad = _new_time_problem(db, booking, day, days, naive_utc(new_scheduled_date), policy, now, check_caregiver=False)
         out.update(new_time_ok=bad is None, new_time_reason=bad[1] if bad else None,
                    new_time_message=bad[2] if bad else None)
     return out
@@ -341,6 +354,9 @@ def reschedule(db: Session, user: User, booking_id: uuid.UUID, day_id: uuid.UUID
         raise _error(422, "request_id_too_long", f"The request id can be at most {REQUEST_ID_MAX} characters.")
     try:
         booking = _load_booking(db, user, booking_id, lock=True)
+        if booking.caregiver_id is not None:
+            # Serialises two moves onto the same caregiver's calendar (booking row first, then caregiver: accept's order too).
+            db.query(Caregiver.id).filter(Caregiver.id == booking.caregiver_id).with_for_update().first()
         day, days = _load_day(db, booking, day_id)
         policy = booking_policy.current(db)
         rows = _history_rows(db, booking)
@@ -404,8 +420,11 @@ def _apply(db: Session, booking: Booking, day: BookingVisitDay, days: List[Booki
                       or day.id == current_before.id):
         raise _error(409, "visit_under_way",
                      "A visit of this booking is under way. Please try again when it has finished, or contact support.")
-    if not under_way:
-        visit_days.advance(db, booking, now)   # re-points the mirror at the (possibly new) current day
+    mirror_changes = current_before is not None and (day.id == current_before.id or current_after.id != current_before.id)
+    if not under_way and mirror_changes:
+        # re-points the mirror at the (possibly new) current day. Only then: advance() also resets the day's flow columns, which
+        # would clear a caregiver's visit-code lockout when a patient moves some other, later day.
+        visit_days.advance(db, booking, now)
     row = BookingReschedule(
         booking_id=booking.id, requested_by_user_id=user.id, request_id=request_id, old_scheduled_date=old_start,
         new_scheduled_date=new, old_total_kobo=quote.paid_kobo, new_total_kobo=quote.new_kobo,

@@ -36,20 +36,20 @@ What happens behind it: the day's start moves; the caregiver gets a push and a n
 <!-- capture: 001-p-visit-days.json response.body -->
 ```json
 {
-  "booking_id": "68d940cf-1fe1-4221-8a3e-752ab161dcaa",
-  "booking_code": "80X4R7G5",
+  "booking_id": "1bf368f9-9fea-4066-a7b1-5d312139f7f0",
+  "booking_code": "3KF5KLS4",
   "status": "accepted",
   "free_hours": 12,
   "reschedules_allowed_per_day": 2,
   "term_start": "2026-12-04",
   "term_end": "2026-12-12",
   "caregiver_assigned": true,
-  "earliest_new_time": "2026-12-02T01:44:12.877418",
-  "latest_new_time": "2026-12-29T13:44:12.877418",
-  "as_of": "2026-12-01T13:44:12.877418",
+  "earliest_new_time": "2026-12-03T23:00:00",
+  "latest_new_time": "2026-12-12T22:59:59",
+  "as_of": "2026-12-01T13:54:04.299204",
   "visit_days": [
     {
-      "id": "b32af123-154e-4511-88ba-5d82efa74f37",
+      "id": "1b16178b-4495-4815-9661-4f30bba59daa",
       "day_index": 1,
       "day_date": "2026-12-04",
       "starts_at": "2026-12-04T08:00:00",
@@ -62,7 +62,7 @@ What happens behind it: the day's start moves; the caregiver gets a push and a n
       "reschedules_left": 2
     },
     {
-      "id": "9c857581-3469-46a7-b2e9-6aee92a65e4a",
+      "id": "59610325-81cf-4a54-853c-bd6b9942458f",
       "day_index": 2,
       "day_date": "2026-12-06",
       "starts_at": "2026-12-06T08:00:00",
@@ -75,7 +75,7 @@ What happens behind it: the day's start moves; the caregiver gets a push and a n
       "reschedules_left": 2
     },
     {
-      "id": "130e89c6-d232-4838-a13a-ac9ac81f95e6",
+      "id": "243bd7c3-e943-41cc-96c0-7818ab36bf7a",
       "day_index": 3,
       "day_date": "2026-12-08",
       "starts_at": "2026-12-08T08:00:00",
@@ -88,7 +88,7 @@ What happens behind it: the day's start moves; the caregiver gets a push and a n
       "reschedules_left": 2
     },
     {
-      "id": "72ccfc88-77f2-4cb7-9cd8-0bf17cbd97ad",
+      "id": "516b1647-a033-4c3a-8b66-9fd84d923930",
       "day_index": 4,
       "day_date": "2026-12-10",
       "starts_at": "2026-12-10T08:00:00",
@@ -101,7 +101,7 @@ What happens behind it: the day's start moves; the caregiver gets a push and a n
       "reschedules_left": 2
     },
     {
-      "id": "45ee77e1-f25b-4a0f-9bfc-5022578253a2",
+      "id": "70e3576d-4517-440d-9347-318583b4a7e4",
       "day_index": 5,
       "day_date": "2026-12-12",
       "starts_at": "2026-12-12T08:00:00",
@@ -126,10 +126,10 @@ What happens behind it: the day's start moves; the caregiver gets a push and a n
 <!-- capture: 002-p-terms.json response.body -->
 ```json
 {
-  "booking_id": "68d940cf-1fe1-4221-8a3e-752ab161dcaa",
-  "booking_code": "80X4R7G5",
+  "booking_id": "1bf368f9-9fea-4066-a7b1-5d312139f7f0",
+  "booking_code": "3KF5KLS4",
   "visit_day": {
-    "id": "9c857581-3469-46a7-b2e9-6aee92a65e4a",
+    "id": "59610325-81cf-4a54-853c-bd6b9942458f",
     "day_index": 2,
     "day_date": "2026-12-06",
     "starts_at": "2026-12-06T08:00:00",
@@ -145,8 +145,8 @@ What happens behind it: the day's start moves; the caregiver gets a push and a n
   "reschedules_left": 2,
   "term_start": "2026-12-04",
   "term_end": "2026-12-12",
-  "earliest_new_time": "2026-12-02T01:44:12.905314",
-  "latest_new_time": "2026-12-29T13:44:12.905314",
+  "earliest_new_time": "2026-12-03T23:00:00",
+  "latest_new_time": "2026-12-12T22:59:59",
   "caregiver_assigned": true,
   "price": {
     "paid_amount": 100000.0,
@@ -162,7 +162,7 @@ What happens behind it: the day's start moves; the caregiver gets a push and a n
   "new_time_ok": null,
   "new_time_reason": null,
   "new_time_message": null,
-  "as_of": "2026-12-01T13:44:12.905314"
+  "as_of": "2026-12-01T13:54:05.046228"
 }
 ```
 
@@ -195,7 +195,7 @@ With a target time, the same body also says whether that time works (`new_time_o
 }
 ```
 
-`new_time_reason` is one of `same_time`, `new_time_too_soon`, `new_time_too_far`, `new_time_outside_series`, `another_visit_that_day`, `caregiver_unavailable`. **The picker should use `earliest_new_time` / `latest_new_time` AND `term_start` / `term_end`** (the allowed range is the overlap of the two), and still handle the reasons above, because the day and caregiver rules cannot be drawn on a calendar.
+`new_time_reason` is one of `same_time`, `new_time_too_soon`, `new_time_too_far`, `new_time_outside_series`, `another_visit_that_day`. **The preview never checks the assigned caregiver's own visits** (a free preview would let anyone scan a caregiver's calendar): `caregiver_unavailable` only ever comes back from the confirm (`POST`), so `new_time_ok: true` does not promise the confirm succeeds. **The picker should use `earliest_new_time` / `latest_new_time` AND `term_start` / `term_end`** (the allowed range is the overlap of the two), and still handle the reasons above (and `caregiver_unavailable` at confirm), because the day and caregiver rules cannot be drawn on a calendar.
 
 A day that cannot be moved at all comes back with `can_reschedule: false`, a `reason`, `price: null` and no checks of the target time:
 
@@ -223,12 +223,12 @@ A day that cannot be moved at all comes back with `can_reschedule: false`, a `re
 <!-- capture: 006-p-reschedule.json response.body -->
 ```json
 {
-  "booking_id": "68d940cf-1fe1-4221-8a3e-752ab161dcaa",
-  "booking_code": "80X4R7G5",
+  "booking_id": "1bf368f9-9fea-4066-a7b1-5d312139f7f0",
+  "booking_code": "3KF5KLS4",
   "status": "accepted",
   "already_rescheduled": false,
   "visit_day": {
-    "id": "9c857581-3469-46a7-b2e9-6aee92a65e4a",
+    "id": "59610325-81cf-4a54-853c-bd6b9942458f",
     "day_index": 2,
     "day_date": "2026-12-07",
     "starts_at": "2026-12-07T10:00:00",
@@ -305,10 +305,10 @@ The caregiver **keeps the job**. They get a push and a notice; neither is an off
     {
       "to": "ExponentPushToken[placeholder-caregiver]",
       "title": "Visit day moved",
-      "body": "One visit day of booking 80X4R7G5 was moved by the patient.",
+      "body": "One visit day of booking 3KF5KLS4 was moved by the patient.",
       "data": {
         "type": "booking_visit_day_rescheduled",
-        "booking_id": "68d940cf-1fe1-4221-8a3e-752ab161dcaa"
+        "booking_id": "1bf368f9-9fea-4066-a7b1-5d312139f7f0"
       },
       "sound": "default",
       "priority": "high"
@@ -323,19 +323,19 @@ The notice is an ordinary caregiver notification (`GET /booking/caregiver/notifi
 ```json
 [
   {
-    "id": "8b9e4714-835c-45c5-bcc9-4f40b8bcf635",
-    "booking_id": "68d940cf-1fe1-4221-8a3e-752ab161dcaa",
+    "id": "1c68d513-80f0-4da5-8752-856f57a20e70",
+    "booking_id": "1bf368f9-9fea-4066-a7b1-5d312139f7f0",
     "title": "Visit day moved",
     "message": "The patient moved one visit day of this booking from Sun 6 Dec, 09:00 to Mon 7 Dec, 11:00. The rest of the series is unchanged.",
     "notification_type": "booking_update",
     "is_read": false,
-    "created_at": "2026-12-01T13:44:13.044301",
+    "created_at": "2026-12-01T13:54:05.800703",
     "response": "info",
     "booking": {
-      "id": "68d940cf-1fe1-4221-8a3e-752ab161dcaa",
-      "booking_code": "80X4R7G5",
+      "id": "1bf368f9-9fea-4066-a7b1-5d312139f7f0",
+      "booking_code": "3KF5KLS4",
       "status": "accepted",
-      "caregiver_id": "21f64cd2-7a06-459d-94d4-ea43fedb7c52",
+      "caregiver_id": "e055f436-dbb7-44f0-ab46-cf08731bb35e",
       "scheduled_date": "2026-12-04T08:00:00",
       "scheduled_end_date": "2026-12-04T12:00:00",
       "recurrence": {
@@ -381,7 +381,7 @@ The notice is an ordinary caregiver notification (`GET /booking/caregiver/notifi
 ```json
 [
   {
-    "id": "b32af123-154e-4511-88ba-5d82efa74f37",
+    "id": "1b16178b-4495-4815-9661-4f30bba59daa",
     "day_index": 1,
     "day_date": "2026-12-04",
     "starts_at": "2026-12-04T08:00:00",
@@ -394,7 +394,7 @@ The notice is an ordinary caregiver notification (`GET /booking/caregiver/notifi
     "reschedules_left": 2
   },
   {
-    "id": "130e89c6-d232-4838-a13a-ac9ac81f95e6",
+    "id": "243bd7c3-e943-41cc-96c0-7818ab36bf7a",
     "day_index": 2,
     "day_date": "2026-12-08",
     "starts_at": "2026-12-08T08:00:00",
@@ -407,7 +407,7 @@ The notice is an ordinary caregiver notification (`GET /booking/caregiver/notifi
     "reschedules_left": 2
   },
   {
-    "id": "9c857581-3469-46a7-b2e9-6aee92a65e4a",
+    "id": "59610325-81cf-4a54-853c-bd6b9942458f",
     "day_index": 3,
     "day_date": "2026-12-09",
     "starts_at": "2026-12-09T08:00:00",
@@ -420,7 +420,7 @@ The notice is an ordinary caregiver notification (`GET /booking/caregiver/notifi
     "reschedules_left": 0
   },
   {
-    "id": "72ccfc88-77f2-4cb7-9cd8-0bf17cbd97ad",
+    "id": "516b1647-a033-4c3a-8b66-9fd84d923930",
     "day_index": 4,
     "day_date": "2026-12-10",
     "starts_at": "2026-12-10T08:00:00",
@@ -444,8 +444,8 @@ The notice is an ordinary caregiver notification (`GET /booking/caregiver/notifi
 {
   "day_index": 1,
   "day_date": "2026-12-04",
-  "starts_at": "2026-12-01T16:44:13.633947",
-  "ends_at": "2026-12-01T20:44:13.633947",
+  "starts_at": "2026-12-01T16:54:08.502840",
+  "ends_at": "2026-12-01T20:54:08.502840",
   "status": "scheduled",
   "days_total": 5,
   "days_completed": 0,
@@ -532,7 +532,7 @@ The booking detail already lists reschedules; a series' day moves appear there w
 ```json
 [
   {
-    "created_at": "2026-12-01T13:44:13.005571",
+    "created_at": "2026-12-01T13:54:05.538505",
     "old_scheduled_date": "2026-12-06T08:00:00",
     "new_scheduled_date": "2026-12-07T10:00:00",
     "old_total_kobo": 10000000,
@@ -543,7 +543,7 @@ The booking detail already lists reschedules; a series' day moves appear there w
     "superseded": true
   },
   {
-    "created_at": "2026-12-01T13:44:13.152105",
+    "created_at": "2026-12-01T13:54:06.653497",
     "old_scheduled_date": "2026-12-07T10:00:00",
     "new_scheduled_date": "2026-12-09T08:00:00",
     "old_total_kobo": 10000000,

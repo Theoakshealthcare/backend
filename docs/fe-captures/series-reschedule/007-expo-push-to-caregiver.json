@@ -4,10 +4,10 @@
     {
       "to": "ExponentPushToken[placeholder-caregiver]",
       "title": "Visit day moved",
-      "body": "One visit day of booking 80X4R7G5 was moved by the patient.",
+      "body": "One visit day of booking 3KF5KLS4 was moved by the patient.",
       "data": {
         "type": "booking_visit_day_rescheduled",
-        "booking_id": "68d940cf-1fe1-4221-8a3e-752ab161dcaa"
+        "booking_id": "1bf368f9-9fea-4066-a7b1-5d312139f7f0"
       },
       "sound": "default",
       "priority": "high"

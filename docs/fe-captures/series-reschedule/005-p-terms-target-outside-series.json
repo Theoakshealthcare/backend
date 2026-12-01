@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "path": "/api/v1/booking/68d940cf-1fe1-4221-8a3e-752ab161dcaa/visit-days/9c857581-3469-46a7-b2e9-6aee92a65e4a/reschedule-terms",
+    "path": "/api/v1/booking/1bf368f9-9fea-4066-a7b1-5d312139f7f0/visit-days/59610325-81cf-4a54-853c-bd6b9942458f/reschedule-terms",
     "query": {
       "new_scheduled_date": "2026-12-14T08:00:00"
     },
@@ -11,10 +11,10 @@
   "response": {
     "status_code": 200,
     "body": {
-      "booking_id": "68d940cf-1fe1-4221-8a3e-752ab161dcaa",
-      "booking_code": "80X4R7G5",
+      "booking_id": "1bf368f9-9fea-4066-a7b1-5d312139f7f0",
+      "booking_code": "3KF5KLS4",
       "visit_day": {
-        "id": "9c857581-3469-46a7-b2e9-6aee92a65e4a",
+        "id": "59610325-81cf-4a54-853c-bd6b9942458f",
         "day_index": 2,
         "day_date": "2026-12-06",
         "starts_at": "2026-12-06T08:00:00",
@@ -30,8 +30,8 @@
       "reschedules_left": 2,
       "term_start": "2026-12-04",
       "term_end": "2026-12-12",
-      "earliest_new_time": "2026-12-02T01:44:12.986347",
-      "latest_new_time": "2026-12-29T13:44:12.986347",
+      "earliest_new_time": "2026-12-03T23:00:00",
+      "latest_new_time": "2026-12-12T22:59:59",
       "caregiver_assigned": true,
       "price": {
         "paid_amount": 100000.0,
@@ -47,7 +47,7 @@
       "new_time_ok": false,
       "new_time_reason": "new_time_outside_series",
       "new_time_message": "This visit can only move to a day between 4 Dec 2026 and 12 Dec 2026, the dates of this booking. Please contact support to change the dates.",
-      "as_of": "2026-12-01T13:44:12.986347"
+      "as_of": "2026-12-01T13:54:05.439970"
     }
   }
 }

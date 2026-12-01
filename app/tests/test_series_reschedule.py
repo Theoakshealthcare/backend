@@ -268,7 +268,6 @@ def test_the_limit_comes_from_the_admin_setting(db):
     (NOW + timedelta(days=28, seconds=1), 422, "new_time_too_far"),
     (at(date(2026, 12, 4)), 422, "new_time_outside_series"),     # the day before the first date
     (at(date(2026, 12, 14)), 422, "new_time_outside_series"),    # the day after the last date
-    (at(date(2026, 12, 13), 22), 422, "new_time_outside_series"),  # starts on the last date, ends after it
     (at(date(2026, 12, 9), 15), 422, "another_visit_that_day"),   # another visit is on that date
     (at(date(2026, 12, 8), 8), None, None),                       # free
 ])
@@ -282,6 +281,32 @@ def test_the_new_time_must_fit_the_series(db, new, status, code):
         go(db, patient, booking, d2, new)
     assert (err.value.status_code, err.value.code) == (status, code)
     assert history(db, booking) == [] and day_of(db, booking, 2).starts_at == at(date(2026, 12, 7))
+
+
+def test_a_visit_may_start_on_the_last_date_and_end_after_it(db):
+    patient, cg, booking = build(db, [date(2026, 12, 5), date(2026, 12, 9)])   # the term ends on the 9th
+    last = day_of(db, booking, 2)
+    new = at(date(2026, 12, 9), 22)   # 22:00 to 02:00 next day: starts on the last date, like the recipe's own days could
+    assert go(db, patient, booking, last, new).day.ends_at == new + timedelta(hours=4)
+
+
+def test_the_picker_range_is_narrowed_to_the_booking_dates(db):
+    patient, cg, booking = build(db)
+    view = sr.days_view(db, patient.user, booking.id, now=NOW)
+    assert view["earliest_new_time"] == at(date(2026, 12, 5), 0)                      # local midnight of the first date
+    assert view["latest_new_time"] == at(date(2026, 12, 14), 0) - timedelta(seconds=1)  # the end of the last date
+    far = build(db, [date(2026, 12, 5), date(2027, 3, 1)], patient=patient)[2]
+    view = sr.days_view(db, patient.user, far.id, now=NOW)
+    assert view["latest_new_time"] == NOW + timedelta(days=28)   # the 28-day limit binds when it is tighter
+
+
+def test_moving_a_later_day_does_not_clear_a_visit_code_lockout(db):
+    patient, cg, booking = build(db)
+    booking.visit_code_failed_attempts, booking.visit_code_locked_until = 5, NOW + timedelta(hours=1)
+    db.commit()
+    go(db, patient, booking, day_of(db, booking, 3), at(date(2026, 12, 12)))
+    b = reload(db, booking)
+    assert (b.visit_code_failed_attempts, b.visit_code_locked_until) == (5, NOW + timedelta(hours=1))
 
 
 def test_the_last_moment_before_the_28_day_limit_is_allowed(db):
@@ -317,6 +342,18 @@ def test_a_clash_with_the_caregivers_other_single_visit_is_refused_without_namin
     assert "Lekki" not in err.value.message and "nurse" not in err.value.message.lower()
     # touching ends are fine: the other visit ends at 13:00 and this one starts at 13:00
     assert go(db, patient, booking, d2, at(date(2026, 12, 8), 13)).day.starts_at == at(date(2026, 12, 8), 13)
+
+
+def test_the_terms_preview_never_checks_the_caregivers_calendar(db):
+    """A free read-only check would let anyone scan the caregiver's calendar slot by slot: only the confirm answers."""
+    patient, cg, booking = build(db)
+    make_booking(db, make_patient(db), cg, status=BookingStatus.ACCEPTED, visit_code="1111",
+                 scheduled_date=at(date(2026, 12, 8), 9), scheduled_end_date=at(date(2026, 12, 8), 13))
+    d2 = day_of(db, booking, 2)
+    clash = at(date(2026, 12, 8), 10)
+    terms = sr.terms_view(db, patient.user, booking.id, d2.id, clash, now=NOW)
+    assert terms["new_time_ok"] is True and terms["new_time_reason"] is None
+    assert code_of(lambda: go(db, patient, booking, d2, clash)) == "caregiver_unavailable"
 
 
 def test_a_clash_with_a_day_of_the_caregivers_other_series_is_refused(db):

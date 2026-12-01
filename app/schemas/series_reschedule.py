@@ -69,8 +69,8 @@ class VisitDayTermsResponse(BaseModel):
     latest_new_time: datetime
     caregiver_assigned: bool
     price: Optional[_Price] = Field(None, description="Always unchanged for a series: paid and new are the series total, the difference is 0, handling none")
-    new_time_ok: Optional[bool] = Field(None, description="Only when new_scheduled_date was sent")
-    new_time_reason: Optional[str] = Field(None, description="same_time, new_time_too_soon, new_time_too_far, new_time_outside_series, another_visit_that_day or caregiver_unavailable")
+    new_time_ok: Optional[bool] = Field(None, description="Only when new_scheduled_date was sent. The caregiver's own visits are not checked here, only when the person confirms")
+    new_time_reason: Optional[str] = Field(None, description="same_time, new_time_too_soon, new_time_too_far, new_time_outside_series, or another_visit_that_day. caregiver_unavailable is only ever answered when the person confirms (POST), never here")
     new_time_message: Optional[str] = None
     as_of: datetime
 

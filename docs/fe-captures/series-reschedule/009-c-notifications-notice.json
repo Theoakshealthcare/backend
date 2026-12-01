@@ -10,19 +10,19 @@
     "status_code": 200,
     "body": [
       {
-        "id": "8b9e4714-835c-45c5-bcc9-4f40b8bcf635",
-        "booking_id": "68d940cf-1fe1-4221-8a3e-752ab161dcaa",
+        "id": "1c68d513-80f0-4da5-8752-856f57a20e70",
+        "booking_id": "1bf368f9-9fea-4066-a7b1-5d312139f7f0",
         "title": "Visit day moved",
         "message": "The patient moved one visit day of this booking from Sun 6 Dec, 09:00 to Mon 7 Dec, 11:00. The rest of the series is unchanged.",
         "notification_type": "booking_update",
         "is_read": false,
-        "created_at": "2026-12-01T13:44:13.044301",
+        "created_at": "2026-12-01T13:54:05.800703",
         "response": "info",
         "booking": {
-          "id": "68d940cf-1fe1-4221-8a3e-752ab161dcaa",
-          "booking_code": "80X4R7G5",
+          "id": "1bf368f9-9fea-4066-a7b1-5d312139f7f0",
+          "booking_code": "3KF5KLS4",
           "status": "accepted",
-          "caregiver_id": "21f64cd2-7a06-459d-94d4-ea43fedb7c52",
+          "caregiver_id": "e055f436-dbb7-44f0-ab46-cf08731bb35e",
           "scheduled_date": "2026-12-04T08:00:00",
           "scheduled_end_date": "2026-12-04T12:00:00",
           "recurrence": {

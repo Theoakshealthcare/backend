@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "path": "/api/v1/admin/bookings/68d940cf-1fe1-4221-8a3e-752ab161dcaa",
+    "path": "/api/v1/admin/bookings/1bf368f9-9fea-4066-a7b1-5d312139f7f0",
     "query": null,
     "auth": "Bearer <ADMIN_ACCESS_TOKEN_JWT>",
     "body": null
@@ -9,33 +9,33 @@
   "response": {
     "status_code": 200,
     "body": {
-      "id": "68d940cf-1fe1-4221-8a3e-752ab161dcaa",
-      "booking_code": "80X4R7G5",
+      "id": "1bf368f9-9fea-4066-a7b1-5d312139f7f0",
+      "booking_code": "3KF5KLS4",
       "service_type": "nurse",
       "assistance_type": "home_visit",
       "booking_for": "myself",
       "duration_minutes": 240,
       "duration_hours": 4,
-      "scheduled_date": "2026-12-01T16:44:13.633947",
-      "scheduled_end_date": "2026-12-01T20:44:13.633947",
+      "scheduled_date": "2026-12-01T16:54:08.502840",
+      "scheduled_end_date": "2026-12-01T20:54:08.502840",
       "actual_start_time": null,
       "actual_end_time": null,
       "status": "accepted",
       "channel": "app",
       "cancel_reason": null,
-      "created_at": "2026-12-01T13:44:12.715822",
-      "updated_at": "2026-12-01T13:44:13.635949",
+      "created_at": "2026-12-01T13:54:00.213332",
+      "updated_at": "2026-12-01T13:54:08.528420",
       "age_minutes": 0,
       "patient": {
-        "id": "4e5c0290-4b49-4a73-80aa-4d9f46b0ba12",
+        "id": "082d1981-10a4-40d3-aced-8c3b21765263",
         "full_name": "Placeholder Ada Okafor",
-        "phone": "+2348711062376",
+        "phone": "+2348481814915",
         "masked": false
       },
       "caregiver": {
-        "id": "21f64cd2-7a06-459d-94d4-ea43fedb7c52",
+        "id": "e055f436-dbb7-44f0-ab46-cf08731bb35e",
         "full_name": "Placeholder Chidi Nwosu",
-        "phone": "+2348649801629",
+        "phone": "+2348788610975",
         "masked": false
       },
       "address": {
@@ -85,7 +85,7 @@
           "fee_percent": 20,
           "fee_kobo": 1800000,
           "refund_kobo": 8200000,
-          "as_of": "2026-12-01T13:44:14.453021"
+          "as_of": "2026-12-01T13:54:13.072340"
         },
         "applied": null
       },
@@ -101,21 +101,21 @@
       "note_count": 0,
       "timeline": [
         {
-          "at": "2026-12-01T13:44:12.715822",
+          "at": "2026-12-01T13:54:00.213332",
           "kind": "booking_created",
           "title": "Booking created via app",
           "actor": "system",
           "detail": null
         },
         {
-          "at": "2026-12-01T13:44:13.044301",
+          "at": "2026-12-01T13:54:05.800703",
           "kind": "notification_queued",
           "title": "Visit day moved",
           "actor": "system",
           "detail": "to caregiver Placeholder N."
         },
         {
-          "at": "2026-12-01T13:44:13.181297",
+          "at": "2026-12-01T13:54:06.903141",
           "kind": "notification_queued",
           "title": "Visit day moved",
           "actor": "system",
@@ -131,7 +131,7 @@
       "reschedule_credit_due_kobo": 0,
       "reschedules": [
         {
-          "created_at": "2026-12-01T13:44:13.005571",
+          "created_at": "2026-12-01T13:54:05.538505",
           "old_scheduled_date": "2026-12-06T08:00:00",
           "new_scheduled_date": "2026-12-07T10:00:00",
           "old_total_kobo": 10000000,
@@ -142,7 +142,7 @@
           "superseded": true
         },
         {
-          "created_at": "2026-12-01T13:44:13.152105",
+          "created_at": "2026-12-01T13:54:06.653497",
           "old_scheduled_date": "2026-12-07T10:00:00",
           "new_scheduled_date": "2026-12-09T08:00:00",
           "old_total_kobo": 10000000,
@@ -173,8 +173,8 @@
         {
           "day_index": 1,
           "day_date": "2026-12-04",
-          "starts_at": "2026-12-01T16:44:13.633947",
-          "ends_at": "2026-12-01T20:44:13.633947",
+          "starts_at": "2026-12-01T16:54:08.502840",
+          "ends_at": "2026-12-01T20:54:08.502840",
           "status": "scheduled",
           "caregiver_id": null,
           "on_my_way_at": null,

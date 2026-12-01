@@ -1,11 +1,11 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/booking/68d940cf-1fe1-4221-8a3e-752ab161dcaa/reschedule",
+    "path": "/api/v1/booking/1bf368f9-9fea-4066-a7b1-5d312139f7f0/reschedule",
     "query": null,
     "auth": "Bearer <PATIENT_ACCESS_TOKEN_JWT>",
     "body": {
-      "new_scheduled_date": "2026-12-21T13:44:13.664487"
+      "new_scheduled_date": "2026-12-21T13:54:08.941843"
     }
   },
   "response": {
