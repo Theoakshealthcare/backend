@@ -26,7 +26,9 @@ The caller commits. Dispatch of the children is started AFTER the commit (``star
 """
 
 import logging
+import secrets
 import uuid
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
@@ -34,14 +36,16 @@ from sqlalchemy import exists
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.db.models.booking import Booking
+from app.db.models.booking import Booking, BookingNotification, BookingStatus
 from app.db.models.care_package import CarePackageTask
 from app.db.models.care_package_order import CarePackageOrder
 from app.db.models.care_package_slot import (
     NEEDS_STAFF, SLOT_DONE, SLOT_FILLED, SLOT_VOID, CarePackageSlot,
 )
 from app.db.models.caregiver import Caregiver, CaregiverSkill
-from app.services import booking_policy, care_packages, dispatch, visit_days
+from app.db.models.dropout import CaregiverDropout
+from app.db.models.user import User
+from app.services import booking_policy, care_package_visits, care_packages, dispatch, visit_days
 from app.services import care_package_orders as orders
 from app.services.recurring_visits import create_recurring_booking
 
@@ -98,20 +102,104 @@ def first_start(order: CarePackageOrder, now: datetime) -> date:
 
 
 # --- creating a month ---------------------------------------------------------------------------------------------------------------
-def create_month_slots(db: Session, order: CarePackageOrder, month_index: int, now: datetime,
-                       start_date: Optional[date] = None) -> List[Booking]:
-    """Create the slots of one month that do not exist yet, each with its dispatching child booking. Returns only the bookings
-    created now (an empty list on a repeat). Flushes; never commits or dispatches."""
+@dataclass
+class MonthMade:
+    """What creating one month produced: every child created now, those that still need dispatch (the rest were pre-assigned to the
+    caregiver who held the position last month), and the notices owed to those caregivers after the commit."""
+    created: List[Booking] = field(default_factory=list)
+    to_dispatch: List[Booking] = field(default_factory=list)
+    notices: List[Dict[str, Any]] = field(default_factory=list)
+
+
+def continuing_caregiver(db: Session, order: CarePackageOrder, month_index: int, kind: str, ordinal: int) -> Optional[uuid.UUID]:
+    """Who keeps this position from last month, or None for ordinary dispatch (design 7 step 5): the caregiver who holds the SAME position
+    (kind and ordinal) in the previous month (filled, or done), when they are still approved, their account is open, they still hold the
+    skill, and they hold no other position of this order in this month. Takes the caregiver FOR SHARE (like a caregiver's accept) so a
+    suspension in flight finishes first."""
+    previous = db.query(CarePackageSlot).filter(
+        CarePackageSlot.order_id == order.id, CarePackageSlot.month_index == month_index - 1, CarePackageSlot.provider_kind == kind,
+        CarePackageSlot.ordinal == ordinal, CarePackageSlot.status.in_((SLOT_FILLED, SLOT_DONE)),
+        CarePackageSlot.caregiver_id.isnot(None)).first()
+    if previous is None:
+        return None
+    if previous.booking_id is not None and db.query(CaregiverDropout.id).filter(
+            CaregiverDropout.booking_id == previous.booking_id, CaregiverDropout.caregiver_id == previous.caregiver_id).first() is not None:
+        return None  # they walked out of last month (a series nobody took over closes under the last person who worked it)
+    cg = (db.query(Caregiver).filter(Caregiver.id == previous.caregiver_id).with_for_update(read=True).populate_existing().first())
+    if cg is None or cg.profile_status != "approved":
+        return None
+    if not db.query(User.is_active).filter(User.id == cg.user_id).scalar():
+        return None
+    if db.query(CaregiverSkill.id).filter(CaregiverSkill.caregiver_id == cg.id, CaregiverSkill.service_type == SERVICE_TYPE[kind]).first() is None:
+        return None
+    holds_other = db.query(CarePackageSlot.id).filter(
+        CarePackageSlot.order_id == order.id, CarePackageSlot.month_index == month_index, CarePackageSlot.caregiver_id == cg.id,
+        CarePackageSlot.status == SLOT_FILLED).first()
+    return None if holds_other is not None else cg.id
+
+
+def _assign_continuing(db: Session, child: Booking, caregiver_id: uuid.UUID, order: CarePackageOrder, slot: CarePackageSlot,
+                       now: datetime) -> Dict[str, Any]:
+    """What a caregiver's own accept does, for a child that continues last month's position: the caregiver, status, dispatch state and a
+    fresh visit code, the booker told who is coming (and the new code). The caregiver gets one notice row (non-null response keeps it out of
+    the new-requests list) and, after the commit, a push."""
+    from app.core.security import encrypt
+    from app.services import dropout
+    from app.services.notification_service import NotificationService
+    child.caregiver_id = caregiver_id
+    child.status = BookingStatus.ACCEPTED
+    child.dispatch_state = dispatch.MATCHED
+    dropout.clear_on_assignment(child)
+    child.visit_code_enc = encrypt(f"{secrets.randbelow(10_000):04d}")
+    child.visit_code_failed_attempts = 0
+    child.visit_code_locked_until = None
+    visit_days.on_assigned(db, child)  # the first day adopts the code; the mirror is set
+    NotificationService(db).caregiver_accepted(child)
+    start = date.fromisoformat((child.recurrence or {}).get("start_date", order.starts_on.isoformat()))
+    message = (f"Care package {order.order_code}: you continue as {KIND_WORD[slot.provider_kind]} for month {slot.month_index} of "
+               f"{order.term_months}, visits from {start:%a %d %b}. You can still leave through the usual cancel.")
+    db.add(BookingNotification(booking_id=child.id, caregiver_id=caregiver_id, title="Your care package continues", message=message,
+                               notification_type="new_booking", response="continued", response_at=now))
+    return {"caregiver_id": caregiver_id, "booking_id": child.id, "title": "Your care package continues",
+            "body": f"Month {slot.month_index} of {order.term_months} starts {start:%a %d %b}"}
+
+
+def push_continuations(db: Session, notices: Sequence[Dict[str, Any]]) -> None:
+    """After the commit: tell each caregiver who continues. Best effort: the in-app notice row already exists."""
+    from app.services import push as push_service
+    for n in notices:
+        try:
+            user_id = db.query(Caregiver.user_id).filter(Caregiver.id == n["caregiver_id"]).scalar()
+            if user_id is not None:
+                push_service.get_push_service().send_to_users(
+                    db, [user_id], title=n["title"], body=n["body"], data={"type": "job_assigned", "booking_id": str(n["booking_id"])})
+        except Exception:
+            db.rollback()
+            logger.warning("push: continuation notice for booking %s failed", n.get("booking_id"), exc_info=True)
+
+
+def create_month(db: Session, order: CarePackageOrder, month_index: int, now: datetime, start_date: Optional[date] = None, *,
+                 term_days_cap: Optional[int] = None, continue_previous: bool = False) -> MonthMade:
+    """Create the slots of one month that do not exist yet, each with its child booking. Flushes; never commits or dispatches.
+    The sold term in days is always capped to what is left of the month's window from the first visit day (so two months' visits never overlap); ``term_days_cap`` can only shorten it further;
+    ``continue_previous`` pre-assigns each position to last month's holder when ``continuing_caregiver`` allows it (the child is born
+    ``accepted``); everyone else is left ``dispatching`` and listed in ``to_dispatch``."""
     existing = {(s.provider_kind, s.ordinal) for s in db.query(CarePackageSlot).filter(
         CarePackageSlot.order_id == order.id, CarePackageSlot.month_index == month_index)}
     start = start_date or first_start(order, now)
     terms = {**booking_policy.earnings_snapshot(booking_policy.current(db)), "visit_share_percent": 100}  # the credit IS the share
-    created: List[Booking] = []
+    made = MonthMade()
     for unit in _slot_units(order):
         kind, ordinal, pay = unit["kind"], int(unit["ordinal"]), int(unit["provider_pay_kobo"])
         if (kind, ordinal) in existing:
             continue
         pattern, minutes, term_days = _schedule_of(order, kind)
+        # the visits never run past the month's own window (its last Lagos day, ``ends_on`` for the last month), from the day they ACTUALLY
+        # start (a month created late, or an order paid late, starts tomorrow): two months' visits never overlap for one caregiver
+        _, window_end = care_package_visits.month_window(order, month_index)
+        term_days = min(term_days, max(1, (window_end - start).days + 1))
+        if term_days_cap is not None:
+            term_days = min(term_days, term_days_cap)
         recipe = care_packages.slot_recurrence({"visit_minutes": minutes, "visit_days": term_days}, start,
                                                settings.CARE_PACKAGE_SLOT_START_LOCAL, pattern=pattern)
         slot = CarePackageSlot(order_id=order.id, month_index=month_index, provider_kind=kind, ordinal=ordinal,
@@ -126,12 +214,23 @@ def create_month_slots(db: Session, order: CarePackageOrder, month_index: int, n
             booking_for=order.booking_for, total_amount_kobo=pay, service_fee_kobo=pay, platform_fee_kobo=0, paid=True,
             channel="app", earnings_terms=dict(terms))
         child.package_slot_id = slot.id
-        child.dispatch_state = dispatch.DISPATCHING  # the tick retries a first wave that fails
-        child.dispatch_started_at = now
         slot.booking_id = child.id
+        keeper = continuing_caregiver(db, order, month_index, kind, ordinal) if continue_previous else None
+        if keeper is not None:
+            made.notices.append(_assign_continuing(db, child, keeper, order, slot, now))
+        else:
+            child.dispatch_state = dispatch.DISPATCHING  # the tick retries a first wave that fails
+            child.dispatch_started_at = now
+            made.to_dispatch.append(child)
         db.flush()  # the before_flush hook copies the child's state onto the slot
-        created.append(child)
-    return created
+        made.created.append(child)
+    return made
+
+
+def create_month_slots(db: Session, order: CarePackageOrder, month_index: int, now: datetime,
+                       start_date: Optional[date] = None) -> List[Booking]:
+    """Month 1's creation (settlement, the sweep): ``create_month`` returning only the bookings created now (an empty list on a repeat)."""
+    return create_month(db, order, month_index, now, start_date).created
 
 
 def stage_first_month(db: Session, order: CarePackageOrder, now: datetime) -> List[uuid.UUID]:

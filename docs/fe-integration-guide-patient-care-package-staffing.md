@@ -20,7 +20,7 @@ Nothing new is sent by the apps to make this happen. The patient app only **read
 | Some accepted | `"partial"` | accepted ones `filled` with a name, the rest `open` |
 | Every position of the CURRENT month accepted | `"full"` | all `filled` |
 
-`staffing` describes the **current month**: the first month that is not wholly finished. Only month 1 exists today (later months arrive with the monthly rollover slice), so `care_team` has one entry per position of month 1.
+`staffing` describes the **current month**: the first month that is not wholly finished. Month 1 is staffed when the order is paid; each later month is added by the monthly rollover about a week before it starts (see [the rollover guide](fe-integration-guide-patient-care-package-rollover.md)), so `care_team` grows by one entry per position per month.
 
 ### Slot `status` (what the patient app shows in each)
 
@@ -407,7 +407,7 @@ Accept is the existing `POST /booking/caregiver/action/{booking_id}` with `{"act
 }
 ```
 
-Status `403`. Show the text and remove the other offer from the list. A caregiver may hold slots of **different** orders, and the same caregiver may hold the same position in a later month (rollover, a later slice).
+Status `403`. Show the text and remove the other offer from the list. A caregiver may hold slots of **different** orders, and the same caregiver may hold the same position in a later month (the monthly rollover pre-assigns them, see [the rollover guide](fe-integration-guide-patient-care-package-rollover.md)).
 
 ## 4. What the apps must surface
 

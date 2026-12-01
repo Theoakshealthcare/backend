@@ -18,7 +18,7 @@ def test_worker_settings_import_and_register_the_cron_jobs():
                      "earnings_release_job", "payout_batch_job", "payout_dispatch_job", "payout_reconcile_job",
                      "refund_dispatch_job", "refund_reconcile_job", "kyc_reconcile_job", "voice_note_sweep_job", "location_nudge_job",
                      "care_alert_sweep_job", "visit_day_sweep_job", "expire_unpaid_orders_job", "staff_paid_orders_job",
-                     "lapse_package_visits_job", "fallguard_draft_purge_job"}
+                     "lapse_package_visits_job", "rollover_package_orders_job", "fallguard_draft_purge_job"}
     assert worker.WorkerSettings.redis_settings.host
     for cron_job in worker.WorkerSettings.cron_jobs:
         if cron_job.coroutine.__name__ == "earnings_release_job":
@@ -46,6 +46,9 @@ def test_worker_settings_import_and_register_the_cron_jobs():
         if cron_job.coroutine.__name__ == "staff_paid_orders_job":
             # every five minutes, off the other jobs' slots: settlement staffs an order at once, this only retries a failure
             assert cron_job.minute == set(range(3, 60, 5)) and cron_job.second == 55
+            continue
+        if cron_job.coroutine.__name__ == "rollover_package_orders_job":
+            assert cron_job.minute == {13, 43} and cron_job.second == 25  # twice an hour, off the other jobs' slots
             continue
         if cron_job.coroutine.__name__ == "lapse_package_visits_job":
             assert cron_job.minute == {8, 38} and cron_job.second == 15  # twice an hour: a month ends at a calendar boundary
