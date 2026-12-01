@@ -131,3 +131,11 @@ class FallGuardDraftSave(BaseModel):
         default_factory=list, description="Every answer so far, red-flag items R1 to R7 included (true or false).")
     step: Optional[str] = Field(default=None, description="Where the person is, as the app names it: a screen (dob, redflags, review) or item:<id> such as item:A3. Up to 24 characters of A-Z a-z 0-9 _ . : -.")
     trail: List[str] = Field(default_factory=list, description="The steps already passed, in order, so Back works.")
+
+
+class FallGuardOverrideRequest(BaseModel):
+    """POST /fallguard/assessments/{id}/override. Fields are optional here on purpose: a missing or wrong one is answered by the
+    service with a stable ``detail.code`` (fallguard_invalid_tier, fallguard_invalid_reason, fallguard_note_required, ...)."""
+    new_tier: Optional[str] = Field(default=None, description="LOW, INTERMEDIATE or HIGH; not below the safety check's floor")
+    reason_code: Optional[str] = Field(default=None, description="One of the seven codes in GET /fallguard/clinician/patients/{id}/latest")
+    note: Optional[str] = Field(default=None, description="Required, at most 500 characters. Shown to clinicians and admins, never to the patient")

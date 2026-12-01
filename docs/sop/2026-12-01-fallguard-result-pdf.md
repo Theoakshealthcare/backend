@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **What shipped** | `GET /fallguard/assessments/{id}/pdf`: the patient's own result as a PDF, made on demand and never stored, every successful download audited in a new append-only `fg_audit_log` (migration `0047_fallguard_audit_log`). The dead seed script `scripts/seed_fallguard_questions.py` is removed. Branch `feature/fallguard-result-pdf`, on `develop` after backend #108 merged (single head `0045`, this adds `0047`). FE guide: [fe-integration-guide-fallguard-pdf.md](../fe-integration-guide-fallguard-pdf.md) (live captures). |
-| **Not built, on purpose** | **The tier override** (needs clinical decisions, listed below) and **dropping the v1 tables** (the handover forbids a destructive migration during the pilot). Neither is half-done. The patient app's "Download PDF" and "Share" buttons are also not built (they need a simulator pass of their own). |
+| **Not built, on purpose** | ~~The tier override~~ **(built later the same day: [fallguard-tier-override](2026-12-01-fallguard-tier-override.md); the seven questions below were answered by the owner, and the PDF now prints both tiers)** and **dropping the v1 tables** (the handover forbids a destructive migration during the pilot). Neither is half-done. The patient app's "Download PDF" and "Share" buttons are also not built (they need a simulator pass of their own). |
 | **Why** | Handover PDF section 8 (`GET /assessments/{id}/pdf`), section 17 ("Generated on demand, not stored"), section 14 ("audit every ... export"), screen S11 (Download PDF, Share). |
 | **Verification** | `test_fallguard_pdf.py` (15) and `test_fallguard_audit_migration.py` (3); the printed text is read back with `pdftotext` locally (skipped where poppler is missing, as on CI); live captures: `docs/fe-captures/fallguard-pdf/` (9 files). The one Opus review is in "Review". |
 
@@ -29,7 +29,7 @@ Exactly the handover's list: name, assessment date (the Lagos date), tier, reaso
 - `pyproject.toml`, `poetry.lock` (reportlab 4.5.1, pillow 13.0.0). The Docker image gets them from the lock file; the image CVE scan in CI covers them.
 - Tests and captures as above; `scripts/capture_fallguard_pdf.py`; `.github/workflows/ci.yml` (guide check). Removed: `scripts/seed_fallguard_questions.py`.
 
-## NOT BUILT 1: the tier override (stopped: it needs decisions that are not the developer's)
+## ~~NOT BUILT 1: the tier override~~ ANSWERED AND BUILT (see [the override SOP](2026-12-01-fallguard-tier-override.md)); the questions are kept for the record
 
 What exists: the handover's rule 14 and SR-9, and the reference library's `apply_override` (vendored, tested), with `OVERRIDE_REASONS` and the `fg_override` table in the PDF. What is missing is who and when:
 

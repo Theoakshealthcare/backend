@@ -1,0 +1,214 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/caregivers/7b1e7c1d-3585-4c0f-b957-517894fcecc9",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "profile": {
+        "id": "7b1e7c1d-3585-4c0f-b957-517894fcecc9",
+        "user_id": "4deaaffa-71c5-4f1d-8cc4-56ec61a57c76",
+        "email": "carera-b7f331@example.com",
+        "full_name": "Placeholder Nurse",
+        "phone_number": "+2340000345003",
+        "date_of_birth": "1990-01-01",
+        "gender": "female",
+        "state": "Lagos",
+        "address": "1 Placeholder Street, Lekki",
+        "emergency_contact_phone": "+2340000000999",
+        "specialization": "Elderly Care",
+        "years_of_experience": 5,
+        "preferred_work_hours": "weekdays",
+        "service_areas": [
+          "Personal Care",
+          "Medication Reminders"
+        ],
+        "applying_as": [
+          "nurse",
+          "caregiver"
+        ],
+        "profile_completion_step": 3,
+        "identity_verification_status": "verified",
+        "background_check_status": "cleared",
+        "profile_status": "approved",
+        "terms_accepted": true,
+        "privacy_policy_accepted": true,
+        "background_check_consent": true,
+        "created_at": "2026-12-01T20:26:55.401610",
+        "updated_at": "2026-12-01T20:26:57.313183"
+      },
+      "consents": {
+        "terms_accepted": true,
+        "privacy_policy_accepted": true,
+        "background_check_consent": true,
+        "consent_date": "2026-12-01T20:26:55.716584"
+      },
+      "documents": [
+        {
+          "id": "cc25aa8d-87bb-4dbe-98ac-8a782d0d1fb8",
+          "document_type": "license",
+          "document_name": "license.png",
+          "mime_type": "image/png",
+          "file_size": 67,
+          "verification_status": "verified",
+          "rejection_reason": null,
+          "expires_on": null,
+          "service_type": null,
+          "issuing_body": null,
+          "reference_number": null,
+          "uploaded_at": "2026-12-01T20:26:55.704543",
+          "verified_at": "2026-12-01T20:26:55.767298",
+          "reviewed_by": "71e7b998-2e73-4258-a33e-2d9cf8247947",
+          "download_url": "/api/v1/caregiver/documents/cc25aa8d-87bb-4dbe-98ac-8a782d0d1fb8/file"
+        }
+      ],
+      "identity": {
+        "status": "verified",
+        "review_reason": null,
+        "attempts_used": 0,
+        "attempts_max": 3,
+        "can_reset": false,
+        "attempts": [],
+        "duplicate_of_caregiver_id": null
+      },
+      "background_check": {
+        "status": "cleared",
+        "evidence": {
+          "notes": "Placeholder: check cleared.",
+          "provider_reference": null,
+          "document_id": null
+        },
+        "decided_by": "71e7b998-2e73-4258-a33e-2d9cf8247947",
+        "decided_at": "2026-12-01T20:26:55.800998"
+      },
+      "decision": {
+        "approved_by": "71e7b998-2e73-4258-a33e-2d9cf8247947",
+        "approved_at": "2026-12-01T20:26:55.850167",
+        "suspended_at": null,
+        "suspension_reason": null,
+        "rejection_reason": null,
+        "changes_requested": null
+      },
+      "skills": [
+        {
+          "service_type": "caregiver",
+          "sub_specialty": null
+        },
+        {
+          "service_type": "nurse",
+          "sub_specialty": null
+        }
+      ],
+      "requested_skills": [
+        "nurse",
+        "caregiver"
+      ],
+      "licence_checklist": [
+        {
+          "service_type": "nurse",
+          "label": "Nurse",
+          "granted": true,
+          "licence_required": true,
+          "licence_label": "Nursing practising licence",
+          "status": "verified",
+          "document_ids": [
+            "cc25aa8d-87bb-4dbe-98ac-8a782d0d1fb8"
+          ]
+        },
+        {
+          "service_type": "caregiver",
+          "label": "Caregiver",
+          "granted": true,
+          "licence_required": false,
+          "licence_label": "Care certificate or reference (optional)",
+          "status": "not_required",
+          "document_ids": [
+            "cc25aa8d-87bb-4dbe-98ac-8a782d0d1fb8"
+          ]
+        }
+      ],
+      "fallguard": {
+        "trained": true,
+        "trained_at": "2026-12-01T20:26:57.311555",
+        "trained_by": "71e7b998-2e73-4258-a33e-2d9cf8247947",
+        "can_review_results": true,
+        "clinical_roles": [
+          "nurse"
+        ],
+        "blocked_by": null,
+        "blocked_message": null
+      },
+      "audit_history": [
+        {
+          "id": "30c855e4-75dd-4af9-81f3-0a3213f5e6b4",
+          "action": "caregiver.fallguard_training_set",
+          "admin_user_id": "71e7b998-2e73-4258-a33e-2d9cf8247947",
+          "entity_type": "caregiver",
+          "entity_id": "7b1e7c1d-3585-4c0f-b957-517894fcecc9",
+          "reason": "Completed the FallGuard course (placeholder)",
+          "created_at": "2026-12-01T20:26:57.311874"
+        },
+        {
+          "id": "1cfd9293-a8a8-4de8-aa20-bac6e77fa8cf",
+          "action": "caregiver.view",
+          "admin_user_id": "71e7b998-2e73-4258-a33e-2d9cf8247947",
+          "entity_type": "caregiver",
+          "entity_id": "7b1e7c1d-3585-4c0f-b957-517894fcecc9",
+          "reason": null,
+          "created_at": "2026-12-01T20:26:57.293102"
+        },
+        {
+          "id": "5081990f-eb7a-4a32-948c-b39eb520bb4e",
+          "action": "caregiver.approve",
+          "admin_user_id": "71e7b998-2e73-4258-a33e-2d9cf8247947",
+          "entity_type": "caregiver",
+          "entity_id": "7b1e7c1d-3585-4c0f-b957-517894fcecc9",
+          "reason": null,
+          "created_at": "2026-12-01T20:26:55.850506"
+        },
+        {
+          "id": "578f5a11-d940-4109-be37-51e35dbc8f18",
+          "action": "caregiver.skills_set",
+          "admin_user_id": "71e7b998-2e73-4258-a33e-2d9cf8247947",
+          "entity_type": "caregiver",
+          "entity_id": "7b1e7c1d-3585-4c0f-b957-517894fcecc9",
+          "reason": null,
+          "created_at": "2026-12-01T20:26:55.833903"
+        },
+        {
+          "id": "1e30e2ca-bbca-45e6-ad9b-b7da8d971aa2",
+          "action": "caregiver.background_check_decision",
+          "admin_user_id": "71e7b998-2e73-4258-a33e-2d9cf8247947",
+          "entity_type": "caregiver",
+          "entity_id": "7b1e7c1d-3585-4c0f-b957-517894fcecc9",
+          "reason": "Placeholder: check cleared.",
+          "created_at": "2026-12-01T20:26:55.801367"
+        },
+        {
+          "id": "da424cb1-54a4-4c13-b938-82fa5911a885",
+          "action": "caregiver.identity_decision",
+          "admin_user_id": "71e7b998-2e73-4258-a33e-2d9cf8247947",
+          "entity_type": "caregiver",
+          "entity_id": "7b1e7c1d-3585-4c0f-b957-517894fcecc9",
+          "reason": "Placeholder: ID checked.",
+          "created_at": "2026-12-01T20:26:55.783320"
+        },
+        {
+          "id": "a5c1db79-7177-405c-938c-ad53a2083506",
+          "action": "caregiver_document.verified",
+          "admin_user_id": "71e7b998-2e73-4258-a33e-2d9cf8247947",
+          "entity_type": "caregiver_document",
+          "entity_id": "cc25aa8d-87bb-4dbe-98ac-8a782d0d1fb8",
+          "reason": null,
+          "created_at": "2026-12-01T20:26:55.767579"
+        }
+      ]
+    }
+  }
+}

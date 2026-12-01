@@ -15,12 +15,13 @@ from typing import Any, Dict, List, Optional
 from zoneinfo import ZoneInfo
 
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import settings
 from app.db.models.fallguard import FallGuardAssessment, FallGuardDraft
 from app.schemas.fallguard import FallGuardAssessmentCreate
 from app.services import fallguard_questionnaire as questionnaire
+from app.services.fallguard_override import effective_override, overridden_view, shown_recommendations
 from app.services import fallguard_recommendations as recommendations
 from app.services import fallguard_scoring as scoring
 from app.services.fallguard_consent import ConsentError, FallGuardConsentService
@@ -68,22 +69,31 @@ def answers_view(assessment: FallGuardAssessment) -> List[Dict[str, Any]]:
     return out
 
 
+def _result_with_override(assessment: FallGuardAssessment, stored: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """The stored scoring plus ``overridden``: null, or what the patient may see of a clinician's review (label, new tier, original
+    tier, when; never the reason or the note). ``final_tier`` stays the original; show ``overridden.tier`` when it is there."""
+    if not stored:
+        return None
+    return {**stored["scoring"], "overridden": overridden_view(effective_override(assessment))}
+
+
 def assessment_view(assessment: FallGuardAssessment) -> Dict[str, Any]:
     stored = assessment.result_json
+    reviewed = effective_override(assessment) is not None  # the AI text was written for the original tier: not shown beside a reviewed one
     return {
         "id": assessment.id,
         "patient_id": assessment.patient_id,
         "total_score": assessment.total_score,
-        "ai_summary": assessment.ai_summary,
-        "ai_recommendations": assessment.ai_recommendations,
+        "ai_summary": None if reviewed else assessment.ai_summary,
+        "ai_recommendations": None if reviewed else assessment.ai_recommendations,
         "created_at": assessment.created_at,
         "answers": answers_view(assessment),
         "questionnaire_version": assessment.questionnaire_version,
         "algorithm_version": assessment.algorithm_version,
         "content_version": assessment.content_version,
-        "result": stored["scoring"] if stored else None,
-        "recommendations": stored["recommendations"] if stored else None,
-        "ai_review_status": AI_PENDING_REVIEW if assessment.ai_summary and stored else None,
+        "result": _result_with_override(assessment, stored),
+        "recommendations": shown_recommendations(assessment, stored),
+        "ai_review_status": AI_PENDING_REVIEW if assessment.ai_summary and stored and not reviewed else None,
     }
 
 
@@ -227,7 +237,8 @@ class FallGuardService:
         self.db.commit()
 
     def get_assessment_history(self, patient_id) -> List[FallGuardAssessment]:
-        return (self.db.query(FallGuardAssessment).filter(FallGuardAssessment.patient_id == patient_id)
+        return (self.db.query(FallGuardAssessment).options(selectinload(FallGuardAssessment.overrides))
+                .filter(FallGuardAssessment.patient_id == patient_id)
                 .order_by(FallGuardAssessment.created_at.desc()).all())
 
     def get_patient_assessment(self, patient_id, assessment_id) -> Optional[FallGuardAssessment]:

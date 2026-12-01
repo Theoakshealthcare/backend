@@ -1,0 +1,25 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/assessments/f8370ae9-ff7d-401b-9857-593741d7fbc2/override",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "new_tier": "HIGH",
+      "reason_code": "OTHER",
+      "note": "Placeholder note."
+    }
+  },
+  "response": {
+    "status_code": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "fallguard_not_latest",
+        "message": "Only the client's newest result can be reviewed."
+      }
+    }
+  },
+  "note": "A newer result exists now: only the client's newest result can be reviewed."
+}

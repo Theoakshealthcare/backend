@@ -1,0 +1,25 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/fallguard/clinician/me",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "eligible": false,
+      "reason": "not_trained",
+      "fallguard_trained": false,
+      "roles": [
+        "nurse"
+      ],
+      "role": null,
+      "message": "You need FallGuard training from Oakly before you can review a result. Please contact the Oakly team."
+    }
+  },
+  "note": "An approved nurse with a verified licence, before an admin has marked the FallGuard training as done."
+}

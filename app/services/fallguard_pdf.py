@@ -109,6 +109,9 @@ def _why_lines(result: Dict[str, Any]) -> List[str]:
     return [line for line in lines if line]
 
 
+why_lines = _why_lines  # the same sentences the clinician's review screen shows
+
+
 def _local(created_at: datetime) -> datetime:
     """The stored time is naive UTC; the person's date is the Lagos date (the same rule as the assessment date)."""
     return created_at.replace(tzinfo=ZoneInfo("UTC")).astimezone(ZoneInfo(settings.HOME_TIMEZONE))
@@ -128,8 +131,11 @@ def file_name(created_at: Optional[datetime]) -> str:
 
 def build_document(*, name: str, created_at: Optional[datetime], answers: Dict[str, Any], result: Dict[str, Any],
                    recommendations: Dict[str, List[Dict[str, Any]]], questionnaire_version: Optional[str],
-                   algorithm_version: Optional[str], content_version: Optional[str]) -> List[Block]:
-    """The blocks of the summary. Pure. Raises ``NothingToPrint`` when there is no v2.0 result."""
+                   algorithm_version: Optional[str], content_version: Optional[str],
+                   override: Optional[Dict[str, Any]] = None) -> List[Block]:
+    """The blocks of the summary. Pure. Raises ``NothingToPrint`` when there is no v2.0 result. ``override`` is what the patient may
+    see of a clinician's review (``overridden_view``: label, tier, original_tier, reviewed_at; never the reason or the note): the PDF
+    then prints both tiers, the reviewed one as the result and the original beside it."""
     if not result:
         raise NothingToPrint()
     messages = questionnaire.CONTENT["messages"]
@@ -139,15 +145,21 @@ def build_document(*, name: str, created_at: Optional[datetime], answers: Dict[s
     if result.get("eligible") is False:
         blocks.append(("p", messages["referral.under60"]))
     else:
-        tier = result["final_tier"]
+        original = result["final_tier"]
+        tier = override["tier"] if override else original
+        if override:
+            blocks.append(("note", override["label"]))
         blocks.append(("tier", TIER_LABELS[tier], TIER_COLOURS[tier], messages[f"result.{tier.lower()}"]))
+        if override:
+            blocks.append(("kv", "Original result", TIER_LABELS[override["original_tier"]]))
+            blocks.append(("kv", "Reviewed on", assessment_date_text(override["reviewed_at"])))
         if result.get("provisional") or result.get("incomplete"):
             blocks.append(("note", messages["provisional.label"]))
         if result.get("prompt_attention"):
             blocks.append(("note", messages["prompt.message"]))
         why = _why_lines(result)
         if why:
-            blocks += [("h2", "Why this result"), ("bullets", why)]
+            blocks += [("h2", "Why the original result" if override else "Why this result"), ("bullets", why)]
         everything = recommendations.get("all") or []
         if everything:
             blocks += [("h2", "What you can do"), ("bullets", [r["text"] for r in everything if r.get("text")])]

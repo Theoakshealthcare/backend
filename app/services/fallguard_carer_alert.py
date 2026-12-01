@@ -97,6 +97,19 @@ def carer_bookings(db: Session, patient: Patient, now: datetime) -> List[Booking
     return [b for b in upcoming if b.scheduled_date == upcoming[0].scheduled_date]
 
 
+def caregiver_has_visit(db: Session, patient: Patient, caregiver_id: UUID, now: datetime) -> bool:
+    """True when this caregiver has a current booking with the patient (en route, in progress, or accepted with its window covering
+    now) or an accepted one starting within the same next-booking horizon the alert uses. The patient's own visits only. Read-only.
+    The tier override uses it as its "who may see and review this person's result" rule."""
+    base = _patient_bookings(db, patient).where(Booking.caregiver_id == caregiver_id)
+    horizon = now + timedelta(hours=settings.FALLGUARD_CARER_ALERT_NEXT_BOOKING_HORIZON_HOURS)
+    window = or_(
+        Booking.status.in_(_CURRENT),
+        and_(Booking.status == BookingStatus.ACCEPTED, Booking.scheduled_date <= now, Booking.scheduled_end_date >= now),
+        and_(Booking.status == BookingStatus.ACCEPTED, Booking.scheduled_date > now, Booking.scheduled_date <= horizon))
+    return db.scalar(select(func.count()).select_from(base.where(window).subquery())) > 0
+
+
 def carer_user_ids(db: Session, bookings: List[Booking]) -> List[UUID]:
     """The accounts to push: each booking's approved, active caregiver, once each."""
     ids = [b.caregiver_id for b in bookings if b.caregiver_id is not None]

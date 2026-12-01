@@ -1,0 +1,97 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/fallguard/clinician/patients/0dab9a16-74d8-4db4-bb4d-701b7bb17f48/latest",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "assessment_id": "f8370ae9-ff7d-401b-9857-593741d7fbc2",
+      "patient": {
+        "id": "0dab9a16-74d8-4db4-bb4d-701b7bb17f48",
+        "name": "Ada Placeholder"
+      },
+      "assessed_at": "2026-12-01T20:26:57.419594",
+      "can_override": true,
+      "original_tier": "LOW",
+      "shown_tier": "INTERMEDIATE",
+      "gate_tier": "LOW",
+      "lowest_allowed_tier": "LOW",
+      "urgent": false,
+      "provisional": false,
+      "why": [],
+      "overrides": [
+        {
+          "id": "b6b9f036-3297-4930-a1c4-6b19f297072b",
+          "tier": "INTERMEDIATE",
+          "previous_tier": "HIGH",
+          "reason_code": "SCORE_OVERSTATED_RISK",
+          "reason": "The score is higher than this person's real risk",
+          "note": "On reflection, walks well on my own tests.",
+          "clinician": {
+            "name": "Placeholder Nurse",
+            "role": "nurse"
+          },
+          "created_at": "2026-12-01T20:26:57.800903",
+          "current": true
+        },
+        {
+          "id": "f8a28acb-48c9-495d-8a5a-447db6fcde9a",
+          "tier": "HIGH",
+          "previous_tier": "LOW",
+          "reason_code": "RECENT_FALL_NOT_CAPTURED",
+          "reason": "A recent fall is not in the answers",
+          "note": "Fell in the bathroom on Sunday (daughter confirms); walks with a frame. Placeholder note.",
+          "clinician": {
+            "name": "Placeholder Nurse",
+            "role": "nurse"
+          },
+          "created_at": "2026-12-01T20:26:57.661245",
+          "current": false
+        }
+      ],
+      "reasons": [
+        {
+          "code": "RECENT_FALL_NOT_CAPTURED",
+          "label": "A recent fall is not in the answers"
+        },
+        {
+          "code": "COGNITIVE_IMPAIRMENT_AFFECTED_ANSWERS",
+          "label": "Memory or thinking problems affected the answers"
+        },
+        {
+          "code": "INFORMANT_DISAGREES",
+          "label": "A family member or carer disagrees with the answers"
+        },
+        {
+          "code": "SCORE_UNDERSTATED_RISK",
+          "label": "The score is lower than this person's real risk"
+        },
+        {
+          "code": "SCORE_OVERSTATED_RISK",
+          "label": "The score is higher than this person's real risk"
+        },
+        {
+          "code": "OBJECTIVE_TEST_FINDINGS",
+          "label": "My own tests and observations show something different"
+        },
+        {
+          "code": "OTHER",
+          "label": "Another reason (say what in the note)"
+        }
+      ],
+      "tiers": [
+        "LOW",
+        "INTERMEDIATE",
+        "HIGH"
+      ],
+      "note_max_chars": 500
+    }
+  },
+  "note": "The clinician now sees both reviews, newest first, with their notes."
+}
