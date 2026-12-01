@@ -40,7 +40,7 @@ from app.db.models.care_package_order import CarePackageOrder
 from app.db.models.care_package_slot import (
     NEEDS_STAFF, SLOT_DONE, SLOT_FILLED, SLOT_VOID, CarePackageSlot,
 )
-from app.db.models.caregiver import Caregiver
+from app.db.models.caregiver import Caregiver, CaregiverSkill
 from app.services import booking_policy, care_packages, dispatch, visit_days
 from app.services import care_package_orders as orders
 from app.services.recurring_visits import create_recurring_booking
@@ -212,6 +212,37 @@ def holds_another_slot(db: Session, booking: Booking, caregiver_id: uuid.UUID) -
         return False
     db.query(CarePackageOrder.id).filter(CarePackageOrder.id == slot.order_id).with_for_update().first()
     return caregiver_id in excluded_caregivers(db, booking)
+
+
+def lacks_skill(db: Session, booking: Booking, caregiver_id: uuid.UUID) -> bool:
+    """True for a package child when the caregiver does not hold the skill its service type needs (carer slot: ``caregiver``,
+    nurse slot: ``nurse``). Matching already offers a slot only to caregivers with the skill; this is the rule for an admin who picks
+    the person. False for a booking that is not a package child (an ordinary booking's assignment rules are unchanged)."""
+    if booking.package_slot_id is None:
+        return False
+    return db.query(CaregiverSkill.id).filter(CaregiverSkill.caregiver_id == caregiver_id,
+                                              CaregiverSkill.service_type == booking.service_type).first() is None
+
+
+def package_labels(db: Session, bookings: Sequence[Booking]) -> Dict[uuid.UUID, Dict[str, Any]]:
+    """For the bookings that are package children, which order and slot they are: ``{booking_id: label}`` (one query for the page).
+    Bookings that are not children are absent."""
+    by_slot = {b.package_slot_id: b.id for b in bookings if b.package_slot_id is not None}
+    if not by_slot:
+        return {}
+    rows = (db.query(CarePackageSlot, CarePackageOrder.order_code, CarePackageOrder.term_months)
+            .join(CarePackageOrder, CarePackageOrder.id == CarePackageSlot.order_id)
+            .filter(CarePackageSlot.id.in_(by_slot)).all())
+    return {by_slot[s.id]: {"order_id": s.order_id, "order_code": code, "slot_id": s.id, "month_index": s.month_index,
+                            "months_total": months, "provider_kind": s.provider_kind, "ordinal": s.ordinal, "slot_status": s.status,
+                            "label": f"{code}: {s.provider_kind.capitalize()} {s.ordinal}, month {s.month_index} of {months}"}
+            for s, code, months in rows}
+
+
+def staffed_months(slots: Sequence[CarePackageSlot]) -> List[int]:
+    """The months in which a caregiver has taken a position (a slot that is or was filled): money for these is not given back
+    without Finance looking at the order (design section 11: a consumed month is not refunded pro rata)."""
+    return sorted({s.month_index for s in slots if s.status in (SLOT_FILLED, SLOT_DONE)})
 
 
 # --- what a caregiver is told -------------------------------------------------------------------------------------------------------

@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/admin/bookings/780fcbe7-537f-4f29-83b5-e6680a1e1bd8/assign",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "caregiver_id": "d153bba2-faca-4d9c-9d32-b15b563d40b9",
+      "reason": "Manual assignment",
+      "force": true
+    }
+  },
+  "response": {
+    "status_code": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": "This caregiver does not hold the caregiver skill this care package slot needs"
+    }
+  },
+  "note": "A carer slot needs the `caregiver` skill. This caregiver was approved for nursing only (the capture removed the other skill in the database). Refused, forced or not. `detail` is a plain string (the assign action's shape)."
+}

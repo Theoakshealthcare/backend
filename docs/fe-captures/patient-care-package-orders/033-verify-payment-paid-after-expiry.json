@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/packages/orders/c35c8d48-3ac5-47f8-b81e-1b3e4a636aaf/verify-payment",
+    "path": "/api/v1/packages/orders/bc5eaeee-0a46-40aa-a644-7ec611f99de4/verify-payment",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": null
   },
@@ -13,8 +13,8 @@
     "body": {
       "outcome": "already_paid",
       "order": {
-        "id": "c35c8d48-3ac5-47f8-b81e-1b3e4a636aaf",
-        "order_code": "PKG-AVG7F9K9",
+        "id": "bc5eaeee-0a46-40aa-a644-7ec611f99de4",
+        "order_code": "PKG-JWP3VY3V",
         "status": "expired",
         "payment_status": "paid",
         "family": "carer",
@@ -51,14 +51,14 @@
         "patient_city": "Lagos",
         "patient_state": "Lagos",
         "booking_for": "Myself",
-        "paystack_reference": "PKG_AVG7F9K9_051ef335",
+        "paystack_reference": "PKG_JWP3VY3V_52ab44ea",
         "payment_url": null,
         "payment_access_code": null,
-        "payment_expires_at": "2026-12-01T14:22:41.712419",
-        "paid_at": "2026-12-01T14:23:43.170921",
+        "payment_expires_at": "2026-12-01T14:47:30.854532",
+        "paid_at": "2026-12-01T14:48:32.724582",
         "paid_kobo": 17000000,
         "refund_required": true,
-        "created_at": "2026-12-01T14:23:41.701969",
+        "created_at": "2026-12-01T14:48:30.844140",
         "staffing": "unstaffed",
         "care_team": []
       }

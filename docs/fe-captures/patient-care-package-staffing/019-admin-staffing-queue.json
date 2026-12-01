@@ -1,0 +1,100 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/packages/staffing-queue?limit=3",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "slot_id": "1ba80731-0fc9-4634-89b2-965353175d45",
+          "status": "unfilled",
+          "month_index": 1,
+          "months_total": 1,
+          "provider_kind": "carer",
+          "ordinal": 1,
+          "required_skill": "caregiver",
+          "provider_pay_kobo": 6800000,
+          "order_id": "e923fe5d-449c-4310-ae19-6d97c8833d3a",
+          "order_code": "PKG-H49MMUNT",
+          "patient": {
+            "id": "9b69b740-43ba-4867-b4dc-f0b9915d8ad8",
+            "full_name": "Placeholder P.",
+            "phone": "+234****6001",
+            "masked": true
+          },
+          "city": "Lagos",
+          "state": "Lagos",
+          "booking_id": "780fcbe7-537f-4f29-83b5-e6680a1e1bd8",
+          "booking_code": "1BGCT0OK",
+          "dispatch_state": "unmatched",
+          "first_visit_at": "2026-12-02T08:00:00",
+          "waiting_minutes": 0,
+          "label": "PKG-H49MMUNT: Carer 1, month 1 of 1"
+        },
+        {
+          "slot_id": "854292d6-8144-4d58-86d8-daea8b423591",
+          "status": "unfilled",
+          "month_index": 1,
+          "months_total": 1,
+          "provider_kind": "carer",
+          "ordinal": 2,
+          "required_skill": "caregiver",
+          "provider_pay_kobo": 6800000,
+          "order_id": "9dcce875-7fbe-4512-b37e-1d45548f69e9",
+          "order_code": "PKG-42XF04TS",
+          "patient": {
+            "id": "9b69b740-43ba-4867-b4dc-f0b9915d8ad8",
+            "full_name": "Placeholder P.",
+            "phone": "+234****6001",
+            "masked": true
+          },
+          "city": "Lagos",
+          "state": "Lagos",
+          "booking_id": "7146bf52-1f09-478e-a6e8-8017b93f6f11",
+          "booking_code": "0SS7NSFV",
+          "dispatch_state": "unmatched",
+          "first_visit_at": "2026-12-02T08:00:00",
+          "waiting_minutes": 0,
+          "label": "PKG-42XF04TS: Carer 2, month 1 of 1"
+        },
+        {
+          "slot_id": "d08d689d-8218-42de-8991-7110dc155aa7",
+          "status": "unfilled",
+          "month_index": 1,
+          "months_total": 1,
+          "provider_kind": "carer",
+          "ordinal": 2,
+          "required_skill": "caregiver",
+          "provider_pay_kobo": 6800000,
+          "order_id": "e923fe5d-449c-4310-ae19-6d97c8833d3a",
+          "order_code": "PKG-H49MMUNT",
+          "patient": {
+            "id": "9b69b740-43ba-4867-b4dc-f0b9915d8ad8",
+            "full_name": "Placeholder P.",
+            "phone": "+234****6001",
+            "masked": true
+          },
+          "city": "Lagos",
+          "state": "Lagos",
+          "booking_id": "2c596abd-2a31-4acc-ba79-a72fcc28cd58",
+          "booking_code": "MGVEDCM0",
+          "dispatch_state": "unmatched",
+          "first_visit_at": "2026-12-02T08:00:00",
+          "waiting_minutes": 0,
+          "label": "PKG-H49MMUNT: Carer 2, month 1 of 1"
+        }
+      ],
+      "total": 3,
+      "limit": 3,
+      "offset": 0
+    }
+  },
+  "note": "Every slot of a paid, running order that still needs a caregiver, most urgent first (`unfilled`, then `replacing`, then `open`), soonest visit first within each. `booking_id` is what the existing assign action takes."
+}

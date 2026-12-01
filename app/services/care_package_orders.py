@@ -326,6 +326,8 @@ def admin_detail(db: Session, order_id: uuid.UUID) -> Dict[str, Any]:
     slots = care_package_staffing.slots_of(db, order.id)
     return {**_admin_row(order, name),
             "staffing": care_package_staffing.staffing_state(slots) if order.payment_status == PAYMENT_PAID else None,
+            "staffed_months": care_package_staffing.staffed_months(slots),
+            "refund_needs_finance_review": bool(care_package_staffing.staffed_months(slots)),
             "slots": care_package_staffing.admin_slots(db, order.id),
             "plan": {"display_name": order.plan_snapshot["display_name"], "provider_slots": order.plan_snapshot["provider_slots"],
                      "monthly_visits": order.plan_snapshot["monthly_visits"]},

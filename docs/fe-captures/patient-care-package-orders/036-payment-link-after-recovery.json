@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/packages/orders/571e2f11-88c6-411d-99d8-53a3e28368b4/payment-link",
+    "path": "/api/v1/packages/orders/4616449b-4648-4965-b987-9e715bfc90ab/payment-link",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "channels": [
@@ -15,8 +15,8 @@
       "content-type": "application/json"
     },
     "body": {
-      "id": "571e2f11-88c6-411d-99d8-53a3e28368b4",
-      "order_code": "PKG-OZNKTXV2",
+      "id": "4616449b-4648-4965-b987-9e715bfc90ab",
+      "order_code": "PKG-XJ84U487",
       "status": "pending_payment",
       "payment_status": "pending",
       "family": "carer",
@@ -53,14 +53,14 @@
       "patient_city": "Lagos",
       "patient_state": "Lagos",
       "booking_for": "Myself",
-      "paystack_reference": "PKG_OZNKTXV2_051ef335",
-      "payment_url": "https://checkout.paystack.com/ac_7a91a024914d",
-      "payment_access_code": "ac_7a91a024914d",
-      "payment_expires_at": "2026-12-02T14:23:43.207483",
+      "paystack_reference": "PKG_XJ84U487_52ab44ea",
+      "payment_url": "https://checkout.paystack.com/ac_7056adb35608",
+      "payment_access_code": "ac_7056adb35608",
+      "payment_expires_at": "2026-12-02T14:48:32.781591",
       "paid_at": null,
       "paid_kobo": null,
       "refund_required": false,
-      "created_at": "2026-12-01T14:23:43.215863",
+      "created_at": "2026-12-01T14:48:32.795916",
       "staffing": null,
       "care_team": []
     }

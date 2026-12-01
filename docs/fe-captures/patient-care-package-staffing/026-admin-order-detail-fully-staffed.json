@@ -1,0 +1,136 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/packages/orders/8b2a6e4d-7251-4238-bf63-f2228ec36585",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "8b2a6e4d-7251-4238-bf63-f2228ec36585",
+      "order_code": "PKG-WRG1QLGZ",
+      "patient_id": "9b69b740-43ba-4867-b4dc-f0b9915d8ad8",
+      "patient_name": "Placeholder Patient",
+      "family": "carer",
+      "tier": "basic",
+      "term_months": 1,
+      "total_kobo": 17000000,
+      "status": "active",
+      "payment_status": "paid",
+      "paid_at": "2026-12-01T14:47:34.455899",
+      "refund_required": false,
+      "created_at": "2026-12-01T14:47:34.348412",
+      "staffed_months": [
+        1
+      ],
+      "refund_needs_finance_review": true,
+      "staffing": "full",
+      "slots": [
+        {
+          "id": "3e9db216-7558-485f-9677-48d8ccdf4909",
+          "month_index": 1,
+          "provider_kind": "carer",
+          "ordinal": 1,
+          "status": "filled",
+          "provider_pay_kobo": 6800000,
+          "visit_minutes": 240,
+          "visit_days": 22,
+          "filled_at": "2026-12-01T14:47:35.073373",
+          "booking_id": "0621f422-585e-4bfa-8c89-e1e4a69ec62f",
+          "booking_code": "CQY2R2FH",
+          "dispatch_state": "matched",
+          "caregiver_id": "1597bae8-f7aa-453c-885f-623129150e65",
+          "caregiver_name": "Placeholder Carer One"
+        },
+        {
+          "id": "8e871247-c60d-4b51-9ac3-846b387e5989",
+          "month_index": 1,
+          "provider_kind": "carer",
+          "ordinal": 2,
+          "status": "filled",
+          "provider_pay_kobo": 6800000,
+          "visit_minutes": 240,
+          "visit_days": 22,
+          "filled_at": "2026-12-01T14:47:35.206542",
+          "booking_id": "99220c85-5d73-4589-bee9-75ae5e4957e7",
+          "booking_code": "BO1RNC7L",
+          "dispatch_state": "matched",
+          "caregiver_id": "e933d446-18e4-43a2-b947-8c2409aed059",
+          "caregiver_name": "Placeholder Carer Two"
+        }
+      ],
+      "plan": {
+        "display_name": "Carers Basic",
+        "provider_slots": [
+          {
+            "kind": "carer",
+            "count": 2
+          }
+        ],
+        "monthly_visits": []
+      },
+      "starts_on": "2026-12-02",
+      "ends_on": "2027-01-01",
+      "price": {
+        "monthly_package_kobo": 17000000,
+        "monthly_addons_kobo": 0,
+        "subtotal_kobo": 17000000,
+        "discount_kobo": 0,
+        "total_kobo": 17000000
+      },
+      "addons": [],
+      "task_codes": [
+        "laundry"
+      ],
+      "specialist_choices": [],
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself",
+      "paystack_reference": "PKG_WRG1QLGZ_9b69b740",
+      "payment_expires_at": "2026-12-02T14:47:34.231285",
+      "paid_kobo": 17000000,
+      "paystack_fee_kobo": 25000,
+      "payment_failure_reason": null,
+      "refund_required_reason": null,
+      "pay_terms": {
+        "monthly": {
+          "units": [
+            {
+              "kind": "carer",
+              "unit": "slot",
+              "weight": "1.000",
+              "ordinal": 1,
+              "provider_pay_kobo": 6800000
+            },
+            {
+              "kind": "carer",
+              "unit": "slot",
+              "weight": "1.000",
+              "ordinal": 2,
+              "provider_pay_kobo": 6800000
+            }
+          ],
+          "pool_kobo": 13600000,
+          "package_kobo": 17000000,
+          "platform_kobo": 3400000
+        },
+        "weights": {
+          "carer": "1.000",
+          "nurse": "1.000",
+          "doctor": "1.000",
+          "nutritionist": "1.000",
+          "physiotherapist": "1.000"
+        },
+        "cut_percent": 20,
+        "addon_visits": []
+      },
+      "idempotency_key": "ee359f0b5514428ab965c15235157b39"
+    }
+  },
+  "note": "The fully staffed order of the first half of this flow: same two fields."
+}

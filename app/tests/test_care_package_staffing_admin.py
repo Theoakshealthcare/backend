@@ -1,0 +1,179 @@
+"""Care package staffing, admin side (slice 4b): the order label on the booking queues, the staffing queue, a manual assignment that
+respects the slot's skill, a caregiver's drop-out from a child, and the staffed-month flag that keeps Finance in the loop."""
+
+import uuid
+from datetime import datetime, timedelta
+
+import pytest
+
+from app.core.config import settings
+from app.db.models.booking import BookingStatus
+from app.db.models.caregiver import CaregiverSkill
+from app.db.models.refund import Refund
+from app.db.session import SessionLocal
+from app.schemas.booking import BookingActionRequest
+from app.services import care_package_staffing as staffing
+from app.services import dispatch
+from app.services.booking import BookingService
+from app.tests.factories import auth_headers, make_admin, make_booking, make_caregiver, make_patient
+from app.tests.fake_meta import fake_paystack  # noqa: F401  (fixture)
+from app.tests.test_care_package_staffing import accept, candidate, child, paid_order, slots
+
+ADMIN = "/api/v1/admin"
+
+
+@pytest.fixture
+def patient(db):
+    return make_patient(db)
+
+
+def unmatch(db):
+    """The dispatch window passes with nobody left to offer (the real tick, a clock 31 minutes ahead)."""
+    dispatch.dispatch_tick(db, datetime.utcnow() + timedelta(minutes=settings.DISPATCH_ESCALATE_MINUTES + 1))
+
+
+# --- labels ---------------------------------------------------------------------------------------------------------------------
+def test_the_unmatched_queue_the_list_and_the_detail_say_which_order_and_slot_a_booking_is(db, client, patient, fake_paystack):
+    oid = paid_order(db, client, patient.user)
+    admin = make_admin(db)
+    ordinary = make_booking(db, make_patient(db), payment_status="paid")
+    first, second = slots(db, oid)
+    unmatch(db)
+    code = client.get(f"{ADMIN}/packages/orders/{oid}", headers=auth_headers(admin)).json()["order_code"]
+
+    queue = client.get(f"{ADMIN}/bookings/unmatched", headers=auth_headers(admin)).json()["items"]
+    mine = {i["id"]: i for i in queue}
+    label = mine[str(first.booking_id)]["package"]
+    assert label["order_code"] == code and (label["provider_kind"], label["ordinal"], label["month_index"], label["months_total"]) == ("carer", 1, 1, 1)
+    assert label["slot_status"] == "unfilled" and label["label"] == f"{code}: Carer 1, month 1 of 1"
+    assert mine[str(second.booking_id)]["package"]["ordinal"] == 2
+
+    listed = client.get(f"{ADMIN}/bookings", headers=auth_headers(admin), params={"limit": 50}).json()["items"]
+    assert {i["id"]: i["package"] for i in listed}[str(ordinary.id)] is None  # an ordinary booking carries no label
+    assert {i["id"]: i["package"] for i in listed}[str(first.booking_id)]["order_code"] == code
+
+    detail = client.get(f"{ADMIN}/bookings/{first.booking_id}", headers=auth_headers(admin)).json()
+    assert detail["package"]["slot_id"] == str(first.id) and detail["package"]["order_id"] == str(oid)
+    assert client.get(f"{ADMIN}/bookings/{ordinary.id}", headers=auth_headers(admin)).json()["package"] is None
+
+
+# --- the staffing queue ---------------------------------------------------------------------------------------------------------
+def test_the_staffing_queue_lists_what_needs_a_caregiver_most_urgent_first(db, client, patient, fake_paystack):
+    a = candidate(db)
+    done_order = paid_order(db, client, patient.user)
+    accept(db, slots(db, done_order)[0].booking_id, a.id)  # slot 1 filled: not in the queue
+    admin = make_admin(db)
+    h = auth_headers(admin)
+
+    body = client.get(f"{ADMIN}/packages/staffing-queue", headers=h).json()
+    assert body["total"] == 1 and body["items"][0]["status"] == "open" and body["items"][0]["ordinal"] == 2
+    unmatch(db)
+    other = paid_order(db, client, patient.user)  # a fresh order: two open slots
+    body = client.get(f"{ADMIN}/packages/staffing-queue", headers=h).json()
+    assert [(i["status"], i["order_id"] == str(other)) for i in body["items"]] == [("unfilled", False), ("open", True), ("open", True)]  # unfilled first
+    item = body["items"][0]
+    assert set(item) == {"slot_id", "status", "month_index", "months_total", "provider_kind", "ordinal", "required_skill", "provider_pay_kobo",
+                         "order_id", "order_code", "patient", "city", "state", "booking_id", "booking_code", "dispatch_state",
+                         "first_visit_at", "waiting_minutes", "label"}
+    assert item["required_skill"] == "caregiver" and item["provider_pay_kobo"] == 6_800_000 and item["dispatch_state"] == "unmatched"
+    assert item["patient"]["masked"] is False  # a Super Admin has people.pii
+
+    only = client.get(f"{ADMIN}/packages/staffing-queue", headers=h, params={"status": "unfilled"}).json()
+    assert [i["status"] for i in only["items"]] == ["unfilled"] and only["total"] == 1
+    assert client.get(f"{ADMIN}/packages/staffing-queue", headers=h, params={"status": "done"}).status_code == 422
+    page = client.get(f"{ADMIN}/packages/staffing-queue", headers=h, params={"limit": 1, "offset": 1}).json()
+    assert page["total"] == 3 and len(page["items"]) == 1
+
+
+def test_the_staffing_queue_masks_the_patient_without_people_pii_and_ignores_unpaid_orders(db, client, patient, fake_paystack):
+    from app.tests.test_care_package_staffing import checkout
+    checkout(client, patient.user)  # unpaid: never in the queue
+    paid_order(db, client, patient.user)
+    support = make_admin(db, ("support",))
+    items = client.get(f"{ADMIN}/packages/staffing-queue", headers=auth_headers(support)).json()["items"]
+    assert len(items) == 2 and all(i["patient"]["masked"] is True for i in items)
+    analyst = make_admin(db, ("read_only_analyst",))
+    assert client.get(f"{ADMIN}/packages/staffing-queue", headers=auth_headers(analyst)).status_code == 403
+
+
+def test_a_replacing_slot_is_in_the_queue_with_its_new_state(db, client, patient, fake_paystack):
+    a = candidate(db)
+    oid = paid_order(db, client, patient.user)
+    first = slots(db, oid)[0]
+    accept(db, first.booking_id, a.id)
+    BookingService(db).handle_booking_action(first.booking_id, a.id, BookingActionRequest(action="cancel"))
+    items = client.get(f"{ADMIN}/packages/staffing-queue", headers=auth_headers(make_admin(db)), params={"status": "replacing"}).json()["items"]
+    assert [(i["slot_id"], i["status"]) for i in items] == [(str(first.id), "replacing")]
+
+
+# --- manual assignment respects the skill --------------------------------------------------------------------------------------------
+def skilled(db, skill):
+    cg = make_caregiver(db, approved=True)
+    db.add(CaregiverSkill(caregiver_id=cg.id, service_type=skill))
+    db.commit()
+    return cg
+
+
+def test_an_admin_can_only_assign_a_caregiver_whose_skill_matches_the_slot(db, client, patient, fake_paystack):
+    oid = paid_order(db, client, patient.user)
+    first = slots(db, oid)[0]
+    admin = make_admin(db)
+    h = auth_headers(admin)
+    nurse_only, carer = skilled(db, "nurse"), skilled(db, "caregiver")
+    for force in (False, True):
+        r = client.post(f"{ADMIN}/bookings/{first.booking_id}/assign",
+                        json={"caregiver_id": str(nurse_only.id), "reason": "manual", "force": force}, headers=h)
+        assert r.status_code == 409 and "does not hold the caregiver skill" in r.text, r.text
+    assert child(db, first).caregiver_id is None
+    # the matching caregiver: an offer (they accept) and a forced assignment both work
+    r = client.post(f"{ADMIN}/bookings/{first.booking_id}/assign", json={"caregiver_id": str(carer.id), "reason": "manual", "force": False}, headers=h)
+    assert r.status_code == 200, r.text
+    accept(db, first.booking_id, carer.id)
+    assert slots(db, oid)[0].caregiver_id == carer.id
+    # reassigning to someone without the skill is refused too
+    r = client.post(f"{ADMIN}/bookings/{first.booking_id}/reassign", json={"caregiver_id": str(nurse_only.id), "reason": "manual"}, headers=h)
+    assert r.status_code == 409 and "skill" in r.text
+
+
+def test_a_nurse_slot_needs_the_nurse_skill_and_an_ordinary_booking_is_unchanged(db, client, patient, fake_paystack):
+    from app.tests.test_care_package_staffing import NURSE_TASKS
+    oid = paid_order(db, client, patient.user, tasks=NURSE_TASKS)
+    slot = slots(db, oid)[0]
+    carer_only, nurse = skilled(db, "caregiver"), skilled(db, "nurse")
+    h = auth_headers(make_admin(db))
+    assert client.post(f"{ADMIN}/bookings/{slot.booking_id}/assign", json={"caregiver_id": str(carer_only.id), "reason": "m", "force": True},
+                       headers=h).status_code == 409
+    assert client.post(f"{ADMIN}/bookings/{slot.booking_id}/assign", json={"caregiver_id": str(nurse.id), "reason": "m", "force": True},
+                       headers=h).status_code == 200
+    ordinary = make_booking(db, make_patient(db), payment_status="paid")
+    assert staffing.lacks_skill(db, ordinary, uuid.uuid4()) is False  # an ordinary booking's assignment rules are untouched
+
+
+# --- drop-out and refund guard ----------------------------------------------------------------------------------------------------------
+def test_a_caregiver_dropping_out_of_a_child_reopens_it_and_never_opens_a_refund(db, client, patient, fake_paystack):
+    a, b = candidate(db, 0), candidate(db, 1)
+    oid = paid_order(db, client, patient.user)
+    first = slots(db, oid)[0]
+    accept(db, first.booking_id, a.id)
+    BookingService(db).handle_booking_action(first.booking_id, a.id, BookingActionRequest(action="cancel"))
+    booking = child(db, first)
+    assert (booking.status, booking.caregiver_id, booking.dispatch_state) == (BookingStatus.PENDING, None, "dispatching")
+    assert booking.refund_required is False and booking.refund_amount_kobo is None
+    assert db.query(Refund).count() == 0
+    assert slots(db, oid)[0].status == "replacing"
+    accept(db, first.booking_id, b.id)  # someone else takes the rest of the month
+    assert slots(db, oid)[0].caregiver_id == b.id
+    from app.services import care_package_orders as orders
+    from app.db.models.care_package_order import CarePackageOrder
+    assert db.get(CarePackageOrder, oid).refund_required is False
+
+
+def test_the_order_says_when_a_staffed_month_means_finance_must_review_any_refund(db, client, patient, fake_paystack):
+    a = candidate(db)
+    oid = paid_order(db, client, patient.user)
+    admin = make_admin(db)
+    before = client.get(f"{ADMIN}/packages/orders/{oid}", headers=auth_headers(admin)).json()
+    assert (before["staffed_months"], before["refund_needs_finance_review"]) == ([], False)
+    accept(db, slots(db, oid)[0].booking_id, a.id)
+    after = client.get(f"{ADMIN}/packages/orders/{oid}", headers=auth_headers(admin)).json()
+    assert (after["staffed_months"], after["refund_needs_finance_review"]) == ([1], True)

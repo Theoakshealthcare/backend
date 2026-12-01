@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/booking/caregiver/action/e79e46ee-23eb-4cfa-aeaf-2a56d278c1e7",
+    "path": "/api/v1/booking/caregiver/action/99220c85-5d73-4589-bee9-75ae5e4957e7",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "action": "accept"
@@ -15,21 +15,21 @@
     "body": {
       "message": "Booking accept successfully",
       "booking": {
-        "id": "e79e46ee-23eb-4cfa-aeaf-2a56d278c1e7",
-        "booking_code": "PTFTBGVF",
+        "id": "99220c85-5d73-4589-bee9-75ae5e4957e7",
+        "booking_code": "BO1RNC7L",
         "channel": "app",
-        "patient_id": "97a7a9de-c06a-4905-8c84-2efc338a5b8f",
+        "patient_id": "9b69b740-43ba-4867-b4dc-f0b9915d8ad8",
         "patient_details": {
-          "patient_id": "97a7a9de-c06a-4905-8c84-2efc338a5b8f",
+          "patient_id": "9b69b740-43ba-4867-b4dc-f0b9915d8ad8",
           "full_name": "Placeholder Patient",
-          "phone_number": "+2340000529001",
+          "phone_number": "+2340000566001",
           "profile_image_url": null,
           "emergency_contact_name": null,
           "emergency_contact_phone": null
         },
-        "caregiver_id": "a5afbc5d-95ae-4504-9557-9b401ec2f219",
+        "caregiver_id": "e933d446-18e4-43a2-b947-8c2409aed059",
         "caregiver_details": {
-          "caregiver_id": "a5afbc5d-95ae-4504-9557-9b401ec2f219",
+          "caregiver_id": "e933d446-18e4-43a2-b947-8c2409aed059",
           "full_name": "Placeholder Carer Two",
           "specialization": "Elderly Care",
           "profile_image_url": null,
@@ -37,7 +37,7 @@
           "current_longitude": 3.4723,
           "distance_from_patient": 0.44,
           "estimated_arrival_time": 5,
-          "last_location_update": "2026-12-01T14:19:57.761390",
+          "last_location_update": "2026-12-01T14:47:31.574477",
           "is_online": true
         },
         "service_type": "caregiver",
@@ -71,7 +71,7 @@
         "refund_required": false,
         "refund_required_reason": null,
         "dispatch_state": "matched",
-        "dispatch_started_at": "2026-12-01T14:20:03.458702",
+        "dispatch_started_at": "2026-12-01T14:47:34.455899",
         "visit_code": null,
         "arrived_at": null,
         "caregiver_earning": 68000.0,
@@ -103,8 +103,8 @@
           "days_cancelled": 0,
           "days_remaining": 22
         },
-        "created_at": "2026-12-01T14:20:03.625982",
-        "updated_at": "2026-12-01T14:20:05.614616"
+        "created_at": "2026-12-01T14:47:34.596556",
+        "updated_at": "2026-12-01T14:47:35.207134"
       }
     }
   }

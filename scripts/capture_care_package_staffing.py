@@ -142,6 +142,38 @@ def run(args) -> None:
                   "\"we are finding your carers\"; `unfilled`, `open` and `replacing` all mean that.")
     rec.call("admin-order-detail-unfilled", "GET", f"{ADMIN}/{o3['id']}", token=support)
 
+    # --- slice 4b: the admin side ---------------------------------------------------------------------------------------------------
+    rec.call("admin-unmatched-queue", "GET", "/api/v1/admin/bookings/unmatched", token=support, params={"limit": 2},
+             note="The existing unmatched queue now labels a package slot: `package` carries the order code and the slot (null for an ordinary "
+                  "booking). A Support admin: names and phones are masked.")
+    rec.call("admin-staffing-queue", "GET", "/api/v1/admin/packages/staffing-queue", token=support, params={"limit": 3},
+             note="Every slot of a paid, running order that still needs a caregiver, most urgent first (`unfilled`, then `replacing`, then "
+                  "`open`), soonest visit first within each. `booking_id` is what the existing assign action takes.")
+    rec.call("admin-staffing-queue-unfilled", "GET", "/api/v1/admin/packages/staffing-queue", token=support, params={"status": "unfilled"})
+    rec.call("error-admin-staffing-queue-bad-status", "GET", "/api/v1/admin/packages/staffing-queue", token=support, expect=422,
+             params={"status": "done"}, note="Only `unfilled`, `replacing` and `open` are queue states. Plain FastAPI 422 (`detail` is a LIST).")
+    c4 = onboard_caregiver(ctx, "cg4", f"nurse-only-{tag}@example.com", "Placeholder Nurse Only", capture=False)
+    approve_caregiver(ctx, admin, c4, capture=False)
+    (cg4_id,) = db.run("SELECT c.id FROM caregivers c JOIN users u ON u.id = c.user_id WHERE u.email = %s", (c4["email"],))[0]
+    db.run("DELETE FROM caregiver_skills WHERE caregiver_id = %s AND service_type = 'caregiver'", (str(cg4_id),))
+    queue = quiet.call("q", "GET", "/api/v1/admin/packages/staffing-queue", token=support, params={"status": "unfilled"}).json()["items"]
+    target = queue[0]["booking_id"]
+    rec.call("error-admin-assign-wrong-skill", "POST", f"/api/v1/admin/bookings/{target}/assign", token=admin, expect=409,
+             json_body={"caregiver_id": str(cg4_id), "reason": "Manual assignment", "force": True},
+             note="A carer slot needs the `caregiver` skill. This caregiver was approved for nursing only (the capture removed the other skill in "
+                  "the database). Refused, forced or not. `detail` is a plain string (the assign action's shape).")
+    (cg1_id,) = db.run("SELECT c.id FROM caregivers c JOIN users u ON u.id = c.user_id WHERE u.email = %s", (c1["email"],))[0]
+    rec.call("admin-assign-matching-skill", "POST", f"/api/v1/admin/bookings/{target}/assign", token=admin,
+             json_body={"caregiver_id": str(cg1_id), "reason": "Manual assignment", "force": False},
+             note="A caregiver with the skill: the slot is OFFERED to them (they still accept). `notified_caregivers` is 1.")
+    rec.call("caregiver-accepts-assigned-slot", "POST", f"{ACTION}/{target}", token=c1["token"], json_body={"action": "accept"})
+    (assigned_order,) = db.run("SELECT s.order_id FROM care_package_slots s WHERE s.booking_id = %s", (target,))[0]
+    rec.call("admin-order-detail-after-assign", "GET", f"{ADMIN}/{assigned_order}", token=support,
+             note="`staffed_months` lists the months in which a caregiver took a position and `refund_needs_finance_review` is true from then "
+                  "on: the console must warn before any refund of this order (there is no order refund endpoint yet).")
+    rec.call("admin-order-detail-fully-staffed", "GET", f"{ADMIN}/{o1['id']}", token=support,
+             note="The fully staffed order of the first half of this flow: same two fields.")
+
     stamp = {"generated_by": "scripts/capture_care_package_staffing.py", "run_tag": tag, "captured_at": datetime.utcnow().isoformat() + "Z",
              "paystack": "LOCAL FAKE (app/tests/fake_meta.py)"}
     (out / "000-index.json").write_text(json.dumps({**stamp, "captures": rec.index}, indent=2) + "\n")

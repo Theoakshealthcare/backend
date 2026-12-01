@@ -4,7 +4,7 @@
     "path": "/api/v1/packages/orders",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
-      "idempotency_key": "2c01c78f07474c4a9af4fb305fd130bd",
+      "idempotency_key": "0081cf0265dd4e4cb90f72ca7cf78967",
       "task_codes": [
         "wizardry"
       ],

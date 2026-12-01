@@ -108,6 +108,19 @@ class PartyOut(BaseModel):
     masked: bool  # true when name and phone are shortened because the admin lacks people.pii
 
 
+class PackageLabelOut(BaseModel):
+    """The care package slot a child booking staffs (null for every ordinary booking)."""
+    order_id: UUID
+    order_code: str
+    slot_id: UUID
+    month_index: int
+    months_total: int
+    provider_kind: str  # carer | nurse
+    ordinal: int
+    slot_status: str  # open | filled | done | unfilled | replacing | void
+    label: str  # "PKG-ABC12345: Carer 1, month 1 of 6"
+
+
 class BookingListItem(BaseModel):
     id: UUID
     booking_code: str
@@ -129,6 +142,7 @@ class BookingListItem(BaseModel):
     refund_required: bool
     no_show_flagged_at: Optional[datetime] = None
     no_show_suspected: bool
+    package: Optional[PackageLabelOut] = Field(None, description="set when this booking is a slot of a care package order: the order code and the slot, so the queue says what it is")
 
 
 class BookingList(BaseModel):
@@ -340,6 +354,7 @@ class BookingDetail(BaseModel):
         0, description="What the family is owed back for a lower price after a reschedule: the NEWEST reschedule's credit "
                        "only (not the sum of the rows). Queued as a pending refund when the visit is completed.")
     reschedules: List[RescheduleOut] = []
+    package: Optional[PackageLabelOut] = Field(None, description="set when this booking is a slot of a care package order")
     recurrence: Optional[Dict[str, Any]] = Field(
         None, description="A recurring booking's recipe (pattern, start_date, end_date, start_local, minutes_per_day, tz, "
                           "visit_days); null for an ordinary booking, whose scheduled_date is its one visit.")
