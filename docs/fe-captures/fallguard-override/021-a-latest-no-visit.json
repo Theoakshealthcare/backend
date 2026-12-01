@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/fallguard/clinician/patients/0dab9a16-74d8-4db4-bb4d-701b7bb17f48/latest",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "fallguard_patient_not_available",
+        "message": "You can only open the result of a client you have a visit booked with in the next two days."
+      }
+    }
+  },
+  "note": "Trained, but no visit booked with this client: 404. Exactly the same answer as for an id that does not exist."
+}

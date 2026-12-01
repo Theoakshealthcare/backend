@@ -1,0 +1,28 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/admin/caregivers/7b1e7c1d-3585-4c0f-b957-517894fcecc9/fallguard-training",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "trained": false,
+      "reason": "Training lapsed (placeholder)"
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "trained": false,
+      "trained_at": null,
+      "trained_by": null,
+      "can_review_results": false,
+      "clinical_roles": [
+        "nurse"
+      ],
+      "blocked_by": "not_trained",
+      "blocked_message": "You need FallGuard training from Oakly before you can review a result. Please contact the Oakly team."
+    }
+  }
+}

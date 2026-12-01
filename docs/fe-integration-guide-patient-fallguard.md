@@ -44,6 +44,7 @@ The rules that shape every screen:
 - `answers[].score` is the item's Part B points, and **null** for Part A and C items. `answers[].id` is always **null** for a v2.0 assessment (it exists only on old 24-question rows).
 - `answers[].answer` is always a **string**, even for numbers (`"1"`) and lists (`"DIABETES,ARTHRITIS"`). The request sends real numbers and arrays.
 - `questions[].id` is now an **item id** (`"A1"`), not a UUID. It is still a string.
+- **A clinician can review the tier** (added later: [fe-integration-guide-fallguard-override.md](fe-integration-guide-fallguard-override.md)). `result.overridden` is `null` or `{label, tier, original_tier, reviewed_at}`; **`result.final_tier` stays the original**, so show `result.overridden.tier` when it is there. It is a key of `result` and is on `submit`, `result` and `history` alike. `recommendations` already follow the shown tier. The examples below were captured before this field existed and do not show it (the new guide has captured examples).
 - When `result.eligible` is false (under 60) `result` has **fewer keys**: `gate_tier`, `score_tier`, `final_tier` and `score` are `null`, `referral_message_key` is `"UNDER_60_REFERRAL"`, and `gate_reasons`, `incomplete`, `provisional`, `unknown_items`, `part_b_points`, `top_factors`, `consequence_flag` and `pharmacist_review_flag` are **absent**, not null (section 3.3). Check `eligible` before reading them.
 
 ### 2.2 The questions: `GET /api/v1/fallguard/questions`
@@ -764,7 +765,7 @@ The red-flag items R1 to R7 are sent in the same `answers` list as `true` or `fa
 
 ## 7. UX consequences the app must surface
 
-1. **Show the server's tier and nothing else.** Never compute, round or "soften" it, and never show a tier when `eligible` is false.
+1. **Show the server's tier and nothing else.** Never compute, round or "soften" it, and never show a tier when `eligible` is false. When `result.overridden` is not null the server's tier is `result.overridden.tier`, shown with the label `result.overridden.label` ("Reviewed by your clinician").
 2. **Urgent is separate from the tier.** A LOW result can be urgent. Show the Urgent screen first when `urgent` is true, with the emergency number from the config and no booking or marketing button on it.
 3. **Provisional is not final.** When `provisional` is true, say so (`messages["provisional.label"]`) and offer a nurse-assisted completion. The tier shown may be higher than the person expects because unknown answers score as 1; that is deliberate.
 4. **`prompt_attention` is a banner, not a tier.** Show `messages["prompt.message"]` at the top with a booking button. The booking link may carry only the service type and the subject: **no health detail in a URL, a notification or a log.**

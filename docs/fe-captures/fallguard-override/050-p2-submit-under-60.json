@@ -1,0 +1,92 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/submit",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "answers": [
+        {
+          "question_id": "A1",
+          "answer": 0
+        },
+        {
+          "question_id": "A4",
+          "answer": 0
+        },
+        {
+          "question_id": "A5",
+          "answer": 0
+        },
+        {
+          "question_id": "A6",
+          "answer": 0
+        }
+      ],
+      "date_of_birth": "1990-01-01"
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "f0253e84-dc4f-4da7-a600-1bb7c3c054e5",
+      "patient_id": "42a755ff-3c4d-47e8-851a-cc2cb85bbb8c",
+      "total_score": null,
+      "ai_summary": null,
+      "ai_recommendations": null,
+      "created_at": "2026-12-01T20:26:57.972493",
+      "answers": [
+        {
+          "question_id": "A1",
+          "answer": "0",
+          "score": null,
+          "id": null
+        },
+        {
+          "question_id": "A4",
+          "answer": "0",
+          "score": null,
+          "id": null
+        },
+        {
+          "question_id": "A5",
+          "answer": "0",
+          "score": null,
+          "id": null
+        },
+        {
+          "question_id": "A6",
+          "answer": "0",
+          "score": null,
+          "id": null
+        }
+      ],
+      "questionnaire_version": "2.0.0",
+      "algorithm_version": "2.0.0",
+      "content_version": "2.0.0",
+      "result": {
+        "questionnaire_version": "2.0.0",
+        "algorithm_version": "2.0.0",
+        "age": 36,
+        "urgent": false,
+        "red_flags_triggered": [],
+        "eligible": false,
+        "final_tier": null,
+        "gate_tier": null,
+        "score_tier": null,
+        "score": null,
+        "referral_message_key": "UNDER_60_REFERRAL",
+        "prompt_attention": false,
+        "overridden": null
+      },
+      "recommendations": {
+        "top": [],
+        "all": []
+      },
+      "ai_review_status": null
+    }
+  },
+  "note": "An under-60 result has no tier."
+}

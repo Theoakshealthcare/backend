@@ -12,7 +12,7 @@ from sqlalchemy.exc import IntegrityError
 from app.tests.test_care_package_orders_migration import _order
 from app.tests.test_dropout_migration import _run, scratch  # noqa: F401  (scratch is a fixture)
 
-BEFORE, THIS = "0048_care_package_visits", "0050_care_package_renewal"
+BEFORE, THIS = "0049_fallguard_override", "0050_care_package_renewal"
 
 
 def test_the_revision_chains_and_there_is_one_head():

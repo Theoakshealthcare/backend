@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/admin/caregivers/56f318b6-ab6e-4a6a-8844-6d2b150fab5e/fallguard-training",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "trained": true
+    }
+  },
+  "response": {
+    "status_code": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": "Caregiver not found"
+    }
+  }
+}

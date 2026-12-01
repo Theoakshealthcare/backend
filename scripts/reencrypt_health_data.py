@@ -38,6 +38,7 @@ COLUMNS = [
     EncryptedColumn("fallguard_assessments", "result_encrypted", plaintext_fallback=False),
     EncryptedColumn("fallguard_answers", "answer_encrypted", plaintext_fallback=False),
     EncryptedColumn("fg_assessment_draft", "draft_encrypted", plaintext_fallback=False),
+    EncryptedColumn("fg_override", "note_encrypted", plaintext_fallback=False),
     EncryptedColumn("care_plans", "diagnosis_encrypted", plaintext_fallback=False),
     EncryptedColumn("care_plans", "allergies_encrypted", plaintext_fallback=False),
     EncryptedColumn("care_plans", "special_instructions_encrypted", plaintext_fallback=False),

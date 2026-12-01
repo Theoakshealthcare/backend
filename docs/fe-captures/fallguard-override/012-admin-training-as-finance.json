@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/admin/caregivers/7b1e7c1d-3585-4c0f-b957-517894fcecc9/fallguard-training",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "trained": true
+    }
+  },
+  "response": {
+    "status_code": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": "Access denied. Missing permission: caregivers.approve"
+    }
+  },
+  "note": "Finance may not set it: it needs `caregivers.approve`, like the other provider-role actions."
+}

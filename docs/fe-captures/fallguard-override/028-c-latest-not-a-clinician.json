@@ -1,0 +1,23 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/fallguard/clinician/patients/0dab9a16-74d8-4db4-bb4d-701b7bb17f48/latest",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "fallguard_clinician_not_eligible",
+        "message": "Only approved nurses, physiotherapists and doctors can review a FallGuard result.",
+        "fields": {
+          "reason": "not_a_clinician"
+        }
+      }
+    }
+  }
+}

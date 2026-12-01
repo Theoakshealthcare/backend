@@ -1,0 +1,141 @@
+{
+  "request": {
+    "method": "SQL",
+    "path": "SELECT action, object_type, actor_role, ... FROM fg_audit_log ORDER BY id",
+    "auth": null,
+    "body": null
+  },
+  "response": {
+    "status_code": null,
+    "headers": {},
+    "body": [
+      {
+        "action": "RESULT_VIEWED_BY_CLINICIAN",
+        "object_type": "assessment",
+        "actor_role": "NURSE",
+        "has_subject": true,
+        "has_actor": true
+      },
+      {
+        "action": "TIER_OVERRIDDEN",
+        "object_type": "assessment",
+        "actor_role": "NURSE",
+        "has_subject": true,
+        "has_actor": true
+      },
+      {
+        "action": "TIER_OVERRIDDEN",
+        "object_type": "assessment",
+        "actor_role": "NURSE",
+        "has_subject": true,
+        "has_actor": true
+      },
+      {
+        "action": "RESULT_VIEWED_BY_CLINICIAN",
+        "object_type": "assessment",
+        "actor_role": "NURSE",
+        "has_subject": true,
+        "has_actor": true
+      },
+      {
+        "action": "RESULT_PDF_EXPORTED",
+        "object_type": "assessment",
+        "actor_role": "CLIENT",
+        "has_subject": true,
+        "has_actor": true
+      },
+      {
+        "action": "OVERRIDES_READ_BY_ADMIN",
+        "object_type": "assessment",
+        "actor_role": "ADMIN",
+        "has_subject": true,
+        "has_actor": true
+      },
+      {
+        "action": "RESULT_VIEWED_BY_CLINICIAN",
+        "object_type": "assessment",
+        "actor_role": "NURSE",
+        "has_subject": true,
+        "has_actor": true
+      },
+      {
+        "action": "TIER_OVERRIDDEN",
+        "object_type": "assessment",
+        "actor_role": "NURSE",
+        "has_subject": true,
+        "has_actor": true
+      },
+      {
+        "action": "TIER_OVERRIDDEN",
+        "object_type": "assessment",
+        "actor_role": "NURSE",
+        "has_subject": true,
+        "has_actor": true
+      },
+      {
+        "action": "RESULT_VIEWED_BY_CLINICIAN",
+        "object_type": "assessment",
+        "actor_role": "NURSE",
+        "has_subject": true,
+        "has_actor": true
+      },
+      {
+        "action": "RESULT_PDF_EXPORTED",
+        "object_type": "assessment",
+        "actor_role": "CLIENT",
+        "has_subject": true,
+        "has_actor": true
+      },
+      {
+        "action": "OVERRIDES_READ_BY_ADMIN",
+        "object_type": "assessment",
+        "actor_role": "ADMIN",
+        "has_subject": true,
+        "has_actor": true
+      },
+      {
+        "action": "RESULT_VIEWED_BY_CLINICIAN",
+        "object_type": "assessment",
+        "actor_role": "NURSE",
+        "has_subject": true,
+        "has_actor": true
+      },
+      {
+        "action": "TIER_OVERRIDDEN",
+        "object_type": "assessment",
+        "actor_role": "NURSE",
+        "has_subject": true,
+        "has_actor": true
+      },
+      {
+        "action": "TIER_OVERRIDDEN",
+        "object_type": "assessment",
+        "actor_role": "NURSE",
+        "has_subject": true,
+        "has_actor": true
+      },
+      {
+        "action": "RESULT_VIEWED_BY_CLINICIAN",
+        "object_type": "assessment",
+        "actor_role": "NURSE",
+        "has_subject": true,
+        "has_actor": true
+      },
+      {
+        "action": "RESULT_PDF_EXPORTED",
+        "object_type": "assessment",
+        "actor_role": "CLIENT",
+        "has_subject": true,
+        "has_actor": true
+      },
+      {
+        "action": "OVERRIDES_READ_BY_ADMIN",
+        "object_type": "assessment",
+        "actor_role": "ADMIN",
+        "has_subject": true,
+        "has_actor": true
+      }
+    ]
+  },
+  "note": "A direct read of the append-only audit table: every review, every clinician read and every admin read; ids and an action word only."
+}

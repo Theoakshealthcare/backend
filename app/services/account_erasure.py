@@ -39,7 +39,7 @@ from app.db.models.payout import CaregiverBankEvent, Payout
 from app.db.models.patient import (
     Patient, PatientFamilyMember, PatientRefundRequest, PatientTransaction, PatientWallet,
 )
-from app.db.models.fallguard import FallGuardDraft
+from app.db.models.fallguard import FallGuardDraft, FallGuardOverride
 from app.db.models.patient_caregiver_access import PatientCaregiverAccess
 from app.db.models.notification import Notification
 from app.db.models.push_token import PushToken
@@ -393,6 +393,10 @@ class AccountErasureService:
         patient.is_active = False
         # An unsubmitted FallGuard draft is health answers nobody has asked us to keep (a submitted result follows its own retention).
         self.db.query(FallGuardDraft).filter(FallGuardDraft.patient_id == patient.id).delete(synchronize_session=False)
+        # A clinician's note on a FallGuard tier is free text about the person's health: it goes (the trigger lets exactly this column
+        # change); the review itself (tier, reason code, who, when) stays with the retained result and its audit trail.
+        self.db.query(FallGuardOverride).filter(FallGuardOverride.patient_id == patient.id).update(
+            {"note_encrypted": None}, synchronize_session=False)
         now = datetime.utcnow()
         self.db.query(PatientCaregiverAccess).filter(
             PatientCaregiverAccess.patient_id == patient.id, PatientCaregiverAccess.revoked_at.is_(None)

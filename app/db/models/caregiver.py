@@ -48,6 +48,12 @@ class Caregiver(Base):
     # pre-fills what the admin is asked to confirm. NULL on rows created before the field existed.
     applying_as = Column(ARRAY(String), nullable=True)
 
+    # FallGuard training (set and cleared only by an admin, audited): with an approved nurse, physiotherapist or doctor
+    # role and a verified licence, it lets this person review a client's FallGuard tier (``services/fallguard_override``).
+    fallguard_trained = Column(Boolean, nullable=False, default=False, server_default="false")
+    fallguard_trained_at = Column(DateTime, nullable=True)
+    fallguard_trained_by = Column(UUID(as_uuid=True), ForeignKey("admin_users.id"), nullable=True)
+
     # Verification Status
     profile_completion_step = Column(Integer, default=0)  # 0-3 for tracking progress
     identity_verification_status = Column(String, default='pending')  # pending, in_progress, needs_review, verified, failed (see identity_verification.py)
