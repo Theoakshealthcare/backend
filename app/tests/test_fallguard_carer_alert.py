@@ -199,6 +199,18 @@ def test_a_visit_booked_for_a_relative_is_not_the_patients_visit(client, db, exp
     assert send(client, patient.user).status_code == 409 and expo.messages == []
 
 
+@pytest.mark.parametrize("who", ["mother", "Father", "someone else"])
+def test_an_app_booking_made_for_a_relative_is_not_the_patients_visit(client, db, expo, patient, carer, who):  # noqa: F811
+    # App bookings leave care_recipient_id empty and say who the visit is for in booking_for.
+    booked(db, patient, carer, A.IN_PROGRESS, booking_for=who)
+    assert send(client, patient.user).status_code == 409 and expo.messages == []
+
+
+def test_booking_for_myself_is_matched_case_insensitively(client, db, expo, patient, carer):  # noqa: F811
+    booked(db, patient, carer, A.IN_PROGRESS, booking_for=" Myself ")  # the app sends "Myself", WhatsApp "myself"
+    assert send(client, patient.user).status_code == 200
+
+
 def test_a_visit_for_the_patients_own_recipient_row_counts(client, db, expo, patient, carer):  # noqa: F811
     me = CareRecipient(full_name="Ada Okafor", created_by_user_id=patient.user_id)
     db.add(me)

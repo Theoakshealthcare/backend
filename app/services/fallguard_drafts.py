@@ -17,6 +17,7 @@ import re
 from datetime import date, datetime, timedelta
 from typing import Any, Dict, List, Optional
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.clock import utcnow
@@ -124,14 +125,21 @@ def save_draft(db: Session, patient_id, *, questionnaire_version: str, date_of_b
         raise _bad("The saved position is not valid.", step="invalid")
     body = {"date_of_birth": date_of_birth.isoformat() if date_of_birth else None, "answers": _clean_answers(answers),
             "step": step, "trail": trail}
-    row = db.query(FallGuardDraft).filter(FallGuardDraft.patient_id == patient_id).first()
-    if row is None:
-        row = FallGuardDraft(patient_id=patient_id, created_at=now)
-        db.add(row)
-    row.questionnaire_version, row.updated_at = questionnaire_version, now
-    row.expires_at = now + timedelta(days=settings.FALLGUARD_DRAFT_EXPIRY_DAYS)
-    row.draft_json = body
-    db.commit()
+    for attempt in (1, 2):
+        row = db.query(FallGuardDraft).filter(FallGuardDraft.patient_id == patient_id).first()
+        if row is None:
+            row = FallGuardDraft(patient_id=patient_id, created_at=now)
+            db.add(row)
+        row.questionnaire_version, row.updated_at = questionnaire_version, now
+        row.expires_at = now + timedelta(days=settings.FALLGUARD_DRAFT_EXPIRY_DAYS)
+        row.draft_json = body
+        try:
+            db.commit()
+            break
+        except IntegrityError:  # two first saves at once (two phones, two autosaves): the other won, so update its row instead
+            db.rollback()
+            if attempt == 2:
+                raise
     log.info("FallGuard draft saved answers=%d", len(body["answers"]))  # no ids, no answers
     return draft_view(row)
 

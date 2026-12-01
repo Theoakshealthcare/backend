@@ -189,3 +189,29 @@ def test_the_log_has_a_count_and_no_answers(client, patient, caplog):
         put(client, patient.user)
     text = " ".join(r.getMessage() for r in caplog.records if "draft" in r.getMessage())
     assert "answers=4" in text and "DIABETES" not in text and "1950" not in text and str(patient.id) not in text
+
+
+def test_two_first_saves_at_once_end_with_one_draft_and_no_500(db, patient):
+    import threading
+    from app.db.session import SessionLocal
+
+    pid, barrier, results = patient.id, threading.Barrier(2), [None, None]
+
+    def run(i):
+        s = SessionLocal()
+        try:
+            barrier.wait()
+            fallguard_drafts.save_draft(s, pid, questionnaire_version=VERSION, date_of_birth=None,
+                                        answers=[{"question_id": "A1", "answer": i}], step=None, trail=[])
+            results[i] = "ok"
+        except Exception as exc:  # noqa: BLE001 - the outcome is what the test inspects
+            results[i] = exc
+        finally:
+            s.close()
+
+    threads = [threading.Thread(target=run, args=(i,)) for i in range(2)]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    assert results == ["ok", "ok"], results
+    db.expire_all()
+    assert db.query(FallGuardDraft).filter(FallGuardDraft.patient_id == pid).count() == 1

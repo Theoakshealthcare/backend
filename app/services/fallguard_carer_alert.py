@@ -3,8 +3,8 @@
 **Who is told.** Only the carers on the patient's *current* booking (en route, in progress, or accepted with its window covering
 now) or, when there is none, on their *next* booking (accepted, starting within ``FALLGUARD_CARER_ALERT_NEXT_BOOKING_HORIZON_HOURS``;
 all bookings sharing that earliest start). Nobody else: no family member, no emergency contact, no admin, no carer of another patient.
-A booking made for a relative (a ``care_recipient_id`` that is not the patient's own recipient row) is not the patient's visit and is
-ignored. The carer must be an approved caregiver with an active account.
+A booking made for a relative (``booking_for`` other than "myself", or a ``care_recipient_id`` that is not the patient's own recipient
+row) is not the patient's visit and is ignored. The carer must be an approved caregiver with an active account.
 
 **What it says.** Fixed and generic: "Please check on <first name> now." (PDF Appendix C ``carer.alert``). No health detail, no
 FallGuard, no tier, no reason, on the lock screen or in the data payload (only ``type`` and ``booking_id``).
@@ -31,7 +31,7 @@ from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional, Tuple
 from uuid import UUID
 
-from sqlalchemy import and_, or_, select, text
+from sqlalchemy import and_, func, or_, select, text
 from sqlalchemy.orm import Session
 
 from app.core.clock import utcnow
@@ -73,6 +73,9 @@ def _patient_bookings(db: Session, patient: Patient):
         CareRelationship.contact_user_id == patient.user_id, CareRelationship.role == "self")).all()
     return select(Booking).where(
         Booking.patient_id == patient.id, Booking.caregiver_id.is_not(None),
+        # App bookings leave care_recipient_id empty and say who the visit is for in ``booking_for`` (a visit booked for a mother is
+        # not the patient's own), the same test the care-plan access rule uses (``is_self_booking``).
+        func.lower(func.trim(Booking.booking_for)) == "myself",
         or_(Booking.care_recipient_id.is_(None), Booking.care_recipient_id.in_(own)))
 
 
