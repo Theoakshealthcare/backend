@@ -1,0 +1,34 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/admin/packages/discounts",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "tiers": [
+        {
+          "min_months": 3,
+          "discount_kobo": 900000
+        },
+        {
+          "min_months": 6,
+          "discount_kobo": 800000
+        }
+      ],
+      "version": "d9e78db2b55a67d5",
+      "reason": "Typo test"
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "discount_order",
+        "message": "The discount for 6 months (N8,000) must not be smaller than the one for 3 months (N9,000)."
+      }
+    }
+  },
+  "note": "A longer term never gets a smaller discount."
+}

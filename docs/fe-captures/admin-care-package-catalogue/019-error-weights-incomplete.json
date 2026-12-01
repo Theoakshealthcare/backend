@@ -1,0 +1,27 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/admin/packages/pay-weights",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "weights": {
+        "carer": "1"
+      },
+      "version": "2924c8486f814b83",
+      "reason": "Typo test"
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "weights_incomplete",
+        "message": "Send a weight for every kind of provider (missing: doctor, nurse, nutritionist, physiotherapist)."
+      }
+    }
+  },
+  "note": "All five kinds are required."
+}

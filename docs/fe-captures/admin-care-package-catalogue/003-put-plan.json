@@ -1,0 +1,37 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/admin/packages/plans/416b5d50-ce52-4f76-9788-3c94dd158767",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "display_name": "Carers Basic",
+      "description": null,
+      "monthly_price_kobo": 18000000,
+      "enabled": true,
+      "sort_order": 1,
+      "version": "157637c205f97f65",
+      "reason": "Owner raised the Carers Basic price"
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "version": "206b15c1f9f87139",
+      "updated_at": "2026-12-01T17:53:27.949335",
+      "updated_by_name": "Placeholder Admin",
+      "id": "416b5d50-ce52-4f76-9788-3c94dd158767",
+      "family": "carer",
+      "tier": "basic",
+      "display_name": "Carers Basic",
+      "description": null,
+      "monthly_price_kobo": 18000000,
+      "enabled": true,
+      "sort_order": 1,
+      "summary": "2 carers"
+    }
+  },
+  "note": "Price edit: N170,000 to N180,000 a month. The reply is the plan with its NEW `version`, `updated_at` and `updated_by_name`. One audit-log row is written."
+}
