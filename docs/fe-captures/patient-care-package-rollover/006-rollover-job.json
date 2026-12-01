@@ -10,7 +10,7 @@
     "headers": {},
     "body": {
       "orders_rolled_a_day_before_the_window": 0,
-      "orders_rolled_in_the_window": 2,
+      "orders_rolled_in_the_window": 3,
       "orders_rolled_on_a_second_run": 0
     }
   },

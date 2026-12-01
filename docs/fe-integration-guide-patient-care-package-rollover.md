@@ -28,7 +28,7 @@ Before the rollover, a three-month order that is fully staffed has two entries (
       "ordinal": 1,
       "status": "filled",
       "caregiver_name": "Placeholder Carer One",
-      "booking_id": "5d2759bb-61d5-4b20-872f-c8d2a27091a8"
+      "booking_id": "7417da65-4fd5-4cc6-ab9e-dbae6fc1cf43"
     },
     {
       "month_index": 1,
@@ -36,7 +36,7 @@ Before the rollover, a three-month order that is fully staffed has two entries (
       "ordinal": 2,
       "status": "filled",
       "caregiver_name": "Placeholder Carer Two",
-      "booking_id": "31d40acf-97fe-4320-83fc-7757b4984c1a"
+      "booking_id": "5cd48cf3-84b6-4ebc-97b3-649d7bf80bc9"
     }
   ]
 }
@@ -55,7 +55,7 @@ After it, month 2's entries are there. A continuing caregiver shows `filled` wit
       "ordinal": 1,
       "status": "filled",
       "caregiver_name": "Placeholder Carer One",
-      "booking_id": "5d2759bb-61d5-4b20-872f-c8d2a27091a8"
+      "booking_id": "7417da65-4fd5-4cc6-ab9e-dbae6fc1cf43"
     },
     {
       "month_index": 1,
@@ -63,7 +63,7 @@ After it, month 2's entries are there. A continuing caregiver shows `filled` wit
       "ordinal": 2,
       "status": "filled",
       "caregiver_name": "Placeholder Carer Two",
-      "booking_id": "31d40acf-97fe-4320-83fc-7757b4984c1a"
+      "booking_id": "5cd48cf3-84b6-4ebc-97b3-649d7bf80bc9"
     },
     {
       "month_index": 2,
@@ -71,7 +71,7 @@ After it, month 2's entries are there. A continuing caregiver shows `filled` wit
       "ordinal": 1,
       "status": "filled",
       "caregiver_name": "Placeholder Carer One",
-      "booking_id": "23378877-372f-4871-9392-3fa9627b4939"
+      "booking_id": "972154a2-be86-4012-a08c-a02bdbc01af5"
     },
     {
       "month_index": 2,
@@ -79,7 +79,7 @@ After it, month 2's entries are there. A continuing caregiver shows `filled` wit
       "ordinal": 2,
       "status": "filled",
       "caregiver_name": "Placeholder Carer Two",
-      "booking_id": "f21ebc45-269a-4583-b285-4024d3134539"
+      "booking_id": "25efc6c7-baba-41df-a162-b01f10aab9f2"
     }
   ]
 }
@@ -98,7 +98,7 @@ A position nobody held last month (or whose holder is no longer eligible) is `op
       "ordinal": 1,
       "status": "filled",
       "caregiver_name": "Placeholder Carer Three",
-      "booking_id": "7822669f-77ab-41c9-9f0e-cd59c28c27c7"
+      "booking_id": "a95b58c4-4129-4422-9836-4054052d1fbc"
     },
     {
       "month_index": 1,
@@ -106,7 +106,7 @@ A position nobody held last month (or whose holder is no longer eligible) is `op
       "ordinal": 2,
       "status": "open",
       "caregiver_name": null,
-      "booking_id": "97aac112-ae4d-43ce-86dc-0f5aba4e209e"
+      "booking_id": "8affc14a-a40e-4fbb-a0a8-23c6a483806d"
     },
     {
       "month_index": 2,
@@ -114,7 +114,7 @@ A position nobody held last month (or whose holder is no longer eligible) is `op
       "ordinal": 1,
       "status": "filled",
       "caregiver_name": "Placeholder Carer Three",
-      "booking_id": "5dabd2e0-ba76-41d9-ad0c-939b93a001c5"
+      "booking_id": "4302a4ac-f3dc-4c95-b7c0-3b30785b1fba"
     },
     {
       "month_index": 2,
@@ -122,7 +122,7 @@ A position nobody held last month (or whose holder is no longer eligible) is `op
       "ordinal": 2,
       "status": "open",
       "caregiver_name": null,
-      "booking_id": "93e8b125-cf51-47a7-91ef-cd32c51e090d"
+      "booking_id": "f42c3619-310f-45b9-8e12-8895e1491c9a"
     }
   ]
 }
@@ -144,7 +144,7 @@ A caregiver who **continues** gets one notice (they do not have to accept; there
 ```json
 {
   "title": "Your care package continues",
-  "message": "Care package PKG-C0F27ELU: you continue as carer for month 2 of 3, visits from Mon 04 Jan. You can still leave through the usual cancel.",
+  "message": "Care package PKG-IBY5WHO5: you continue as carer for month 2 of 3, visits from Mon 04 Jan. You can still leave through the usual cancel.",
   "notification_type": "new_booking",
   "response": "continued"
 }
@@ -162,7 +162,7 @@ Positions that are not continued are offered like month 1 (`New care package slo
 ```json
 [
   {
-    "id": "f2de2d01-0c33-433e-b6b8-3868d397fd50",
+    "id": "abab5c7c-0227-47e4-b2b9-63d08b8c3c4d",
     "month_index": 1,
     "provider_kind": "carer",
     "ordinal": 1,
@@ -170,15 +170,15 @@ Positions that are not continued are offered like month 1 (`New care package slo
     "provider_pay_kobo": 6800000,
     "visit_minutes": 240,
     "visit_days": 22,
-    "filled_at": "2026-12-01T18:35:00.174189",
-    "booking_id": "5d2759bb-61d5-4b20-872f-c8d2a27091a8",
-    "booking_code": "AYTMYHR6",
+    "filled_at": "2026-12-01T19:29:38.951238",
+    "booking_id": "7417da65-4fd5-4cc6-ab9e-dbae6fc1cf43",
+    "booking_code": "5WDXXUQN",
     "dispatch_state": "matched",
-    "caregiver_id": "651cf875-5266-4f03-a190-aa309d57200e",
+    "caregiver_id": "3108bb9e-ead5-46c6-8457-935aaf5aff4b",
     "caregiver_name": "Placeholder O."
   },
   {
-    "id": "ffe0e915-6845-4669-bded-5a5d470d7481",
+    "id": "d7fb0647-6f32-4b5c-aeb8-7c01375dbd55",
     "month_index": 1,
     "provider_kind": "carer",
     "ordinal": 2,
@@ -186,15 +186,15 @@ Positions that are not continued are offered like month 1 (`New care package slo
     "provider_pay_kobo": 6800000,
     "visit_minutes": 240,
     "visit_days": 22,
-    "filled_at": "2026-12-01T18:35:00.317445",
-    "booking_id": "31d40acf-97fe-4320-83fc-7757b4984c1a",
-    "booking_code": "M5GKO0EG",
+    "filled_at": "2026-12-01T19:29:38.992947",
+    "booking_id": "5cd48cf3-84b6-4ebc-97b3-649d7bf80bc9",
+    "booking_code": "WM7EX3IQ",
     "dispatch_state": "matched",
-    "caregiver_id": "b6488bdc-2111-4c24-9bc9-393cc49a2ac4",
+    "caregiver_id": "75ca3437-397b-4d7a-a91b-9fd997c9cb69",
     "caregiver_name": "Placeholder T."
   },
   {
-    "id": "d64f881f-d706-4186-ac32-04680552a844",
+    "id": "c6d28669-952d-477b-9cb1-19345ef7548a",
     "month_index": 2,
     "provider_kind": "carer",
     "ordinal": 1,
@@ -202,15 +202,15 @@ Positions that are not continued are offered like month 1 (`New care package slo
     "provider_pay_kobo": 6800000,
     "visit_minutes": 240,
     "visit_days": 20,
-    "filled_at": "2026-12-01T18:35:01.378825",
-    "booking_id": "23378877-372f-4871-9392-3fa9627b4939",
-    "booking_code": "GLGQ09SD",
+    "filled_at": "2026-12-01T19:29:40.136492",
+    "booking_id": "972154a2-be86-4012-a08c-a02bdbc01af5",
+    "booking_code": "U2F43XMB",
     "dispatch_state": "matched",
-    "caregiver_id": "651cf875-5266-4f03-a190-aa309d57200e",
+    "caregiver_id": "3108bb9e-ead5-46c6-8457-935aaf5aff4b",
     "caregiver_name": "Placeholder O."
   },
   {
-    "id": "c809df75-109f-46fe-aa34-bb46ce2d84eb",
+    "id": "5008429f-f901-417c-b0c1-e2bff32b6fd4",
     "month_index": 2,
     "provider_kind": "carer",
     "ordinal": 2,
@@ -218,11 +218,11 @@ Positions that are not continued are offered like month 1 (`New care package slo
     "provider_pay_kobo": 6800000,
     "visit_minutes": 240,
     "visit_days": 20,
-    "filled_at": "2026-12-01T18:35:01.400792",
-    "booking_id": "f21ebc45-269a-4583-b285-4024d3134539",
-    "booking_code": "J2RTQ3QS",
+    "filled_at": "2026-12-01T19:29:40.168472",
+    "booking_id": "25efc6c7-baba-41df-a162-b01f10aab9f2",
+    "booking_code": "M6A3Q70N",
     "dispatch_state": "matched",
-    "caregiver_id": "b6488bdc-2111-4c24-9bc9-393cc49a2ac4",
+    "caregiver_id": "75ca3437-397b-4d7a-a91b-9fd997c9cb69",
     "caregiver_name": "Placeholder T."
   }
 ]
@@ -248,7 +248,7 @@ The worker runs `rollover_package_orders_job` twice an hour. For each active, pa
     "headers": {},
     "body": {
       "orders_rolled_a_day_before_the_window": 0,
-      "orders_rolled_in_the_window": 2,
+      "orders_rolled_in_the_window": 3,
       "orders_rolled_on_a_second_run": 0
     }
   }
