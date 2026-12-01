@@ -13,7 +13,8 @@ FallGuard, no tier, no reason, on the lock screen or in the data payload (only `
 
 1. SR-10: ``FallGuardConsentService.require(patient_id, "SHARING")``. Without an active SHARING consent at the current text version
    nothing is looked up, sent or recorded about the carers: 403 ``fallguard_consent_required``.
-2. A per-patient advisory lock, so two taps (or two phones) run one after the other.
+2. A per-patient advisory lock held to the commit of the record (the push runs on its own session so it cannot release it), so
+   two taps (or two phones) run one after the other.
 3. A replay: the same ``Idempotency-Key`` as an alert already ``SENT`` returns that record and sends nothing.
 4. Rate limit: one ``SENT`` alert per ``FALLGUARD_CARER_ALERT_MIN_INTERVAL_MINUTES`` (PDF: 5) and at most
    ``FALLGUARD_CARER_ALERT_MAX_ATTEMPTS_PER_HOUR`` attempts of any outcome (429 ``fallguard_alert_rate_limited``).
@@ -153,10 +154,15 @@ class CarerAlertService:
                 "You have no carer booked for now or the next two days. Call the emergency number, or someone you trust.",
                 http_status=409)
 
-        delivered = get_push_service().send_to_users(
-            self.db, users, title=PUSH_TITLE, body=ALERT_MESSAGE.format(name=first_name),
-            data={"type": PUSH_TYPE, "booking_id": str(booking_ids[0])})
-        self._lock(patient_id)  # the push may have committed (it prunes dead tokens); take the lock again before the write
+        # The push gets a session of its own: it prunes dead device tokens with a commit, and a commit on THIS session would release
+        # the advisory lock taken above, letting a second tap through the limit check before this alert is recorded.
+        push_db = Session(bind=self.db.get_bind())
+        try:
+            delivered = get_push_service().send_to_users(
+                push_db, users, title=PUSH_TITLE, body=ALERT_MESSAGE.format(name=first_name),
+                data={"type": PUSH_TYPE, "booking_id": str(booking_ids[0])})
+        finally:
+            push_db.close()
         outcome = "SENT" if delivered > 0 else "NOT_DELIVERED"
         row = self._record(patient_id=patient_id, outcome=outcome, key=idempotency_key, event_id=red_flag_event_id,
                            bookings=booking_ids, users=users, delivered=delivered)

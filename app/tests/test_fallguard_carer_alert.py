@@ -236,6 +236,16 @@ def test_the_push_provider_being_down_is_not_delivered_too(client, db, expo, pat
     assert r.status_code == 502 and records(db, patient)[0].outcome == "NOT_DELIVERED"
 
 
+def test_a_dead_device_token_is_pruned_and_the_answer_is_still_honest(client, db, expo, patient):  # noqa: F811
+    cg = make_caregiver(db)
+    token = _token(db, cg.user)
+    expo.not_registered.add(token)
+    booked(db, patient, cg, A.IN_PROGRESS)
+    r = send(client, patient.user)
+    assert r.status_code == 502 and records(db, patient)[0].outcome == "NOT_DELIVERED"
+    assert db.query(PushToken).filter(PushToken.token == token).count() == 0  # the push service pruned it on its own session
+
+
 def test_a_second_alert_within_five_minutes_is_429_with_a_wait_time(client, db, expo, patient, carer):  # noqa: F811
     booked(db, patient, carer, A.IN_PROGRESS)
     assert send(client, patient.user).status_code == 200
