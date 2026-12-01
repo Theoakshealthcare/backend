@@ -1,0 +1,47 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/admin/packages/pay-weights",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "weights": {
+        "carer": "1.2345",
+        "nurse": "1.5",
+        "nutritionist": "1",
+        "physiotherapist": "1",
+        "doctor": "2"
+      },
+      "version": "2924c8486f814b83",
+      "reason": "Typo test"
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": [
+        {
+          "type": "value_error",
+          "loc": [
+            "body",
+            "weights"
+          ],
+          "msg": "Value error, the weight of carer may have at most 3 decimal places",
+          "input": {
+            "carer": "1.2345",
+            "nurse": "1.5",
+            "nutritionist": "1",
+            "physiotherapist": "1",
+            "doctor": "2"
+          },
+          "ctx": {
+            "error": {}
+          }
+        }
+      ]
+    }
+  },
+  "note": "At most 3 decimal places, more than 0 and at most 100. pydantic's `detail` list shape."
+}

@@ -1,0 +1,123 @@
+{
+  "generated_by": "scripts/capture_care_package_catalogue_admin.py",
+  "run_tag": "a6d16b",
+  "captured_at": "2026-12-01T17:53:32.201679Z",
+  "paystack": "LOCAL FAKE (app/tests/fake_meta.py)",
+  "captures": [
+    {
+      "file": "001-get-catalogue.json",
+      "label": "get-catalogue",
+      "status": 200
+    },
+    {
+      "file": "002-create-order-before-edit.json",
+      "label": "create-order-before-edit",
+      "status": 201
+    },
+    {
+      "file": "003-put-plan.json",
+      "label": "put-plan",
+      "status": 200
+    },
+    {
+      "file": "004-put-plan-retry.json",
+      "label": "put-plan-retry",
+      "status": 200
+    },
+    {
+      "file": "005-error-stale-version.json",
+      "label": "error-stale-version",
+      "status": 409
+    },
+    {
+      "file": "006-error-price-order.json",
+      "label": "error-price-order",
+      "status": 422
+    },
+    {
+      "file": "007-error-validation-float-price.json",
+      "label": "error-validation-float-price",
+      "status": 422
+    },
+    {
+      "file": "008-error-validation-no-reason.json",
+      "label": "error-validation-no-reason",
+      "status": 422
+    },
+    {
+      "file": "009-get-order-after-edit.json",
+      "label": "get-order-after-edit",
+      "status": 200
+    },
+    {
+      "file": "010-patient-quote-after-edit.json",
+      "label": "patient-quote-after-edit",
+      "status": 200
+    },
+    {
+      "file": "011-put-addon.json",
+      "label": "put-addon",
+      "status": 200
+    },
+    {
+      "file": "012-put-discounts.json",
+      "label": "put-discounts",
+      "status": 200
+    },
+    {
+      "file": "013-error-discount-order.json",
+      "label": "error-discount-order",
+      "status": 422
+    },
+    {
+      "file": "014-put-task.json",
+      "label": "put-task",
+      "status": 200
+    },
+    {
+      "file": "015-error-last-enabled-task.json",
+      "label": "error-last-enabled-task",
+      "status": 422
+    },
+    {
+      "file": "016-put-condition.json",
+      "label": "put-condition",
+      "status": 200
+    },
+    {
+      "file": "017-preview-pay-weights.json",
+      "label": "preview-pay-weights",
+      "status": 200
+    },
+    {
+      "file": "018-put-pay-weights.json",
+      "label": "put-pay-weights",
+      "status": 200
+    },
+    {
+      "file": "019-error-weights-incomplete.json",
+      "label": "error-weights-incomplete",
+      "status": 422
+    },
+    {
+      "file": "020-error-weight-too-precise.json",
+      "label": "error-weight-too-precise",
+      "status": 422
+    },
+    {
+      "file": "021-get-catalogue-as-operations.json",
+      "label": "get-catalogue-as-operations",
+      "status": 200
+    },
+    {
+      "file": "022-error-put-as-operations.json",
+      "label": "error-put-as-operations",
+      "status": 403
+    },
+    {
+      "file": "023-error-no-token.json",
+      "label": "error-no-token",
+      "status": 401
+    }
+  ]
+}
