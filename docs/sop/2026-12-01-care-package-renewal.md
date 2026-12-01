@@ -22,7 +22,7 @@
 ## What's involved
 | Area | Where |
 |---|---|
-| Migration | `app/alembic/versions/0050_care_package_renewal.py` (`down_revision` `0048_care_package_visits`; the FallGuard override `0049` is on its own branch: whichever merges second is re-pointed) |
+| Migration | `app/alembic/versions/0050_care_package_renewal.py` (`down_revision` `0049_fallguard_override`, the develop head after #114) |
 | Model | `CarePackageOrder.renews_order_id`, `renewal_notified_at`, the self-renewal check, the one-live-renewal index |
 | Services | `app/services/care_package_renewal.py` (new: `renew_due_orders`, `finish_renewals`, `notify_patient`, `notice_text`); `care_package_orders.py` (`_create`, `_renewable`, `create_renewal`, `renewal_expiry`, `renewal_opens_on`, `view`/`admin_list` renewal fields); `care_package_staffing.py` (`_previous_position`, `create_month_slots`, `stage_first_month`, `staff_paid_orders`); `care_package_payment.py` (settlement dispatches `to_dispatch`, pushes `notices`) |
 | API | `POST /packages/orders` gains optional `renews_order_id`; order responses gain `renews_order_id`, `renewal_of`, `renewal`, `renewal_opens_on`; `GET /admin/packages/orders` rows gain `renews_order_id`, `ends_on` and the filters `is_renewal`, `ends_within_days` |

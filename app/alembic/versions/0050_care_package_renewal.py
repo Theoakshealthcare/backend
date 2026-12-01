@@ -1,7 +1,7 @@
 """Care package renewal: ``care_package_orders.renews_order_id`` and ``renewal_notified_at``.
 
 Revision ID: 0050_care_package_renewal
-Revises: 0048_care_package_visits
+Revises: 0049_fallguard_override
 Create Date: 2026-12-01
 
 Slice 7 of the care-packages build (design: ``docs/plans/2026-11-30-care-packages.md`` 6 "Renewal", 7, 11). A renewal is an ordinary new
@@ -14,8 +14,8 @@ order whose ``renews_order_id`` points at the order it continues. Two columns an
 * ``uq_care_package_orders_one_live_renewal``: ONE live renewal per order (partial unique index over pending_payment, active and
   completed). An expired or cancelled renewal frees the slot, so a patient who let the first one lapse can renew again.
 
-Chain: ``down_revision`` points at the head of develop when this was written (``0048``). The FallGuard override migration ``0049`` is
-on its own branch; whichever merges second is re-pointed so ``alembic heads`` stays single. No test names this revision as THE head.
+Chain: ``down_revision`` points at the head of develop when this was last re-pointed (``0049``, the FallGuard override, merged in #114). If another
+migration merges first, re-point it so ``alembic heads`` stays single. No test names this revision as THE head.
 
 Downgrade drops the index, the check and the two columns; the renewal orders stay, as ordinary orders with no link to what they renewed.
 """
@@ -26,7 +26,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 revision: str = '0050_care_package_renewal'
-down_revision: Union[str, None] = '0048_care_package_visits'
+down_revision: Union[str, None] = '0049_fallguard_override'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
