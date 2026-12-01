@@ -1,10 +1,10 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/admin/bookings/780fcbe7-537f-4f29-83b5-e6680a1e1bd8/assign",
+    "path": "/api/v1/admin/bookings/0d414cac-4d6d-457c-91b2-ccdd741f3253/assign",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
-      "caregiver_id": "d153bba2-faca-4d9c-9d32-b15b563d40b9",
+      "caregiver_id": "0198bd5b-01cb-4053-9b15-249c9b9b8643",
       "reason": "Manual assignment",
       "force": true
     }

@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "path": "/api/v1/packages/orders/32caab9a-68be-41d7-b081-9320e5e92205",
+    "path": "/api/v1/packages/orders/673c12dc-2f57-4403-8972-6293695c6125",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": null
   },
@@ -11,8 +11,8 @@
       "content-type": "application/json"
     },
     "body": {
-      "id": "32caab9a-68be-41d7-b081-9320e5e92205",
-      "order_code": "PKG-5J3JNRWY",
+      "id": "673c12dc-2f57-4403-8972-6293695c6125",
+      "order_code": "PKG-MCVO3F0Q",
       "status": "pending_payment",
       "payment_status": "pending",
       "family": "carer",
@@ -49,14 +49,14 @@
       "patient_city": "Lagos",
       "patient_state": "Lagos",
       "booking_for": "Myself",
-      "paystack_reference": "PKG_5J3JNRWY_52ab44ea",
+      "paystack_reference": "PKG_MCVO3F0Q_bb54caeb",
       "payment_url": null,
       "payment_access_code": null,
-      "payment_expires_at": "2026-12-02T14:48:30.575522",
+      "payment_expires_at": "2026-12-02T15:25:19.399732",
       "paid_at": null,
       "paid_kobo": null,
       "refund_required": true,
-      "created_at": "2026-12-01T14:48:30.582186",
+      "created_at": "2026-12-01T15:25:19.408500",
       "staffing": null,
       "care_team": []
     }

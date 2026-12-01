@@ -24,16 +24,16 @@ def list_orders(
     q: Optional[str] = Query(None, max_length=20, description="the start of an order code"),
     limit: int = Query(25, ge=1, le=100),
     offset: int = Query(0, ge=0),
-    _admin: AdminUser = Depends(require_permission("bookings.read")),
+    admin: AdminUser = Depends(require_permission("bookings.read")),
     db: Session = Depends(get_db),
 ) -> Any:
-    return orders.admin_list(db, status=status, payment_status=payment_status, refund_required=refund_required,
+    return orders.admin_list(db, admin, status=status, payment_status=payment_status, refund_required=refund_required,
                              patient_id=patient_id, q=q, limit=limit, offset=offset)
 
 
 @router.get("/{order_id}", response_model=AdminOrderDetail, summary="One care package order, with its pay terms")
-def get_order(order_id: UUID, _admin: AdminUser = Depends(require_permission("bookings.read")), db: Session = Depends(get_db)) -> Any:
+def get_order(order_id: UUID, admin: AdminUser = Depends(require_permission("bookings.read")), db: Session = Depends(get_db)) -> Any:
     try:
-        return orders.admin_detail(db, order_id)
+        return orders.admin_detail(db, order_id, admin)
     except orders.OrderError as exc:
         raise HTTPException(exc.status_code, detail={"code": exc.code, "message": exc.message})

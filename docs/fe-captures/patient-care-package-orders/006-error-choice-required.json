@@ -4,7 +4,7 @@
     "path": "/api/v1/packages/orders",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
-      "idempotency_key": "9416cd1a17f647f6a1fe30c13b3a9c2a",
+      "idempotency_key": "c06d3cae2d214c0eae4890f8d9aae196",
       "task_codes": [
         "bathing_grooming",
         "laundry"

@@ -1,7 +1,7 @@
 {
   "generated_by": "scripts/capture_care_package_staffing.py",
-  "run_tag": "ba1ebe",
-  "captured_at": "2026-12-01T14:47:41.252801Z",
+  "run_tag": "efa2fa",
+  "captured_at": "2026-12-01T15:25:14.387254Z",
   "paystack": "LOCAL FAKE (app/tests/fake_meta.py)",
   "captures": [
     {

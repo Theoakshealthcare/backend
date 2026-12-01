@@ -1,10 +1,10 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/admin/bookings/780fcbe7-537f-4f29-83b5-e6680a1e1bd8/assign",
+    "path": "/api/v1/admin/bookings/0d414cac-4d6d-457c-91b2-ccdd741f3253/assign",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
-      "caregiver_id": "1597bae8-f7aa-453c-885f-623129150e65",
+      "caregiver_id": "b671db67-2219-43b7-a764-2f51a3957a58",
       "reason": "Manual assignment",
       "force": false
     }
@@ -15,8 +15,8 @@
       "content-type": "application/json"
     },
     "body": {
-      "id": "780fcbe7-537f-4f29-83b5-e6680a1e1bd8",
-      "booking_code": "1BGCT0OK",
+      "id": "0d414cac-4d6d-457c-91b2-ccdd741f3253",
+      "booking_code": "JUZ5QVUH",
       "status": "pending",
       "payment_status": "paid",
       "dispatch_state": "unmatched",

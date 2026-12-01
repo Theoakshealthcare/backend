@@ -51,7 +51,7 @@ A new order: **201**. Carers Basic, one month (request and response):
 <!-- capture: 001-create-carers-basic.json request.body -->
 ```json
 {
-  "idempotency_key": "05093016b0964602ae82b8f5717c13f6",
+  "idempotency_key": "029f22a22f374fb8aa915b9baec83b51",
   "task_codes": [
     "bathing_grooming",
     "laundry"
@@ -74,8 +74,8 @@ A new order: **201**. Carers Basic, one month (request and response):
 <!-- capture: 001-create-carers-basic.json response.body -->
 ```json
 {
-  "id": "705706cb-0681-4395-8c27-801ec9cbdf12",
-  "order_code": "PKG-74FDMCIJ",
+  "id": "8ab55e39-fb23-4bc9-a811-3e788af0ce0d",
+  "order_code": "PKG-05MS70XW",
   "status": "pending_payment",
   "payment_status": "pending",
   "family": "carer",
@@ -113,14 +113,14 @@ A new order: **201**. Carers Basic, one month (request and response):
   "patient_city": "Lagos",
   "patient_state": "Lagos",
   "booking_for": "Myself",
-  "paystack_reference": "PKG_74FDMCIJ_52ab44ea",
-  "payment_url": "https://checkout.paystack.com/ac_b995c4030246",
-  "payment_access_code": "ac_b995c4030246",
-  "payment_expires_at": "2026-12-02T14:48:30.297926",
+  "paystack_reference": "PKG_05MS70XW_bb54caeb",
+  "payment_url": "https://checkout.paystack.com/ac_bdbdc45b5e25",
+  "payment_access_code": "ac_bdbdc45b5e25",
+  "payment_expires_at": "2026-12-02T15:25:19.157282",
   "paid_at": null,
   "paid_kobo": null,
   "refund_required": false,
-  "created_at": "2026-12-01T14:48:30.319459",
+  "created_at": "2026-12-01T15:25:19.167926",
   "staffing": null,
   "care_team": [],
   "payment_error": null
@@ -134,7 +134,7 @@ A bigger order: Carers Gold, six months, the doctor add-on, the either/or visit 
 <!-- capture: 005-create-gold-six-months-addon.json request.body -->
 ```json
 {
-  "idempotency_key": "a55d55fffe624fec8fc3dec43e608737",
+  "idempotency_key": "1a962de30593479f87f38a9e6e4667e8",
   "task_codes": [
     "bathing_grooming",
     "laundry"
@@ -213,10 +213,10 @@ Sending the same key and the same request again (a timeout, a double tap, a retr
 <!-- capture: 002-create-replay-same-key.json response.body keys=id,order_code,status,payment_url -->
 ```json
 {
-  "id": "705706cb-0681-4395-8c27-801ec9cbdf12",
-  "order_code": "PKG-74FDMCIJ",
+  "id": "8ab55e39-fb23-4bc9-a811-3e788af0ce0d",
+  "order_code": "PKG-05MS70XW",
   "status": "pending_payment",
-  "payment_url": "https://checkout.paystack.com/ac_b995c4030246"
+  "payment_url": "https://checkout.paystack.com/ac_bdbdc45b5e25"
 }
 ```
 
@@ -318,7 +318,7 @@ The order is still created (and counted: do not create another). `payment_url` i
 <!-- capture: 034-create-paystack-refuses.json response.body keys=id,status,payment_url,payment_error -->
 ```json
 {
-  "id": "4616449b-4648-4965-b987-9e715bfc90ab",
+  "id": "2b456906-b306-4279-b8d4-c96e32303554",
   "status": "pending_payment",
   "payment_url": null,
   "payment_error": "Paystack is unavailable"
@@ -332,15 +332,15 @@ The order is still created (and counted: do not create another). `payment_url` i
 <!-- capture: 012-get-order.json response.body keys=id,order_code,status,payment_status,term_months,starts_on,ends_on,payment_url,payment_expires_at,paid_at,paid_kobo,refund_required -->
 ```json
 {
-  "id": "705706cb-0681-4395-8c27-801ec9cbdf12",
-  "order_code": "PKG-74FDMCIJ",
+  "id": "8ab55e39-fb23-4bc9-a811-3e788af0ce0d",
+  "order_code": "PKG-05MS70XW",
   "status": "pending_payment",
   "payment_status": "pending",
   "term_months": 1,
   "starts_on": "2026-12-02",
   "ends_on": "2027-01-01",
-  "payment_url": "https://checkout.paystack.com/ac_b995c4030246",
-  "payment_expires_at": "2026-12-02T14:48:30.297926",
+  "payment_url": "https://checkout.paystack.com/ac_bdbdc45b5e25",
+  "payment_expires_at": "2026-12-02T15:25:19.157282",
   "paid_at": null,
   "paid_kobo": null,
   "refund_required": false
@@ -353,8 +353,8 @@ The order is still created (and counted: do not create another). `payment_url` i
 ```json
 [
   {
-    "id": "cf406962-7f11-4db6-a81f-603f5a25b966",
-    "order_code": "PKG-4EAPDWOA",
+    "id": "f81ef4ea-ff46-442d-82a9-54b31f56da42",
+    "order_code": "PKG-GE5FBO6F",
     "status": "pending_payment",
     "payment_status": "pending",
     "family": "carer",
@@ -417,14 +417,14 @@ The order is still created (and counted: do not create another). `payment_url` i
     "patient_city": "Lagos",
     "patient_state": "Lagos",
     "booking_for": "Myself",
-    "paystack_reference": "PKG_4EAPDWOA_52ab44ea",
-    "payment_url": "https://checkout.paystack.com/ac_07b957ec2b59",
-    "payment_access_code": "ac_07b957ec2b59",
-    "payment_expires_at": "2026-12-02T14:48:30.385864",
+    "paystack_reference": "PKG_GE5FBO6F_bb54caeb",
+    "payment_url": "https://checkout.paystack.com/ac_2b2e8a3d3fd7",
+    "payment_access_code": "ac_2b2e8a3d3fd7",
+    "payment_expires_at": "2026-12-02T15:25:19.208850",
     "paid_at": null,
     "paid_kobo": null,
     "refund_required": false,
-    "created_at": "2026-12-01T14:48:30.401539",
+    "created_at": "2026-12-01T15:25:19.219105",
     "staffing": null,
     "care_team": []
   }
@@ -488,7 +488,7 @@ The order after the signed webhook marked it paid (status `active`, `payment_sta
   "status": "active",
   "payment_status": "paid",
   "payment_url": null,
-  "paid_at": "2026-12-01T14:48:30.617591",
+  "paid_at": "2026-12-01T15:25:19.473778",
   "paid_kobo": 17000000,
   "refund_required": false
 }
@@ -501,7 +501,7 @@ The order after the signed webhook marked it paid (status `active`, `payment_sta
 {
   "status": "active",
   "payment_status": "paid",
-  "paid_at": "2026-12-01T14:48:30.617591",
+  "paid_at": "2026-12-01T15:25:19.473778",
   "paid_kobo": 17000000
 }
 ```
@@ -527,11 +527,11 @@ Optional body `{"channels": [...]}` (only used if the server has to make a new l
 <!-- capture: 015-payment-link.json response.body keys=id,status,payment_url,payment_access_code,payment_expires_at -->
 ```json
 {
-  "id": "705706cb-0681-4395-8c27-801ec9cbdf12",
+  "id": "8ab55e39-fb23-4bc9-a811-3e788af0ce0d",
   "status": "pending_payment",
-  "payment_url": "https://checkout.paystack.com/ac_b995c4030246",
-  "payment_access_code": "ac_b995c4030246",
-  "payment_expires_at": "2026-12-02T14:48:30.297926"
+  "payment_url": "https://checkout.paystack.com/ac_bdbdc45b5e25",
+  "payment_access_code": "ac_bdbdc45b5e25",
+  "payment_expires_at": "2026-12-02T15:25:19.157282"
 }
 ```
 
@@ -539,7 +539,7 @@ Optional body `{"channels": [...]}` (only used if the server has to make a new l
 ```json
 {
   "status": "pending_payment",
-  "payment_url": "https://checkout.paystack.com/ac_7056adb35608"
+  "payment_url": "https://checkout.paystack.com/ac_0863b21492ee"
 }
 ```
 
@@ -617,7 +617,7 @@ If the patient pays on an old checkout page after the order expired, **the money
   "status": "expired",
   "payment_status": "paid",
   "payment_url": null,
-  "paid_at": "2026-12-01T14:48:32.724582",
+  "paid_at": "2026-12-01T15:25:20.693866",
   "paid_kobo": 17000000,
   "refund_required": true
 }
@@ -641,16 +641,17 @@ The order keeps the quote's numbers as they were when it was made: a later price
 
 ## 8. Admin console read (for the console team)
 
-`GET /admin/packages/orders` (filters `status`, `payment_status`, `refund_required`, `patient_id`, `q` = start of an order code, `limit` 1 to 100 default 25, `offset`) and `GET /admin/packages/orders/{id}`. Needs an admin token with `bookings.read` (Operations, Finance, Support, Clinical Reviewer, Super Admin). The detail adds `pay_terms` (the platform cut, the weights, and each provider unit's computed monthly pay), `paystack_fee_kobo`, `payment_failure_reason`, `refund_required_reason` and the `idempotency_key`; it does **not** include the patient's conditions. Trimmed to the first item: **The detail also carries `staffing` and `slots` since the staffing slice** (capture 040; explained in the [staffing guide](fe-integration-guide-patient-care-package-staffing.md), section 5).
+`GET /admin/packages/orders` (filters `status`, `payment_status`, `refund_required`, `patient_id`, `q` = start of an order code, `limit` 1 to 100 default 25, `offset`) and `GET /admin/packages/orders/{id}`. Needs an admin token with `bookings.read` (Operations, Finance, Support, Clinical Reviewer, Super Admin). The detail adds `pay_terms` (the platform cut, the weights, and each provider unit's computed monthly pay), `paystack_fee_kobo`, `payment_failure_reason`, `refund_required_reason` and the `idempotency_key`; it does **not** include the patient's conditions. Trimmed to the first item: **The detail also carries `staffing` and `slots` since the staffing slice** (capture 040; explained in the [staffing guide](fe-integration-guide-patient-care-package-staffing.md), section 5). **Patient privacy follows the admin booking endpoints:** `patient_name` is shortened ("Ada O.", `patient_masked: true`) unless the admin has `people.pii`, and `patient_address` is `null` (`address_visible: false`) unless they have `bookings.address`; the city and state are always shown. The captures below are from a Support admin, so they show the masked form; a Super Admin gets the full name and address (by test only, not captured).
 
 <!-- capture: 038-admin-list.json response.body path=items first=1 -->
 ```json
 [
   {
-    "id": "4616449b-4648-4965-b987-9e715bfc90ab",
-    "order_code": "PKG-XJ84U487",
-    "patient_id": "52ab44ea-f165-456c-8144-751fca10f78c",
-    "patient_name": "Placeholder Patient A",
+    "id": "2b456906-b306-4279-b8d4-c96e32303554",
+    "order_code": "PKG-6JR97UTZ",
+    "patient_id": "bb54caeb-016d-49e5-9190-841fd08a636e",
+    "patient_name": "Placeholder A.",
+    "patient_masked": true,
     "family": "carer",
     "tier": "basic",
     "term_months": 1,
@@ -659,7 +660,7 @@ The order keeps the quote's numbers as they were when it was made: a later price
     "payment_status": "pending",
     "paid_at": null,
     "refund_required": false,
-    "created_at": "2026-12-01T14:48:32.795916"
+    "created_at": "2026-12-01T15:25:20.714933"
   }
 ]
 ```
@@ -667,7 +668,7 @@ The order keeps the quote's numbers as they were when it was made: a later price
 <!-- capture: 039-admin-list-refund-required.json response.body keys=total,limit,offset -->
 ```json
 {
-  "total": 3,
+  "total": 7,
   "limit": 25,
   "offset": 0
 }

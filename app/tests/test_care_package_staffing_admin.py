@@ -196,3 +196,31 @@ def test_a_worked_month_stays_flagged_after_a_dropout_or_a_cancel(db, client, pa
     r = client.post(f"{ADMIN}/bookings/{second.booking_id}/cancel", headers=auth_headers(admin),
                     json={"reason_code": "other", "reason": "test", "refund": "none"})
     assert r.status_code == 200 and slots(db, oid)[1].status == "void" and flags() == ([1], True)
+
+
+# --- PII on the package admin reads: the same rule as the admin booking endpoints -------------------------------------------------------
+def test_the_package_admin_reads_mask_the_patient_and_the_address_like_the_booking_endpoints(db, client, fake_paystack):
+    patient = make_patient(db, full_name="Adaeze Okafor")
+    cg = candidate(db)
+    oid = paid_order(db, client, patient.user)
+    accept(db, slots(db, oid)[0].booking_id, cg.id)
+    full, support = make_admin(db), make_admin(db, ("support",))  # Super Admin: people.pii and bookings.address; Support: neither
+    assert "people.pii" not in support.permissions and "bookings.address" not in support.permissions
+
+    detail = client.get(f"{ADMIN}/packages/orders/{oid}", headers=auth_headers(support)).json()
+    assert (detail["patient_name"], detail["patient_masked"]) == ("Adaeze O.", True)
+    assert detail["patient_address"] is None and detail["address_visible"] is False
+    assert (detail["patient_city"], detail["patient_state"]) == ("Lagos", "Lagos")  # the area is always shown, as on a booking
+    held = [s for s in detail["slots"] if s["caregiver_id"]][0]
+    assert held["caregiver_name"] != cg.full_name and held["caregiver_name"].endswith(".")  # shortened too
+    listed = client.get(f"{ADMIN}/packages/orders", headers=auth_headers(support)).json()["items"][0]
+    assert (listed["patient_name"], listed["patient_masked"]) == ("Adaeze O.", True)
+    # the same admin sees the same thing on the booking endpoints (the rule the package reads now follow)
+    booking = client.get(f"{ADMIN}/bookings/{slots(db, oid)[0].booking_id}", headers=auth_headers(support)).json()
+    assert booking["patient"]["full_name"] == "Adaeze O." and booking["address"]["visible"] is False
+
+    detail = client.get(f"{ADMIN}/packages/orders/{oid}", headers=auth_headers(full)).json()
+    assert (detail["patient_name"], detail["patient_masked"]) == ("Adaeze Okafor", False)
+    assert detail["patient_address"] == "12 Placeholder Street, Ikeja" and detail["address_visible"] is True
+    assert [s["caregiver_name"] for s in detail["slots"] if s["caregiver_id"]] == [cg.full_name]
+    assert client.get(f"{ADMIN}/packages/orders", headers=auth_headers(full)).json()["items"][0]["patient_name"] == "Adaeze Okafor"

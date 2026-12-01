@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "path": "/api/v1/admin/packages/orders/8b2a6e4d-7251-4238-bf63-f2228ec36585",
+    "path": "/api/v1/admin/packages/orders/7cbcfdd3-106c-4593-b775-5cb212e6a695",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": null
   },
@@ -11,19 +11,20 @@
       "content-type": "application/json"
     },
     "body": {
-      "id": "8b2a6e4d-7251-4238-bf63-f2228ec36585",
-      "order_code": "PKG-WRG1QLGZ",
-      "patient_id": "9b69b740-43ba-4867-b4dc-f0b9915d8ad8",
-      "patient_name": "Placeholder Patient",
+      "id": "7cbcfdd3-106c-4593-b775-5cb212e6a695",
+      "order_code": "PKG-DC0C6KN2",
+      "patient_id": "f2e91577-5fc6-4ed7-ab0d-94c31aff2229",
+      "patient_name": "Placeholder P.",
+      "patient_masked": true,
       "family": "carer",
       "tier": "basic",
       "term_months": 1,
       "total_kobo": 17000000,
       "status": "active",
       "payment_status": "paid",
-      "paid_at": "2026-12-01T14:47:34.455899",
+      "paid_at": "2026-12-01T15:25:09.071918",
       "refund_required": false,
-      "created_at": "2026-12-01T14:47:34.348412",
+      "created_at": "2026-12-01T15:25:08.984914",
       "staffed_months": [
         1
       ],
@@ -31,7 +32,7 @@
       "staffing": "full",
       "slots": [
         {
-          "id": "3e9db216-7558-485f-9677-48d8ccdf4909",
+          "id": "7b494ff8-d9f4-424c-96a4-d2a2bd12cde3",
           "month_index": 1,
           "provider_kind": "carer",
           "ordinal": 1,
@@ -39,15 +40,15 @@
           "provider_pay_kobo": 6800000,
           "visit_minutes": 240,
           "visit_days": 22,
-          "filled_at": "2026-12-01T14:47:35.073373",
-          "booking_id": "0621f422-585e-4bfa-8c89-e1e4a69ec62f",
-          "booking_code": "CQY2R2FH",
+          "filled_at": "2026-12-01T15:25:09.406266",
+          "booking_id": "3f59bd38-2a0c-434e-adc4-a5eb6301d1b5",
+          "booking_code": "834QO5SB",
           "dispatch_state": "matched",
-          "caregiver_id": "1597bae8-f7aa-453c-885f-623129150e65",
-          "caregiver_name": "Placeholder Carer One"
+          "caregiver_id": "b671db67-2219-43b7-a764-2f51a3957a58",
+          "caregiver_name": "Placeholder O."
         },
         {
-          "id": "8e871247-c60d-4b51-9ac3-846b387e5989",
+          "id": "4ec8edfb-4471-4c85-87ef-b2df4e752612",
           "month_index": 1,
           "provider_kind": "carer",
           "ordinal": 2,
@@ -55,12 +56,12 @@
           "provider_pay_kobo": 6800000,
           "visit_minutes": 240,
           "visit_days": 22,
-          "filled_at": "2026-12-01T14:47:35.206542",
-          "booking_id": "99220c85-5d73-4589-bee9-75ae5e4957e7",
-          "booking_code": "BO1RNC7L",
+          "filled_at": "2026-12-01T15:25:09.578476",
+          "booking_id": "70d204a2-a284-42cc-a23e-05133650406a",
+          "booking_code": "6HMICO43",
           "dispatch_state": "matched",
-          "caregiver_id": "e933d446-18e4-43a2-b947-8c2409aed059",
-          "caregiver_name": "Placeholder Carer Two"
+          "caregiver_id": "b8644635-962c-465e-b27f-8cb6c8245e38",
+          "caregiver_name": "Placeholder T."
         }
       ],
       "plan": {
@@ -87,12 +88,13 @@
         "laundry"
       ],
       "specialist_choices": [],
-      "patient_address": "12 Placeholder Street, Ikeja",
+      "address_visible": false,
+      "patient_address": null,
       "patient_city": "Lagos",
       "patient_state": "Lagos",
       "booking_for": "Myself",
-      "paystack_reference": "PKG_WRG1QLGZ_9b69b740",
-      "payment_expires_at": "2026-12-02T14:47:34.231285",
+      "paystack_reference": "PKG_DC0C6KN2_f2e91577",
+      "payment_expires_at": "2026-12-02T15:25:08.928321",
       "paid_kobo": 17000000,
       "paystack_fee_kobo": 25000,
       "payment_failure_reason": null,
@@ -129,7 +131,7 @@
         "cut_percent": 20,
         "addon_visits": []
       },
-      "idempotency_key": "ee359f0b5514428ab965c15235157b39"
+      "idempotency_key": "e94bb9e7a1de40b88448b96bd4d13fdc"
     }
   },
   "note": "The fully staffed order of the first half of this flow: same two fields."

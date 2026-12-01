@@ -64,7 +64,7 @@ The same order right after the payment arrived (the webhook staffs it in the sam
       "ordinal": 1,
       "status": "open",
       "caregiver_name": null,
-      "booking_id": "0621f422-585e-4bfa-8c89-e1e4a69ec62f"
+      "booking_id": "3f59bd38-2a0c-434e-adc4-a5eb6301d1b5"
     },
     {
       "month_index": 1,
@@ -72,7 +72,7 @@ The same order right after the payment arrived (the webhook staffs it in the sam
       "ordinal": 2,
       "status": "open",
       "caregiver_name": null,
-      "booking_id": "99220c85-5d73-4589-bee9-75ae5e4957e7"
+      "booking_id": "70d204a2-a284-42cc-a23e-05133650406a"
     }
   ]
 }
@@ -91,7 +91,7 @@ One caregiver accepted (trimmed):
       "ordinal": 1,
       "status": "filled",
       "caregiver_name": "Placeholder Carer One",
-      "booking_id": "0621f422-585e-4bfa-8c89-e1e4a69ec62f"
+      "booking_id": "3f59bd38-2a0c-434e-adc4-a5eb6301d1b5"
     },
     {
       "month_index": 1,
@@ -99,7 +99,7 @@ One caregiver accepted (trimmed):
       "ordinal": 2,
       "status": "open",
       "caregiver_name": null,
-      "booking_id": "99220c85-5d73-4589-bee9-75ae5e4957e7"
+      "booking_id": "70d204a2-a284-42cc-a23e-05133650406a"
     }
   ]
 }
@@ -118,7 +118,7 @@ Every position accepted (trimmed):
       "ordinal": 1,
       "status": "filled",
       "caregiver_name": "Placeholder Carer One",
-      "booking_id": "0621f422-585e-4bfa-8c89-e1e4a69ec62f"
+      "booking_id": "3f59bd38-2a0c-434e-adc4-a5eb6301d1b5"
     },
     {
       "month_index": 1,
@@ -126,7 +126,7 @@ Every position accepted (trimmed):
       "ordinal": 2,
       "status": "filled",
       "caregiver_name": "Placeholder Carer Two",
-      "booking_id": "99220c85-5d73-4589-bee9-75ae5e4957e7"
+      "booking_id": "70d204a2-a284-42cc-a23e-05133650406a"
     }
   ]
 }
@@ -145,7 +145,7 @@ Nobody accepted within the dispatch window (30 minutes by default) (trimmed). No
       "ordinal": 1,
       "status": "unfilled",
       "caregiver_name": null,
-      "booking_id": "780fcbe7-537f-4f29-83b5-e6680a1e1bd8"
+      "booking_id": "0d414cac-4d6d-457c-91b2-ccdd741f3253"
     },
     {
       "month_index": 1,
@@ -153,7 +153,7 @@ Nobody accepted within the dispatch window (30 minutes by default) (trimmed). No
       "ordinal": 2,
       "status": "unfilled",
       "caregiver_name": null,
-      "booking_id": "2c596abd-2a31-4acc-ba79-a72fcc28cd58"
+      "booking_id": "7d3bfd96-caf9-4a0d-a5cb-70da78e05fdb"
     }
   ]
 }
@@ -170,7 +170,7 @@ A package offer is an ordinary new request with different text. It appears where
 <!-- capture: 006-caregiver-notifications.json response.body path=0 keys=booking_id,title,message,notification_type,response -->
 ```json
 {
-  "booking_id": "99220c85-5d73-4589-bee9-75ae5e4957e7",
+  "booking_id": "70d204a2-a284-42cc-a23e-05133650406a",
   "title": "New care package slot",
   "message": "Care package: Carer slot, month 1 of 1 (2 carers needed), 4-hour visits from Wed 02 Dec - 0.22km away, ETA 5 min",
   "notification_type": "new_booking",
@@ -187,8 +187,8 @@ The list of new requests for the same caregiver (the first item of the list, tri
 <!-- capture: 007-caregiver-new-requests.json response.body path=0 keys=id,booking_code,service_type,assistance_type,status,payment_status,duration_minutes,total_amount,dispatch_state,recurrence -->
 ```json
 {
-  "id": "99220c85-5d73-4589-bee9-75ae5e4957e7",
-  "booking_code": "BO1RNC7L",
+  "id": "70d204a2-a284-42cc-a23e-05133650406a",
+  "booking_code": "6HMICO43",
   "service_type": "caregiver",
   "assistance_type": "Laundry services",
   "status": "pending",
@@ -246,7 +246,7 @@ Status `403`. Show the text and remove the other offer from the list. A caregive
   "staffing": "full",
   "slots": [
     {
-      "id": "3e9db216-7558-485f-9677-48d8ccdf4909",
+      "id": "7b494ff8-d9f4-424c-96a4-d2a2bd12cde3",
       "month_index": 1,
       "provider_kind": "carer",
       "ordinal": 1,
@@ -254,15 +254,15 @@ Status `403`. Show the text and remove the other offer from the list. A caregive
       "provider_pay_kobo": 6800000,
       "visit_minutes": 240,
       "visit_days": 22,
-      "filled_at": "2026-12-01T14:47:35.073373",
-      "booking_id": "0621f422-585e-4bfa-8c89-e1e4a69ec62f",
-      "booking_code": "CQY2R2FH",
+      "filled_at": "2026-12-01T15:25:09.406266",
+      "booking_id": "3f59bd38-2a0c-434e-adc4-a5eb6301d1b5",
+      "booking_code": "834QO5SB",
       "dispatch_state": "matched",
-      "caregiver_id": "1597bae8-f7aa-453c-885f-623129150e65",
-      "caregiver_name": "Placeholder Carer One"
+      "caregiver_id": "b671db67-2219-43b7-a764-2f51a3957a58",
+      "caregiver_name": "Placeholder O."
     },
     {
-      "id": "8e871247-c60d-4b51-9ac3-846b387e5989",
+      "id": "4ec8edfb-4471-4c85-87ef-b2df4e752612",
       "month_index": 1,
       "provider_kind": "carer",
       "ordinal": 2,
@@ -270,12 +270,12 @@ Status `403`. Show the text and remove the other offer from the list. A caregive
       "provider_pay_kobo": 6800000,
       "visit_minutes": 240,
       "visit_days": 22,
-      "filled_at": "2026-12-01T14:47:35.206542",
-      "booking_id": "99220c85-5d73-4589-bee9-75ae5e4957e7",
-      "booking_code": "BO1RNC7L",
+      "filled_at": "2026-12-01T15:25:09.578476",
+      "booking_id": "70d204a2-a284-42cc-a23e-05133650406a",
+      "booking_code": "6HMICO43",
       "dispatch_state": "matched",
-      "caregiver_id": "e933d446-18e4-43a2-b947-8c2409aed059",
-      "caregiver_name": "Placeholder Carer Two"
+      "caregiver_id": "b8644635-962c-465e-b27f-8cb6c8245e38",
+      "caregiver_name": "Placeholder T."
     }
   ]
 }
@@ -289,7 +289,7 @@ The same view when nobody accepted (note `status: unfilled` and `dispatch_state:
   "staffing": "unstaffed",
   "slots": [
     {
-      "id": "1ba80731-0fc9-4634-89b2-965353175d45",
+      "id": "000d051d-cb91-48c7-8857-45fdaaf93cac",
       "month_index": 1,
       "provider_kind": "carer",
       "ordinal": 1,
@@ -298,14 +298,14 @@ The same view when nobody accepted (note `status: unfilled` and `dispatch_state:
       "visit_minutes": 240,
       "visit_days": 22,
       "filled_at": null,
-      "booking_id": "780fcbe7-537f-4f29-83b5-e6680a1e1bd8",
-      "booking_code": "1BGCT0OK",
+      "booking_id": "0d414cac-4d6d-457c-91b2-ccdd741f3253",
+      "booking_code": "JUZ5QVUH",
       "dispatch_state": "unmatched",
       "caregiver_id": null,
       "caregiver_name": null
     },
     {
-      "id": "d08d689d-8218-42de-8991-7110dc155aa7",
+      "id": "6f82273d-bea1-47ca-b2e3-c32ccd026a94",
       "month_index": 1,
       "provider_kind": "carer",
       "ordinal": 2,
@@ -314,8 +314,8 @@ The same view when nobody accepted (note `status: unfilled` and `dispatch_state:
       "visit_minutes": 240,
       "visit_days": 22,
       "filled_at": null,
-      "booking_id": "2c596abd-2a31-4acc-ba79-a72fcc28cd58",
-      "booking_code": "MGVEDCM0",
+      "booking_id": "7d3bfd96-caf9-4a0d-a5cb-70da78e05fdb",
+      "booking_code": "C3BXQGJT",
       "dispatch_state": "unmatched",
       "caregiver_id": null,
       "caregiver_name": null
@@ -324,7 +324,7 @@ The same view when nobody accepted (note `status: unfilled` and `dispatch_state:
 }
 ```
 
-Slot fields: `id`, `month_index`, `provider_kind`, `ordinal`, `status`, `provider_pay_kobo` (what the caregiver earns for the month, the snapshot taken when the order was sold), `visit_minutes`, `visit_days` (how many visit days the child has), `filled_at`, `booking_id` and `booking_code` (the child booking: open it in the existing booking screens), `dispatch_state` (`dispatching` | `matched` | `unmatched`), `caregiver_id`, `caregiver_name`. An `unfilled` slot's booking is already in the existing unmatched queue and is assigned with the existing assign action; the queue and the assign screen show the order code and the slot (section 6).
+Slot fields (`caregiver_name` is shortened, "Ada O.", unless the admin has `people.pii`, like the caregiver on an admin booking): `id`, `month_index`, `provider_kind`, `ordinal`, `status`, `provider_pay_kobo` (what the caregiver earns for the month, the snapshot taken when the order was sold), `visit_minutes`, `visit_days` (how many visit days the child has), `filled_at`, `booking_id` and `booking_code` (the child booking: open it in the existing booking screens), `dispatch_state` (`dispatching` | `matched` | `unmatched`), `caregiver_id`, `caregiver_name`. An `unfilled` slot's booking is already in the existing unmatched queue and is assigned with the existing assign action; the queue and the assign screen show the order code and the slot (section 6).
 
 ### The one new refusal
 
@@ -344,22 +344,22 @@ The existing admin assign and reassign refuse a caregiver who already holds anot
 <!-- capture: 018-admin-unmatched-queue.json response.body path=items.0 keys=id,booking_code,service_type,dispatch_state,total_amount_kobo,queue_reason,package -->
 ```json
 {
-  "id": "2c596abd-2a31-4acc-ba79-a72fcc28cd58",
-  "booking_code": "MGVEDCM0",
+  "id": "0d414cac-4d6d-457c-91b2-ccdd741f3253",
+  "booking_code": "JUZ5QVUH",
   "service_type": "caregiver",
   "dispatch_state": "unmatched",
   "total_amount_kobo": 6800000,
   "queue_reason": "unmatched",
   "package": {
-    "order_id": "e923fe5d-449c-4310-ae19-6d97c8833d3a",
-    "order_code": "PKG-H49MMUNT",
-    "slot_id": "d08d689d-8218-42de-8991-7110dc155aa7",
+    "order_id": "7cff7222-8514-4652-84ae-f707b6878b86",
+    "order_code": "PKG-XJWH488H",
+    "slot_id": "000d051d-cb91-48c7-8857-45fdaaf93cac",
     "month_index": 1,
     "months_total": 1,
     "provider_kind": "carer",
-    "ordinal": 2,
+    "ordinal": 1,
     "slot_status": "unfilled",
-    "label": "PKG-H49MMUNT: Carer 2, month 1 of 1"
+    "label": "PKG-XJWH488H: Carer 1, month 1 of 1"
   }
 }
 ```
@@ -372,7 +372,7 @@ The existing admin assign and reassign refuse a caregiver who already holds anot
 ```json
 [
   {
-    "slot_id": "1ba80731-0fc9-4634-89b2-965353175d45",
+    "slot_id": "000d051d-cb91-48c7-8857-45fdaaf93cac",
     "status": "unfilled",
     "month_index": 1,
     "months_total": 1,
@@ -380,25 +380,25 @@ The existing admin assign and reassign refuse a caregiver who already holds anot
     "ordinal": 1,
     "required_skill": "caregiver",
     "provider_pay_kobo": 6800000,
-    "order_id": "e923fe5d-449c-4310-ae19-6d97c8833d3a",
-    "order_code": "PKG-H49MMUNT",
+    "order_id": "7cff7222-8514-4652-84ae-f707b6878b86",
+    "order_code": "PKG-XJWH488H",
     "patient": {
-      "id": "9b69b740-43ba-4867-b4dc-f0b9915d8ad8",
+      "id": "f2e91577-5fc6-4ed7-ab0d-94c31aff2229",
       "full_name": "Placeholder P.",
       "phone": "+234****6001",
       "masked": true
     },
     "city": "Lagos",
     "state": "Lagos",
-    "booking_id": "780fcbe7-537f-4f29-83b5-e6680a1e1bd8",
-    "booking_code": "1BGCT0OK",
+    "booking_id": "0d414cac-4d6d-457c-91b2-ccdd741f3253",
+    "booking_code": "JUZ5QVUH",
     "dispatch_state": "unmatched",
     "first_visit_at": "2026-12-02T08:00:00",
     "waiting_minutes": 0,
-    "label": "PKG-H49MMUNT: Carer 1, month 1 of 1"
+    "label": "PKG-XJWH488H: Carer 1, month 1 of 1"
   },
   {
-    "slot_id": "854292d6-8144-4d58-86d8-daea8b423591",
+    "slot_id": "6f82273d-bea1-47ca-b2e3-c32ccd026a94",
     "status": "unfilled",
     "month_index": 1,
     "months_total": 1,
@@ -406,22 +406,22 @@ The existing admin assign and reassign refuse a caregiver who already holds anot
     "ordinal": 2,
     "required_skill": "caregiver",
     "provider_pay_kobo": 6800000,
-    "order_id": "9dcce875-7fbe-4512-b37e-1d45548f69e9",
-    "order_code": "PKG-42XF04TS",
+    "order_id": "7cff7222-8514-4652-84ae-f707b6878b86",
+    "order_code": "PKG-XJWH488H",
     "patient": {
-      "id": "9b69b740-43ba-4867-b4dc-f0b9915d8ad8",
+      "id": "f2e91577-5fc6-4ed7-ab0d-94c31aff2229",
       "full_name": "Placeholder P.",
       "phone": "+234****6001",
       "masked": true
     },
     "city": "Lagos",
     "state": "Lagos",
-    "booking_id": "7146bf52-1f09-478e-a6e8-8017b93f6f11",
-    "booking_code": "0SS7NSFV",
+    "booking_id": "7d3bfd96-caf9-4a0d-a5cb-70da78e05fdb",
+    "booking_code": "C3BXQGJT",
     "dispatch_state": "unmatched",
     "first_visit_at": "2026-12-02T08:00:00",
     "waiting_minutes": 0,
-    "label": "PKG-42XF04TS: Carer 2, month 1 of 1"
+    "label": "PKG-XJWH488H: Carer 2, month 1 of 1"
   }
 ]
 ```
@@ -433,7 +433,7 @@ The same queue filtered with `status=unfilled` (envelope only):
 <!-- capture: 020-admin-staffing-queue-unfilled.json response.body keys=total,limit,offset -->
 ```json
 {
-  "total": 3,
+  "total": 9,
   "limit": 25,
   "offset": 0
 }
@@ -475,8 +475,8 @@ A caregiver with the skill: the non-forced assign OFFERS the slot to them (`noti
 <!-- capture: 023-admin-assign-matching-skill.json response.body -->
 ```json
 {
-  "id": "780fcbe7-537f-4f29-83b5-e6680a1e1bd8",
-  "booking_code": "1BGCT0OK",
+  "id": "0d414cac-4d6d-457c-91b2-ccdd741f3253",
+  "booking_code": "JUZ5QVUH",
   "status": "pending",
   "payment_status": "paid",
   "dispatch_state": "unmatched",

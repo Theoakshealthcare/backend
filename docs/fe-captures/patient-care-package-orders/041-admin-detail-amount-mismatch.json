@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "path": "/api/v1/admin/packages/orders/6ce45fc1-c06e-4c17-a945-1ba02a7307c9",
+    "path": "/api/v1/admin/packages/orders/a9da9e59-1be9-4198-8a6c-7d04bb0d8f57",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": null
   },
@@ -11,10 +11,11 @@
       "content-type": "application/json"
     },
     "body": {
-      "id": "6ce45fc1-c06e-4c17-a945-1ba02a7307c9",
-      "order_code": "PKG-IUOL1C4R",
-      "patient_id": "52ab44ea-f165-456c-8144-751fca10f78c",
-      "patient_name": "Placeholder Patient A",
+      "id": "a9da9e59-1be9-4198-8a6c-7d04bb0d8f57",
+      "order_code": "PKG-90PUY3XM",
+      "patient_id": "bb54caeb-016d-49e5-9190-841fd08a636e",
+      "patient_name": "Placeholder A.",
+      "patient_masked": true,
       "family": "carer",
       "tier": "basic",
       "term_months": 1,
@@ -23,7 +24,7 @@
       "payment_status": "pending",
       "paid_at": null,
       "refund_required": true,
-      "created_at": "2026-12-01T14:48:32.912855",
+      "created_at": "2026-12-01T15:25:20.780131",
       "staffed_months": [],
       "refund_needs_finance_review": false,
       "staffing": null,
@@ -52,12 +53,13 @@
         "laundry"
       ],
       "specialist_choices": [],
-      "patient_address": "12 Placeholder Street, Ikeja",
+      "address_visible": false,
+      "patient_address": null,
       "patient_city": "Lagos",
       "patient_state": "Lagos",
       "booking_for": "Myself",
-      "paystack_reference": "PKG_IUOL1C4R_52ab44ea",
-      "payment_expires_at": "2026-12-02T14:48:32.908187",
+      "paystack_reference": "PKG_90PUY3XM_bb54caeb",
+      "payment_expires_at": "2026-12-02T15:25:20.775827",
       "paid_kobo": null,
       "paystack_fee_kobo": null,
       "payment_failure_reason": "Amount mismatch: expected 17000000 kobo NGN, paystack reported 100 NGN",
@@ -94,7 +96,7 @@
         "cut_percent": 20,
         "addon_visits": []
       },
-      "idempotency_key": "4cfc7821be5a4c8eb046782149fe0b0f"
+      "idempotency_key": "39951274b3584d8a9333639416df0743"
     }
   },
   "note": "An order whose charge arrived for the wrong amount (the webhook is not captured here; see `webhook-wrong-amount`): still `pending`, with the reason in `payment_failure_reason`."

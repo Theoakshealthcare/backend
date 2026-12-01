@@ -1,7 +1,7 @@
 {
   "generated_by": "scripts/capture_care_package_orders.py",
-  "run_tag": "1cef81",
-  "captured_at": "2026-12-01T14:48:32.957893Z",
+  "run_tag": "34d055",
+  "captured_at": "2026-12-01T15:25:20.808910Z",
   "paystack": "LOCAL FAKE (app/tests/fake_meta.py)",
   "captures": [
     {

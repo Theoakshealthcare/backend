@@ -261,7 +261,8 @@ class AdminOrderRow(BaseModel):
     id: str
     order_code: str
     patient_id: str
-    patient_name: Optional[str]
+    patient_name: Optional[str] = Field(description="shortened (\"Ada O.\") unless the admin has `people.pii`, like the patient on an admin booking")
+    patient_masked: bool = Field(description="true when `patient_name` was shortened")
     family: str
     tier: str
     term_months: int
@@ -338,6 +339,7 @@ class AdminOrderDetail(AdminOrderRow):
     addons: List[OrderAddonOut]
     task_codes: List[str]
     specialist_choices: List[dict]
+    address_visible: bool = Field(description="false: the admin lacks `bookings.address`, so `patient_address` is null (the city and state are always shown)")
     patient_address: Optional[str]
     patient_city: str
     patient_state: str
