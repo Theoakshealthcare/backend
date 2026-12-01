@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/booking/1bf368f9-9fea-4066-a7b1-5d312139f7f0/reschedule",
+    "query": null,
+    "auth": "Bearer <PATIENT_ACCESS_TOKEN_JWT>",
+    "body": {
+      "new_scheduled_date": "2026-12-21T13:54:08.941843"
+    }
+  },
+  "response": {
+    "status_code": 409,
+    "body": {
+      "detail": {
+        "code": "series_not_reschedulable",
+        "message": "A recurring booking cannot be moved as a whole. You can move one visit day at a time, or contact support to change all its days."
+      }
+    }
+  }
+}

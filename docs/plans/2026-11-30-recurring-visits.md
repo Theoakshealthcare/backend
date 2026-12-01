@@ -11,7 +11,7 @@ Slice **4a-pre** of the care-packages build (section 7a of `2026-11-30-care-pack
 | 3 | What does "accept" mean? | The caregiver accepts the **whole** series, once, with the normal accept action. Nothing is accepted per day. |
 | 4 | Money | **One earning per booking, credited when the series closes** (the existing `uq_caregiver_transactions_booking_type` allows exactly one). A per-day completion hook exists (`earnings.on_visit_day_completed`) and credits nothing today; the packages slice decides what it does. |
 | 5 | Attendance hold | At close, if attended days are under `short_visit_min_percent` of the scheduled days, the credit is born `held` (same machinery as the short-visit hold). |
-| 6 | Series reschedule | **Not in this slice.** Reschedule of a recurring booking is refused: `409 series_not_reschedulable`. |
+| 6 | Series reschedule | **Not in this slice.** Reschedule of a recurring booking is refused: `409 series_not_reschedulable`. (2026-12-01: one visit DAY can now be moved by the patient, see [the SOP](../sop/2026-12-01-series-reschedule.md); moving the whole series stays refused.) |
 | 7 | Patient cancel of a series | Refused: `409 series_not_cancellable_by_patient` (a package child's money belongs to the order; slice 8 routes it). Admin cancel works and cancels the open days. |
 
 ## 1. Data model (migration `0041_recurring_visits`)

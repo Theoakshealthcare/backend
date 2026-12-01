@@ -1,0 +1,41 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/booking/1bf368f9-9fea-4066-a7b1-5d312139f7f0/visit-days/1b16178b-4495-4815-9661-4f30bba59daa/reschedule-terms",
+    "query": null,
+    "auth": "Bearer <PATIENT_ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "body": {
+      "booking_id": "1bf368f9-9fea-4066-a7b1-5d312139f7f0",
+      "booking_code": "3KF5KLS4",
+      "visit_day": {
+        "id": "1b16178b-4495-4815-9661-4f30bba59daa",
+        "day_index": 1,
+        "day_date": "2026-12-04",
+        "starts_at": "2026-12-01T16:54:08.502840",
+        "ends_at": "2026-12-01T20:54:08.502840",
+        "status": "scheduled"
+      },
+      "can_reschedule": false,
+      "reason": "reschedule_window_closed",
+      "message": "A visit can only be rescheduled more than 12 hours before it starts. You can ask support to change it.",
+      "free_hours": 12,
+      "reschedules_used": 0,
+      "reschedules_allowed": 2,
+      "reschedules_left": 2,
+      "term_start": "2026-12-04",
+      "term_end": "2026-12-12",
+      "earliest_new_time": "2026-12-03T23:00:00",
+      "latest_new_time": "2026-12-12T22:59:59",
+      "caregiver_assigned": true,
+      "price": null,
+      "new_time_ok": null,
+      "new_time_reason": null,
+      "new_time_message": null,
+      "as_of": "2026-12-01T13:54:08.610620"
+    }
+  }
+}

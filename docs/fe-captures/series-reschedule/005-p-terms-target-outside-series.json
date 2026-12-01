@@ -1,0 +1,53 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/booking/1bf368f9-9fea-4066-a7b1-5d312139f7f0/visit-days/59610325-81cf-4a54-853c-bd6b9942458f/reschedule-terms",
+    "query": {
+      "new_scheduled_date": "2026-12-14T08:00:00"
+    },
+    "auth": "Bearer <PATIENT_ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "body": {
+      "booking_id": "1bf368f9-9fea-4066-a7b1-5d312139f7f0",
+      "booking_code": "3KF5KLS4",
+      "visit_day": {
+        "id": "59610325-81cf-4a54-853c-bd6b9942458f",
+        "day_index": 2,
+        "day_date": "2026-12-06",
+        "starts_at": "2026-12-06T08:00:00",
+        "ends_at": "2026-12-06T12:00:00",
+        "status": "scheduled"
+      },
+      "can_reschedule": true,
+      "reason": null,
+      "message": null,
+      "free_hours": 12,
+      "reschedules_used": 0,
+      "reschedules_allowed": 2,
+      "reschedules_left": 2,
+      "term_start": "2026-12-04",
+      "term_end": "2026-12-12",
+      "earliest_new_time": "2026-12-03T23:00:00",
+      "latest_new_time": "2026-12-12T22:59:59",
+      "caregiver_assigned": true,
+      "price": {
+        "paid_amount": 100000.0,
+        "paid_amount_kobo": 10000000,
+        "new_amount": 100000.0,
+        "new_amount_kobo": 10000000,
+        "difference_amount": 0.0,
+        "difference_kobo": 0,
+        "handling": "none",
+        "credit_amount": 0.0,
+        "credit_kobo": 0
+      },
+      "new_time_ok": false,
+      "new_time_reason": "new_time_outside_series",
+      "new_time_message": "This visit can only move to a day between 4 Dec 2026 and 12 Dec 2026, the dates of this booking. Please contact support to change the dates.",
+      "as_of": "2026-12-01T13:54:05.439970"
+    }
+  }
+}

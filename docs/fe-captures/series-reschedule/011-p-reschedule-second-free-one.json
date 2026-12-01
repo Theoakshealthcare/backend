@@ -1,0 +1,44 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/booking/1bf368f9-9fea-4066-a7b1-5d312139f7f0/visit-days/59610325-81cf-4a54-853c-bd6b9942458f/reschedule",
+    "query": null,
+    "auth": "Bearer <PATIENT_ACCESS_TOKEN_JWT>",
+    "body": {
+      "new_scheduled_date": "2026-12-09T08:00:00",
+      "request_id": "00000000-0000-4000-8000-000000000002"
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "body": {
+      "booking_id": "1bf368f9-9fea-4066-a7b1-5d312139f7f0",
+      "booking_code": "3KF5KLS4",
+      "status": "accepted",
+      "already_rescheduled": false,
+      "visit_day": {
+        "id": "59610325-81cf-4a54-853c-bd6b9942458f",
+        "day_index": 3,
+        "day_date": "2026-12-09",
+        "starts_at": "2026-12-09T08:00:00",
+        "ends_at": "2026-12-09T12:00:00",
+        "status": "scheduled"
+      },
+      "previous_starts_at": "2026-12-07T10:00:00",
+      "reschedules_used": 2,
+      "reschedules_left": 0,
+      "caregiver_kept": true,
+      "price": {
+        "paid_amount": 100000.0,
+        "paid_amount_kobo": 10000000,
+        "new_amount": 100000.0,
+        "new_amount_kobo": 10000000,
+        "difference_amount": 0.0,
+        "difference_kobo": 0,
+        "handling": "none",
+        "credit_amount": 0.0,
+        "credit_kobo": 0
+      }
+    }
+  }
+}

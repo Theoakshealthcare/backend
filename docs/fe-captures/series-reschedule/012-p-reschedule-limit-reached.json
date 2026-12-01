@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/booking/1bf368f9-9fea-4066-a7b1-5d312139f7f0/visit-days/59610325-81cf-4a54-853c-bd6b9942458f/reschedule",
+    "query": null,
+    "auth": "Bearer <PATIENT_ACCESS_TOKEN_JWT>",
+    "body": {
+      "new_scheduled_date": "2026-12-07T08:00:00",
+      "request_id": "00000000-0000-4000-8000-000000000003"
+    }
+  },
+  "response": {
+    "status_code": 409,
+    "body": {
+      "detail": {
+        "code": "reschedule_limit_reached",
+        "message": "This visit has used its 2 free reschedules. Please contact support to move it again."
+      }
+    }
+  }
+}
