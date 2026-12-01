@@ -20,10 +20,10 @@ row of the retired 24-question screener has nothing to print and is refused by t
 
 import io
 import unicodedata
+from html import escape as _html_escape
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
-from xml.sax.saxutils import escape
 from zoneinfo import ZoneInfo
 
 from app.core.config import settings
@@ -37,6 +37,11 @@ SKIPPED_PART_B = "I don't know"
 NOT_ANSWERED = "Not answered"
 _TEXT_ITEMS = ("C7", "C8")  # free text and demographics: never printed
 Block = Tuple[Any, ...]
+
+
+def escape(text: str) -> str:
+    """Make text safe inside reportlab's Paragraph markup (it reads & < > as markup). Quotes need no escaping in element text."""
+    return _html_escape(text, quote=False)
 
 
 class NothingToPrint(Exception):

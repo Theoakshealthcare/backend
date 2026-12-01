@@ -176,6 +176,12 @@ def test_no_sentence_in_the_summary_is_a_banned_pattern(client, db, patient):  #
             assert not re.search(re.escape(pattern), text_, re.IGNORECASE), pattern
 
 
+def test_markup_characters_in_a_name_are_escaped_not_read_as_markup():
+    assert fallguard_pdf.escape('A <b>&</b> "Q" \'x\'') == "A &lt;b&gt;&amp;&lt;/b&gt; \"Q\" 'x'"
+    out = fallguard_pdf.render([("title", "t"), ("kv", "Name", "<font size=900>&amp; <b>x"), ("p", "<unclosed & text"), ("small", "v")])
+    assert out.startswith(b"%PDF-")  # unescaped, '<unclosed' would raise inside reportlab
+
+
 def test_the_file_name_holds_only_the_lagos_date():
     assert fallguard_pdf.file_name(datetime(2026, 11, 30, 23, 30)) == "fallguard-result-2026-12-01.pdf"
     assert fallguard_pdf.file_name(None) == "fallguard-result.pdf"
