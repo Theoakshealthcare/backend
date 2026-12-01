@@ -172,6 +172,15 @@
         "verified_at": "null"
       }
     ],
+    "fallguard": {
+      "blocked_by": "str",
+      "blocked_message": "str",
+      "can_review_results": "bool",
+      "clinical_roles": [],
+      "trained": "bool",
+      "trained_at": "null",
+      "trained_by": "null"
+    },
     "identity": {
       "attempts": [],
       "attempts_max": "int",
