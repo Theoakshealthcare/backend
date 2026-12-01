@@ -230,15 +230,16 @@ def _quote(booking: Booking) -> Quote:
 
 def _window_limits(booking: Booking, policy: booking_policy.PolicyValues, now: datetime) -> Dict[str, Any]:
     """The range a picker may offer: the free window and the day limit, narrowed to the booking's dates (local midnight of the
-    first date to local midnight after the last). The earliest is exclusive, the latest inclusive, like the single reschedule."""
+    first date to local midnight after the last). The earliest is exclusive when the free window binds (the first date's midnight is itself allowed when the term start binds); the latest is inclusive."""
     start, end = term_of(booking)
     zone = _zone(booking)
 
     def utc(day: date) -> datetime:
         return datetime(day.year, day.month, day.day, tzinfo=zone).astimezone(timezone.utc).replace(tzinfo=None)
 
-    return {"earliest_new_time": max(now + timedelta(hours=policy.reschedule_free_hours), utc(start)),
-            "latest_new_time": min(now + timedelta(days=policy.reschedule_max_days_ahead), utc(end + timedelta(days=1)) - timedelta(seconds=1))}
+    latest = min(now + timedelta(days=policy.reschedule_max_days_ahead), utc(end + timedelta(days=1)) - timedelta(seconds=1))
+    earliest = min(max(now + timedelta(hours=policy.reschedule_free_hours), utc(start)), latest)   # never an inverted range
+    return {"earliest_new_time": earliest, "latest_new_time": latest}
 
 
 def _day_row(booking: Booking, day: BookingVisitDay, used: int, policy: booking_policy.PolicyValues,
@@ -356,7 +357,7 @@ def reschedule(db: Session, user: User, booking_id: uuid.UUID, day_id: uuid.UUID
         booking = _load_booking(db, user, booking_id, lock=True)
         if booking.caregiver_id is not None:
             # Serialises two moves onto the same caregiver's calendar (booking row first, then caregiver: accept's order too).
-            db.query(Caregiver.id).filter(Caregiver.id == booking.caregiver_id).with_for_update().first()
+            db.query(Caregiver.id).filter(Caregiver.id == booking.caregiver_id).with_for_update(key_share=True).first()   # NO KEY UPDATE: does not block inserts that point at the caregiver
         day, days = _load_day(db, booking, day_id)
         policy = booking_policy.current(db)
         rows = _history_rows(db, booking)
@@ -422,8 +423,9 @@ def _apply(db: Session, booking: Booking, day: BookingVisitDay, days: List[Booki
                      "A visit of this booking is under way. Please try again when it has finished, or contact support.")
     mirror_changes = current_before is not None and (day.id == current_before.id or current_after.id != current_before.id)
     if not under_way and mirror_changes:
-        # re-points the mirror at the (possibly new) current day. Only then: advance() also resets the day's flow columns, which
-        # would clear a caregiver's visit-code lockout when a patient moves some other, later day.
+        # re-points the mirror at the (possibly new) current day. Only then: advance() also resets the day's flow columns
+        # (a visit-code lockout), which must survive a patient moving some other, later day. The moved current day is at least the
+        # free window away, so nobody is mid-flow on it.
         visit_days.advance(db, booking, now)
     row = BookingReschedule(
         booking_id=booking.id, requested_by_user_id=user.id, request_id=request_id, old_scheduled_date=old_start,
