@@ -126,6 +126,7 @@ def test_today_and_upcoming_visits(db, client):
         "patient_state": "Lagos",
         "recurrence": None,  # recurring visits (0041): two new keys, always null for an ordinary booking
         "visit_day": None,
+        "package": None,  # care package marker: null for an ordinary booking
     }
     assert "visit_code" not in str(body)
 
@@ -204,6 +205,7 @@ def test_open_offers_are_minimal_and_carry_no_patient_information(db, client):
         "state": "Lagos",
         "offered_at": n.created_at.isoformat(),
         "recurrence": None,  # recurring visits (0041): always null for an ordinary booking
+        "package": None,  # care package marker: null for an ordinary booking
     }]
     text = str(body["open_offers"])
     for secret in ("Placeholder", "Gate", "Test Close", b.booking_code):

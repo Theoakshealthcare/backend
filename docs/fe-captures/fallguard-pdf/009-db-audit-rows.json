@@ -1,0 +1,29 @@
+{
+  "request": {
+    "method": "SQL",
+    "path": "SELECT action, object_type, actor_role, ... FROM fg_audit_log ORDER BY id",
+    "auth": null,
+    "body": null
+  },
+  "response": {
+    "status_code": null,
+    "headers": {},
+    "body": [
+      {
+        "action": "RESULT_PDF_EXPORTED",
+        "object_type": "assessment",
+        "actor_role": "CLIENT",
+        "has_subject": true,
+        "has_actor": true
+      },
+      {
+        "action": "RESULT_PDF_EXPORTED",
+        "object_type": "assessment",
+        "actor_role": "CLIENT",
+        "has_subject": true,
+        "has_actor": true
+      }
+    ]
+  },
+  "note": "A direct read of the append-only audit table: one row per download that succeeded (the 404s and 403 leave none)."
+}

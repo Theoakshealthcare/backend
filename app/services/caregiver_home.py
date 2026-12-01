@@ -12,7 +12,7 @@ from app.core.money import kobo_to_naira
 from app.db.models.booking import Booking, BookingNotification, BookingStatus, CaregiverLocation, PaymentStatus
 from app.db.models.caregiver import SERVICE_TYPE_LABELS, SERVICE_TYPES, Caregiver, CaregiverSkill, CaregiverWallet
 from app.db.models.patient import Patient
-from app.services import visit_days
+from app.services import care_package_staffing, visit_days
 from app.services.care_plan_access import is_care_plan_author
 
 HOME_LIST_LIMIT = 50
@@ -81,6 +81,7 @@ def _visit(booking: Booking, patient: Optional[Patient], db: Optional[Session] =
         "patient_address": booking.patient_address,
         "patient_city": booking.patient_city,
         "patient_state": booking.patient_state,
+        "package": care_package_staffing.package_marker(db, booking) if db is not None else None,  # a query for a package child only
     }
     if booking.recurrence is not None:  # a recurring booking only: an ordinary visit's dict is exactly what it always was
         visit["recurrence"] = booking.recurrence
@@ -152,6 +153,7 @@ def build_home(db: Session, caregiver: Caregiver, now: Optional[datetime] = None
                 "area": b.patient_city,
                 "state": b.patient_state,
                 "offered_at": n.created_at,
+                "package": care_package_staffing.package_marker(db, b),  # one query per package child only
             }, **({"recurrence": b.recurrence} if b.recurrence is not None else {})}
             for n, b in rows
         ]

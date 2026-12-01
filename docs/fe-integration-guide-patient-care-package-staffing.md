@@ -64,7 +64,7 @@ The same order right after the payment arrived (the webhook staffs it in the sam
       "ordinal": 1,
       "status": "open",
       "caregiver_name": null,
-      "booking_id": "3f59bd38-2a0c-434e-adc4-a5eb6301d1b5"
+      "booking_id": "2fc7a345-8506-48b1-9a40-5a6743ea4157"
     },
     {
       "month_index": 1,
@@ -72,7 +72,7 @@ The same order right after the payment arrived (the webhook staffs it in the sam
       "ordinal": 2,
       "status": "open",
       "caregiver_name": null,
-      "booking_id": "70d204a2-a284-42cc-a23e-05133650406a"
+      "booking_id": "43d8d3e6-b0ad-40b6-ac87-7cf089515f12"
     }
   ]
 }
@@ -91,7 +91,7 @@ One caregiver accepted (trimmed):
       "ordinal": 1,
       "status": "filled",
       "caregiver_name": "Placeholder Carer One",
-      "booking_id": "3f59bd38-2a0c-434e-adc4-a5eb6301d1b5"
+      "booking_id": "2fc7a345-8506-48b1-9a40-5a6743ea4157"
     },
     {
       "month_index": 1,
@@ -99,7 +99,7 @@ One caregiver accepted (trimmed):
       "ordinal": 2,
       "status": "open",
       "caregiver_name": null,
-      "booking_id": "70d204a2-a284-42cc-a23e-05133650406a"
+      "booking_id": "43d8d3e6-b0ad-40b6-ac87-7cf089515f12"
     }
   ]
 }
@@ -118,7 +118,7 @@ Every position accepted (trimmed):
       "ordinal": 1,
       "status": "filled",
       "caregiver_name": "Placeholder Carer One",
-      "booking_id": "3f59bd38-2a0c-434e-adc4-a5eb6301d1b5"
+      "booking_id": "2fc7a345-8506-48b1-9a40-5a6743ea4157"
     },
     {
       "month_index": 1,
@@ -126,7 +126,7 @@ Every position accepted (trimmed):
       "ordinal": 2,
       "status": "filled",
       "caregiver_name": "Placeholder Carer Two",
-      "booking_id": "70d204a2-a284-42cc-a23e-05133650406a"
+      "booking_id": "43d8d3e6-b0ad-40b6-ac87-7cf089515f12"
     }
   ]
 }
@@ -145,7 +145,7 @@ Nobody accepted within the dispatch window (30 minutes by default) (trimmed). No
       "ordinal": 1,
       "status": "unfilled",
       "caregiver_name": null,
-      "booking_id": "0d414cac-4d6d-457c-91b2-ccdd741f3253"
+      "booking_id": "06e14714-d1f3-4734-be63-54131737f78f"
     },
     {
       "month_index": 1,
@@ -153,7 +153,7 @@ Nobody accepted within the dispatch window (30 minutes by default) (trimmed). No
       "ordinal": 2,
       "status": "unfilled",
       "caregiver_name": null,
-      "booking_id": "7d3bfd96-caf9-4a0d-a5cb-70da78e05fdb"
+      "booking_id": "6b31f50a-03a6-4851-bed5-c2bd5d716426"
     }
   ]
 }
@@ -165,12 +165,12 @@ A replayed payment webhook changes nothing: capture 005 is identical to capture 
 
 ## 3. Caregiver app: how a package offer reads
 
-A package offer is an ordinary new request with different text. It appears where any offer does (`GET /booking/caregiver/notifications`, `GET /booking/caregiver/bookings?status=new_requests`, the home screen, and the push). Trimmed to the notification fields:
+A package offer is an ordinary new request with different text **and a structured `package` marker** (see below: badge from the marker, never by reading the text). It appears where any offer does (`GET /booking/caregiver/notifications`, `GET /booking/caregiver/bookings?status=new_requests`, the home screen, and the push). Trimmed to the notification fields:
 
 <!-- capture: 006-caregiver-notifications.json response.body path=0 keys=booking_id,title,message,notification_type,response -->
 ```json
 {
-  "booking_id": "70d204a2-a284-42cc-a23e-05133650406a",
+  "booking_id": "43d8d3e6-b0ad-40b6-ac87-7cf089515f12",
   "title": "New care package slot",
   "message": "Care package: Carer slot, month 1 of 1 (2 carers needed), 4-hour visits from Wed 02 Dec - 0.22km away, ETA 5 min",
   "notification_type": "new_booking",
@@ -184,11 +184,11 @@ A package offer is an ordinary new request with different text. It appears where
 
 The list of new requests for the same caregiver (the first item of the list, trimmed to the keys that matter here):
 
-<!-- capture: 007-caregiver-new-requests.json response.body path=0 keys=id,booking_code,service_type,assistance_type,status,payment_status,duration_minutes,total_amount,dispatch_state,recurrence -->
+<!-- capture: 007-caregiver-new-requests.json response.body path=0 keys=id,booking_code,service_type,assistance_type,status,payment_status,duration_minutes,total_amount,dispatch_state,recurrence,package -->
 ```json
 {
-  "id": "70d204a2-a284-42cc-a23e-05133650406a",
-  "booking_code": "6HMICO43",
+  "id": "43d8d3e6-b0ad-40b6-ac87-7cf089515f12",
+  "booking_code": "6RSXNEV7",
   "service_type": "caregiver",
   "assistance_type": "Laundry services",
   "status": "pending",
@@ -211,9 +211,190 @@ The list of new requests for the same caregiver (the first item of the list, tri
     ],
     "tz": "Africa/Lagos",
     "visit_days": 22
+  },
+  "package": {
+    "kind": "carer",
+    "slot_label": "Carer slot, month 1 of 1 (2 carers needed)",
+    "month_index": 1,
+    "term_months": 1,
+    "term_label": "1 month",
+    "slots_needed": 2
   }
 }
 ```
+
+### The `package` marker: badge from this, never from the text
+
+Every booking payload the caregiver app reads carries one nullable field, `package`: **`null` for an ordinary booking, an object for a package slot.** Use it to badge a package offer and an accepted package job. **Do not string-match the notification `title` or `message`** (that text is for people and may be reworded).
+
+The object has exactly these keys, always all present when it is set:
+
+| Key | Meaning |
+|---|---|
+| `kind` | `"carer"` or `"nurse"`: which provider the slot is for |
+| `slot_label` | Ready-to-show words for the slot, e.g. `Carer slot, month 1 of 1 (2 carers needed)`. The same words as the offer text, without the `Care package: ` prefix and the visit-length and date tail |
+| `month_index` | 1-based month of the term this slot covers |
+| `term_months` | Months the whole package runs |
+| `term_label` | `"1 month"`, `"6 months"` |
+| `slots_needed` | How many providers of this kind the plan needs in a month |
+
+It has **no money, no pay, no order id or code, no caregiver and no patient identity**, so it is safe on an offer the caregiver has not accepted. The money is where it was (`total_amount` / `service_fee` on the booking).
+
+**Where it is, and the nesting traps** (the same object everywhere, at a different level):
+
+| Payload | Where `package` is |
+|---|---|
+| `GET /booking/caregiver/notifications` | **inside** each item's `booking`, not on the notification itself |
+| `GET /booking/caregiver/bookings` (any `status`, `new_requests` included) | top level of each booking |
+| `POST /booking/caregiver/action/{booking_id}` (accept, decline, start, ...) | inside the response's `booking` |
+| `GET /booking/booking/{booking_id}` (caregiver after accepting, the patient, an admin) | top level |
+| `GET /caregiver/home` | on each item of `open_offers` (the offers not yet accepted) |
+| `GET /caregiver/home` `today_visits` / `upcoming_visits` | on each item (the jobs the caregiver has accepted) |
+
+The notification's booking:
+
+<!-- capture: 006-caregiver-notifications.json response.body path=0.booking keys=id,package -->
+```json
+{
+  "id": "43d8d3e6-b0ad-40b6-ac87-7cf089515f12",
+  "package": {
+    "kind": "carer",
+    "slot_label": "Carer slot, month 1 of 1 (2 carers needed)",
+    "month_index": 1,
+    "term_months": 1,
+    "term_label": "1 month",
+    "slots_needed": 2
+  }
+}
+```
+
+The home screen's open offers (trimmed to the first offer; the body also has the visits, wallet and so on):
+
+<!-- capture: 027-caregiver-home-open-offers.json response.body path=open_offers first=1 -->
+```json
+[
+  {
+    "booking_id": "63d050fb-ff08-40a1-a144-d298cb2a4ec2",
+    "service_type": "caregiver",
+    "scheduled_date": "2026-12-02T08:00:00",
+    "scheduled_end_date": "2026-12-02T12:00:00",
+    "duration_minutes": 240,
+    "duration_hours": 4,
+    "area": "Lagos",
+    "state": "Lagos",
+    "offered_at": "2026-12-01T17:46:30.683194",
+    "recurrence": {
+      "pattern": "weekdays",
+      "start_date": "2026-12-02",
+      "end_date": "2026-12-31",
+      "minutes_per_day": 240,
+      "start_local": "09:00",
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tz": "Africa/Lagos",
+      "visit_days": 22
+    },
+    "package": {
+      "kind": "carer",
+      "slot_label": "Carer slot, month 1 of 1 (2 carers needed)",
+      "month_index": 1,
+      "term_months": 1,
+      "term_label": "1 month",
+      "slots_needed": 2
+    }
+  }
+]
+```
+
+The same home screen's accepted jobs: an accepted package job in `upcoming_visits` (or `today_visits` once its day is today) carries the same `package`. Trimmed to the first one:
+
+<!-- capture: 027-caregiver-home-open-offers.json response.body path=upcoming_visits.0 keys=id,booking_code,service_type,status,scheduled_date,package -->
+```json
+{
+  "id": "2fc7a345-8506-48b1-9a40-5a6743ea4157",
+  "booking_code": "28EVWTDC",
+  "service_type": "caregiver",
+  "status": "accepted",
+  "scheduled_date": "2026-12-02T08:00:00",
+  "package": {
+    "kind": "carer",
+    "slot_label": "Carer slot, month 1 of 1 (2 carers needed)",
+    "month_index": 1,
+    "term_months": 1,
+    "term_label": "1 month",
+    "slots_needed": 2
+  }
+}
+```
+
+The accept action's booking (the response of accepting the first slot, capture 008):
+
+<!-- capture: 008-caregiver-one-accepts-first-slot.json response.body path=booking keys=id,status,service_type,package -->
+```json
+{
+  "id": "2fc7a345-8506-48b1-9a40-5a6743ea4157",
+  "status": "accepted",
+  "service_type": "caregiver",
+  "package": {
+    "kind": "carer",
+    "slot_label": "Carer slot, month 1 of 1 (2 carers needed)",
+    "month_index": 1,
+    "term_months": 1,
+    "term_label": "1 month",
+    "slots_needed": 2
+  }
+}
+```
+
+The caregiver's own booking detail after accepting (same object; trimmed):
+
+<!-- capture: 028-caregiver-accepted-booking-detail.json response.body keys=id,status,service_type,duration_minutes,service_fee,package -->
+```json
+{
+  "id": "2fc7a345-8506-48b1-9a40-5a6743ea4157",
+  "status": "accepted",
+  "service_type": "caregiver",
+  "duration_minutes": 240,
+  "service_fee": 68000.0,
+  "package": {
+    "kind": "carer",
+    "slot_label": "Carer slot, month 1 of 1 (2 carers needed)",
+    "month_index": 1,
+    "term_months": 1,
+    "term_label": "1 month",
+    "slots_needed": 2
+  }
+}
+```
+
+The patient reading the same child booking: the same `package`, and the amounts are `0.0` (the caregiver's share is never shown to the patient; what they paid is on the order). Trimmed:
+
+<!-- capture: 029-patient-own-booking-detail.json response.body keys=id,status,service_type,total_amount,service_fee,platform_fee,package -->
+```json
+{
+  "id": "2fc7a345-8506-48b1-9a40-5a6743ea4157",
+  "status": "accepted",
+  "service_type": "caregiver",
+  "total_amount": 0.0,
+  "service_fee": 0.0,
+  "platform_fee": 0.0,
+  "package": {
+    "kind": "carer",
+    "slot_label": "Carer slot, month 1 of 1 (2 carers needed)",
+    "month_index": 1,
+    "term_months": 1,
+    "term_label": "1 month",
+    "slots_needed": 2
+  }
+}
+```
+
+For an ordinary booking `package` is `null` on all of these (**not captured live**: tests only, `test_care_package_staffing.py::test_an_ordinary_booking_has_no_marker_on_any_payload_and_costs_no_query`; the capture script makes only package bookings). Show the badge only when `package` is not `null`.
 
 ### Accepting, and the one new refusal
 
@@ -235,6 +416,7 @@ Status `403`. Show the text and remove the other offer from the list. A caregive
 3. **The first visit is never before tomorrow (Lagos)**, even if the patient paid late and the order's `starts_on` has passed. `ends_on` is not moved. The visit time of day is the same for every visit (a config value, 09:00 Lagos by default and not confirmed by the owner): do not promise a time to the patient yet.
 4. **Do not show the child bookings as separate bookings in "My bookings".** They still appear in the patient's booking list like any booking, but with `total_amount`, `service_fee` and `platform_fee` set to `0.0` (the server hides the caregiver's share; what the patient paid is on the order). Hide or relabel those (they are the `booking_id`s in `care_team`) and never show their amounts. **Not captured live** (by `test_care_package_staffing.py::test_the_patient_never_sees_the_providers_share_as_a_price`).
 5. **The caregiver's offer commits them to the month's weekdays.** Do not show it as a single visit.
+6. **Badge a package offer and an accepted package job from `package`, never from the notification text.** `package` is `null` for an ordinary booking; when set, show `slot_label` and `term_label`. Do not show the order, its code or any patient identity next to it before the caregiver accepts (the marker carries none).
 
 ## 5. Admin console: the slots of an order
 
@@ -246,7 +428,7 @@ Status `403`. Show the text and remove the other offer from the list. A caregive
   "staffing": "full",
   "slots": [
     {
-      "id": "7b494ff8-d9f4-424c-96a4-d2a2bd12cde3",
+      "id": "e2b6b46e-bb11-49ca-9fb9-ef9baac2ff83",
       "month_index": 1,
       "provider_kind": "carer",
       "ordinal": 1,
@@ -254,15 +436,15 @@ Status `403`. Show the text and remove the other offer from the list. A caregive
       "provider_pay_kobo": 6800000,
       "visit_minutes": 240,
       "visit_days": 22,
-      "filled_at": "2026-12-01T15:25:09.406266",
-      "booking_id": "3f59bd38-2a0c-434e-adc4-a5eb6301d1b5",
-      "booking_code": "834QO5SB",
+      "filled_at": "2026-12-01T17:46:28.663722",
+      "booking_id": "2fc7a345-8506-48b1-9a40-5a6743ea4157",
+      "booking_code": "28EVWTDC",
       "dispatch_state": "matched",
-      "caregiver_id": "b671db67-2219-43b7-a764-2f51a3957a58",
+      "caregiver_id": "b6f63b67-d7b2-47ce-b579-a3f25cde1ffa",
       "caregiver_name": "Placeholder O."
     },
     {
-      "id": "4ec8edfb-4471-4c85-87ef-b2df4e752612",
+      "id": "6fbaf243-93de-4f40-ab79-834d278feac6",
       "month_index": 1,
       "provider_kind": "carer",
       "ordinal": 2,
@@ -270,11 +452,11 @@ Status `403`. Show the text and remove the other offer from the list. A caregive
       "provider_pay_kobo": 6800000,
       "visit_minutes": 240,
       "visit_days": 22,
-      "filled_at": "2026-12-01T15:25:09.578476",
-      "booking_id": "70d204a2-a284-42cc-a23e-05133650406a",
-      "booking_code": "6HMICO43",
+      "filled_at": "2026-12-01T17:46:28.725748",
+      "booking_id": "43d8d3e6-b0ad-40b6-ac87-7cf089515f12",
+      "booking_code": "6RSXNEV7",
       "dispatch_state": "matched",
-      "caregiver_id": "b8644635-962c-465e-b27f-8cb6c8245e38",
+      "caregiver_id": "d79a7194-c35b-47ef-a2b5-e41deff76941",
       "caregiver_name": "Placeholder T."
     }
   ]
@@ -289,7 +471,7 @@ The same view when nobody accepted (note `status: unfilled` and `dispatch_state:
   "staffing": "unstaffed",
   "slots": [
     {
-      "id": "000d051d-cb91-48c7-8857-45fdaaf93cac",
+      "id": "2fb0261a-f735-4a44-9e7e-a4fdbac82188",
       "month_index": 1,
       "provider_kind": "carer",
       "ordinal": 1,
@@ -298,14 +480,14 @@ The same view when nobody accepted (note `status: unfilled` and `dispatch_state:
       "visit_minutes": 240,
       "visit_days": 22,
       "filled_at": null,
-      "booking_id": "0d414cac-4d6d-457c-91b2-ccdd741f3253",
-      "booking_code": "JUZ5QVUH",
+      "booking_id": "06e14714-d1f3-4734-be63-54131737f78f",
+      "booking_code": "UG93EJO0",
       "dispatch_state": "unmatched",
       "caregiver_id": null,
       "caregiver_name": null
     },
     {
-      "id": "6f82273d-bea1-47ca-b2e3-c32ccd026a94",
+      "id": "0069cff4-accd-4adc-9b41-5ca106e520b2",
       "month_index": 1,
       "provider_kind": "carer",
       "ordinal": 2,
@@ -314,8 +496,8 @@ The same view when nobody accepted (note `status: unfilled` and `dispatch_state:
       "visit_minutes": 240,
       "visit_days": 22,
       "filled_at": null,
-      "booking_id": "7d3bfd96-caf9-4a0d-a5cb-70da78e05fdb",
-      "booking_code": "C3BXQGJT",
+      "booking_id": "6b31f50a-03a6-4851-bed5-c2bd5d716426",
+      "booking_code": "TOESSWE8",
       "dispatch_state": "unmatched",
       "caregiver_id": null,
       "caregiver_name": null
@@ -344,22 +526,22 @@ The existing admin assign and reassign refuse a caregiver who already holds anot
 <!-- capture: 018-admin-unmatched-queue.json response.body path=items.0 keys=id,booking_code,service_type,dispatch_state,total_amount_kobo,queue_reason,package -->
 ```json
 {
-  "id": "0d414cac-4d6d-457c-91b2-ccdd741f3253",
-  "booking_code": "JUZ5QVUH",
+  "id": "06e14714-d1f3-4734-be63-54131737f78f",
+  "booking_code": "UG93EJO0",
   "service_type": "caregiver",
   "dispatch_state": "unmatched",
   "total_amount_kobo": 6800000,
   "queue_reason": "unmatched",
   "package": {
-    "order_id": "7cff7222-8514-4652-84ae-f707b6878b86",
-    "order_code": "PKG-XJWH488H",
-    "slot_id": "000d051d-cb91-48c7-8857-45fdaaf93cac",
+    "order_id": "188f6cdb-d71e-41ab-b43e-1e72d58ca5cf",
+    "order_code": "PKG-DIA4GI0J",
+    "slot_id": "2fb0261a-f735-4a44-9e7e-a4fdbac82188",
     "month_index": 1,
     "months_total": 1,
     "provider_kind": "carer",
     "ordinal": 1,
     "slot_status": "unfilled",
-    "label": "PKG-XJWH488H: Carer 1, month 1 of 1"
+    "label": "PKG-DIA4GI0J: Carer 1, month 1 of 1"
   }
 }
 ```
@@ -372,33 +554,7 @@ The existing admin assign and reassign refuse a caregiver who already holds anot
 ```json
 [
   {
-    "slot_id": "000d051d-cb91-48c7-8857-45fdaaf93cac",
-    "status": "unfilled",
-    "month_index": 1,
-    "months_total": 1,
-    "provider_kind": "carer",
-    "ordinal": 1,
-    "required_skill": "caregiver",
-    "provider_pay_kobo": 6800000,
-    "order_id": "7cff7222-8514-4652-84ae-f707b6878b86",
-    "order_code": "PKG-XJWH488H",
-    "patient": {
-      "id": "f2e91577-5fc6-4ed7-ab0d-94c31aff2229",
-      "full_name": "Placeholder P.",
-      "phone": "+234****6001",
-      "masked": true
-    },
-    "city": "Lagos",
-    "state": "Lagos",
-    "booking_id": "0d414cac-4d6d-457c-91b2-ccdd741f3253",
-    "booking_code": "JUZ5QVUH",
-    "dispatch_state": "unmatched",
-    "first_visit_at": "2026-12-02T08:00:00",
-    "waiting_minutes": 0,
-    "label": "PKG-XJWH488H: Carer 1, month 1 of 1"
-  },
-  {
-    "slot_id": "6f82273d-bea1-47ca-b2e3-c32ccd026a94",
+    "slot_id": "0069cff4-accd-4adc-9b41-5ca106e520b2",
     "status": "unfilled",
     "month_index": 1,
     "months_total": 1,
@@ -406,22 +562,48 @@ The existing admin assign and reassign refuse a caregiver who already holds anot
     "ordinal": 2,
     "required_skill": "caregiver",
     "provider_pay_kobo": 6800000,
-    "order_id": "7cff7222-8514-4652-84ae-f707b6878b86",
-    "order_code": "PKG-XJWH488H",
+    "order_id": "188f6cdb-d71e-41ab-b43e-1e72d58ca5cf",
+    "order_code": "PKG-DIA4GI0J",
     "patient": {
-      "id": "f2e91577-5fc6-4ed7-ab0d-94c31aff2229",
+      "id": "885bc13b-0f82-4ca9-b5ab-5fbb011a4abe",
       "full_name": "Placeholder P.",
       "phone": "+234****6001",
       "masked": true
     },
     "city": "Lagos",
     "state": "Lagos",
-    "booking_id": "7d3bfd96-caf9-4a0d-a5cb-70da78e05fdb",
-    "booking_code": "C3BXQGJT",
+    "booking_id": "6b31f50a-03a6-4851-bed5-c2bd5d716426",
+    "booking_code": "TOESSWE8",
     "dispatch_state": "unmatched",
     "first_visit_at": "2026-12-02T08:00:00",
     "waiting_minutes": 0,
-    "label": "PKG-XJWH488H: Carer 2, month 1 of 1"
+    "label": "PKG-DIA4GI0J: Carer 2, month 1 of 1"
+  },
+  {
+    "slot_id": "13d32654-714d-4b6f-ac12-21d6080bf5d6",
+    "status": "unfilled",
+    "month_index": 1,
+    "months_total": 1,
+    "provider_kind": "carer",
+    "ordinal": 2,
+    "required_skill": "caregiver",
+    "provider_pay_kobo": 6800000,
+    "order_id": "1f313d10-9b68-433d-9f60-81486bd52315",
+    "order_code": "PKG-DN73B6JK",
+    "patient": {
+      "id": "ff1eea28-8cd1-42c4-9a0b-29f423d9255c",
+      "full_name": "Placeholder P.",
+      "phone": "+234****8001",
+      "masked": true
+    },
+    "city": "Lagos",
+    "state": "Lagos",
+    "booking_id": "b94c7cff-2530-46ed-9872-c9c20ead8236",
+    "booking_code": "9EPL2EEK",
+    "dispatch_state": "unmatched",
+    "first_visit_at": "2026-12-02T08:00:00",
+    "waiting_minutes": 2,
+    "label": "PKG-DN73B6JK: Carer 2, month 1 of 1"
   }
 ]
 ```
@@ -433,7 +615,7 @@ The same queue filtered with `status=unfilled` (envelope only):
 <!-- capture: 020-admin-staffing-queue-unfilled.json response.body keys=total,limit,offset -->
 ```json
 {
-  "total": 9,
+  "total": 7,
   "limit": 25,
   "offset": 0
 }
@@ -475,8 +657,8 @@ A caregiver with the skill: the non-forced assign OFFERS the slot to them (`noti
 <!-- capture: 023-admin-assign-matching-skill.json response.body -->
 ```json
 {
-  "id": "0d414cac-4d6d-457c-91b2-ccdd741f3253",
-  "booking_code": "JUZ5QVUH",
+  "id": "6b31f50a-03a6-4851-bed5-c2bd5d716426",
+  "booking_code": "TOESSWE8",
   "status": "pending",
   "payment_status": "paid",
   "dispatch_state": "unmatched",
@@ -523,6 +705,9 @@ A caregiver with the skill: the non-forced assign OFFERS the slot to them (`noti
 | A signed `charge.success` webhook pays the order and staffs it: two `open` positions with a `booking_id` each (captures 002, 003) | verified live (the webhook was sent by the capture script, signed like Paystack signs it) |
 | A replayed webhook changes nothing (captures 004, 005, asserted identical) | verified live |
 | The caregiver offer text, title and the recurring child booking inside it (captures 006, 007) | verified live; the **push** to a device is by test only (`test_care_package_staffing.py::test_the_push_names_the_package`, a fake Expo), never sent to a real device |
+| `package` marker on the notification's booking, the new-requests list, the home `open_offers` and accepted visits, the accept action's booking, the caregiver's booking detail and the patient's own detail (captures 006, 007, 008, 027, 028, 029) | verified live (fake Paystack as above); the bytes are copied from the captures |
+| `package` is `null` on an ordinary booking, on each of those payloads | **not captured live**: by tests (`test_care_package_staffing.py::test_an_ordinary_booking_has_no_marker_on_any_payload_and_costs_no_query`) |
+| `package` on the home screen's `upcoming_visits` (capture 027); the `today_visits` list is the same item shape | `upcoming_visits` verified live; `today_visits` by test only (`test_care_package_staffing.py`, the accepted visit may land in either list) |
 | A caregiver accepts; `partial` then `full` with names (captures 008 to 012) | verified live |
 | The same caregiver cannot accept a second slot (capture 010); the admin cannot assign them (capture 014) | verified live; the two-simultaneous-accepts race and the database index are by tests only |
 | Admin order detail with slots, unfilled first (captures 013, 017) | verified live |
