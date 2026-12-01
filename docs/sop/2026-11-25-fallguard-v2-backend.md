@@ -95,5 +95,5 @@ The files answered the first group; the second group is what is still open.
 ## Follow-ups (not built in this slice)
 
 - *(Consent built 2026-11-29, see [the consent SOP](2026-11-29-fallguard-consent-gate-reasons.md).)* The PDF's access grants, override (`POST /assessments/{id}/override`, rule 14), Part D clinical tests, care plans, recommendation flags, `POST /red-flag-events`, check-ins and reminders, PDF export, version registry, feature flags and kill switch, go-live lock, audit log, caregiver module and admin console. The patient app screens (and a caregiver start-for-client flow) come after this backend is reviewed.
-- `Idempotency-Key` on submit; the 24-hour duplicate-submission warning; `GET /assessments/{id}/result`; server-side drafts (30-day expiry); per-language strings (only English exists).
+- *(Built 2026-12-01, see [the alerts SOP](2026-12-01-fallguard-alerts-drafts.md): `Idempotency-Key` on submit, `GET /assessments/{id}/result`, server-side drafts, `POST /red-flag-events`, 'Alert my carer'.)* Still open: the 24-hour duplicate-submission warning; per-language strings (only English exists).
 - A contract migration dropping `fallguard_questions` and `fallguard_answers`.

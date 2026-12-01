@@ -42,6 +42,6 @@
 ## Follow-ups
 
 - Legal approves the consent text and the retention period; the clinical lead approves the gate sentences; then set `status` and the version.
-- **'Alert my carer'** and any carer or family sharing route (red-flag event queue, missed check-in notice): must call `require(patient_id, "SHARING")`. Withdrawing consent must also cancel scheduled reminder jobs (PDF section 12) when those exist.
+- *(Built 2026-12-01: 'Alert my carer' calls the SHARING guard first, see [the alerts SOP](2026-12-01-fallguard-alerts-drafts.md).)* Any OTHER carer or family sharing route (red-flag event queue, missed check-in notice): must call `require(patient_id, "SHARING")`. Withdrawing consent must also cancel scheduled reminder jobs (PDF section 12) when those exist.
 - Nurse, carer and family accounts recording consent for a patient, and `GET /assessments/{id}/result` consent checks for granted viewers (access grants are not built).
 - The pseudonymised export (P1) must call `research_training_eligible`.
