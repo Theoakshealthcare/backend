@@ -218,7 +218,7 @@ def lacks_skill(db: Session, booking: Booking, caregiver_id: uuid.UUID) -> bool:
     """True for a package child when the caregiver does not hold the skill its service type needs (carer slot: ``caregiver``,
     nurse slot: ``nurse``). Matching already offers a slot only to caregivers with the skill; this is the rule for an admin who picks
     the person. False for a booking that is not a package child (an ordinary booking's assignment rules are unchanged)."""
-    if booking.package_slot_id is None:
+    if not booking.is_package_child:  # a slot's child or a specialist visit's child: both are staffed by skill
         return False
     return db.query(CaregiverSkill.id).filter(CaregiverSkill.caregiver_id == caregiver_id,
                                               CaregiverSkill.service_type == booking.service_type).first() is None
@@ -227,16 +227,20 @@ def lacks_skill(db: Session, booking: Booking, caregiver_id: uuid.UUID) -> bool:
 def package_labels(db: Session, bookings: Sequence[Booking]) -> Dict[uuid.UUID, Dict[str, Any]]:
     """For the bookings that are package children, which order and slot they are: ``{booking_id: label}`` (one query for the page).
     Bookings that are not children are absent."""
+    from app.services import care_package_visits  # local: that module imports this one's neighbours
+    visit_labels = care_package_visits.labels(db, bookings)
     by_slot = {b.package_slot_id: b.id for b in bookings if b.package_slot_id is not None}
     if not by_slot:
-        return {}
+        return visit_labels
     rows = (db.query(CarePackageSlot, CarePackageOrder.order_code, CarePackageOrder.term_months)
             .join(CarePackageOrder, CarePackageOrder.id == CarePackageSlot.order_id)
             .filter(CarePackageSlot.id.in_(by_slot)).all())
-    return {by_slot[s.id]: {"order_id": s.order_id, "order_code": code, "slot_id": s.id, "month_index": s.month_index,
-                            "months_total": months, "provider_kind": s.provider_kind, "ordinal": s.ordinal, "slot_status": s.status,
-                            "label": f"{code}: {s.provider_kind.capitalize()} {s.ordinal}, month {s.month_index} of {months}"}
-            for s, code, months in rows}
+    slot_labels = {by_slot[s.id]: {"order_id": s.order_id, "order_code": code, "slot_id": s.id, "month_index": s.month_index,
+                                   "months_total": months, "provider_kind": s.provider_kind, "ordinal": s.ordinal,
+                                   "slot_status": s.status,
+                                   "label": f"{code}: {s.provider_kind.capitalize()} {s.ordinal}, month {s.month_index} of {months}"}
+                   for s, code, months in rows}
+    return {**visit_labels, **slot_labels}
 
 
 def staffed_months(slots: Sequence[CarePackageSlot]) -> List[int]:
@@ -251,6 +255,9 @@ def staffed_months(slots: Sequence[CarePackageSlot]) -> List[int]:
 def offer_label(db: Session, booking: Booking) -> Optional[str]:
     """How a package offer reads to a caregiver ("Care package: Carer slot, month 1 of 6 (2 carers needed), 4-hour visits from Mon 08
     Dec"), or None for a booking that is not a package child. Names the whole term: accepting is a commitment to it."""
+    if booking.package_visit_id is not None:
+        from app.services import care_package_visits  # local: it imports the dispatch module
+        return care_package_visits.offer_label(db, booking)
     slot = _slot_of(db, booking)
     if slot is None:
         return None

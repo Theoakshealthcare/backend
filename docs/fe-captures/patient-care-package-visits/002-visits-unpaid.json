@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/packages/orders/496eb6f8-cb6a-461b-86a9-f81eea6c9e26/visits",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "order_id": "496eb6f8-cb6a-461b-86a9-f81eea6c9e26",
+      "order_code": "PKG-O5L9AA8B",
+      "visits": []
+    }
+  },
+  "note": "An unpaid order has no visits yet: `visits` is empty."
+}

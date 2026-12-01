@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/admin/packages/visits/50fbd75f-563f-4c26-80ff-a5d4eb5e3d91",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "scheduled_for": "2026-11-30T10:00:00Z"
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "date_in_past",
+        "message": "Choose a date and time at least 30 minutes from now."
+      }
+    }
+  }
+}

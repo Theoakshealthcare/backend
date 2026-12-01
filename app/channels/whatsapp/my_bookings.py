@@ -49,7 +49,7 @@ def _visible_filter(db: Session, user_id: uuid.UUID):
     related = select(CareRelationship.recipient_id).where(CareRelationship.contact_user_id == user_id)
     own_patient = select(Patient.id).where(Patient.user_id == user_id)
     # A care package child booking is never listed, shown or cancelled here: its amounts are the caregiver's share and the order owns the money.
-    return and_(Booking.package_slot_id.is_(None),
+    return and_(Booking.package_slot_id.is_(None), Booking.package_visit_id.is_(None),
                 or_(Booking.booked_by_user_id == user_id, Booking.care_recipient_id.in_(related), Booking.patient_id.in_(own_patient)))
 
 

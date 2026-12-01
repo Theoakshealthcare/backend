@@ -1,0 +1,213 @@
+{
+  "generated_by": "scripts/capture_care_package_visits.py",
+  "run_tag": "39f91d",
+  "captured_at": "2026-12-01T18:19:41.241493Z",
+  "paystack": "LOCAL FAKE (app/tests/fake_meta.py)",
+  "captures": [
+    {
+      "file": "001-create-order-unpaid.json",
+      "label": "create-order-unpaid",
+      "status": 201
+    },
+    {
+      "file": "002-visits-unpaid.json",
+      "label": "visits-unpaid",
+      "status": 200
+    },
+    {
+      "file": "003-error-visits-other-patient.json",
+      "label": "error-visits-other-patient",
+      "status": 404
+    },
+    {
+      "file": "004-webhook-paid.json",
+      "label": "webhook-paid",
+      "status": 200
+    },
+    {
+      "file": "005-visits-paid.json",
+      "label": "visits-paid",
+      "status": 200
+    },
+    {
+      "file": "006-admin-queue.json",
+      "label": "admin-queue",
+      "status": 200
+    },
+    {
+      "file": "007-admin-queue-doctor-only.json",
+      "label": "admin-queue-doctor-only",
+      "status": 200
+    },
+    {
+      "file": "008-error-admin-queue-bad-status.json",
+      "label": "error-admin-queue-bad-status",
+      "status": 422
+    },
+    {
+      "file": "009-error-support-cannot-date.json",
+      "label": "error-support-cannot-date",
+      "status": 403
+    },
+    {
+      "file": "010-error-date-in-the-past.json",
+      "label": "error-date-in-the-past",
+      "status": 422
+    },
+    {
+      "file": "011-error-date-outside-month.json",
+      "label": "error-date-outside-month",
+      "status": 422
+    },
+    {
+      "file": "012-error-visit-not-found.json",
+      "label": "error-visit-not-found",
+      "status": 404
+    },
+    {
+      "file": "013-admin-set-date.json",
+      "label": "admin-set-date",
+      "status": 200
+    },
+    {
+      "file": "014-error-date-again.json",
+      "label": "error-date-again",
+      "status": 409
+    },
+    {
+      "file": "015-visits-dispatching.json",
+      "label": "visits-dispatching",
+      "status": 200
+    },
+    {
+      "file": "016-provider-notifications.json",
+      "label": "provider-notifications",
+      "status": 200
+    },
+    {
+      "file": "017-provider-accepts.json",
+      "label": "provider-accepts",
+      "status": 200
+    },
+    {
+      "file": "018-visits-scheduled.json",
+      "label": "visits-scheduled",
+      "status": 200
+    },
+    {
+      "file": "019-admin-booking-detail.json",
+      "label": "admin-booking-detail",
+      "status": 200
+    },
+    {
+      "file": "020-error-patient-cancel-visit.json",
+      "label": "error-patient-cancel-visit",
+      "status": 409
+    },
+    {
+      "file": "021-error-patient-reschedule-visit.json",
+      "label": "error-patient-reschedule-visit",
+      "status": 409
+    },
+    {
+      "file": "022-patient-booking-view.json",
+      "label": "patient-booking-view",
+      "status": 200
+    },
+    {
+      "file": "023-provider-drops-out.json",
+      "label": "provider-drops-out",
+      "status": 200
+    },
+    {
+      "file": "024-visits-after-dropout.json",
+      "label": "visits-after-dropout",
+      "status": 200
+    },
+    {
+      "file": "025-second-provider-accepts.json",
+      "label": "second-provider-accepts",
+      "status": 200
+    },
+    {
+      "file": "026-dispatch-tick-unmatched.json",
+      "label": "dispatch-tick-unmatched",
+      "status": null
+    },
+    {
+      "file": "027-admin-queue-unfilled.json",
+      "label": "admin-queue-unfilled",
+      "status": 200
+    },
+    {
+      "file": "028-error-assign-wrong-skill.json",
+      "label": "error-assign-wrong-skill",
+      "status": 409
+    },
+    {
+      "file": "029-admin-assign-doctor.json",
+      "label": "admin-assign-doctor",
+      "status": 200
+    },
+    {
+      "file": "030-visits-doctor-scheduled.json",
+      "label": "visits-doctor-scheduled",
+      "status": 200
+    },
+    {
+      "file": "031-simulated-visit-started.json",
+      "label": "simulated-visit-started",
+      "status": null
+    },
+    {
+      "file": "032-provider-completes.json",
+      "label": "provider-completes",
+      "status": 200
+    },
+    {
+      "file": "033-visits-done.json",
+      "label": "visits-done",
+      "status": 200
+    },
+    {
+      "file": "034-error-skip-too-short-reason.json",
+      "label": "error-skip-too-short-reason",
+      "status": 422
+    },
+    {
+      "file": "035-error-support-cannot-skip.json",
+      "label": "error-support-cannot-skip",
+      "status": 403
+    },
+    {
+      "file": "036-admin-skip.json",
+      "label": "admin-skip",
+      "status": 200
+    },
+    {
+      "file": "037-error-skip-again.json",
+      "label": "error-skip-again",
+      "status": 409
+    },
+    {
+      "file": "038-error-skip-done-visit.json",
+      "label": "error-skip-done-visit",
+      "status": 409
+    },
+    {
+      "file": "039-lapse-sweep.json",
+      "label": "lapse-sweep",
+      "status": null
+    },
+    {
+      "file": "040-visits-final.json",
+      "label": "visits-final",
+      "status": 200
+    },
+    {
+      "file": "041-admin-queue-lapsed.json",
+      "label": "admin-queue-lapsed",
+      "status": 200
+    }
+  ]
+}

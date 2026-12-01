@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/booking/f6c0b95a-73dd-43c5-adeb-0f0de6de7ddb/cancel",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "package_booking",
+        "message": "This visit belongs to your care package, so it cannot be cancelled here. Please contact support."
+      }
+    }
+  },
+  "note": "A visit belongs to the package: the patient cannot cancel it from the booking screen (the order owns the money)."
+}

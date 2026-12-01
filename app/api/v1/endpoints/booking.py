@@ -127,7 +127,7 @@ def attach_notes_window(booking_dict: dict, booking: Booking, caregiver: Optiona
 def hide_package_money(enriched: dict, booking: Booking) -> dict:
     """A care package child's amounts are the caregiver's share of the package month, not a price the patient paid (the ORDER is what
     they paid): the patient's own views must not show them, or the provider pay split leaks. Caregiver and admin views are untouched."""
-    if booking.package_slot_id is not None:
+    if booking.is_package_child:
         for key in ("total_amount", "service_fee", "platform_fee"):
             enriched[key] = 0.0
         for key in ("total_amount_kobo", "service_fee_kobo", "platform_fee_kobo"):
@@ -1024,7 +1024,7 @@ def verify_booking_payment(
             "message": "Payment verified successfully",
             "booking_id": booking_id,
             "payment_status": "paid",
-            "amount_paid": kobo_to_naira(booking.total_amount_kobo),
+            "amount_paid": 0 if booking.is_package_child else kobo_to_naira(booking.total_amount_kobo),  # a child's amount is the provider's share
             "paid_at": None
         }
 

@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "IN-PROCESS",
+    "path": "app.services.care_package_visits.lapse_due",
+    "auth": null,
+    "body": null
+  },
+  "response": {
+    "status_code": null,
+    "headers": {},
+    "body": {
+      "lapsed": 1
+    }
+  },
+  "note": "SIMULATED clock: the real month-end sweep (the worker runs it twice an hour) run in this process one hour after month 2 of the order ended. The month-2 physiotherapist visit was never dated, so it lapsed; the admins who assign bookings are e-mailed (no mail is configured here)."
+}

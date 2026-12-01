@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/admin/bookings/0d633915-e2b3-482c-bbdb-0569b8e7b9e0/assign",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "caregiver_id": "fdf19431-7870-4883-bf12-b31dc766e189",
+      "reason": "Manual assignment",
+      "force": true
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "0d633915-e2b3-482c-bbdb-0569b8e7b9e0",
+      "booking_code": "BLLXUVDA",
+      "status": "accepted",
+      "payment_status": "paid",
+      "dispatch_state": "matched",
+      "caregiver_id": "fdf19431-7870-4883-bf12-b31dc766e189",
+      "needs_address_check": false,
+      "refund_required": false,
+      "refund_required_reason": null,
+      "refund_amount_kobo": null,
+      "no_show_flagged_at": null,
+      "notified_caregivers": 0
+    }
+  },
+  "note": "The doctor holds the skill: assigned outright (Super Admin `force`); the visit becomes `scheduled`."
+}

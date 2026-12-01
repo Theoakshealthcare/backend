@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/booking/f6c0b95a-73dd-43c5-adeb-0f0de6de7ddb/reschedule",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "new_scheduled_date": "2026-12-07T10:00:00Z"
+    }
+  },
+  "response": {
+    "status_code": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "package_booking",
+        "message": "This visit belongs to your care package, so it cannot be moved here. Please contact support."
+      }
+    }
+  }
+}

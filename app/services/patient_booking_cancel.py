@@ -116,6 +116,10 @@ def _load_for(db: Session, user: User, booking_id: uuid.UUID) -> Booking:
         raise _not_found()
     if not is_booker(db, booking, user):
         raise _not_yours()
+    if booking.package_visit_id is not None and booking.status != BookingStatus.CANCELLED:
+        # A specialist or add-on visit of a care package: the ORDER took the money, so the app cannot cancel the visit on its own.
+        raise PatientCancelError(409, "package_booking",
+                                 "This visit belongs to your care package, so it cannot be cancelled here. Please contact support.")
     if booking.recurrence is not None and booking.status != BookingStatus.CANCELLED:
         # A recurring booking's money belongs to whatever sold it (a care package order): the app cannot cancel it on its own.
         raise PatientCancelError(409, "series_not_cancellable_by_patient",
@@ -162,7 +166,7 @@ def cancel_fee_kobo(booking: Booking) -> Optional[int]:
 
 def attach_cancel_info(booking_dict: Dict[str, Any], booking: Booking, refunds: Optional[Dict[uuid.UUID, Dict[str, Any]]]) -> None:
     """Put ``cancel_fee_tier``, ``cancel_fee`` and ``refund`` on a booking dict for its own patient (never for caregivers)."""
-    fee = None if booking.package_slot_id is not None else cancel_fee_kobo(booking)  # a package child has no fee the family paid
+    fee = None if booking.is_package_child else cancel_fee_kobo(booking)  # a package child has no fee the family paid
     booking_dict["cancel_fee_tier"] = booking.cancel_fee_tier if fee is not None else None
     booking_dict["cancel_fee"] = kobo_to_naira(fee) if fee is not None else None
     booking_dict["refund"] = (refunds or {}).get(booking.id)

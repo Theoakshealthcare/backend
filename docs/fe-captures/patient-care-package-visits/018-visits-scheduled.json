@@ -1,0 +1,65 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/packages/orders/496eb6f8-cb6a-461b-86a9-f81eea6c9e26/visits",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "order_id": "496eb6f8-cb6a-461b-86a9-f81eea6c9e26",
+      "order_code": "PKG-O5L9AA8B",
+      "visits": [
+        {
+          "id": "2f56b2b5-d37f-4655-8e85-46045535ba04",
+          "month_index": 1,
+          "kind": "doctor",
+          "kind_label": "Doctor",
+          "source": "addon",
+          "status": "pending_schedule",
+          "scheduled_for": null,
+          "provider_name": null,
+          "booking_id": null
+        },
+        {
+          "id": "50fbd75f-563f-4c26-80ff-a5d4eb5e3d91",
+          "month_index": 1,
+          "kind": "physiotherapist",
+          "kind_label": "Physiotherapist",
+          "source": "plan",
+          "status": "scheduled",
+          "scheduled_for": "2026-12-04T10:00:00",
+          "provider_name": "Placeholder Physio One",
+          "booking_id": "f6c0b95a-73dd-43c5-adeb-0f0de6de7ddb"
+        },
+        {
+          "id": "2bcef787-896d-41c5-bc72-5cdf90581915",
+          "month_index": 2,
+          "kind": "doctor",
+          "kind_label": "Doctor",
+          "source": "addon",
+          "status": "pending_schedule",
+          "scheduled_for": null,
+          "provider_name": null,
+          "booking_id": null
+        },
+        {
+          "id": "71eb98b1-f185-4334-bc8f-d8b836d8bd2e",
+          "month_index": 2,
+          "kind": "physiotherapist",
+          "kind_label": "Physiotherapist",
+          "source": "plan",
+          "status": "pending_schedule",
+          "scheduled_for": null,
+          "provider_name": null,
+          "booking_id": null
+        }
+      ]
+    }
+  },
+  "note": "`scheduled`, with the provider's name."
+}

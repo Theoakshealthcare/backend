@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/admin/packages/visits/2bcef787-896d-41c5-bc72-5cdf90581915/skip",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "reason": "Patient is away that month"
+    }
+  },
+  "response": {
+    "status_code": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "visit_already_closed",
+        "message": "This visit was already skipped."
+      }
+    }
+  }
+}

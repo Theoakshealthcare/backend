@@ -14,10 +14,10 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_patient, get_current_user, get_db
 from app.db.models.user import User
 from app.schemas.care_package import (
-    CatalogueOut, OrderCreatedOut, OrderCreateIn, OrderListOut, OrderOut, OrderVerifyOut, PaymentLinkIn, QuoteIn, QuoteOut)
+    CatalogueOut, OrderCreatedOut, OrderCreateIn, OrderListOut, OrderOut, OrderVerifyOut, PatientVisitsOut, PaymentLinkIn, QuoteIn, QuoteOut)
 from app.services import care_package_orders as orders
 from app.services import care_package_payment as payment
-from app.services import care_packages
+from app.services import care_package_visits, care_packages
 
 router = APIRouter()
 
@@ -97,6 +97,18 @@ def list_orders(limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=
 def get_order(order_id: UUID, user: User = Depends(get_current_patient), db: Session = Depends(get_db)) -> Any:
     try:
         return orders.view(orders.get_own(db, user, order_id))
+    except orders.OrderError as exc:
+        raise _http(exc)
+
+
+@router.get("/orders/{order_id}/visits", response_model=PatientVisitsOut, responses={404: _ORDER_ERRORS[404]},
+            summary="The specialist and add-on visits of one of my package orders")
+def get_order_visits(order_id: UUID, user: User = Depends(get_current_patient), db: Session = Depends(get_db)) -> Any:
+    """Every visit the package includes (and the add-ons I bought), month by month, with its status and, once Oakly sets it, the date and
+    the provider. A visit starts `pending_schedule`: Oakly contacts the patient to agree a date. Empty until the order is paid, and for a
+    package with no visits. Never shows what a provider is paid."""
+    try:
+        return care_package_visits.patient_visits(db, orders.get_own(db, user, order_id))
     except orders.OrderError as exc:
         raise _http(exc)
 

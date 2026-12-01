@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/admin/bookings/0d633915-e2b3-482c-bbdb-0569b8e7b9e0/assign",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "caregiver_id": "8eeb1f63-56cd-408e-bd44-ddb9e7b8c9fe",
+      "reason": "Manual assignment",
+      "force": true
+    }
+  },
+  "response": {
+    "status_code": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": "This caregiver does not hold the doctor skill this care package visit needs"
+    }
+  },
+  "note": "A doctor visit needs the `doctor` skill. This caregiver is a nurse: refused, forced or not. `detail` is a plain string."
+}
