@@ -1,0 +1,28 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "<the local fake Expo receiver>",
+    "auth": null,
+    "body": [
+      {
+        "to": "ExponentPushToken[placeholder-live-2fc88a]",
+        "title": "Oakly",
+        "body": "Please check on Placeholder now.",
+        "data": {
+          "type": "check_in_request",
+          "booking_id": "160c7fd4-fee2-4a58-bac4-9abb59e12d3c"
+        },
+        "sound": "default",
+        "priority": "high"
+      }
+    ]
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {},
+    "body": {
+      "messages_received": 1
+    }
+  },
+  "note": "What the API actually sent to the push provider for that alert: one generic message, no health detail."
+}

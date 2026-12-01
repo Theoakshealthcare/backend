@@ -1,0 +1,55 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/fallguard/draft",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "questionnaire_version": "2.0.0",
+      "date_of_birth": "1946-05-20",
+      "answers": [
+        {
+          "question_id": "A1",
+          "answer": 1
+        },
+        {
+          "question_id": "A7",
+          "answer": 1
+        }
+      ],
+      "step": "A2",
+      "trail": [
+        "dob",
+        "A1"
+      ]
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "questionnaire_version": "2.0.0",
+      "compatible": true,
+      "date_of_birth": "1946-05-20",
+      "answers": [
+        {
+          "question_id": "A1",
+          "answer": 1
+        },
+        {
+          "question_id": "A7",
+          "answer": 1
+        }
+      ],
+      "step": "A2",
+      "trail": [
+        "dob",
+        "A1"
+      ],
+      "updated_at": "2026-12-01T16:02:22.663738",
+      "expires_at": "2026-12-31T16:02:22.663738"
+    }
+  },
+  "note": "A second save replaces the first (here the person went back)."
+}

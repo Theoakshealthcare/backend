@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/fallguard/assessments/2ed47654-b364-4b78-950b-8a6712b0a1e6/result",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "fallguard_assessment_not_found",
+        "message": "That assessment was not found."
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/red-flag-events",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "triggered": [
+        "R2"
+      ]
+    }
+  },
+  "response": {
+    "status_code": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": "Access denied. Patient account required."
+    }
+  }
+}

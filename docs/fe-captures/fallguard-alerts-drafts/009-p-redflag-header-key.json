@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/red-flag-events",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "triggered": [
+        "R5"
+      ],
+      "action": "DISMISSED"
+    }
+  },
+  "response": {
+    "status_code": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "a0e2ef05-c6d5-480a-aa83-d522993ee0c0",
+      "client_event_id": "f7aa7a0d-b24f-4be0-ad90-086266d964fb",
+      "triggered": [
+        "R5"
+      ],
+      "urgent": true,
+      "prompt_attention": false,
+      "action": "DISMISSED",
+      "occurred_at": "2026-12-01T16:02:15.593691",
+      "recorded_at": "2026-12-01T16:02:15.593691",
+      "replayed": false
+    }
+  },
+  "note": "A UUID Idempotency-Key header works as the client_event_id."
+}

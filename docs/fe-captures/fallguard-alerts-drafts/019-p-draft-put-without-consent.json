@@ -1,0 +1,57 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/fallguard/draft",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "questionnaire_version": "2.0.0",
+      "date_of_birth": "1946-05-20",
+      "answers": [
+        {
+          "question_id": "A1",
+          "answer": 1
+        },
+        {
+          "question_id": "A7",
+          "answer": 1
+        },
+        {
+          "question_id": "R1",
+          "answer": true
+        },
+        {
+          "question_id": "B8",
+          "answer": [
+            "DIABETES"
+          ]
+        }
+      ],
+      "step": "A5",
+      "trail": [
+        "dob",
+        "A1",
+        "A2",
+        "A3",
+        "A4"
+      ]
+    }
+  },
+  "response": {
+    "status_code": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "fallguard_consent_required",
+        "message": "This needs your agreement first.",
+        "fields": {
+          "consent_type": "SERVICE",
+          "reason": "missing",
+          "text_version": "consent-v0.1-draft"
+        }
+      }
+    }
+  },
+  "note": "Saving health answers on the server needs the SERVICE consent: same 403 as submit."
+}

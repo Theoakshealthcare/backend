@@ -1,0 +1,40 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/fallguard/draft",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "questionnaire_version": "2.0.0",
+      "date_of_birth": "1946-05-20",
+      "answers": [
+        {
+          "question_id": "R2",
+          "answer": "yes"
+        }
+      ],
+      "step": "A5",
+      "trail": [
+        "dob",
+        "A1",
+        "A2",
+        "A3",
+        "A4"
+      ]
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "fallguard_invalid_draft",
+        "message": "A red-flag answer is true or false.",
+        "fields": {
+          "question_id": "R2"
+        }
+      }
+    }
+  }
+}

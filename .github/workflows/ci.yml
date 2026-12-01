@@ -129,6 +129,7 @@ jobs:
           poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-patient-bookings.md docs/fe-captures/patient --check
           poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-password-reset.md docs/fe-captures/password-reset --check
           poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-patient-fallguard.md docs/fe-captures/patient-fallguard --check
+          poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-fallguard-alerts-drafts.md docs/fe-captures/fallguard-alerts-drafts --check
           poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-caregiver-ai-notes.md docs/fe-captures/caregiver-ai-notes --check
           poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-chat-push-payment-return.md docs/fe-captures/chat-push-payment-return --check
           poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-post-visit-windows-location.md docs/fe-captures/post-visit-windows-location --check

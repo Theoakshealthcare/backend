@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/alert-carer",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "red_flag_event_id": "111e45bb-b184-44bd-811c-f640984fcfce"
+    }
+  },
+  "response": {
+    "status_code": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "fallguard_red_flag_event_not_found",
+        "message": "That red-flag event was not found."
+      }
+    }
+  }
+}

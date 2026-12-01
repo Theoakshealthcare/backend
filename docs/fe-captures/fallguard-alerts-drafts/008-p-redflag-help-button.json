@@ -1,0 +1,29 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/red-flag-events",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "triggered": [],
+      "on_demand": true
+    }
+  },
+  "response": {
+    "status_code": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "ef54b9e7-9e71-4a46-8398-625d4e01b657",
+      "client_event_id": null,
+      "triggered": [],
+      "urgent": true,
+      "prompt_attention": false,
+      "action": null,
+      "occurred_at": "2026-12-01T16:02:15.162270",
+      "recorded_at": "2026-12-01T16:02:15.162270",
+      "replayed": false
+    }
+  },
+  "note": "'I need help now' opens the Urgent screen with no item yes: `triggered` is empty and `urgent` is true."
+}

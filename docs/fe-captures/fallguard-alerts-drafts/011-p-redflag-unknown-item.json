@@ -1,0 +1,27 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/red-flag-events",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "triggered": [
+        "R9"
+      ]
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "INVALID_RED_FLAG",
+        "message": "That is not a red-flag item.",
+        "fields": {
+          "triggered": "INVALID_RED_FLAG"
+        }
+      }
+    }
+  }
+}

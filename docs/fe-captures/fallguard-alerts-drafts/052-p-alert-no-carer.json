@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/alert-carer",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "fallguard_no_carer_booking",
+        "message": "You have no carer booked for now or the next two days. Call the emergency number, or someone you trust."
+      }
+    }
+  },
+  "note": "SHARING is on but the patient has no booking with a carer on it: 409. The app must say so and offer the emergency number or a contact. Nobody else is told."
+}

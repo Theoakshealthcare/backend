@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "SQL",
+    "path": "UPDATE bookings SET caregiver_id = <carer>, status = 'ACCEPTED' WHERE id = <booking>",
+    "auth": null,
+    "body": null
+  },
+  "response": {
+    "status_code": null,
+    "headers": {},
+    "body": {
+      "booking_starts_in_hours": 3,
+      "status": "accepted"
+    }
+  },
+  "note": "Seeded directly: the booking endpoint needs a live Paystack account. As if the carer had accepted the offer."
+}

@@ -1,0 +1,30 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/fallguard/assessments/not-a-uuid/result",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": [
+        {
+          "type": "uuid_parsing",
+          "loc": [
+            "path",
+            "assessment_id"
+          ],
+          "msg": "Input should be a valid UUID, invalid character: found `n` at 1",
+          "input": "not-a-uuid",
+          "ctx": {
+            "error": "invalid character: found `n` at 1"
+          }
+        }
+      ]
+    }
+  }
+}

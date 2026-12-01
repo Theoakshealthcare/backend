@@ -1,0 +1,27 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/fallguard/red-flag-events",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "triggered": [
+        "R2"
+      ]
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "fallguard_invalid_idempotency_key",
+        "message": "The Idempotency-Key must be 8 to 128 letters, digits or - _ . : characters.",
+        "fields": {
+          "Idempotency-Key": "invalid"
+        }
+      }
+    }
+  }
+}

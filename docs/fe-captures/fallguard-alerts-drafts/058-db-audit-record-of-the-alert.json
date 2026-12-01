@@ -1,0 +1,23 @@
+{
+  "request": {
+    "method": "SQL",
+    "path": "SELECT outcome, delivered_count, ... FROM fg_carer_alert WHERE outcome = 'SENT'",
+    "auth": null,
+    "body": null
+  },
+  "response": {
+    "status_code": null,
+    "headers": {},
+    "body": [
+      {
+        "outcome": "SENT",
+        "delivered_count": 1,
+        "bookings": 1,
+        "recipients": 1,
+        "linked_to_red_flag_event": true,
+        "has_idempotency_key": true
+      }
+    ]
+  },
+  "note": "The append-only audit record: ids and counts only. (A direct read of the table, for the guide's audit claim.)"
+}
