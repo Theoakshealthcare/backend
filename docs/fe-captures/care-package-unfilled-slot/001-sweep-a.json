@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "IN-PROCESS",
+    "path": "app.services.care_package_unfilled.sweep",
+    "auth": null,
+    "body": null
+  },
+  "response": {
+    "status_code": null,
+    "headers": {},
+    "body": {
+      "orders_processed": 1
+    }
+  },
+  "note": "SIMULATED time: order A's term, its child bookings and the carer's acceptance were moved back 21 days (database update), so today is day 21 of month 1 and place 2 has waited 20 whole days. Then the real sweep (the worker runs it twice an hour) ran here: it counted the days, moved the end date, sent the alert and the refund-option notices once."
+}

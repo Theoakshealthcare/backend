@@ -204,6 +204,33 @@ def create_days(db: Session, booking: Booking, windows: List[DayWindow]) -> List
     return rows
 
 
+def extend_series(db: Session, booking: Booking, extra_calendar_days: int) -> int:
+    """Move a series' ``end_date`` ``extra_calendar_days`` later and add the visit days the same pattern gives in the new span (make-up
+    care for a care package slot nobody filled). Returns how many visit days were added. The caller holds the booking row lock and owns
+    the transaction. Days already there are never touched; the new ones are ``scheduled`` and are reached by the normal ``advance``.
+    Refused (``RecurrenceError``) for a booking that is not a series, or one that has closed (completed or cancelled)."""
+    if extra_calendar_days <= 0:
+        return 0
+    if not is_series(booking) or booking.status in (BookingStatus.COMPLETED, BookingStatus.CANCELLED):
+        raise RecurrenceError("Only a series that is still running can be extended")
+    spec = dict(booking.recurrence)
+    if spec.get("pattern") == "dates":
+        raise RecurrenceError("A series of chosen dates cannot be extended")
+    spec["end_date"] = (_parse_date(spec["end_date"], "end_date") + timedelta(days=extra_calendar_days)).isoformat()
+    recipe = normalise(spec)
+    existing = days_of(db, booking)
+    last_date = existing[-1].day_date if existing else None
+    added = [w for w in expand(recipe) if last_date is None or w.day_date > last_date]
+    now = datetime.utcnow()
+    start_index = (existing[-1].day_index if existing else 0) + 1
+    db.add_all([BookingVisitDay(booking_id=booking.id, day_index=i, day_date=w.day_date, starts_at=w.starts_at, ends_at=w.ends_at,
+                                status=DAY_SCHEDULED, created_at=now, updated_at=now)
+                for i, w in enumerate(added, start=start_index)])
+    booking.recurrence = recipe
+    db.flush()
+    return len(added)
+
+
 # --- the mirror -----------------------------------------------------------------------------------------------------------
 def sync_to_day(booking: Booking, day: BookingVisitDay) -> None:
     """Make the booking's window the day's window."""

@@ -428,7 +428,7 @@ def view(order: CarePackageOrder, now: Optional[datetime] = None) -> Dict[str, A
         "payment_url": order.paystack_authorization_url if payable else None,
         "payment_access_code": order.paystack_access_code if payable else None,
         "payment_expires_at": order.payment_expires_at, "paid_at": order.paid_at, "paid_kobo": order.paid_kobo,
-        "refund_required": bool(order.refund_required), "created_at": order.created_at}
+        "refund_required": bool(order.refund_required), "created_at": order.created_at, "extension_days": int(order.extension_days or 0)}
 
 
 # --- admin reads ------------------------------------------------------------------------------------------------------------------
@@ -503,4 +503,4 @@ def admin_detail(db: Session, order_id: uuid.UUID, admin: AdminUser) -> Dict[str
             "refund_required_reason": order.refund_required_reason, "pay_terms": order.pay_terms,
             "cancellation": _cancellation(db, order), "refund_kobo": int(order.refund_kobo or 0),
             "cancelled_by_admin_id": str(order.cancelled_by_admin_id) if order.cancelled_by_admin_id else None,
-            "idempotency_key": order.idempotency_key}
+            "idempotency_key": order.idempotency_key, "extension_days": int(order.extension_days or 0)}

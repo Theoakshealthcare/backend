@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/orders/a7b3b849-af7b-46da-a6ae-5aa58f083695/slots/90ff76eb-6602-47b7-bdbb-dca02c752a27/cancel",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {}
+  },
+  "response": {
+    "status_code": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "order_not_found",
+        "message": "We could not find that order."
+      }
+    }
+  },
+  "note": "Another patient's order is not found (never a 403)."
+}

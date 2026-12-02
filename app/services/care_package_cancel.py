@@ -18,7 +18,11 @@ Design: ``docs/plans/2026-11-30-care-packages.md`` 4, 11, 14 question 5. Owner d
 * **An unpaid order** is just closed (an unpaid renewal is expired). Paystack is asked first whether it was already paid.
 * **Idempotent and race-safe.** The order row lock serialises two cancels (the second returns the first's result); the refund slot is one
   open refund per order. Lock order: the future child bookings, then the order (the accept path takes booking then order).
-* **A slot nobody filled** still follows the rule that exists today (nothing special here): its month counts as used once it starts.
+* **A slot nobody filled** (``care_package_unfilled``): a position the patient already cancelled for that reason was refunded for the whole
+  term, so every quote here uses the monthly list price WITHOUT the cancelled positions (``monthly_list``): nothing is refunded twice.
+  When every position of the order was never filled and the option is open, ``cancel(..., unfilled=True)`` cancels the whole order and
+  refunds ``paid - months_used x monthly_list_without_every_position`` (the specialist visits and add-ons of the used months are kept, the
+  carers who never came are not), less what was already refunded.
 """
 
 import logging
@@ -32,6 +36,7 @@ from sqlalchemy import func
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.db.models.admin import AdminUser
 from app.db.models.booking import Booking, BookingStatus
 from app.db.models.care_package_order import CarePackageOrder
@@ -88,9 +93,65 @@ def months_used(order: CarePackageOrder, today: date) -> int:
     return sum(1 for k in range(1, order.term_months + 1) if visits.month_window(order, k)[0] <= today)
 
 
-def _quote_of(order: CarePackageOrder, used: int) -> Quote:
-    return quote(order.term_months, used, order.monthly_package_kobo + order.monthly_addons_kobo, order.discount_kobo,
-                 int(order.paid_kobo or 0))
+def monthly_list(db: Session, order: CarePackageOrder) -> int:
+    """The monthly list price (package plus add-ons, before the discount) less every position already cancelled because nobody filled it."""
+    from app.services import care_package_unfilled as unfilled  # local: that module imports this one lazily too
+    return order.monthly_package_kobo + order.monthly_addons_kobo - unfilled.cancelled_value(db, order)
+
+
+def _quote_of(db: Session, order: CarePackageOrder, used: int) -> Quote:
+    return quote(order.term_months, used, monthly_list(db, order), order.discount_kobo, int(order.paid_kobo or 0))
+
+
+def suggested_refund(db: Session, order: CarePackageOrder, q: Quote) -> int:
+    """What a package cancel suggests. With no place cancelled for being unfilled it is the slice 8 quote. With some, it is the TOTAL the
+    patient is owed (the places' re-priced refunds plus this quote) less what has actually been refunded, so a place refund Finance rejected
+    or lowered is suggested again (Finance decides again), and one paid in full is never paid twice."""
+    from app.services import care_package_unfilled as unfilled
+    cancelled = unfilled.cancelled_value(db, order)
+    if not cancelled:
+        return q.refund_kobo
+    places = unfilled.total_without(order, 0) - unfilled.total_without(order, cancelled)
+    return max(0, places + q.refund_kobo - _already_refunded(db, order.id))
+
+
+def unfilled_refund(paid_kobo: int, months_used: int, monthly_list_without_positions: int, already_refunded_kobo: int) -> int:
+    """The whole-order cancel when nobody ever filled any position: what was paid, less the used months at the list price WITHOUT every
+    position (their visits and add-ons were available), less what was already refunded; never below zero."""
+    return max(0, paid_kobo - months_used * monthly_list_without_positions - already_refunded_kobo)
+
+
+def _unfilled_quote(db: Session, order: CarePackageOrder, used: int) -> Dict[str, int]:
+    from app.services import care_package_unfilled as unfilled
+    positions = {(s.provider_kind, s.ordinal) for s in db.query(CarePackageSlot).filter(
+        CarePackageSlot.order_id == order.id, CarePackageSlot.month_index == 1)}
+    remaining = order.monthly_package_kobo + order.monthly_addons_kobo - sum(unfilled.position_value(order, k, o) for k, o in positions)
+    already = _already_refunded(db, order.id)
+    return {"monthly_list_kobo": remaining, "already_refunded_kobo": already,
+            "refund_kobo": unfilled_refund(int(order.paid_kobo or 0), used, remaining, already)}
+
+
+def unfilled_preview(db: Session, order: CarePackageOrder, now: Optional[datetime] = None) -> Dict[str, Any]:
+    """The whole-order option of the unfilled-places screen: can every position be cancelled now, and what would be refunded (a suggestion)."""
+    from app.services import care_package_unfilled as unfilled
+    from app.services import refunds
+    now = now or datetime.utcnow()
+    today = orders.home_today(now)
+    if order.cancelled_at is not None:
+        return {"can_cancel": False, "blocked_code": "order_cancelled"}
+    if order.status != orders.STATUS_ACTIVE or order.payment_status != orders.PAYMENT_PAID:
+        return {"can_cancel": False, "blocked_code": "order_not_running"}
+    blocked = unfilled.whole_order_open(db, order, today)
+    if blocked is None and refunds._open_refund(db, order.id) is not None:
+        blocked = "refund_in_progress"
+    if blocked is not None:
+        return {"can_cancel": False, "blocked_code": blocked}
+    used = months_used(order, today)
+    q = _unfilled_quote(db, order, used)
+    effective = visits.month_window(order, used)[1] if _live_visits_until(db, order, used) else today
+    return {"can_cancel": True, "blocked_code": None, "months_used": used, "effective_on": effective,
+            "monthly_list_kobo": q["monthly_list_kobo"], "already_refunded_kobo": q["already_refunded_kobo"],
+            "refund_kobo": min(q["refund_kobo"], max(0, int(order.paid_kobo or 0) - q["already_refunded_kobo"]))}
 
 
 def _already_refunded(db: Session, order_id: uuid.UUID) -> int:
@@ -122,12 +183,12 @@ def preview(db: Session, order: CarePackageOrder, now: Optional[datetime] = None
         return {"can_cancel": True, "kind": "unpaid", "effective_on": today, "refund_kobo": 0, "needs_approval": False,
                 "message": "This order is not paid, so cancelling it only closes it. Nothing is charged."}
     used = months_used(order, today)
-    q = _quote_of(order, used)
+    q = _quote_of(db, order, used)
     left = max(0, int(order.paid_kobo or 0) - _already_refunded(db, order.id))
     effective = visits.month_window(order, used)[1] if used else today
     return {"can_cancel": True, "kind": "paid", "effective_on": effective, "months_used": q.months_used, "months_unused": q.months_unused,
             "monthly_list_kobo": q.monthly_list_kobo, "paid_kobo": q.paid_kobo, "unused_value_kobo": q.unused_value_kobo,
-            "discount_clawed_back_kobo": q.discount_clawed_back_kobo, "refund_kobo": min(q.refund_kobo, left),
+            "discount_clawed_back_kobo": q.discount_clawed_back_kobo, "refund_kobo": min(suggested_refund(db, order, q), left),
             "already_refunded_kobo": int(order.paid_kobo or 0) - left, "needs_approval": True,
             "voids": _voidable_counts(db, order, used),
             "message": ("Nothing has started yet, so the whole package is cancelled and the whole payment is refunded once Oakly approves it."
@@ -144,6 +205,29 @@ def _voidable_counts(db: Session, order: CarePackageOrder, used: int) -> Dict[st
 
 
 # --- cancelling ----------------------------------------------------------------------------------------------------------------------
+def _live_visits_until(db: Session, order: CarePackageOrder, used: int) -> bool:
+    """True when a specialist or add-on visit of the used months can still happen (not done, skipped or lapsed)."""
+    return db.query(CarePackageVisit.id).filter(CarePackageVisit.order_id == order.id, CarePackageVisit.month_index <= used,
+                                                CarePackageVisit.status.notin_(tuple(VISIT_FINAL))).first() is not None
+
+
+def _check_unfilled(db: Session, order: CarePackageOrder, today: date) -> None:
+    """Refuse the unfilled whole-order cancel unless it is open: a running paid order, every position never filled, 14 days passed for
+    each, and no refund already open (one open refund per order)."""
+    from app.services import care_package_unfilled as unfilled_rule
+    if order.status != orders.STATUS_ACTIVE or order.payment_status != orders.PAYMENT_PAID:
+        raise orders.OrderError(409, "order_not_cancellable", "This order cannot be cancelled.", status=order.status)
+    blocked = unfilled_rule.whole_order_open(db, order, today)
+    messages = {"slot_filled": "A carer has taken a place in this package: cancel the package the usual way instead.",
+                "option_not_open": "This option opens once the carer places have been unfilled for "
+                                   f"{settings.CARE_PACKAGE_UNFILLED_REFUND_DAYS} days.",
+                "no_position": "This package has no carer place to cancel."}
+    if blocked is not None:
+        raise orders.OrderError(409, blocked, messages[blocked])
+    if refunds._open_refund(db, order.id) is not None:
+        raise orders.OrderError(409, "refund_in_progress", "A refund for this package is being reviewed. Try again once it is decided.")
+
+
 def _future_child_ids(db: Session, order_id: uuid.UUID, used: int) -> List[uuid.UUID]:
     ids = {b for (b,) in db.query(CarePackageSlot.booking_id).filter(
         CarePackageSlot.order_id == order_id, CarePackageSlot.month_index > used, CarePackageSlot.booking_id.isnot(None))}
@@ -209,10 +293,12 @@ def cancellation_view(db: Session, order: CarePackageOrder) -> Optional[Dict[str
 
 
 def cancel(db: Session, order_id: uuid.UUID, *, by: str, reason: Optional[str], admin: Optional[AdminUser] = None,
-           patient_id: Optional[uuid.UUID] = None, request: Optional[Request] = None, now: Optional[datetime] = None) -> Dict[str, Any]:
+           patient_id: Optional[uuid.UUID] = None, request: Optional[Request] = None, now: Optional[datetime] = None,
+           unfilled: bool = False) -> Dict[str, Any]:
     """Cancel an order (``by`` is ``patient`` or ``admin``). Commits. Returns ``{"outcome": cancelled | already_cancelled, "order": row,
     "pushes": [...]}``; a second call returns the first's result and changes nothing. ``patient_id`` (the patient endpoint) makes another
-    patient's order a 404."""
+    patient's order a 404. ``unfilled``: the whole order because nobody ever filled any of its positions (``care_package_unfilled``): every
+    position is cancelled for the whole term and the refund is ``unfilled_refund``; refused unless that option is open."""
     now = now or datetime.utcnow()
     today = orders.home_today(now)
     probe = db.query(CarePackageOrder).filter(CarePackageOrder.id == order_id).populate_existing().first()
@@ -233,16 +319,24 @@ def cancel(db: Session, order_id: uuid.UUID, *, by: str, reason: Optional[str], 
             raise orders.OrderError(503, "payment_check_unavailable",
                                     "We could not check your payment with our payment provider. Please try again in a moment.")
     try:
-        # the future children first (booking, then order: the order of the accept path), in id order
-        for child_id in _future_child_ids(db, order_id, used_guess):
+        # the future children first (booking, then order: the order of the accept path), in id order; the unfilled mode also cancels
+        # every slot of every month, so it locks all of them
+        child_ids = set(_future_child_ids(db, order_id, used_guess))
+        if unfilled:
+            child_ids |= {b for (b,) in db.query(CarePackageSlot.booking_id).filter(
+                CarePackageSlot.order_id == order_id, CarePackageSlot.booking_id.isnot(None))}
+        for child_id in sorted(child_ids):
             db.query(Booking.id).filter(Booking.id == child_id).with_for_update().first()
         order = db.query(CarePackageOrder).filter(CarePackageOrder.id == order_id).with_for_update().populate_existing().first()
         if order.cancelled_at is not None:
             db.rollback()
             return {"outcome": "already_cancelled", "order_id": order_id, "pushes": []}
-        blocked = _blocked(order, today)
-        if blocked is not None:
-            raise blocked
+        if unfilled:
+            _check_unfilled(db, order, today)
+        else:
+            blocked = _blocked(order, today)
+            if blocked is not None:
+                raise blocked
         before = {"status": order.status}
         if order.status == orders.STATUS_PENDING_PAYMENT:  # unpaid: close it (an unpaid renewal is expired)
             order.status = orders.STATUS_EXPIRED if order.renews_order_id is not None else orders.STATUS_CANCELLED
@@ -259,26 +353,54 @@ def cancel(db: Session, order_id: uuid.UUID, *, by: str, reason: Optional[str], 
                                         renewal_order_id=str(next(r.id for r in live if r.payment_status == orders.PAYMENT_PAID)))
             for r in live:  # an unpaid renewal of a package that is ending is closed with it
                 r.status, r.payment_expires_at = orders.STATUS_EXPIRED, min(r.payment_expires_at, now)
-            held = _void_future(db, order, used, now)
+            if unfilled:  # every position nobody ever filled is cancelled for the whole term, then the later months as usual
+                from app.services import care_package_unfilled as unfilled_rule
+                slots = db.query(CarePackageSlot).filter(CarePackageSlot.order_id == order.id).populate_existing().all()
+                by_position: Dict[tuple, List[CarePackageSlot]] = {}
+                for slot in slots:
+                    by_position.setdefault((slot.provider_kind, slot.ordinal), []).append(slot)
+                held = []
+                for position_slots in by_position.values():
+                    if not any(s.month_index == 1 and s.position_cancelled_at is not None for s in position_slots):
+                        held += unfilled_rule.void_position(db, order, position_slots, now)
+                db.flush()
+                # no place is left to owe make-up days: the extension goes (never before today), so visits and add-ons stop at the end as sold
+                unfilled_rule.apply_extension(db, order, slots, today)
+            held = (held if unfilled else []) + _void_future(db, order, used, now)
             order.status = orders.STATUS_CANCELLED
             order.cancel_effective_on = visits.month_window(order, used)[1] if used else today
-            q = _quote_of(order, used)
-            kind = "cancelled_by_booker" if by == "patient" else "admin_cancelled"
-            note = (f"Package {order.order_code} cancelled; {q.months_used} of {order.term_months} months used. Unused "
-                    f"{q.months_unused} x {q.monthly_list_kobo} = {q.unused_value_kobo} kobo, discount clawed back "
-                    f"{q.discount_clawed_back_kobo}, suggested {q.refund_kobo} kobo (capped by what is left to refund).")
+            if unfilled and not _live_visits_until(db, order, used):  # no carer ever came and no visit is left: nothing continues
+                order.cancel_effective_on = today
+            if unfilled:
+                uq = _unfilled_quote(db, order, used)
+                suggested, kind = uq["refund_kobo"], "no_caregiver_found"
+                note = (f"Package {order.order_code} cancelled because no carer ever filled any place; {used} of {order.term_months} months "
+                        f"started. Paid {int(order.paid_kobo or 0)} - {used} x {uq['monthly_list_kobo']} (monthly list without the carer "
+                        f"places) - already refunded {uq['already_refunded_kobo']}: suggested {suggested} kobo.")
+            else:
+                q = _quote_of(db, order, used)
+                suggested = suggested_refund(db, order, q)
+                kind = "cancelled_by_booker" if by == "patient" else "admin_cancelled"
+                note = (f"Package {order.order_code} cancelled; {q.months_used} of {order.term_months} months used. Unused "
+                        f"{q.months_unused} x {q.monthly_list_kobo} = {q.unused_value_kobo} kobo, discount clawed back "
+                        f"{q.discount_clawed_back_kobo}, suggested {q.refund_kobo} kobo (capped by what is left to refund).")
             refund = refunds.open_order_refund(
                 db, order, reason_code=kind, origin=REFUND_ORIGIN_SYSTEM if by == "patient" else REFUND_ORIGIN_STAFF,
-                suggested_kobo=q.refund_kobo, requested_by_admin_id=admin.id if (admin is not None and by == "admin") else None, note=note)
-            if refund is None and q.refund_kobo > 0:  # an open refund already exists (say, one Paystack's dashboard refund opened): Finance adjusts that one
+                suggested_kobo=suggested, requested_by_admin_id=admin.id if (admin is not None and by == "admin") else None, note=note)
+            if refund is None and suggested > 0:  # an open refund already exists (say, one Paystack's dashboard refund opened): Finance adjusts that one
                 logger.warning("Care package order %s cancelled with %s kobo refundable but no new refund request (one is already open)",
-                               order.order_code, q.refund_kobo)
+                               order.order_code, suggested)
             summary = {"kind": "paid", "months_used": used, "suggested_refund_kobo": refund.suggested_amount_kobo if refund else 0,
                        "refund_id": str(refund.id) if refund else None}
         order.cancelled_at, order.cancel_reason, order.cancelled_by = now, (reason or None), by
         order.cancelled_by_admin_id = admin.id if admin is not None else None
         order.cancel_months_used = used
-        if order.payment_status == orders.PAYMENT_PAID:
+        if order.payment_status == orders.PAYMENT_PAID and unfilled:
+            _notice(db, order, "Your care package is cancelled",
+                    "No carer could be found for it. " + (f"Its other visits continue until {order.cancel_effective_on:%d %b}. "
+                                                          if order.cancel_effective_on > today else "")
+                    + "We'll review your refund and tell you when it is sent.", f"{order.id}:cancelled")
+        elif order.payment_status == orders.PAYMENT_PAID:
             _notice(db, order, "Your care package is cancelled",
                     f"Your care continues until {order.cancel_effective_on:%d %b}. We'll review your refund and tell you when it is sent.",
                     f"{order.id}:cancelled")

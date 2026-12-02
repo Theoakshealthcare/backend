@@ -74,7 +74,7 @@ def test_the_staffing_queue_lists_what_needs_a_caregiver_most_urgent_first(db, c
     item = body["items"][0]
     assert set(item) == {"slot_id", "status", "month_index", "months_total", "provider_kind", "ordinal", "required_skill", "provider_pay_kobo",
                          "order_id", "order_code", "patient", "city", "state", "booking_id", "booking_code", "dispatch_state",
-                         "first_visit_at", "waiting_minutes", "label", "pending_offer"}
+                         "first_visit_at", "waiting_minutes", "label", "pending_offer", "unstaffed_days", "overdue", "refund_option_open"}
     assert item["required_skill"] == "caregiver" and item["provider_pay_kobo"] == 6_800_000 and item["dispatch_state"] == "unmatched"
     assert item["patient"]["masked"] is False  # a Super Admin has people.pii
 

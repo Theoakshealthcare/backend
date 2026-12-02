@@ -14,8 +14,9 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_patient, get_current_user, get_db
 from app.db.models.user import User
 from app.schemas.care_package import (
-    PackageCancelIn, CancelPreviewOut, CancelResultOut, CatalogueOut, OrderCreatedOut, OrderCreateIn, OrderListOut, OrderOut, OrderVerifyOut, PatientVisitsOut, PaymentLinkIn, QuoteIn, QuoteOut)
-from app.services import care_package_cancel
+    PackageCancelIn, CancelPreviewOut, CancelResultOut, CatalogueOut, OrderCreatedOut, OrderCreateIn, OrderListOut, OrderOut, OrderVerifyOut, PatientVisitsOut, PaymentLinkIn, QuoteIn, QuoteOut,
+    SlotCancelResultOut, UnfilledOut)
+from app.services import care_package_cancel, care_package_unfilled
 from app.services import care_package_orders as orders
 from app.services import care_package_payment as payment
 from app.services import care_package_visits, care_packages
@@ -146,6 +147,61 @@ def cancel_order(order_id: UUID, body: Optional[PackageCancelIn] = Body(None), u
     try:
         patient = orders.patient_of(db, user)
         result = care_package_cancel.cancel(db, order_id, by="patient", reason=body.reason if body else None, patient_id=patient.id)
+        db.expire_all()
+        return {"outcome": result["outcome"], "order": orders.view(orders.get_own(db, user, order_id))}
+    except orders.OrderError as exc:
+        raise _http(exc)
+
+
+@router.get("/orders/{order_id}/unfilled-slots", response_model=UnfilledOut, responses={404: _ORDER_ERRORS[404]},
+            summary="The carer/nurse places of month 1 that nobody took yet, how long the package was extended, and what cancelling them refunds")
+def get_unfilled_slots(order_id: UUID, user: User = Depends(get_current_patient), db: Session = Depends(get_db)) -> Any:
+    """When nobody takes a carer or nurse place after the package starts, **the package runs longer by every day the place waited, at no cost**
+    (`extension_days`, `ends_on`); Oakly is alerted after `grace_days`. A place nobody ever took may be cancelled from `cancel_opens_on`
+    (`refund_after_days` after its first visit day) for a refund of its share of the price for the whole term (`refund_kobo`, a suggestion:
+    Oakly approves it and may approve less). When EVERY place is unfilled, `whole_order` offers cancelling the whole package instead."""
+    try:
+        return care_package_unfilled.view(db, orders.get_own(db, user, order_id))
+    except orders.OrderError as exc:
+        raise _http(exc)
+
+
+_UNFILLED_409 = {"description": "detail.code slot_filled (someone took it), option_not_open (detail.opens_on), last_position (every place is unfilled: "
+                                "use cancel-unfilled), refund_in_progress (a refund of this package is being reviewed), order_cancelled, order_not_running"}
+
+
+@router.post("/orders/{order_id}/slots/{slot_id}/cancel", response_model=SlotCancelResultOut, responses={
+    404: {"description": "detail.code order_not_found or slot_not_found"}, 409: _UNFILLED_409},
+    summary="Cancel a carer/nurse place nobody ever filled, for a refund of its share (after approval)")
+def cancel_unfilled_slot(order_id: UUID, slot_id: UUID, body: Optional[PackageCancelIn] = Body(None), user: User = Depends(get_current_patient),
+                         db: Session = Depends(get_db)) -> Any:
+    """Cancels that place for the rest of the package and creates a refund REQUEST for its share of the price over the whole term: a person at
+    Oakly approves it, nothing is refunded automatically. The rest of the package carries on. Repeating the call changes nothing
+    (`outcome: already_cancelled`)."""
+    try:
+        patient = orders.patient_of(db, user)
+        result = care_package_unfilled.cancel_position(db, order_id, slot_id, by="patient", reason=body.reason if body else None,
+                                                       patient_id=patient.id)
+        db.expire_all()
+        return {**result, "unfilled": care_package_unfilled.view(db, orders.get_own(db, user, order_id))}
+    except orders.OrderError as exc:
+        raise _http(exc)
+
+
+@router.post("/orders/{order_id}/cancel-unfilled", response_model=CancelResultOut, responses={
+    404: _ORDER_ERRORS[404], 409: {"description": "detail.code slot_filled (cancel the usual way), option_not_open, no_position, refund_in_progress, "
+                                                  "order_not_cancellable, renewal_paid (detail.renewal_order_id)"},
+    503: {"description": "detail.code payment_check_unavailable (an unpaid renewal could not be checked with Paystack); nothing changed"}},
+    summary="Cancel the whole package because nobody ever filled any carer/nurse place; refunded after approval")
+def cancel_unfilled_order(order_id: UUID, body: Optional[PackageCancelIn] = Body(None), user: User = Depends(get_current_patient),
+                          db: Session = Depends(get_db)) -> Any:
+    """Open only when every carer/nurse place was never filled for `refund_after_days` (see `GET .../unfilled-slots`, `whole_order`). Every place is
+    cancelled; the months that started keep their specialist visits and add-ons until `cancellation.effective_on`, later months are cancelled;
+    the refund REQUEST is what was paid less the started months at the price without the carer places. Repeating changes nothing."""
+    try:
+        patient = orders.patient_of(db, user)
+        result = care_package_cancel.cancel(db, order_id, by="patient", reason=body.reason if body else None, patient_id=patient.id,
+                                            unfilled=True)
         db.expire_all()
         return {"outcome": result["outcome"], "order": orders.view(orders.get_own(db, user, order_id))}
     except orders.OrderError as exc:

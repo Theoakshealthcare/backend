@@ -43,9 +43,8 @@ content) and SP-19 (support e-mail) stay open; they are not backend items.
 
 ## Operate / roll back
 
-`alembic upgrade head` (data only, idempotent). Revert the PR and `alembic downgrade 0051_care_package_cancel` (re-point if
-`0052` merged first) to remove the analyst rows and restore the label. **Merge order:** `0053` is parented on `0051`; if
-`0052_care_package_unfilled_slot` lands first, set `down_revision = '0052_care_package_unfilled_slot'` before merging.
+`alembic upgrade head` (data only, idempotent). Revert the PR and `alembic downgrade 0052_care_package_unfilled_slot` to remove
+the analyst rows and restore the label. `0053` is parented on `0052` (slice 9, merged as #117; `develop` was merged in normally).
 
 ## Follow-ups
 

@@ -1,0 +1,107 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/orders/ec0ed8fa-6488-4aae-81f3-ae13a8c1dc60/cancel-unfilled",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "reason": "Nobody came"
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "outcome": "cancelled",
+      "order": {
+        "id": "ec0ed8fa-6488-4aae-81f3-ae13a8c1dc60",
+        "order_code": "PKG-0163G34H",
+        "status": "cancelled",
+        "payment_status": "paid",
+        "family": "carer",
+        "tier": "basic",
+        "plan": {
+          "display_name": "Carers Basic",
+          "provider_slots": [
+            {
+              "kind": "carer",
+              "count": 2
+            }
+          ],
+          "monthly_visits": []
+        },
+        "term_months": 1,
+        "starts_on": "2026-11-12",
+        "ends_on": "2026-12-12",
+        "price": {
+          "monthly_package_kobo": 17000000,
+          "monthly_addons_kobo": 0,
+          "subtotal_kobo": 17000000,
+          "discount_kobo": 0,
+          "total_kobo": 17000000
+        },
+        "addons": [],
+        "task_codes": [
+          "laundry"
+        ],
+        "condition_codes": [],
+        "specialist_choices": [],
+        "patient_address": "12 Placeholder Street, Ikeja",
+        "patient_latitude": 6.4474,
+        "patient_longitude": 3.4723,
+        "patient_city": "Lagos",
+        "patient_state": "Lagos",
+        "booking_for": "Myself",
+        "paystack_reference": "PKG_0163G34H_f7ad879a",
+        "payment_url": null,
+        "payment_access_code": null,
+        "payment_expires_at": "2026-12-03T10:20:11.375328",
+        "paid_at": "2026-12-02T10:20:11.394004",
+        "paid_kobo": 17000000,
+        "refund_required": false,
+        "created_at": "2026-12-02T10:20:11.382249",
+        "staffing": "unstaffed",
+        "care_team": [
+          {
+            "month_index": 1,
+            "provider_kind": "carer",
+            "ordinal": 1,
+            "status": "void",
+            "caregiver_name": null,
+            "booking_id": "79bd3220-20b8-4725-9775-0bfb62d16f7e"
+          },
+          {
+            "month_index": 1,
+            "provider_kind": "carer",
+            "ordinal": 2,
+            "status": "void",
+            "caregiver_name": null,
+            "booking_id": "80d185b3-2493-4da4-98dc-a5804e1d2149"
+          }
+        ],
+        "renews_order_id": null,
+        "renewal_of": null,
+        "renewal": null,
+        "cancellation": {
+          "cancelled_at": "2026-12-02T10:20:11.586974",
+          "effective_on": "2026-12-02",
+          "months_used": 1,
+          "reason": "Nobody came",
+          "cancelled_by": "patient",
+          "refund": {
+            "status": "pending_approval",
+            "suggested_kobo": 17000000,
+            "approved_kobo": null,
+            "refunded_kobo": 0,
+            "requested_at": "2026-12-02T10:20:11.641360",
+            "processed_at": null
+          }
+        },
+        "renewal_opens_on": null,
+        "extension_days": 0
+      }
+    }
+  },
+  "note": "The whole package is cancelled; the refund request is everything paid less the started month at the price without the carer places (a Carers Basic package is only carers, so everything)."
+}

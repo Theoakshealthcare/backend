@@ -2,7 +2,7 @@
 condition is spelled out (SP-18).
 
 Revision ID: 0053_sim_pass_data_fixes
-Revises: 0051_care_package_cancel
+Revises: 0052_care_package_unfilled_slot
 Create Date: 2026-12-02
 
 Owner decision of 2026-12-02 (verification pass ADM-11): the role held only ``dashboard.read`` and there is no dashboard, so an
@@ -21,7 +21,7 @@ stored orders and the matching rules are untouched).
 
 Data only: rows in ``admin_role_permissions`` and one label in ``care_package_conditions``. Idempotent both ways. Downgrade removes
 only these rows from this role and puts the old label back.
-Chain: if ``0052_care_package_unfilled_slot`` lands on develop first, re-point ``down_revision`` to it so ``alembic heads`` stays single.
+Chain: on ``0052_care_package_unfilled_slot`` (slice 9).
 """
 from typing import Sequence, Union
 
@@ -29,7 +29,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = '0053_sim_pass_data_fixes'
-down_revision: Union[str, None] = '0051_care_package_cancel'
+down_revision: Union[str, None] = '0052_care_package_unfilled_slot'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

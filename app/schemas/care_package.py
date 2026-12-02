@@ -295,6 +295,7 @@ class OrderOut(BaseModel):
     renewal: Optional[RenewalOut] = Field(None, description="the order's most recent renewal (any status), or null when it has none")
     cancellation: Optional[CancellationOut] = Field(None, description="set once the order is cancelled (status `cancelled`, or `expired` for an unpaid renewal): what was cancelled, until when care continues, and the refund")
     renewal_opens_on: Optional[date] = Field(None, description="for a paid running order: the first day its renewal can exist (null otherwise)")
+    extension_days: int = Field(0, description="how many days `ends_on` was moved past the term as sold because a carer/nurse place of month 1 went unfilled (0 normally); `GET /packages/orders/{id}/unfilled-slots` has the detail")
 
 
 class OrderCreatedOut(OrderOut):
@@ -349,6 +350,12 @@ class AdminSlotOut(BaseModel):
     visit_minutes: int
     visit_days: int
     filled_at: Optional[datetime]
+    first_filled_at: Optional[datetime] = Field(None, description="the first time anyone took it; null = never filled")
+    unstaffed_days: int = Field(0, description="month 1: whole days from its first visit day with nobody on it (extends the term)")
+    unstaffed_alerted_at: Optional[datetime] = Field(None, description="when the unfilled alert fired (grace days after the first visit day)")
+    makeup_days: int = Field(0, description="last month: calendar days of make-up care added to its child")
+    makeup_pay_kobo: int = Field(0, description="last month: pay added to its child for the make-up days (the platform's cost)")
+    position_cancelled_at: Optional[datetime] = Field(None, description="month 1: the patient cancelled this position because nobody ever filled it")
     booking_id: Optional[str]
     booking_code: Optional[str]
     dispatch_state: Optional[str]
@@ -378,6 +385,9 @@ class StaffingQueueItem(BaseModel):
     waiting_minutes: int
     label: str
     pending_offer: Optional[PendingOfferOut] = Field(None, description="an admin's offer still waiting for the caregiver's answer; null when none")
+    unstaffed_days: int = Field(0, description="month 1: whole days since its first visit day with nobody on it (the term is extended by them)")
+    overdue: bool = Field(False, description="true once the unfilled alert fired: nobody ever took it within the grace days")
+    refund_option_open: bool = Field(False, description="true once the patient may cancel this place for a refund (never filled, 14 days)")
 
 
 class StaffingQueueOut(BaseModel):
@@ -415,6 +425,7 @@ class AdminOrderDetail(AdminOrderRow):
     cancellation: Optional[CancellationOut] = None
     refund_kobo: int = Field(0, description="what has actually been refunded (succeeded refunds)")
     cancelled_by_admin_id: Optional[str] = None
+    extension_days: int = Field(0, description="days `ends_on` was moved past the term as sold (a month-1 place went unfilled)")
 
 
 class PackageCancelIn(BaseModel):
@@ -459,6 +470,51 @@ class CancelPreviewOut(BaseModel):
 class CancelResultOut(BaseModel):
     outcome: str = Field(description="cancelled | already_cancelled (a repeat of the same request: nothing changed)")
     order: OrderOut
+
+
+# --- a place nobody fills -----------------------------------------------------------------------------------------------------------
+class UnfilledPositionOut(BaseModel):
+    slot_id: str = Field(description="the month-1 slot of this place; cancel it with `POST .../slots/{slot_id}/cancel`")
+    provider_kind: str = Field(description="carer | nurse")
+    ordinal: int = Field(description="which place of that kind: 1, 2, ...")
+    status: str = Field(description="the month-1 slot's status: open | unfilled | filled | done | replacing | void")
+    never_filled: bool = Field(description="true while nobody has ever taken this place, in any month")
+    first_visit_on: date = Field(description="the place's first visit day (Lagos)")
+    unstaffed_days: int = Field(description="whole days it went by with nobody, counted up to yesterday (today may still be filled)")
+    alerted_at: Optional[datetime] = Field(description="when Oakly was alerted (grace days after the first visit day); null before")
+    cancel_opens_on: date = Field(description="from this day the patient may cancel the place if it is still unfilled")
+    position_cancelled_at: Optional[datetime] = Field(description="set once this place was cancelled")
+    can_cancel: bool
+    blocked_code: Optional[str] = Field(description="already_cancelled | slot_filled | option_not_open | last_position (cancel the whole package instead) | refund_in_progress | order_cancelled | order_not_running")
+    refund_kobo: Optional[int] = Field(description="when can_cancel: the suggested refund for this place for the whole term; Oakly approves it and may approve less")
+
+
+class UnfilledWholeOrderOut(BaseModel):
+    can_cancel: bool
+    blocked_code: Optional[str] = Field(None, description="slot_filled | option_not_open | no_position | refund_in_progress | order_cancelled | order_not_running")
+    months_used: Optional[int] = None
+    effective_on: Optional[date] = Field(None, description="the last day the package's visits and add-ons still run")
+    monthly_list_kobo: Optional[int] = Field(None, description="the monthly price without any carer/nurse place (what the used months are charged at)")
+    already_refunded_kobo: Optional[int] = None
+    refund_kobo: Optional[int] = Field(None, description="the suggested refund; Oakly approves it and may approve less")
+
+
+class UnfilledOut(BaseModel):
+    order_id: str
+    ends_on: date = Field(description="the last day of the term, moved by `extension_days`")
+    sold_ends_on: date = Field(description="the last day of the term as bought")
+    extension_days: int
+    grace_days: int = Field(description="Oakly is alerted this many days after a place's first visit day")
+    refund_after_days: int = Field(description="the patient may cancel a place nobody filled this many days after its first visit day")
+    positions: List[UnfilledPositionOut] = Field(description="every carer/nurse place of month 1")
+    whole_order: UnfilledWholeOrderOut = Field(description="cancel the whole package because nobody ever filled any place")
+
+
+class SlotCancelResultOut(BaseModel):
+    outcome: str = Field(description="cancelled | already_cancelled (a repeat: nothing changed)")
+    refund_id: Optional[str] = Field(None, description="the refund request Oakly reviews (null on a repeat, or when nothing was left to refund)")
+    suggested_refund_kobo: int = 0
+    unfilled: UnfilledOut
 
 
 # --- specialist and add-on visits (slice 5) ---------------------------------------------------------------------------------------

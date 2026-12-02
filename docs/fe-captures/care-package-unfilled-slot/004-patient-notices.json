@@ -1,0 +1,47 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/patient/notifications?limit=4",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "5ffe9f55-1ab2-55c0-998a-a6af295a5cf2",
+          "type": "package_staffing",
+          "title": "You can cancel the unfilled carer place",
+          "body": "Carer place 2 of your care package is still unfilled. You can keep waiting (your package keeps running longer) or cancel that place and get its share of the price back.",
+          "data": {
+            "target": "package_order",
+            "order_id": "a7b3b849-af7b-46da-a6ae-5aa58f083695"
+          },
+          "read_at": null,
+          "created_at": "2026-12-02T10:20:11.156422"
+        },
+        {
+          "id": "0aa63390-8a70-5dc9-b5a0-93aac8dbe308",
+          "type": "package_staffing",
+          "title": "We are still finding your carer",
+          "body": "Nobody has taken carer place 2 of your care package yet. We are on it, and your package will run longer by every day it waits, at no cost to you.",
+          "data": {
+            "target": "package_order",
+            "order_id": "a7b3b849-af7b-46da-a6ae-5aa58f083695"
+          },
+          "read_at": null,
+          "created_at": "2026-12-02T10:20:11.152296"
+        }
+      ],
+      "total": 2,
+      "limit": 4,
+      "offset": 0,
+      "unread_count": 2
+    }
+  },
+  "note": "The in-app notices of the sweep, newest first: the refund option and the alert (`type` `package_staffing`, `data.target` `package_order`)."
+}

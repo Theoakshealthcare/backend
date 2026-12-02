@@ -25,6 +25,7 @@ from app.services.care_package_staffing import staff_paid_orders
 from app.services.care_package_renewal import renew_due_orders
 from app.services.care_package_rollover import rollover_due_orders
 from app.services.care_package_visits import lapse_due as lapse_package_visits
+from app.services.care_package_unfilled import sweep as sweep_unfilled_package_slots
 from app.services.care_package_visits import sweep_missing_rows as create_missing_visit_rows
 from app.services import care_alert_delivery
 from app.services import fallguard_drafts
@@ -110,6 +111,15 @@ async def lapse_package_visits_job(ctx: dict) -> int:
     if lapsed:
         logger.info("lapse_package_visits: lapsed %d visit(s)", lapsed)
     return lapsed
+
+
+async def unfilled_package_slots_job(ctx: dict) -> int:
+    """A month-1 care package slot nobody fills: admin alert and patient notice, the term end moved by the unstaffed days with make-up care,
+    and the patient's refund option after 14 days (app/services/care_package_unfilled.py)."""
+    processed = await asyncio.to_thread(_run_with_session, sweep_unfilled_package_slots)
+    if processed:
+        logger.info("unfilled_package_slots: processed %d order(s)", processed)
+    return processed
 
 
 async def dispatch_tick_job(ctx: dict) -> int:
@@ -309,7 +319,7 @@ class WorkerSettings:
                  func(transcribe_voice_note_job, timeout=200, max_tries=60, keep_result=0),
                  voice_note_sweep_job, location_nudge_job, care_alert_sweep_job, visit_day_sweep_job, expire_unpaid_orders_job,
                  staff_paid_orders_job, lapse_package_visits_job, rollover_package_orders_job, renew_package_orders_job,
-                 fallguard_draft_purge_job]
+                 unfilled_package_slots_job, fallguard_draft_purge_job]
     # Every minute, on the minute. A cron run is unique per scheduled minute across workers, and
     # the jobs are idempotent and lock-safe on top of that.
     cron_jobs = [
@@ -324,6 +334,7 @@ class WorkerSettings:
         cron(rollover_package_orders_job, minute={13, 43}, second=25),  # twice an hour; a month is staffed a week ahead, the lead is days
         cron(renew_package_orders_job, minute={23, 53}, second=35),  # twice an hour; a renewal is made a week ahead and unpaid ones are retried here
         cron(lapse_package_visits_job, minute={8, 38}, second=15),  # twice an hour; a month ends at a calendar boundary, no rush
+        cron(unfilled_package_slots_job, minute={18, 48}, second=5),  # twice an hour; counts whole days, the notices are days apart
         cron(earnings_release_job, minute={0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55}, second=40),  # every 5 minutes
         cron(payout_batch_job, hour=6, minute=0, second=10),  # 06:00:10 UTC every day; it acts only on a payout day
         cron(payout_dispatch_job, second=50),

@@ -1,0 +1,134 @@
+{
+  "generated_by": "scripts/capture_care_package_unfilled.py",
+  "run_tag": "e50259",
+  "captured_at": "2026-12-02T10:20:12.053896Z",
+  "paystack": "LOCAL FAKE (app/tests/fake_meta.py)",
+  "simulated": "time (database update + the real sweep in-process)",
+  "captures": [
+    {
+      "file": "001-sweep-a.json",
+      "label": "sweep-a",
+      "status": null
+    },
+    {
+      "file": "002-patient-order-extended.json",
+      "label": "patient-order-extended",
+      "status": 200
+    },
+    {
+      "file": "003-patient-unfilled-slots.json",
+      "label": "patient-unfilled-slots",
+      "status": 200
+    },
+    {
+      "file": "004-patient-notices.json",
+      "label": "patient-notices",
+      "status": 200
+    },
+    {
+      "file": "005-admin-queue-overdue.json",
+      "label": "admin-queue-overdue",
+      "status": 200
+    },
+    {
+      "file": "006-admin-order-detail.json",
+      "label": "admin-order-detail",
+      "status": 200
+    },
+    {
+      "file": "007-admin-unfilled-slots.json",
+      "label": "admin-unfilled-slots",
+      "status": 200
+    },
+    {
+      "file": "008-cancel-filled-place.json",
+      "label": "cancel-filled-place",
+      "status": 409
+    },
+    {
+      "file": "009-cancel-other-patient.json",
+      "label": "cancel-other-patient",
+      "status": 404
+    },
+    {
+      "file": "010-cancel-place.json",
+      "label": "cancel-place",
+      "status": 200
+    },
+    {
+      "file": "011-cancel-place-again.json",
+      "label": "cancel-place-again",
+      "status": 200
+    },
+    {
+      "file": "012-admin-refund-queue.json",
+      "label": "admin-refund-queue",
+      "status": 200
+    },
+    {
+      "file": "013-sweep-b.json",
+      "label": "sweep-b",
+      "status": null
+    },
+    {
+      "file": "014-patient-unfilled-every-place.json",
+      "label": "patient-unfilled-every-place",
+      "status": 200
+    },
+    {
+      "file": "015-cancel-whole-order.json",
+      "label": "cancel-whole-order",
+      "status": 200
+    },
+    {
+      "file": "016-cancel-whole-order-again.json",
+      "label": "cancel-whole-order-again",
+      "status": 200
+    },
+    {
+      "file": "017-sweep-c.json",
+      "label": "sweep-c",
+      "status": null
+    },
+    {
+      "file": "018-patient-unfilled-first-week.json",
+      "label": "patient-unfilled-first-week",
+      "status": 200
+    },
+    {
+      "file": "019-cancel-place-too-early.json",
+      "label": "cancel-place-too-early",
+      "status": 409
+    },
+    {
+      "file": "020-cancel-whole-too-early.json",
+      "label": "cancel-whole-too-early",
+      "status": 409
+    },
+    {
+      "file": "021-admin-order-detail-makeup.json",
+      "label": "admin-order-detail-makeup",
+      "status": 200
+    },
+    {
+      "file": "022-sweep-e.json",
+      "label": "sweep-e",
+      "status": null
+    },
+    {
+      "file": "023-admin-cancel-place-without-permission.json",
+      "label": "admin-cancel-place-without-permission",
+      "status": 403
+    },
+    {
+      "file": "024-admin-cancel-place-needs-a-reason.json",
+      "label": "admin-cancel-place-needs-a-reason",
+      "status": 422
+    },
+    {
+      "file": "025-admin-cancel-place.json",
+      "label": "admin-cancel-place",
+      "status": 200
+    }
+  ]
+}
