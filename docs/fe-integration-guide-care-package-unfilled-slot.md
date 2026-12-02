@@ -34,7 +34,7 @@ A care package has carer (or nurse) **places**: Carers Basic has two. Each place
 <!-- capture: 002-patient-order-extended.json response.body keys=order_code,status,term_months,starts_on,ends_on,extension_days,staffing -->
 ```json
 {
-  "order_code": "PKG-RX2CO2WS",
+  "order_code": "PKG-DUBPS9OB",
   "status": "active",
   "term_months": 3,
   "starts_on": "2026-11-12",
@@ -51,7 +51,7 @@ Read-only. One entry per carer/nurse place of month 1, with what cancelling it w
 <!-- capture: 003-patient-unfilled-slots.json response.body -->
 ```json
 {
-  "order_id": "4391be11-2a15-46a0-afbb-4cc1f6502a09",
+  "order_id": "a7b3b849-af7b-46da-a6ae-5aa58f083695",
   "ends_on": "2027-03-01",
   "sold_ends_on": "2027-02-09",
   "extension_days": 20,
@@ -59,7 +59,7 @@ Read-only. One entry per carer/nurse place of month 1, with what cancelling it w
   "refund_after_days": 14,
   "positions": [
     {
-      "slot_id": "1ac21f33-e386-4464-95e0-79957493febd",
+      "slot_id": "4ed02ad5-eda6-44a1-ae72-47d5efecb6a1",
       "provider_kind": "carer",
       "ordinal": 1,
       "status": "filled",
@@ -74,14 +74,14 @@ Read-only. One entry per carer/nurse place of month 1, with what cancelling it w
       "refund_kobo": null
     },
     {
-      "slot_id": "f0bee334-f3b4-4f81-8006-bbca527af561",
+      "slot_id": "90ff76eb-6602-47b7-bdbb-dca02c752a27",
       "provider_kind": "carer",
       "ordinal": 2,
       "status": "open",
       "never_filled": true,
       "first_visit_on": "2026-11-12",
       "unstaffed_days": 20,
-      "alerted_at": "2026-12-02T10:07:04.638876",
+      "alerted_at": "2026-12-02T10:20:11.062652",
       "cancel_opens_on": "2026-11-26",
       "position_cancelled_at": null,
       "can_cancel": true,
@@ -120,14 +120,14 @@ One week in, the option is not open yet (a one-month package; each place has wai
   "extension_days": 6,
   "positions": [
     {
-      "slot_id": "d168e96e-ef54-45b5-837a-05303128240e",
+      "slot_id": "9e2ec7c9-329c-4ddb-a96e-4cd3156a205f",
       "provider_kind": "carer",
       "ordinal": 1,
       "status": "open",
       "never_filled": true,
       "first_visit_on": "2026-11-26",
       "unstaffed_days": 6,
-      "alerted_at": "2026-12-02T10:07:06.186810",
+      "alerted_at": "2026-12-02T10:20:11.777312",
       "cancel_opens_on": "2026-12-10",
       "position_cancelled_at": null,
       "can_cancel": false,
@@ -135,14 +135,14 @@ One week in, the option is not open yet (a one-month package; each place has wai
       "refund_kobo": null
     },
     {
-      "slot_id": "a2e2d53a-501b-4bac-bc70-4102b4d8cde4",
+      "slot_id": "d4a448ef-cd4e-43de-851f-207fbca81171",
       "provider_kind": "carer",
       "ordinal": 2,
       "status": "open",
       "never_filled": true,
       "first_visit_on": "2026-11-26",
       "unstaffed_days": 6,
-      "alerted_at": "2026-12-02T10:07:06.186810",
+      "alerted_at": "2026-12-02T10:20:11.777312",
       "cancel_opens_on": "2026-12-10",
       "position_cancelled_at": null,
       "can_cancel": false,
@@ -168,10 +168,10 @@ One week in, the option is not open yet (a one-month package; each place has wai
 ```json
 {
   "outcome": "cancelled",
-  "refund_id": "7a2b8370-3219-4474-a942-91562be5d503",
+  "refund_id": "d163292a-bb54-4f2e-a25d-d4938a3a5f4f",
   "suggested_refund_kobo": 25500000,
   "unfilled": {
-    "order_id": "4391be11-2a15-46a0-afbb-4cc1f6502a09",
+    "order_id": "a7b3b849-af7b-46da-a6ae-5aa58f083695",
     "ends_on": "2027-02-09",
     "sold_ends_on": "2027-02-09",
     "extension_days": 0,
@@ -179,7 +179,7 @@ One week in, the option is not open yet (a one-month package; each place has wai
     "refund_after_days": 14,
     "positions": [
       {
-        "slot_id": "1ac21f33-e386-4464-95e0-79957493febd",
+        "slot_id": "4ed02ad5-eda6-44a1-ae72-47d5efecb6a1",
         "provider_kind": "carer",
         "ordinal": 1,
         "status": "filled",
@@ -194,16 +194,16 @@ One week in, the option is not open yet (a one-month package; each place has wai
         "refund_kobo": null
       },
       {
-        "slot_id": "f0bee334-f3b4-4f81-8006-bbca527af561",
+        "slot_id": "90ff76eb-6602-47b7-bdbb-dca02c752a27",
         "provider_kind": "carer",
         "ordinal": 2,
         "status": "void",
         "never_filled": true,
         "first_visit_on": "2026-11-12",
         "unstaffed_days": 20,
-        "alerted_at": "2026-12-02T10:07:04.638876",
+        "alerted_at": "2026-12-02T10:20:11.062652",
         "cancel_opens_on": "2026-11-26",
-        "position_cancelled_at": "2026-12-02T10:07:05.165082",
+        "position_cancelled_at": "2026-12-02T10:20:11.298506",
         "can_cancel": false,
         "blocked_code": "already_cancelled",
         "refund_kobo": null
@@ -280,7 +280,7 @@ Offered only when `whole_order.can_cancel` is true (every place never filled, ea
     "can_cancel": true,
     "blocked_code": null,
     "months_used": 1,
-    "effective_on": "2027-01-01",
+    "effective_on": "2026-12-02",
     "monthly_list_kobo": 0,
     "already_refunded_kobo": 0,
     "refund_kobo": 17000000
@@ -292,11 +292,11 @@ Offered only when `whole_order.can_cancel` is true (every place never filled, ea
 ```json
 {
   "status": "cancelled",
-  "ends_on": "2027-01-01",
-  "extension_days": 20,
+  "ends_on": "2026-12-12",
+  "extension_days": 0,
   "cancellation": {
-    "cancelled_at": "2026-12-02T10:07:05.750215",
-    "effective_on": "2027-01-01",
+    "cancelled_at": "2026-12-02T10:20:11.586974",
+    "effective_on": "2026-12-02",
     "months_used": 1,
     "reason": "Nobody came",
     "cancelled_by": "patient",
@@ -305,7 +305,7 @@ Offered only when `whole_order.can_cancel` is true (every place never filled, ea
       "suggested_kobo": 17000000,
       "approved_kobo": null,
       "refunded_kobo": 0,
-      "requested_at": "2026-12-02T10:07:05.865921",
+      "requested_at": "2026-12-02T10:20:11.641360",
       "processed_at": null
     }
   }
@@ -332,28 +332,28 @@ Type `package_staffing`, `data.target` `package_order` (open the order). Newest 
 ```json
 [
   {
-    "id": "b0004add-86b7-519a-b572-cfd55e8a5b5e",
+    "id": "5ffe9f55-1ab2-55c0-998a-a6af295a5cf2",
     "type": "package_staffing",
     "title": "You can cancel the unfilled carer place",
     "body": "Carer place 2 of your care package is still unfilled. You can keep waiting (your package keeps running longer) or cancel that place and get its share of the price back.",
     "data": {
       "target": "package_order",
-      "order_id": "4391be11-2a15-46a0-afbb-4cc1f6502a09"
+      "order_id": "a7b3b849-af7b-46da-a6ae-5aa58f083695"
     },
     "read_at": null,
-    "created_at": "2026-12-02T10:07:04.804317"
+    "created_at": "2026-12-02T10:20:11.156422"
   },
   {
-    "id": "eb04cdf1-496f-547d-ba70-53f23b219550",
+    "id": "0aa63390-8a70-5dc9-b5a0-93aac8dbe308",
     "type": "package_staffing",
     "title": "We are still finding your carer",
     "body": "Nobody has taken carer place 2 of your care package yet. We are on it, and your package will run longer by every day it waits, at no cost to you.",
     "data": {
       "target": "package_order",
-      "order_id": "4391be11-2a15-46a0-afbb-4cc1f6502a09"
+      "order_id": "a7b3b849-af7b-46da-a6ae-5aa58f083695"
     },
     "read_at": null,
-    "created_at": "2026-12-02T10:07:04.798771"
+    "created_at": "2026-12-02T10:20:11.152296"
   }
 ]
 ```
@@ -368,7 +368,7 @@ Type `package_staffing`, `data.target` `package_order` (open the order). Newest 
 ```json
 [
   {
-    "slot_id": "f0bee334-f3b4-4f81-8006-bbca527af561",
+    "slot_id": "90ff76eb-6602-47b7-bdbb-dca02c752a27",
     "status": "open",
     "month_index": 1,
     "months_total": 3,
@@ -376,22 +376,22 @@ Type `package_staffing`, `data.target` `package_order` (open the order). Newest 
     "ordinal": 2,
     "required_skill": "caregiver",
     "provider_pay_kobo": 6800000,
-    "order_id": "4391be11-2a15-46a0-afbb-4cc1f6502a09",
-    "order_code": "PKG-RX2CO2WS",
+    "order_id": "a7b3b849-af7b-46da-a6ae-5aa58f083695",
+    "order_code": "PKG-DUBPS9OB",
     "patient": {
-      "id": "28abe680-e3af-4645-9a36-11f144b182db",
+      "id": "f7ad879a-7246-4a91-a67d-d47be2632002",
       "full_name": "Placeholder Patient",
-      "phone": "+2340000606001",
+      "phone": "+2340000345001",
       "masked": false
     },
     "city": "Lagos",
     "state": "Lagos",
-    "booking_id": "113b4721-372f-4d66-8880-2f7f826032b0",
-    "booking_code": "3RC849ZV",
+    "booking_id": "2fcf5f27-f134-4973-b74b-7a67e1ebced0",
+    "booking_code": "WR2ATANM",
     "dispatch_state": "dispatching",
     "first_visit_at": "2026-11-12T08:00:00",
     "waiting_minutes": 0,
-    "label": "PKG-RX2CO2WS: Carer 2, month 1 of 3",
+    "label": "PKG-DUBPS9OB: Carer 2, month 1 of 3",
     "unstaffed_days": 20,
     "overdue": true,
     "refund_option_open": true
@@ -406,12 +406,12 @@ New: `extension_days` on the order, and on every slot `first_filled_at` (null = 
 <!-- capture: 021-admin-order-detail-makeup.json response.body keys=order_code,ends_on,extension_days,slots -->
 ```json
 {
-  "order_code": "PKG-JIC2CW2M",
+  "order_code": "PKG-ZO7XIVR1",
   "ends_on": "2027-01-01",
   "extension_days": 6,
   "slots": [
     {
-      "id": "d168e96e-ef54-45b5-837a-05303128240e",
+      "id": "9e2ec7c9-329c-4ddb-a96e-4cd3156a205f",
       "month_index": 1,
       "provider_kind": "carer",
       "ordinal": 1,
@@ -422,18 +422,18 @@ New: `extension_days` on the order, and on every slot `first_filled_at` (null = 
       "filled_at": null,
       "first_filled_at": null,
       "unstaffed_days": 6,
-      "unstaffed_alerted_at": "2026-12-02T10:07:06.186810",
+      "unstaffed_alerted_at": "2026-12-02T10:20:11.777312",
       "makeup_days": 6,
       "makeup_pay_kobo": 0,
       "position_cancelled_at": null,
-      "booking_id": "2eeae7ea-e037-41db-92c7-ccce4fd7e011",
-      "booking_code": "ZS86AVUF",
+      "booking_id": "5c89e727-c4ac-4ef6-b88a-4c8eb4efa07d",
+      "booking_code": "OJYFSPL7",
       "dispatch_state": "dispatching",
       "caregiver_id": null,
       "caregiver_name": null
     },
     {
-      "id": "a2e2d53a-501b-4bac-bc70-4102b4d8cde4",
+      "id": "d4a448ef-cd4e-43de-851f-207fbca81171",
       "month_index": 1,
       "provider_kind": "carer",
       "ordinal": 2,
@@ -444,12 +444,12 @@ New: `extension_days` on the order, and on every slot `first_filled_at` (null = 
       "filled_at": null,
       "first_filled_at": null,
       "unstaffed_days": 6,
-      "unstaffed_alerted_at": "2026-12-02T10:07:06.186810",
+      "unstaffed_alerted_at": "2026-12-02T10:20:11.777312",
       "makeup_days": 6,
       "makeup_pay_kobo": 0,
       "position_cancelled_at": null,
-      "booking_id": "4844c4ef-9e23-45ac-a4ec-e6490d7ce19b",
-      "booking_code": "0KO72RP2",
+      "booking_id": "6299df48-ff0c-4920-90f7-43e665a537ce",
+      "booking_code": "7PDBRUJU",
       "dispatch_state": "dispatching",
       "caregiver_id": null,
       "caregiver_name": null
@@ -475,7 +475,7 @@ New: `extension_days` on the order, and on every slot `first_filled_at` (null = 
 ```json
 {
   "outcome": "cancelled",
-  "refund_id": "5432380d-e761-4867-9285-2955159852cb",
+  "refund_id": "c19ea27f-e0c5-43ac-ae87-2a34ad29ae53",
   "suggested_refund_kobo": 25500000
 }
 ```
@@ -512,10 +512,10 @@ It is in the existing refund queue (`GET /admin/refunds?order_id=...`), keyed to
 ```json
 [
   {
-    "id": "7a2b8370-3219-4474-a942-91562be5d503",
+    "id": "d163292a-bb54-4f2e-a25d-d4938a3a5f4f",
     "booking_id": null,
-    "order_id": "4391be11-2a15-46a0-afbb-4cc1f6502a09",
-    "order_code": "PKG-RX2CO2WS",
+    "order_id": "a7b3b849-af7b-46da-a6ae-5aa58f083695",
+    "order_code": "PKG-DUBPS9OB",
     "booking_code": null,
     "status": "pending_approval",
     "reason_code": "no_caregiver_found",
@@ -526,13 +526,13 @@ It is in the existing refund queue (`GET /admin/refunds?order_id=...`), keyed to
     "take_back_from_caregiver": false,
     "take_back_naira": 0.0,
     "failure_reason": null,
-    "note": "Package PKG-RX2CO2WS: carer 2 never filled, cancelled for the rest of the term. Position value 8500000 kobo a month x 3 months, re-priced: suggested 25500000 kobo.",
+    "note": "Package PKG-DUBPS9OB: carer 2 never filled, cancelled for the rest of the term. Position value 8500000 kobo a month x 3 months, re-priced: suggested 25500000 kobo.",
     "rejected_reason": null,
     "requested_by": null,
     "approved_by": null,
     "review_flagged_at": null,
     "review_reason": null,
-    "created_at": "2026-12-02T10:07:05.214794",
+    "created_at": "2026-12-02T10:20:11.324138",
     "approved_at": null,
     "processed_at": null,
     "max_approvable_naira": 505000.0,

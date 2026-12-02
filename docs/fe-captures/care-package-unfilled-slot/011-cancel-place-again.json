@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/packages/orders/4391be11-2a15-46a0-afbb-4cc1f6502a09/slots/f0bee334-f3b4-4f81-8006-bbca527af561/cancel",
+    "path": "/api/v1/packages/orders/a7b3b849-af7b-46da-a6ae-5aa58f083695/slots/90ff76eb-6602-47b7-bdbb-dca02c752a27/cancel",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {}
   },
@@ -15,7 +15,7 @@
       "refund_id": null,
       "suggested_refund_kobo": 0,
       "unfilled": {
-        "order_id": "4391be11-2a15-46a0-afbb-4cc1f6502a09",
+        "order_id": "a7b3b849-af7b-46da-a6ae-5aa58f083695",
         "ends_on": "2027-02-09",
         "sold_ends_on": "2027-02-09",
         "extension_days": 0,
@@ -23,7 +23,7 @@
         "refund_after_days": 14,
         "positions": [
           {
-            "slot_id": "1ac21f33-e386-4464-95e0-79957493febd",
+            "slot_id": "4ed02ad5-eda6-44a1-ae72-47d5efecb6a1",
             "provider_kind": "carer",
             "ordinal": 1,
             "status": "filled",
@@ -38,16 +38,16 @@
             "refund_kobo": null
           },
           {
-            "slot_id": "f0bee334-f3b4-4f81-8006-bbca527af561",
+            "slot_id": "90ff76eb-6602-47b7-bdbb-dca02c752a27",
             "provider_kind": "carer",
             "ordinal": 2,
             "status": "void",
             "never_filled": true,
             "first_visit_on": "2026-11-12",
             "unstaffed_days": 20,
-            "alerted_at": "2026-12-02T10:07:04.638876",
+            "alerted_at": "2026-12-02T10:20:11.062652",
             "cancel_opens_on": "2026-11-26",
-            "position_cancelled_at": "2026-12-02T10:07:05.165082",
+            "position_cancelled_at": "2026-12-02T10:20:11.298506",
             "can_cancel": false,
             "blocked_code": "already_cancelled",
             "refund_kobo": null

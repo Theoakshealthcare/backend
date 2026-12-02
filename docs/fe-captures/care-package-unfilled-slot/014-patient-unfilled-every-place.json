@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "path": "/api/v1/packages/orders/7d9ba142-b820-4ef0-8808-f0f436bad26f/unfilled-slots",
+    "path": "/api/v1/packages/orders/ec0ed8fa-6488-4aae-81f3-ae13a8c1dc60/unfilled-slots",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": null
   },
@@ -11,7 +11,7 @@
       "content-type": "application/json"
     },
     "body": {
-      "order_id": "7d9ba142-b820-4ef0-8808-f0f436bad26f",
+      "order_id": "ec0ed8fa-6488-4aae-81f3-ae13a8c1dc60",
       "ends_on": "2027-01-01",
       "sold_ends_on": "2026-12-12",
       "extension_days": 20,
@@ -19,14 +19,14 @@
       "refund_after_days": 14,
       "positions": [
         {
-          "slot_id": "e19142f3-566c-49cc-9113-8e4e23dcb277",
+          "slot_id": "307b9031-afec-46cc-b25c-ffb1e5f8e672",
           "provider_kind": "carer",
           "ordinal": 1,
           "status": "open",
           "never_filled": true,
           "first_visit_on": "2026-11-12",
           "unstaffed_days": 20,
-          "alerted_at": "2026-12-02T10:07:05.570452",
+          "alerted_at": "2026-12-02T10:20:11.491311",
           "cancel_opens_on": "2026-11-26",
           "position_cancelled_at": null,
           "can_cancel": true,
@@ -34,14 +34,14 @@
           "refund_kobo": 8500000
         },
         {
-          "slot_id": "53d77e43-9305-4e45-b407-393a6e7d2ac0",
+          "slot_id": "bc2a3cc7-ee71-4cd4-a915-9b1f29df23a6",
           "provider_kind": "carer",
           "ordinal": 2,
           "status": "open",
           "never_filled": true,
           "first_visit_on": "2026-11-12",
           "unstaffed_days": 20,
-          "alerted_at": "2026-12-02T10:07:05.570452",
+          "alerted_at": "2026-12-02T10:20:11.491311",
           "cancel_opens_on": "2026-11-26",
           "position_cancelled_at": null,
           "can_cancel": true,
@@ -53,7 +53,7 @@
         "can_cancel": true,
         "blocked_code": null,
         "months_used": 1,
-        "effective_on": "2027-01-01",
+        "effective_on": "2026-12-02",
         "monthly_list_kobo": 0,
         "already_refunded_kobo": 0,
         "refund_kobo": 17000000

@@ -1,7 +1,7 @@
 {
   "generated_by": "scripts/capture_care_package_unfilled.py",
-  "run_tag": "a94e36",
-  "captured_at": "2026-12-02T10:07:06.950053Z",
+  "run_tag": "e50259",
+  "captured_at": "2026-12-02T10:20:12.053896Z",
   "paystack": "LOCAL FAKE (app/tests/fake_meta.py)",
   "simulated": "time (database update + the real sweep in-process)",
   "captures": [

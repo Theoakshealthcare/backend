@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/v1/packages/orders/4391be11-2a15-46a0-afbb-4cc1f6502a09/slots/1ac21f33-e386-4464-95e0-79957493febd/cancel",
+    "path": "/api/v1/packages/orders/a7b3b849-af7b-46da-a6ae-5aa58f083695/slots/4ed02ad5-eda6-44a1-ae72-47d5efecb6a1/cancel",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {}
   },

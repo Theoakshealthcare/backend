@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "path": "/api/v1/admin/refunds?order_id=4391be11-2a15-46a0-afbb-4cc1f6502a09",
+    "path": "/api/v1/admin/refunds?order_id=a7b3b849-af7b-46da-a6ae-5aa58f083695",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": null
   },
@@ -13,10 +13,10 @@
     "body": {
       "items": [
         {
-          "id": "7a2b8370-3219-4474-a942-91562be5d503",
+          "id": "d163292a-bb54-4f2e-a25d-d4938a3a5f4f",
           "booking_id": null,
-          "order_id": "4391be11-2a15-46a0-afbb-4cc1f6502a09",
-          "order_code": "PKG-RX2CO2WS",
+          "order_id": "a7b3b849-af7b-46da-a6ae-5aa58f083695",
+          "order_code": "PKG-DUBPS9OB",
           "booking_code": null,
           "status": "pending_approval",
           "reason_code": "no_caregiver_found",
@@ -27,13 +27,13 @@
           "take_back_from_caregiver": false,
           "take_back_naira": 0.0,
           "failure_reason": null,
-          "note": "Package PKG-RX2CO2WS: carer 2 never filled, cancelled for the rest of the term. Position value 8500000 kobo a month x 3 months, re-priced: suggested 25500000 kobo.",
+          "note": "Package PKG-DUBPS9OB: carer 2 never filled, cancelled for the rest of the term. Position value 8500000 kobo a month x 3 months, re-priced: suggested 25500000 kobo.",
           "rejected_reason": null,
           "requested_by": null,
           "approved_by": null,
           "review_flagged_at": null,
           "review_reason": null,
-          "created_at": "2026-12-02T10:07:05.214794",
+          "created_at": "2026-12-02T10:20:11.324138",
           "approved_at": null,
           "processed_at": null,
           "max_approvable_naira": 505000.0,
