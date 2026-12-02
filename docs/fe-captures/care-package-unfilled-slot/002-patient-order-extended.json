@@ -1,0 +1,88 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/packages/orders/4391be11-2a15-46a0-afbb-4cc1f6502a09",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "4391be11-2a15-46a0-afbb-4cc1f6502a09",
+      "order_code": "PKG-RX2CO2WS",
+      "status": "active",
+      "payment_status": "paid",
+      "family": "carer",
+      "tier": "basic",
+      "plan": {
+        "display_name": "Carers Basic",
+        "provider_slots": [
+          {
+            "kind": "carer",
+            "count": 2
+          }
+        ],
+        "monthly_visits": []
+      },
+      "term_months": 3,
+      "starts_on": "2026-11-12",
+      "ends_on": "2027-03-01",
+      "price": {
+        "monthly_package_kobo": 17000000,
+        "monthly_addons_kobo": 0,
+        "subtotal_kobo": 51000000,
+        "discount_kobo": 500000,
+        "total_kobo": 50500000
+      },
+      "addons": [],
+      "task_codes": [
+        "laundry"
+      ],
+      "condition_codes": [],
+      "specialist_choices": [],
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_latitude": 6.4474,
+      "patient_longitude": 3.4723,
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself",
+      "paystack_reference": "PKG_RX2CO2WS_28abe680",
+      "payment_url": null,
+      "payment_access_code": null,
+      "payment_expires_at": "2026-12-03T10:07:03.904007",
+      "paid_at": "2026-12-02T10:07:04.041851",
+      "paid_kobo": 50500000,
+      "refund_required": false,
+      "created_at": "2026-12-02T10:07:03.956912",
+      "staffing": "partial",
+      "care_team": [
+        {
+          "month_index": 1,
+          "provider_kind": "carer",
+          "ordinal": 1,
+          "status": "filled",
+          "caregiver_name": "Placeholder Carer One",
+          "booking_id": "75fd99fe-82bb-40e2-b943-cd5158c35398"
+        },
+        {
+          "month_index": 1,
+          "provider_kind": "carer",
+          "ordinal": 2,
+          "status": "open",
+          "caregiver_name": null,
+          "booking_id": "113b4721-372f-4d66-8880-2f7f826032b0"
+        }
+      ],
+      "renews_order_id": null,
+      "renewal_of": null,
+      "renewal": null,
+      "cancellation": null,
+      "renewal_opens_on": "2027-02-22",
+      "extension_days": 20
+    }
+  },
+  "note": "`extension_days` 20: `ends_on` moved 20 days past the term as bought. Nothing was charged or refunded."
+}

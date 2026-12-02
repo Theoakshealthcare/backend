@@ -63,8 +63,12 @@ class VisitError(Exception):
 # --- calendar -----------------------------------------------------------------------------------------------------------------------
 def month_window(order: CarePackageOrder, month_index: int) -> tuple:
     """The first and last calendar day (Lagos) of month ``month_index`` of the order's term: month 1 starts on ``starts_on``, month k on
-    the same day-of-month k-1 months later, and the last day is the day before the next month starts (``ends_on`` for the last)."""
+    the same day-of-month k-1 months later, and the last day is the day before the next month starts (``ends_on`` for the last). The LAST
+    month always ends on ``ends_on``, which may be later than a calendar month when the term was extended for a slot nobody filled
+    (``care_package_unfilled``): the extra days belong to the last month."""
     start = orders.add_months(order.starts_on, month_index - 1)
+    if month_index >= order.term_months:
+        return start, order.ends_on
     end = min(orders.add_months(order.starts_on, month_index) - timedelta(days=1), order.ends_on)
     return start, end
 

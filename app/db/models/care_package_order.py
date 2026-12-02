@@ -52,6 +52,7 @@ class CarePackageOrder(Base):
         CheckConstraint("cancelled_by IS NULL OR cancelled_by IN ('patient','admin')", name="ck_care_package_orders_cancelled_by"),
         # (no upper bound on purpose: money that really left through Paystack must always be recordable, even if it exceeds what was paid)
         CheckConstraint("refund_kobo >= 0", name="ck_care_package_orders_refund_kobo"),
+        CheckConstraint("extension_days >= 0", name="ck_care_package_orders_extension"),
         CheckConstraint("cancel_months_used IS NULL OR cancel_months_used BETWEEN 0 AND 12", name="ck_care_package_orders_months_used"),
         # ONE live renewal per order (an expired or cancelled one frees the slot).
         Index("uq_care_package_orders_one_live_renewal", "renews_order_id", unique=True,
@@ -121,6 +122,8 @@ class CarePackageOrder(Base):
     cancelled_by_admin_id = Column(UUID(as_uuid=True), ForeignKey("admin_users.id", name="fk_care_package_orders_cancelled_by_admin", ondelete="SET NULL"), nullable=True)
     cancel_months_used = Column(Integer, nullable=True)  # the months that had started when it was cancelled: used, never refunded
     refund_kobo = Column(BigInteger, nullable=False, default=0, server_default="0")  # what has actually been refunded (succeeded refunds)
+    # How many days ``ends_on`` was moved past the term as sold because a month-1 slot went unstaffed (care_package_unfilled.py).
+    extension_days = Column(Integer, nullable=False, default=0, server_default="0")
 
     # Renewal (slice 7): the order this one continues, and when the patient was told about an automatically made renewal (claimed once).
     renews_order_id = Column(UUID(as_uuid=True), ForeignKey("care_package_orders.id", name="fk_care_package_orders_renews"), nullable=True)

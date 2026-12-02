@@ -1,0 +1,153 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/packages/orders/8cca5354-a00d-4f51-ad5b-85626a4fc1e8",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "8cca5354-a00d-4f51-ad5b-85626a4fc1e8",
+      "order_code": "PKG-JIC2CW2M",
+      "patient_id": "28abe680-e3af-4645-9a36-11f144b182db",
+      "patient_name": "Placeholder Patient",
+      "patient_masked": false,
+      "family": "carer",
+      "tier": "basic",
+      "term_months": 1,
+      "total_kobo": 17000000,
+      "status": "active",
+      "payment_status": "paid",
+      "paid_at": "2026-12-02T10:07:05.986329",
+      "refund_required": false,
+      "created_at": "2026-12-02T10:07:05.959485",
+      "ends_on": "2027-01-01",
+      "renews_order_id": null,
+      "staffed_months": [],
+      "refund_needs_finance_review": false,
+      "staffing": "unstaffed",
+      "slots": [
+        {
+          "id": "d168e96e-ef54-45b5-837a-05303128240e",
+          "month_index": 1,
+          "provider_kind": "carer",
+          "ordinal": 1,
+          "status": "open",
+          "provider_pay_kobo": 6800000,
+          "visit_minutes": 240,
+          "visit_days": 26,
+          "filled_at": null,
+          "first_filled_at": null,
+          "unstaffed_days": 6,
+          "unstaffed_alerted_at": "2026-12-02T10:07:06.186810",
+          "makeup_days": 6,
+          "makeup_pay_kobo": 0,
+          "position_cancelled_at": null,
+          "booking_id": "2eeae7ea-e037-41db-92c7-ccce4fd7e011",
+          "booking_code": "ZS86AVUF",
+          "dispatch_state": "dispatching",
+          "caregiver_id": null,
+          "caregiver_name": null
+        },
+        {
+          "id": "a2e2d53a-501b-4bac-bc70-4102b4d8cde4",
+          "month_index": 1,
+          "provider_kind": "carer",
+          "ordinal": 2,
+          "status": "open",
+          "provider_pay_kobo": 6800000,
+          "visit_minutes": 240,
+          "visit_days": 26,
+          "filled_at": null,
+          "first_filled_at": null,
+          "unstaffed_days": 6,
+          "unstaffed_alerted_at": "2026-12-02T10:07:06.186810",
+          "makeup_days": 6,
+          "makeup_pay_kobo": 0,
+          "position_cancelled_at": null,
+          "booking_id": "4844c4ef-9e23-45ac-a4ec-e6490d7ce19b",
+          "booking_code": "0KO72RP2",
+          "dispatch_state": "dispatching",
+          "caregiver_id": null,
+          "caregiver_name": null
+        }
+      ],
+      "plan": {
+        "display_name": "Carers Basic",
+        "provider_slots": [
+          {
+            "kind": "carer",
+            "count": 2
+          }
+        ],
+        "monthly_visits": []
+      },
+      "starts_on": "2026-11-26",
+      "price": {
+        "monthly_package_kobo": 17000000,
+        "monthly_addons_kobo": 0,
+        "subtotal_kobo": 17000000,
+        "discount_kobo": 0,
+        "total_kobo": 17000000
+      },
+      "addons": [],
+      "task_codes": [
+        "laundry"
+      ],
+      "specialist_choices": [],
+      "address_visible": true,
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself",
+      "paystack_reference": "PKG_JIC2CW2M_28abe680",
+      "payment_expires_at": "2026-12-03T10:07:05.941894",
+      "paid_kobo": 17000000,
+      "paystack_fee_kobo": 25000,
+      "payment_failure_reason": null,
+      "refund_required_reason": null,
+      "pay_terms": {
+        "monthly": {
+          "units": [
+            {
+              "kind": "carer",
+              "unit": "slot",
+              "weight": "1.000",
+              "ordinal": 1,
+              "provider_pay_kobo": 6800000
+            },
+            {
+              "kind": "carer",
+              "unit": "slot",
+              "weight": "1.000",
+              "ordinal": 2,
+              "provider_pay_kobo": 6800000
+            }
+          ],
+          "pool_kobo": 13600000,
+          "package_kobo": 17000000,
+          "platform_kobo": 3400000
+        },
+        "weights": {
+          "carer": "1.000",
+          "nurse": "1.000",
+          "doctor": "1.000",
+          "nutritionist": "1.000",
+          "physiotherapist": "1.000"
+        },
+        "cut_percent": 20,
+        "addon_visits": []
+      },
+      "idempotency_key": "cef937660baf4ade82c13c83a9208e0e",
+      "cancellation": null,
+      "refund_kobo": 0,
+      "cancelled_by_admin_id": null,
+      "extension_days": 6
+    }
+  },
+  "note": "A one-month package: each unfilled place's own child booking carries the make-up days (`makeup_days`), no top-up."
+}

@@ -216,6 +216,9 @@ def create_month(db: Session, order: CarePackageOrder, month_index: int, now: da
     ``accepted``); everyone else is left ``dispatching`` and listed in ``to_dispatch``."""
     existing = {(s.provider_kind, s.ordinal) for s in db.query(CarePackageSlot).filter(
         CarePackageSlot.order_id == order.id, CarePackageSlot.month_index == month_index)}
+    from app.services import care_package_unfilled as unfilled  # local: that module imports this one
+    existing |= unfilled.cancelled_positions(db, order.id)  # a position the patient cancelled because nobody ever filled it: never again
+    makeup = unfilled.makeup_plan(db, order) if month_index == order.term_months else {}
     start = start_date or first_start(order, now)
     terms = {**booking_policy.earnings_snapshot(booking_policy.current(db)), "visit_share_percent": 100}  # the credit IS the share
     made = MonthMade()
@@ -227,21 +230,33 @@ def create_month(db: Session, order: CarePackageOrder, month_index: int, now: da
         # the visits never run past the month's own window (its last Lagos day, ``ends_on`` for the last month), from the day they ACTUALLY
         # start (a month created late, or an order paid late, starts tomorrow): two months' visits never overlap for one caregiver
         _, window_end = care_package_visits.month_window(order, month_index)
-        term_days = min(term_days, max(1, (window_end - start).days + 1))
+        # the last month's window includes any extension (a slot nobody filled): only make-up care may use those extra days, so the sold
+        # visits are capped by the end as SOLD and the extension goes to the positions that lost days, below
+        sold_end = window_end - timedelta(days=int(order.extension_days or 0)) if month_index == order.term_months else window_end
+        term_days = min(term_days, max(1, (sold_end - start).days + 1))
         if term_days_cap is not None:
             term_days = min(term_days, term_days_cap)
+        extra_days, extra_pay = 0, 0
+        if (kind, ordinal) in makeup:  # the last month of a position that lost days in month 1 carries them as make-up care
+            sold_days = term_days
+            term_days = min(term_days + makeup[(kind, ordinal)], max(1, (window_end - start).days + 1))
+            extra_days = term_days - sold_days
+            extra_pay = unfilled.makeup_pay(order, pay, extra_days, _schedule_of(order, kind)[2])
+            pay_now = pay + extra_pay
+        else:
+            pay_now = pay
         recipe = care_packages.slot_recurrence({"visit_minutes": minutes, "visit_days": term_days}, start,
                                                settings.CARE_PACKAGE_SLOT_START_LOCAL, pattern=pattern)
         slot = CarePackageSlot(order_id=order.id, month_index=month_index, provider_kind=kind, ordinal=ordinal,
                                provider_pay_kobo=pay, visit_minutes=minutes,
-                               visit_days=visit_days.normalise(recipe)["visit_days"])
+                               visit_days=visit_days.normalise(recipe)["visit_days"], makeup_days=extra_days, makeup_pay_kobo=extra_pay)
         db.add(slot)
         db.flush()  # the slot row exists before the booking that points at it
         child = create_recurring_booking(
             db, patient_id=order.patient_id, service_type=SERVICE_TYPE[kind], assistance_type=_assistance(db, order, kind),
             recurrence=recipe, patient_address=order.patient_address, patient_latitude=order.patient_latitude,
             patient_longitude=order.patient_longitude, patient_city=order.patient_city, patient_state=order.patient_state,
-            booking_for=order.booking_for, total_amount_kobo=pay, service_fee_kobo=pay, platform_fee_kobo=0, paid=True,
+            booking_for=order.booking_for, total_amount_kobo=pay_now, service_fee_kobo=pay_now, platform_fee_kobo=0, paid=True,
             channel="app", earnings_terms=dict(terms))
         child.package_slot_id = slot.id
         slot.booking_id = child.id
@@ -480,7 +495,10 @@ def admin_slots(db: Session, order_id: uuid.UUID, pii: bool = False) -> List[Dic
         b = bookings.get(s.booking_id)
         rows.append({"id": str(s.id), "month_index": s.month_index, "provider_kind": s.provider_kind, "ordinal": s.ordinal,
                      "status": s.status, "provider_pay_kobo": s.provider_pay_kobo, "visit_minutes": s.visit_minutes,
-                     "visit_days": s.visit_days, "filled_at": s.filled_at,
+                     "visit_days": s.visit_days, "filled_at": s.filled_at, "first_filled_at": s.first_filled_at,
+                     "unstaffed_days": int(s.unstaffed_days or 0), "unstaffed_alerted_at": s.unstaffed_alerted_at,
+                     "makeup_days": int(s.makeup_days or 0), "makeup_pay_kobo": int(s.makeup_pay_kobo or 0),
+                     "position_cancelled_at": s.position_cancelled_at,
                      "booking_id": str(s.booking_id) if s.booking_id else None,
                      "booking_code": b.booking_code if b else None, "dispatch_state": b.dispatch_state if b else None,
                      "caregiver_id": str(s.caregiver_id) if s.caregiver_id else None,

@@ -228,6 +228,10 @@ class Settings(BaseSettings):
     CARE_PACKAGE_ROLLOVER_LEAD_DAYS: int = 7
     # Renewal (slice 7): the renewal order of a care package is made this many days before its term ends.
     CARE_PACKAGE_RENEWAL_LEAD_DAYS: int = 7
+    # A slot nobody fills (design 11, question 6): a month-1 slot still unfilled this many days after its first visit day raises an
+    # admin alert (and tells the patient); still unfilled this many days after it, the patient may cancel that position for a refund.
+    CARE_PACKAGE_STAFFING_GRACE_DAYS: int = 3
+    CARE_PACKAGE_UNFILLED_REFUND_DAYS: int = 14
     # WhatsApp patient channel (Meta Cloud API). See docs/sop/2026-10-06-whatsapp-foundations.md.
     # An empty app secret or verify token makes the webhook refuse every request (fail closed).
     WHATSAPP_PHONE_NUMBER_ID: str = ""

@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/orders/4391be11-2a15-46a0-afbb-4cc1f6502a09/slots/1ac21f33-e386-4464-95e0-79957493febd/cancel",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {}
+  },
+  "response": {
+    "status_code": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "slot_filled",
+        "message": "A carer has taken this place, so it cannot be cancelled this way."
+      }
+    }
+  },
+  "note": "A place someone took cannot be cancelled this way."
+}

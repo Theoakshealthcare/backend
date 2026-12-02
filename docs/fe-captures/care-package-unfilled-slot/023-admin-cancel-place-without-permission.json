@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/admin/packages/orders/5dd002d4-b034-4440-8b57-476a6ccbbada/slots/53c6c197-2706-4695-b4b8-fbc863e3bd76/cancel",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "reason": "Patient phoned"
+    }
+  },
+  "response": {
+    "status_code": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": "Access denied. Missing permission: bookings.cancel"
+    }
+  }
+}

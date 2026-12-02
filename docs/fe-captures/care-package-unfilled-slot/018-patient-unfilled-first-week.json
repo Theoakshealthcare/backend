@@ -1,0 +1,64 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/packages/orders/8cca5354-a00d-4f51-ad5b-85626a4fc1e8/unfilled-slots",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "order_id": "8cca5354-a00d-4f51-ad5b-85626a4fc1e8",
+      "ends_on": "2027-01-01",
+      "sold_ends_on": "2026-12-26",
+      "extension_days": 6,
+      "grace_days": 3,
+      "refund_after_days": 14,
+      "positions": [
+        {
+          "slot_id": "d168e96e-ef54-45b5-837a-05303128240e",
+          "provider_kind": "carer",
+          "ordinal": 1,
+          "status": "open",
+          "never_filled": true,
+          "first_visit_on": "2026-11-26",
+          "unstaffed_days": 6,
+          "alerted_at": "2026-12-02T10:07:06.186810",
+          "cancel_opens_on": "2026-12-10",
+          "position_cancelled_at": null,
+          "can_cancel": false,
+          "blocked_code": "option_not_open",
+          "refund_kobo": null
+        },
+        {
+          "slot_id": "a2e2d53a-501b-4bac-bc70-4102b4d8cde4",
+          "provider_kind": "carer",
+          "ordinal": 2,
+          "status": "open",
+          "never_filled": true,
+          "first_visit_on": "2026-11-26",
+          "unstaffed_days": 6,
+          "alerted_at": "2026-12-02T10:07:06.186810",
+          "cancel_opens_on": "2026-12-10",
+          "position_cancelled_at": null,
+          "can_cancel": false,
+          "blocked_code": "option_not_open",
+          "refund_kobo": null
+        }
+      ],
+      "whole_order": {
+        "can_cancel": false,
+        "blocked_code": "option_not_open",
+        "months_used": null,
+        "effective_on": null,
+        "monthly_list_kobo": null,
+        "already_refunded_kobo": null,
+        "refund_kobo": null
+      }
+    }
+  },
+  "note": "One week in: alerted, `extension_days` 6, the option opens on `cancel_opens_on`."
+}
