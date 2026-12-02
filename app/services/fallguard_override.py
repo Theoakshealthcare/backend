@@ -213,6 +213,9 @@ def clinician_view(db: Session, assessment: FallGuardAssessment, patient: Patien
         "lowest_allowed_tier": assessment.gate_tier,
         "urgent": bool(assessment.urgent),
         "provisional": bool(stored.get("provisional") or stored.get("incomplete")),
+        # SP-07 (owner 2026-12-02): a trained clinician sees the server's Part B score; the patient never does (v2 shows the tier only).
+        # Null when the result carries none (an under-60 result, a retired v1 check). Never worked out here: the stored number only.
+        "score": stored.get("score") if stored else None,
         "why": pdf.why_lines(stored) if stored else [],
         "overrides": [_override_row(o, names, current=o is last) for o in reversed(overrides)],  # newest first
         "reasons": [{"code": c, "label": REASON_LABELS[c]} for c in FG_OVERRIDE_REASONS],
