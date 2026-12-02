@@ -118,7 +118,7 @@ this table in the same PR.
 | Push tokens, the notification feed, caregiver locations, the payout bank account | **Deleted** | `erase` (`PushToken`, `Notification`), `_wipe_caregiver` |
 | Unsubmitted FallGuard draft, voice notes of the person's own visits (rows and audio) | **Deleted** | `_wipe_patient`, `_wipe_voice_notes` |
 | Finished bookings and care package orders: address, coordinates, instructions, condition text, task and condition codes | **Removed**; the rows stay | `_wipe_finished_bookings`, `_wipe_package_orders` |
-| Care plans of the person, caregiver visit documentation text, a clinician's FallGuard note, chat messages the person sent | **Text removed**; the rows (ids, times) stay | `_wipe_care_plans`, `_wipe_visit_documentation`, `_wipe_patient`, chat wipe |
+| Care plans of the person, caregiver visit documentation text, a clinician's FallGuard note, chat messages the person sent | **Text removed**; the rows (ids, times) stay | `_wipe_care_plans`, `_wipe_visit_documentation`, `_wipe_patient`, `_wipe_user` (chat) |
 | KYC attempts: provider session ids, fingerprints | **Removed**; the attempt rows (status, times) stay | `_wipe_identity_verifications` |
 | Bookings: amounts, references, status, city and state, times | **Kept** | payment and tax records |
 | Wallets, transactions (bank details masked to `******1234`), payouts, refunds | **Kept** | financial records |
