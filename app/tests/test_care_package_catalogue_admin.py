@@ -484,7 +484,10 @@ def test_a_reader_can_read_and_preview_but_not_edit(client, db):
     assert put_plan(client, reader, plan, monthly_price_kobo=18000000).status_code == 403
     assert client.post(f"{ADMIN}/pay-weights/preview", json={"weights": ONES}, headers=reader).status_code == 200
     assert put_weights(client, reader, cat["pay"]["version"], ONES).status_code == 403
-    assert client.get(f"{ADMIN}/catalogue", headers=auth_headers(make_admin(db, ["read_only_analyst"], password=None))).status_code == 403
+    assert client.get(f"{ADMIN}/catalogue", headers=auth_headers(make_admin(db, [], password=None))).status_code == 403  # no role
+    analyst = auth_headers(make_admin(db, ["read_only_analyst"], password=None))  # ADM-11: reads, never edits
+    assert client.get(f"{ADMIN}/catalogue", headers=analyst).status_code == 200
+    assert put_plan(client, analyst, plan, monthly_price_kobo=18000000).status_code == 403
 
 
 def test_an_app_user_token_is_not_an_admin(client, db):

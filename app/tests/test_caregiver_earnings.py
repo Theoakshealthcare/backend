@@ -412,7 +412,7 @@ def test_a_withdrawal_cannot_be_held_through_the_earnings_api(db, client):
 ROLES = {
     "super_admin": (True, True, True), "finance": (True, True, False), "operations": (False, False, False),
     "support": (False, False, False), "verification": (False, False, False), "clinical_reviewer": (False, False, False),
-    "read_only_analyst": (False, False, False),
+    "read_only_analyst": (True, False, False),  # ADM-11: payments.read lists, nothing more
 }
 
 

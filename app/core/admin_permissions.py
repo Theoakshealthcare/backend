@@ -96,7 +96,8 @@ ROLE_PERMISSIONS: Dict[str, FrozenSet[str]] = {
         "clinical.read", "support.inbox", "fallguard.write", "prescriptions.manage",
         "careplans.read", "careplans.write", "careplans.templates",
     }),
-    READ_ONLY_ANALYST: frozenset({"dashboard.read"}),
+    # ADM-11 (owner 2026-12-02): reads only, and none of the sensitive ones (no PII, clinical, documents, WhatsApp, audit, exports)
+    READ_ONLY_ANALYST: frozenset({"dashboard.read", "caregivers.read", "bookings.read", "payments.read", "people.read"}),
 }
 
 assert set(ROLE_PERMISSIONS) == set(ROLE_NAMES)

@@ -92,8 +92,10 @@ def test_the_staffing_queue_masks_the_patient_without_people_pii_and_ignores_unp
     support = make_admin(db, ("support",))
     items = client.get(f"{ADMIN}/packages/staffing-queue", headers=auth_headers(support)).json()["items"]
     assert len(items) == 2 and all(i["patient"]["masked"] is True for i in items)
-    analyst = make_admin(db, ("read_only_analyst",))
-    assert client.get(f"{ADMIN}/packages/staffing-queue", headers=auth_headers(analyst)).status_code == 403
+    analyst = make_admin(db, ("read_only_analyst",))  # ADM-11: reads the queue, patient shortened (no people.pii)
+    items = client.get(f"{ADMIN}/packages/staffing-queue", headers=auth_headers(analyst)).json()["items"]
+    assert len(items) == 2 and all(i["patient"]["masked"] is True for i in items)
+    assert client.get(f"{ADMIN}/packages/staffing-queue", headers=auth_headers(make_admin(db, ()))).status_code == 403
 
 
 def test_a_replacing_slot_is_in_the_queue_with_its_new_state(db, client, patient, fake_paystack):
