@@ -6,6 +6,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
+from app.schemas.admin_booking import PendingOfferOut
 from app.schemas.booking import _CHANNELS_DESCRIPTION, PaymentChannels
 
 
@@ -353,6 +354,7 @@ class AdminSlotOut(BaseModel):
     dispatch_state: Optional[str]
     caregiver_id: Optional[str]
     caregiver_name: Optional[str]
+    pending_offer: Optional[PendingOfferOut] = Field(None, description="an admin's offer still waiting for the caregiver's answer; null when none")
 
 
 class StaffingQueueItem(BaseModel):
@@ -375,6 +377,7 @@ class StaffingQueueItem(BaseModel):
     first_visit_at: datetime
     waiting_minutes: int
     label: str
+    pending_offer: Optional[PendingOfferOut] = Field(None, description="an admin's offer still waiting for the caregiver's answer; null when none")
 
 
 class StaffingQueueOut(BaseModel):

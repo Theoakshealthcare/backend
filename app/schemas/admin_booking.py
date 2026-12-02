@@ -156,9 +156,19 @@ class BookingList(BaseModel):
     offset: int
 
 
+class PendingOfferOut(BaseModel):
+    """An admin's "Offer to caregiver" still waiting for the caregiver's answer (ADM-12). Null when there is none: no offer by hand,
+    or the caregiver answered it, or someone took the booking. Read it before offering again."""
+    caregiver_id: str
+    caregiver_name: str = Field(description='shortened ("Ada O.") unless the admin has people.pii')
+    offered_at: datetime = Field(description="when the admin made the offer (naive UTC)")
+    offered_by: str = Field(description="the admin who made it")
+
+
 class UnmatchedItem(BookingListItem):
     queue_reason: QueueReason
     waiting_minutes: int  # since dispatch began (or since the booking was created, when it never did)
+    pending_offer: Optional[PendingOfferOut] = None
 
 
 class UnmatchedList(BaseModel):

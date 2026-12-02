@@ -19,6 +19,7 @@ from app.db.models.care_package_slot import NEEDS_STAFF, CarePackageSlot
 from app.db.models.patient import Patient
 from app.db.models.user import User
 from app.services.admin_bookings import _minutes, _party
+from app.services.admin_manual_offers import pending_manual_offers
 
 # Most urgent first: nobody took it, then a caregiver left, then still being offered.
 _URGENCY = {"unfilled": 0, "replacing": 1, "open": 2}
@@ -38,6 +39,7 @@ def staffing_queue(db: Session, admin: AdminUser, *, status: Optional[str], limi
     urgency = case(*[(CarePackageSlot.status == name, rank) for name, rank in _URGENCY.items()], else_=9)
     rows = query.order_by(urgency, Booking.scheduled_date.asc(), CarePackageSlot.id).limit(limit).offset(offset).all()
     pii = "people.pii" in admin.permissions
+    offers = pending_manual_offers(db, [booking.id for _, _, booking, _, _ in rows], pii)
     items = []
     for slot, order, booking, patient, phone in rows:
         since = booking.dispatch_started_at or booking.created_at
@@ -49,5 +51,6 @@ def staffing_queue(db: Session, admin: AdminUser, *, status: Optional[str], limi
             "city": booking.patient_city, "state": booking.patient_state, "booking_id": str(booking.id),
             "booking_code": booking.booking_code, "dispatch_state": booking.dispatch_state,
             "first_visit_at": booking.scheduled_date, "waiting_minutes": _minutes(now - since),
-            "label": f"{order.order_code}: {slot.provider_kind.capitalize()} {slot.ordinal}, month {slot.month_index} of {order.term_months}"})
+            "label": f"{order.order_code}: {slot.provider_kind.capitalize()} {slot.ordinal}, month {slot.month_index} of {order.term_months}",
+            "pending_offer": offers.get(booking.id)})
     return {"items": items, "total": total, "limit": limit, "offset": offset}
