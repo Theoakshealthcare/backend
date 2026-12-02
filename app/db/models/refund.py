@@ -65,7 +65,7 @@ class Refund(Base):
         Index("uq_refunds_one_open_per_booking", "booking_id", unique=True,
               postgresql_where=text(_in("status", REFUND_OPEN_STATUSES))),
         Index("uq_refunds_one_open_per_order", "order_id", unique=True,
-              postgresql_where=text("order_id IS NOT NULL AND " + _in("status", REFUND_OPEN_STATUSES))),
+              postgresql_where=text("order_id IS NOT NULL AND status IN ('pending_approval','approved','processing','needs_attention','needs_review','failed')")),  # a literal (the open statuses): no SQL is built at run time
         Index("ix_refunds_order", "order_id"),
         Index("ix_refunds_subject", "subject_id"),
         Index("ix_refunds_status", "status", "created_at"),

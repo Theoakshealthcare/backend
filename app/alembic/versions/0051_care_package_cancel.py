@@ -32,9 +32,6 @@ down_revision: Union[str, None] = '0050_care_package_renewal'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
-OPEN = "'pending_approval','approved','processing','needs_attention','needs_review','failed'"
-
-
 def upgrade() -> None:
     op.add_column('care_package_orders', sa.Column('cancelled_at', sa.DateTime(), nullable=True))
     op.add_column('care_package_orders', sa.Column('cancel_effective_on', sa.Date(), nullable=True))
@@ -58,7 +55,7 @@ def upgrade() -> None:
                                        sa.Computed('COALESCE(booking_id, order_id)', persisted=True), nullable=True))
     op.create_check_constraint('ck_refunds_one_subject', 'refunds', '(booking_id IS NULL) <> (order_id IS NULL)')
     op.create_index('uq_refunds_one_open_per_order', 'refunds', ['order_id'], unique=True,
-                    postgresql_where=sa.text(f'order_id IS NOT NULL AND status IN ({OPEN})'))
+                    postgresql_where=sa.text("order_id IS NOT NULL AND status IN ('pending_approval','approved','processing','needs_attention','needs_review','failed')"))
     op.create_index('ix_refunds_order', 'refunds', ['order_id'])
     op.create_index('ix_refunds_subject', 'refunds', ['subject_id'])
 
