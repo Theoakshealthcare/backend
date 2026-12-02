@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_patient, get_current_user, get_db
 from app.db.models.user import User
 from app.schemas.care_package import (
-    CancelIn, CancelPreviewOut, CancelResultOut, CatalogueOut, OrderCreatedOut, OrderCreateIn, OrderListOut, OrderOut, OrderVerifyOut, PatientVisitsOut, PaymentLinkIn, QuoteIn, QuoteOut)
+    PackageCancelIn, CancelPreviewOut, CancelResultOut, CatalogueOut, OrderCreatedOut, OrderCreateIn, OrderListOut, OrderOut, OrderVerifyOut, PatientVisitsOut, PaymentLinkIn, QuoteIn, QuoteOut)
 from app.services import care_package_cancel
 from app.services import care_package_orders as orders
 from app.services import care_package_payment as payment
@@ -137,7 +137,7 @@ def get_cancellation_preview(order_id: UUID, user: User = Depends(get_current_pa
     409: {"description": "detail.code order_not_cancellable, nothing_to_cancel (last month), renewal_paid (cancel the paid renewal first; detail.renewal_order_id)"},
     503: {"description": "detail.code payment_check_unavailable (an unpaid order: Paystack could not be asked whether it was paid); nothing changed"}},
     summary="Cancel a package: it ends with the month that has started; the unused months are refunded after approval")
-def cancel_order(order_id: UUID, body: Optional[CancelIn] = Body(None), user: User = Depends(get_current_patient),
+def cancel_order(order_id: UUID, body: Optional[PackageCancelIn] = Body(None), user: User = Depends(get_current_patient),
                  db: Session = Depends(get_db)) -> Any:
     """Cancels the order. **A paid package keeps serving the month that has started; the later months are cancelled** (their carers
     released, their visits cancelled) and a refund REQUEST for the unused months is created: a person at Oakly approves it, nothing is

@@ -417,7 +417,7 @@ class AdminOrderDetail(AdminOrderRow):
     cancelled_by_admin_id: Optional[str] = None
 
 
-class CancelIn(BaseModel):
+class PackageCancelIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     reason: Optional[str] = Field(None, max_length=500, description="why (optional for the patient)")
