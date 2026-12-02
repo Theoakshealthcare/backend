@@ -200,6 +200,21 @@ def test_cancelling_an_accepted_booking_queues_a_refund_for_a_person_and_moves_n
     assert event.dedupe_key == str(caregiver_id)  # the assigned caregiver is told, as for a WhatsApp cancel
 
 
+def test_cancelling_a_paid_booking_nobody_was_found_for_refunds_every_naira(db, client, patient):
+    # SP-09 (owner 2026-12-02): "We couldn't find a caregiver ... Cancel for a full refund". The search ended (dispatch
+    # unmatched) an hour before the start: an Oakly-side failure, so no tier applies and the whole payment is suggested.
+    booking = booking_in(db, patient, 1, BookingStatus.PENDING, dispatch_state="unmatched")
+    shown = terms(client, patient.user, booking).json()
+    assert (shown["fee_tier"], shown["fee_amount_kobo"], shown["refundable_amount_kobo"]) == ("none", 0, TOTAL)
+    body = cancel(client, patient.user, booking, accepted_fee_kobo=0).json()
+    assert body["status"] == "cancelled" and (body["fee_amount_kobo"], body["refundable_amount_kobo"]) == (0, TOTAL)
+    assert body["refund"] == {"status": "under_review", "amount": 44000.0}
+    row = reload(db, booking)
+    assert (row.cancel_fee_tier, row.refund_required, row.refund_amount_kobo) == ("none", True, TOTAL)
+    [refund] = refunds(db, booking)
+    assert (refund.status, refund.reason_code, refund.suggested_amount_kobo) == ("pending_approval", "cancelled_by_booker", TOTAL)
+
+
 def test_the_cancel_works_without_a_body(db, client, patient):
     booking = booking_in(db, patient, 30)
     response = client.post(f"{API}/{booking.id}/cancel", headers=auth_headers(patient.user))
