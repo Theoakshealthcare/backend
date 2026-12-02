@@ -213,10 +213,13 @@ def _kind_word(kind: str) -> str:
 
 
 # --- the extension and the make-up -----------------------------------------------------------------------------------------------------
-def _paid_renewal(db: Session, order: CarePackageOrder) -> bool:
-    return db.query(CarePackageOrder.id).filter(
-        CarePackageOrder.renews_order_id == order.id, CarePackageOrder.status.in_(orders.LIVE_RENEWAL_STATUSES),
-        CarePackageOrder.payment_status == orders.PAYMENT_PAID).first() is not None
+def _locked_renewals(db: Session, order: CarePackageOrder) -> List[CarePackageOrder]:
+    """Every live renewal of the order, LOCKED before anyone decides from its payment status: a settlement holding a renewal's lock
+    finishes first, so a renewal that is being paid right now is seen as paid (the parent's lock is held by the caller; settlement never
+    takes it, so this cannot deadlock). Slice 8's cancel takes them the same way."""
+    return (db.query(CarePackageOrder).filter(CarePackageOrder.renews_order_id == order.id,
+                                              CarePackageOrder.status.in_(orders.LIVE_RENEWAL_STATUSES))
+            .order_by(CarePackageOrder.id).with_for_update().populate_existing().all())
 
 
 def apply_extension(db: Session, order: CarePackageOrder, slots: Sequence[CarePackageSlot], today: date) -> int:
@@ -231,15 +234,14 @@ def apply_extension(db: Session, order: CarePackageOrder, slots: Sequence[CarePa
     delta = target - int(order.extension_days or 0)
     if delta == 0:
         return 0
-    if _paid_renewal(db, order):
+    renewals = _locked_renewals(db, order)
+    if any(r.payment_status == orders.PAYMENT_PAID for r in renewals):
         logger.warning("Care package order %s: extension stays at %s day(s), not %s: its renewal is already paid",
                        order.order_code, order.extension_days, target)
         return 0
     order.ends_on = order.ends_on + timedelta(days=delta)
     order.extension_days = target
-    for renewal in db.query(CarePackageOrder).filter(
-            CarePackageOrder.renews_order_id == order.id, CarePackageOrder.status == orders.STATUS_PENDING_PAYMENT,
-            CarePackageOrder.payment_status == orders.PAYMENT_PENDING).with_for_update().all():
+    for renewal in [r for r in renewals if r.status == orders.STATUS_PENDING_PAYMENT and r.payment_status == orders.PAYMENT_PENDING]:
         renewal.starts_on = order.ends_on + timedelta(days=1)
         renewal.ends_on = orders.add_months(renewal.starts_on, renewal.term_months) - timedelta(days=1)
         renewal.payment_expires_at = orders.renewal_expiry(order)
@@ -324,14 +326,21 @@ def _candidates(db: Session, today: date) -> List[uuid.UUID]:
     return [r.id for r in rows]
 
 
-def _lock_children_skip(db: Session, order_id: uuid.UUID) -> bool:
-    """Lock every child of the order's slots without waiting. False when another transaction holds one (the order is retried next run)."""
-    ids = sorted(b for (b,) in db.query(CarePackageSlot.booking_id).filter(
-        CarePackageSlot.order_id == order_id, CarePackageSlot.booking_id.isnot(None)))
+def _child_ids(db: Session, order_id: uuid.UUID, position: Optional[Position] = None) -> Set[uuid.UUID]:
+    query = db.query(CarePackageSlot.booking_id).filter(CarePackageSlot.order_id == order_id, CarePackageSlot.booking_id.isnot(None))
+    if position is not None:
+        query = query.filter(CarePackageSlot.provider_kind == position[0], CarePackageSlot.ordinal == position[1])
+    return {b for (b,) in query}
+
+
+def _lock_children_skip(db: Session, order_id: uuid.UUID) -> Optional[Set[uuid.UUID]]:
+    """Lock every child of the order's slots without waiting. None when another transaction holds one (the order is retried next run);
+    else the set locked (the caller re-reads it under the order lock: a child created in between means retry next run)."""
+    ids = sorted(_child_ids(db, order_id))
     if not ids:
-        return True
+        return set()
     got = db.query(Booking.id).filter(Booking.id.in_(ids)).order_by(Booking.id).with_for_update(skip_locked=True).all()
-    return len(got) == len(ids)
+    return set(ids) if len(got) == len(ids) else None
 
 
 def process_order(db: Session, order: CarePackageOrder, now: datetime, outbox: Outbox) -> None:
@@ -353,13 +362,14 @@ def sweep(db: Session, now: Optional[datetime] = None) -> int:
     for order_id in candidates:
         outbox = Outbox()
         try:
-            if not _lock_children_skip(db, order_id):
+            locked = _lock_children_skip(db, order_id)
+            if locked is None:
                 db.rollback()
                 continue
             order = (db.query(CarePackageOrder).filter(CarePackageOrder.id == order_id, CarePackageOrder.status == orders.STATUS_ACTIVE,
                                                        CarePackageOrder.cancelled_at.is_(None))
                      .with_for_update(skip_locked=True).populate_existing().first())
-            if order is None:
+            if order is None or not _child_ids(db, order_id) <= locked:  # a month was created in between: its child is not ours yet
                 db.rollback()
                 continue
             process_order(db, order, now, outbox)
@@ -495,15 +505,19 @@ def cancel_position(db: Session, order_id: uuid.UUID, slot_id: uuid.UUID, *, by:
         db.rollback()
         raise orders.OrderError(404, "slot_not_found", "We could not find that place in this package.")
     position = (target.provider_kind, target.ordinal)
-    child_ids = sorted(b for (b,) in db.query(CarePackageSlot.booking_id).filter(
-        CarePackageSlot.order_id == order_id, CarePackageSlot.provider_kind == position[0], CarePackageSlot.ordinal == position[1],
-        CarePackageSlot.booking_id.isnot(None)))
     db.rollback()
     outbox = Outbox()
     try:
-        for child_id in child_ids:  # booking, then order: the order of the accept path
-            db.query(Booking.id).filter(Booking.id == child_id).with_for_update().first()
-        order = db.query(CarePackageOrder).filter(CarePackageOrder.id == order_id).with_for_update().populate_existing().first()
+        for _attempt in range(3):  # booking, then order: the order of the accept path; a child the rollover made in between is locked too
+            child_ids = _child_ids(db, order_id, position)
+            for child_id in sorted(child_ids):
+                db.query(Booking.id).filter(Booking.id == child_id).with_for_update().first()
+            order = db.query(CarePackageOrder).filter(CarePackageOrder.id == order_id).with_for_update().populate_existing().first()
+            if _child_ids(db, order_id, position) <= child_ids:
+                break
+            db.rollback()
+        else:
+            raise orders.OrderError(409, "try_again", "This package changed while we were cancelling the place. Please try again.")
         slots = db.query(CarePackageSlot).filter(CarePackageSlot.order_id == order_id).populate_existing().all()
         mine = sorted([s for s in slots if (s.provider_kind, s.ordinal) == position], key=lambda s: s.month_index)
         first = next((s for s in mine if s.month_index == 1), None)

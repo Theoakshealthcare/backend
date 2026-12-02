@@ -266,7 +266,7 @@ Errors (`detail.code`):
 }
 ```
 
-`last_position` (409) when this is the only place left: use 2.4. `refund_in_progress` (409) while another refund of this package is open.
+`last_position` (409) when this is the only place left: use 2.4. `refund_in_progress` (409) while another refund of this package is open. `try_again` (409, rare) when the package changed during the call: retry.
 
 ### 2.4 Cancel the whole package because nobody came: `POST /packages/orders/{id}/cancel-unfilled`
 
@@ -312,7 +312,7 @@ Offered only when `whole_order.can_cancel` is true (every place never filled, ea
 }
 ```
 
-The refund is what was paid, less the started months at the price **without** the carer places (their specialist visits and add-ons were there to use), less anything already refunded. A carers-only package gets everything back, and `effective_on` is today because nothing continues; a package with a specialist visit keeps that visit (and `effective_on` is the month's end). Repeating the call answers `already_cancelled`. Too early:
+The refund is what was paid, less the started months at the price **without** the carer places (their specialist visits and add-ons were there to use), less anything already refunded. A carers-only package gets everything back, and `effective_on` is today because nothing continues; a package with a specialist visit keeps that visit (and `effective_on` is the month's end as bought: the extension was owed to the carer places, so it is removed and `ends_on` moves back). Repeating the call answers `already_cancelled`. Too early:
 
 <!-- capture: 020-cancel-whole-too-early.json response.body -->
 ```json

@@ -371,10 +371,15 @@ def test_the_whole_order_when_every_place_is_empty_refunds_everything_but_the_vi
     assert again.status_code == 200 and again.json()["outcome"] == "already_cancelled" and len(refund_rows(db, basic)) == 1
 
     golden = gold(db, client, patient.user, term=1)
+    sold_end = reload(db, golden).ends_on
     clock(first_day(db, golden) + timedelta(days=14))
+    run(db, first_day(db, golden) + timedelta(days=14))
+    assert reload(db, golden).extension_days == 14
     r = client.post(f"{API}/orders/{golden}/cancel-unfilled", json={}, headers=auth_headers(patient.user))
     assert r.status_code == 200, r.text
-    assert r.json()["order"]["cancellation"]["effective_on"] == reload(db, golden).ends_on.isoformat()  # its visit may still happen
+    # its visit may still happen, but only until the end as SOLD: the extension was owed to the carer places, now refunded
+    assert reload(db, golden).extension_days == 0 and reload(db, golden).ends_on == sold_end
+    assert r.json()["order"]["cancellation"]["effective_on"] == sold_end.isoformat()
     assert refund_rows(db, golden)[0].suggested_amount_kobo == 22_000_000 - (22_000_000 - 2 * 7_333_333)  # the visit's share is kept
 
 
@@ -391,7 +396,16 @@ def test_a_package_cancel_after_a_place_was_refunded_never_refunds_it_twice(db, 
     month2 = visits.month_window(reload(db, oid), 2)[0]
     preview = cancel_svc.preview(db, reload(db, oid), at(month2 + timedelta(days=1)))
     assert preview["monthly_list_kobo"] == 8_500_000  # without the cancelled place
+    # Finance rejected the place's refund, so the package cancel suggests it again with the unused month of the remaining place
+    assert preview["refund_kobo"] == 25_500_000 + (8_500_000 - 500_000)
+    first.status, first.amount_kobo = "succeeded", 25_500_000  # paid in full instead: never suggested twice
+    db.commit()
+    preview = cancel_svc.preview(db, reload(db, oid), at(month2 + timedelta(days=1)))
     assert preview["refund_kobo"] == 8_500_000 - 500_000  # one unused month of the remaining place, the discount clawed back
+    first.amount_kobo = 20_000_000  # Finance approved less: the difference is suggested again
+    db.commit()
+    preview = cancel_svc.preview(db, reload(db, oid), at(month2 + timedelta(days=1)))
+    assert preview["refund_kobo"] == 5_500_000 + 8_000_000
 
 
 # --- admin ---------------------------------------------------------------------------------------------------------------------------

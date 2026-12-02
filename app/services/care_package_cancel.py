@@ -103,6 +103,18 @@ def _quote_of(db: Session, order: CarePackageOrder, used: int) -> Quote:
     return quote(order.term_months, used, monthly_list(db, order), order.discount_kobo, int(order.paid_kobo or 0))
 
 
+def suggested_refund(db: Session, order: CarePackageOrder, q: Quote) -> int:
+    """What a package cancel suggests. With no place cancelled for being unfilled it is the slice 8 quote. With some, it is the TOTAL the
+    patient is owed (the places' re-priced refunds plus this quote) less what has actually been refunded, so a place refund Finance rejected
+    or lowered is suggested again (Finance decides again), and one paid in full is never paid twice."""
+    from app.services import care_package_unfilled as unfilled
+    cancelled = unfilled.cancelled_value(db, order)
+    if not cancelled:
+        return q.refund_kobo
+    places = unfilled.total_without(order, 0) - unfilled.total_without(order, cancelled)
+    return max(0, places + q.refund_kobo - _already_refunded(db, order.id))
+
+
 def unfilled_refund(paid_kobo: int, months_used: int, monthly_list_without_positions: int, already_refunded_kobo: int) -> int:
     """The whole-order cancel when nobody ever filled any position: what was paid, less the used months at the list price WITHOUT every
     position (their visits and add-ons were available), less what was already refunded; never below zero."""
@@ -176,7 +188,7 @@ def preview(db: Session, order: CarePackageOrder, now: Optional[datetime] = None
     effective = visits.month_window(order, used)[1] if used else today
     return {"can_cancel": True, "kind": "paid", "effective_on": effective, "months_used": q.months_used, "months_unused": q.months_unused,
             "monthly_list_kobo": q.monthly_list_kobo, "paid_kobo": q.paid_kobo, "unused_value_kobo": q.unused_value_kobo,
-            "discount_clawed_back_kobo": q.discount_clawed_back_kobo, "refund_kobo": min(q.refund_kobo, left),
+            "discount_clawed_back_kobo": q.discount_clawed_back_kobo, "refund_kobo": min(suggested_refund(db, order, q), left),
             "already_refunded_kobo": int(order.paid_kobo or 0) - left, "needs_approval": True,
             "voids": _voidable_counts(db, order, used),
             "message": ("Nothing has started yet, so the whole package is cancelled and the whole payment is refunded once Oakly approves it."
@@ -352,6 +364,8 @@ def cancel(db: Session, order_id: uuid.UUID, *, by: str, reason: Optional[str], 
                     if not any(s.month_index == 1 and s.position_cancelled_at is not None for s in position_slots):
                         held += unfilled_rule.void_position(db, order, position_slots, now)
                 db.flush()
+                # no place is left to owe make-up days: the extension goes (never before today), so visits and add-ons stop at the end as sold
+                unfilled_rule.apply_extension(db, order, slots, today)
             held = (held if unfilled else []) + _void_future(db, order, used, now)
             order.status = orders.STATUS_CANCELLED
             order.cancel_effective_on = visits.month_window(order, used)[1] if used else today
@@ -365,7 +379,7 @@ def cancel(db: Session, order_id: uuid.UUID, *, by: str, reason: Optional[str], 
                         f"places) - already refunded {uq['already_refunded_kobo']}: suggested {suggested} kobo.")
             else:
                 q = _quote_of(db, order, used)
-                suggested = q.refund_kobo
+                suggested = suggested_refund(db, order, q)
                 kind = "cancelled_by_booker" if by == "patient" else "admin_cancelled"
                 note = (f"Package {order.order_code} cancelled; {q.months_used} of {order.term_months} months used. Unused "
                         f"{q.months_unused} x {q.monthly_list_kobo} = {q.unused_value_kobo} kobo, discount clawed back "

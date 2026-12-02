@@ -17,7 +17,7 @@
 | Term | Who works the make-up | Pay |
 |---|---|---|
 | 1 month | the very child that lost the days (it simply runs later) | no change: no money moves for anyone |
-| 2+ months | the last month's child of that place | top-up `floor(share x makeup_days / sold_term_days)` added to the child's `service_fee_kobo` (credited by the existing earnings at completion), from the platform's side; the patient pays nothing. The month-1 late carer is still paid the whole month (question 7). **Open question for the owner**, see Follow-ups |
+| 2+ months | the last month's child of that place | top-up `floor(share x makeup_days / sold_term_days)` added to the child's `service_fee_kobo` (credited by the existing earnings at completion), from the platform's side; the patient pays nothing. The month-1 late carer is still paid the whole month (question 7), so **the platform pays for the lost days twice** on a longer order. **Open question for the owner**, see Follow-ups |
 
 **Refund option (14 days).** Allowed when nobody EVER filled the place in any month, the order is running, paid and not cancelled, no other refund of the order is open, and it is not the last live place (`last_position`: use the whole-order cancel).
 
@@ -25,7 +25,8 @@
 |---|---|
 | One place | re-price the order without it: `v = floor(monthly_package_kobo x weight(kind) / sum of weights of every unit of a month)` from the `pay_terms` snapshot (the provider-pay split applied to the PRICE); `total(C) = S - min(discount, S)` with `S = subtotal - term x sum(v of cancelled places C)`; refund = `total(before) - total(after)`. The flat discount stays while the order still qualifies |
 | Whole order (every place empty) | `paid - months_used x monthly_list' - already_refunded`, floored at 0, where `monthly_list' = package + add-ons - every place's v` (specialist visits and add-ons of the started months stay used) |
-| Ordinary package cancel later (slice 8) | its quote now uses `monthly_list'` too, so a place already refunded is never refunded again |
+| Ordinary package cancel later (slice 8) | its quote uses `monthly_list'`; with a cancelled place the suggestion is the TOTAL owed (the places' re-priced refunds + the slice 8 quote) less what was actually refunded: a place refund paid in full is never suggested again, one Finance rejected or lowered is suggested again (Finance decides again) |
+| Whole order after a place was cancelled | the same "total owed less actually refunded" rule (`paid - months_used x monthly_list' - already_refunded`) |
 
 ### Worked examples (pinned by tests)
 | Order | Action | Maths | Suggested |
@@ -48,6 +49,7 @@
 | **Renewal:** an unpaid renewal moves with the end date (starts the day after, its link expires at the new end); a PAID renewal freezes the extension | A paid renewal's month 1 already starts the day after the old end: moving it would overlap carers. The frozen days are left to the 14-day option or Finance |
 | **The patient's cancel locks the place's children, then the order** (the accept path's order) and re-checks under the lock | A carer accepting at the same moment either wins (the cancel answers `slot_filled`) or loses (the accept fails on a cancelled child): tested 3 times in threads |
 | **One open refund per order** (slice 8's index) | A second cancel while one is reviewed is `409 refund_in_progress` rather than a second request |
+| **Renewals are locked before the extension decides** | A renewal being paid at that moment is seen as paid (frozen), never moved under a settlement |
 | **Whole-order cancel = slice 8's cancel with `unfilled=True`** | Reuses its Paystack check, voiding, refund request, idempotency; adds: every place voided for the whole term, its own refund formula, effective today when no visit is left, its own notice text |
 | **Reason `no_caregiver_found`** (existing refund reason) | No CHECK change |
 
@@ -66,6 +68,9 @@ Local fast checks only (CI runs the full suite): `ruff check --select E9,F63,F7,
 
 Live: 25 captures against my own uvicorn and scratch database (time simulated by moving rows back whole weeks, then the real sweep in-process). Not verified: a real worker run, a delivered push or admin e-mail, a real Paystack refund, screens.
 
+## Review (one Opus pass, money path)
+Verified against the code and fixed, each with a test where it can be: (1) **important**: the paid-renewal check read the renewal without a lock, so a renewal being settled at that moment could be paid after the check and keep its old start while the term moved (overlap; or a gap on a shrink): every live renewal is now LOCKED first and decided from the locked rows (slice 8's pattern); (2) a place refund Finance rejected or approved for less was lost in a later ordinary cancel (or re-suggested in full by the whole-order cancel): both now suggest the total owed less what was actually refunded; (3) the whole-order "nobody came" cancel kept the extension, so visits and add-ons ran into days owed only to the refunded places: the extension is dropped (never before today) before the effective date is set; (4) children were locked from a snapshot taken before the order lock, so a month the rollover created in between was touched without its lock (a deadlock with an accept): the sweep now skips such an order until its next run, and the place cancel re-reads and retries (409 `try_again` after three tries); (5) wording: on a longer order the platform pays the lost days twice (owner question, unchanged). Not changed: the same snapshot gap in slice 8's own cancel (documented there).
+
 ## Operate / roll back
 - Tune with the two settings; `CARE_PACKAGE_UNFILLED_REFUND_DAYS` larger than a month effectively disables the option for 1-month orders.
 - Support: `GET /admin/packages/orders/{id}/unfilled-slots` explains the extension and the option; refunds are in `GET /admin/refunds?order_id=...` with reason `no_caregiver_found`.
@@ -75,6 +80,5 @@ Live: 25 captures against my own uvicorn and scratch database (time simulated by
 ## Follow-ups
 - **Owner question:** the make-up top-up of a longer order is Oakly's cost (the late month-1 carer is still paid the whole month under question 7). Alternative: pro-rate the late carer's month-1 pay instead, so the total paid out stays the budgeted share.
 - A later month's place nobody takes (month 2+), and a drop-out that is never replaced: no extension or option yet.
-- A refund Finance REJECTS for a cancelled place still removes the place from later cancel quotes; Finance raises any goodwill amount by hand (`refund-request`).
 - A paid renewal freezes the extension; the days frozen out are left to the option or Finance.
 - Push and e-mail delivery unverified; patient app and console screens.
