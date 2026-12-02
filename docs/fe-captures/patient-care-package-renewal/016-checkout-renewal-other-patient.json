@@ -1,0 +1,46 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/orders",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "idempotency_key": "99599c7fddf74551b6fee5ee05c479ee",
+      "task_codes": [
+        "laundry"
+      ],
+      "condition_codes": [],
+      "term_months": 3,
+      "tier": "gold",
+      "addon_codes": [],
+      "specialist_choices": [
+        {
+          "kinds": [
+            "nutritionist",
+            "physiotherapist"
+          ],
+          "kind": "physiotherapist"
+        }
+      ],
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_latitude": 6.4474,
+      "patient_longitude": 3.4723,
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself",
+      "renews_order_id": "e02819f3-2d5a-494d-9aa7-bbc85e2fe991"
+    }
+  },
+  "response": {
+    "status_code": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "order_not_found",
+        "message": "We could not find that order."
+      }
+    }
+  },
+  "note": "Another patient's order is not found (never a 403)."
+}

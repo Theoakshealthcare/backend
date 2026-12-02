@@ -1,0 +1,18 @@
+{
+  "request": {
+    "method": "IN-PROCESS",
+    "path": "app.services.care_package_renewal.renew_due_orders",
+    "auth": null,
+    "body": null
+  },
+  "response": {
+    "status_code": null,
+    "headers": {},
+    "body": {
+      "renewals_made_a_day_before_the_window": 0,
+      "renewals_made_in_the_window": 2,
+      "renewals_made_on_a_second_run": 0
+    }
+  },
+  "note": "SIMULATED clock: the real renewal job (the worker runs it twice an hour) run in this process with the clock at 2026-12-25T09:00:00Z, seven days before the term ends. A day earlier nothing is due; in the window it makes the renewal of every running order that has none, with a payment link, and tells the patient; run again it makes and sends nothing. (`renewals_made_in_the_window` counts every running order of the database, including earlier runs of this script.)"
+}

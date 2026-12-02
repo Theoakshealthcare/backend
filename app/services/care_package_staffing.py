@@ -111,13 +111,43 @@ class MonthMade:
     notices: List[Dict[str, Any]] = field(default_factory=list)
 
 
+def _previous_position(db: Session, order: CarePackageOrder, month_index: int) -> Optional[Tuple[uuid.UUID, int]]:
+    """``(order id, month)`` of the month before this one: last month of the same order, or, for month 1 of a RENEWAL, the last month of the
+    order it renews (so the same carers are offered the next term first). None for month 1 of an ordinary order."""
+    if month_index > 1:
+        return order.id, month_index - 1
+    if order.renews_order_id is not None:
+        old = db.get(CarePackageOrder, order.renews_order_id)
+        # A carer is committed to the new term without being asked, so only where the care is the SAME place: a renewal at another address
+        # (the patient may change it at checkout) goes to ordinary dispatch, where the carer chooses.
+        if old is not None and _same_place(old, order):
+            return order.renews_order_id, int(old.term_months)
+    return None
+
+
+SAME_PLACE_DEGREES = 0.002  # about 200 metres
+
+
+def _same_place(old: CarePackageOrder, new: CarePackageOrder) -> bool:
+    """The renewal's care address is the old order's: same city and state, coordinates within about 200 metres."""
+    if None in (old.patient_latitude, old.patient_longitude, new.patient_latitude, new.patient_longitude):
+        return False
+    return ((old.patient_city or "").strip().lower() == (new.patient_city or "").strip().lower()
+            and (old.patient_state or "").strip().lower() == (new.patient_state or "").strip().lower()
+            and abs(old.patient_latitude - new.patient_latitude) <= SAME_PLACE_DEGREES
+            and abs(old.patient_longitude - new.patient_longitude) <= SAME_PLACE_DEGREES)
+
+
 def continuing_caregiver(db: Session, order: CarePackageOrder, month_index: int, kind: str, ordinal: int) -> Optional[uuid.UUID]:
     """Who keeps this position from last month, or None for ordinary dispatch (design 7 step 5): the caregiver who holds the SAME position
     (kind and ordinal) in the previous month (filled, or done), when they are still approved, their account is open, they still hold the
     skill, and they hold no other position of this order in this month. Takes the caregiver FOR SHARE (like a caregiver's accept) so a
-    suspension in flight finishes first."""
+    suspension in flight finishes first. For month 1 of a renewal "the previous month" is the last month of the order it renews."""
+    where = _previous_position(db, order, month_index)
+    if where is None:
+        return None
     previous = db.query(CarePackageSlot).filter(
-        CarePackageSlot.order_id == order.id, CarePackageSlot.month_index == month_index - 1, CarePackageSlot.provider_kind == kind,
+        CarePackageSlot.order_id == where[0], CarePackageSlot.month_index == where[1], CarePackageSlot.provider_kind == kind,
         CarePackageSlot.ordinal == ordinal, CarePackageSlot.status.in_((SLOT_FILLED, SLOT_DONE)),
         CarePackageSlot.caregiver_id.isnot(None)).first()
     if previous is None:
@@ -227,22 +257,24 @@ def create_month(db: Session, order: CarePackageOrder, month_index: int, now: da
     return made
 
 
-def create_month_slots(db: Session, order: CarePackageOrder, month_index: int, now: datetime,
-                       start_date: Optional[date] = None) -> List[Booking]:
-    """Month 1's creation (settlement, the sweep): ``create_month`` returning only the bookings created now (an empty list on a repeat)."""
-    return create_month(db, order, month_index, now, start_date).created
+def create_month_slots(db: Session, order: CarePackageOrder, month_index: int, now: Optional[datetime] = None,
+                       start_date: Optional[date] = None) -> MonthMade:
+    """Month 1's creation (settlement, the sweep): ``create_month`` with its ``MonthMade`` (``created`` is empty on a repeat). The first
+    month of a RENEWAL continues last term's carers (``continuing_caregiver``); an ordinary order's first month never does."""
+    return create_month(db, order, month_index, now, start_date, continue_previous=order.renews_order_id is not None and month_index == 1)
 
 
-def stage_first_month(db: Session, order: CarePackageOrder, now: datetime) -> List[uuid.UUID]:
+def stage_first_month(db: Session, order: CarePackageOrder, now: datetime) -> MonthMade:
     """Settlement's call, inside its transaction and a SAVEPOINT: the first month's slots and children. A failure rolls back to the
-    savepoint, is logged, and leaves the order paid and active for ``staff_paid_orders`` to retry; it never reaches the payment."""
+    savepoint, is logged, and leaves the order paid and active for ``staff_paid_orders`` to retry; it never reaches the payment. The
+    caller sends ``to_dispatch`` and the ``notices`` after its commit."""
     try:
         with db.begin_nested():
-            return [b.id for b in create_month_slots(db, order, 1, now)]
+            return create_month_slots(db, order, 1, now)
     except Exception:
         logger.exception("Care package order %s is paid but its first month could not be staffed yet; the sweep will retry",
                          order.order_code)
-        return []
+        return MonthMade()
 
 
 def start_dispatch_of(db: Session, booking_ids: Sequence[uuid.UUID]) -> None:
@@ -275,14 +307,16 @@ def staff_paid_orders(db: Session, now: Optional[datetime] = None) -> int:
             if order is None:
                 db.rollback()
                 continue
-            ids = [b.id for b in create_month_slots(db, order, 1, now)]
+            made = create_month_slots(db, order, 1, now)
+            ids, notices = [b.id for b in made.to_dispatch], made.notices
             db.commit()
-            staffed += 1 if ids else 0
+            staffed += 1 if made.created else 0
         except Exception:
             db.rollback()
             logger.exception("staff_paid_orders failed for order %s", order_id)
             continue
         start_dispatch_of(db, ids)
+        push_continuations(db, notices)
     return staffed
 
 

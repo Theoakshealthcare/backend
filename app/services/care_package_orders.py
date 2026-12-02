@@ -15,6 +15,12 @@ The rules that matter, in the order the code applies them:
   monthly pay is computed (``care_package_pay``) and stored on the order, so a later change reaches new orders only.
 
 Nothing here pays, refunds or credits anyone, and no slot, visit or child booking is created.
+
+**Renewal (slice 7).** A renewal is an ordinary order with ``renews_order_id`` set, made by the same ``_create`` (so it is priced, snapshotted
+and paid exactly like any order) with three differences: its term starts the day after the order it renews ends (no gap, no overlap), it
+can be paid until that moment and not a day longer, and its first month's positions are offered to last month's carers first
+(``care_package_staffing``). ``care_package_renewal`` makes them on a cron; a patient who wants a different tier or term sends
+``renews_order_id`` with the normal checkout.
 """
 
 import calendar
@@ -24,7 +30,7 @@ import logging
 import secrets
 import string
 import uuid
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 from zoneinfo import ZoneInfo
 
@@ -45,6 +51,9 @@ logger = logging.getLogger(__name__)
 
 MAX_START_LEAD_DAYS = 60
 STATUS_PENDING_PAYMENT, STATUS_ACTIVE, STATUS_EXPIRED = "pending_payment", "active", "expired"
+STATUS_COMPLETED, STATUS_CANCELLED = "completed", "cancelled"
+AUTO_RENEWAL_KEY_PREFIX = "renewal-"  # the idempotency key of a renewal the cron made: one per order, and how the cron's own are told apart
+LIVE_RENEWAL_STATUSES = (STATUS_PENDING_PAYMENT, STATUS_ACTIVE, STATUS_COMPLETED)  # the statuses the one-live-renewal index covers
 PAYMENT_PENDING, PAYMENT_PAID = "pending", "paid"
 
 
@@ -82,6 +91,18 @@ def term_dates(starts_on: Optional[date], term_months: int, now: datetime) -> Tu
         raise OrderError(422, "invalid_start_date",
                          f"The start date must be between today and {MAX_START_LEAD_DAYS} days from today.")
     return start, add_months(start, term_months) - timedelta(days=1)
+
+
+def renewal_opens_on(order: CarePackageOrder) -> date:
+    """The first day a renewal of this order may exist: ``CARE_PACKAGE_RENEWAL_LEAD_DAYS`` before its last day."""
+    return order.ends_on - timedelta(days=settings.CARE_PACKAGE_RENEWAL_LEAD_DAYS)
+
+
+def renewal_expiry(order: CarePackageOrder) -> datetime:
+    """The moment the order's term ends (midnight Lagos after its last day) as a naive UTC time: an unpaid renewal expires then, and the
+    package simply ends with its last month."""
+    end = datetime.combine(order.ends_on + timedelta(days=1), time.min, tzinfo=ZoneInfo(settings.HOME_TIMEZONE))
+    return end.astimezone(timezone.utc).replace(tzinfo=None)
 
 
 # --- the request ------------------------------------------------------------------------------------------------------------------
@@ -170,16 +191,70 @@ def _replay(order: CarePackageOrder, fingerprint: str) -> CarePackageOrder:
     return order
 
 
+def _renewable(db: Session, patient: Patient, body: OrderCreateIn, now: datetime) -> CarePackageOrder:
+    """The order a checkout renews, LOCKED (it stays locked until the new order commits, so two renewals of one order serialise). The
+    order must be the patient's own, running and paid, inside its renewal window; a renewal that is not paid yet is superseded (it
+    expires: a late payment on its link is flagged ``refund_required`` like any payment after expiry), a paid one is final."""
+    old = (db.query(CarePackageOrder).filter(CarePackageOrder.id == body.renews_order_id, CarePackageOrder.patient_id == patient.id)
+           .with_for_update().populate_existing().first())
+    if old is None:
+        raise OrderError(404, "order_not_found", "We could not find that order.")
+    today = home_today(now)
+    if old.status != STATUS_ACTIVE or old.payment_status != PAYMENT_PAID or today > old.ends_on:
+        raise OrderError(409, "order_not_renewable", "Only a package that is paid and still running can be renewed.")
+    if today < renewal_opens_on(old):
+        raise OrderError(409, "renewal_not_open", f"You can renew from {renewal_opens_on(old):%d %b %Y}.",
+                         opens_on=renewal_opens_on(old).isoformat())
+    if body.starts_on is not None and body.starts_on != old.ends_on + timedelta(days=1):
+        raise OrderError(422, "invalid_start_date", "A renewal starts the day after your current package ends.",
+                         starts_on=(old.ends_on + timedelta(days=1)).isoformat())
+    live = (db.query(CarePackageOrder).filter(CarePackageOrder.renews_order_id == old.id,
+                                              CarePackageOrder.status.in_(LIVE_RENEWAL_STATUSES)).with_for_update().first())
+    if live is not None:
+        if live.payment_status == PAYMENT_PAID:
+            raise OrderError(409, "already_renewed", "This package has already been renewed.", renewal_order_id=str(live.id))
+        live.status = STATUS_EXPIRED
+        live.payment_expires_at = min(live.payment_expires_at, now)
+        db.flush()  # frees the one-live-renewal slot before the new order is inserted
+    return old
+
+
+def _settle_unpaid_renewal_first(db: Session, patient: Patient, old_id: uuid.UUID) -> None:
+    """Before an unpaid renewal is replaced, ask Paystack whether the patient already paid it (a late webhook): if so it is settled, and the
+    caller then finds a paid renewal (409 ``already_renewed``) instead of expiring money that is already at Paystack. Paystack not
+    answering refuses (503): not knowing is not "unpaid". Runs with no row lock held."""
+    live = (db.query(CarePackageOrder.id).join(Patient, Patient.id == CarePackageOrder.patient_id)
+            .filter(CarePackageOrder.renews_order_id == old_id, CarePackageOrder.patient_id == patient.id,
+                    CarePackageOrder.status == STATUS_PENDING_PAYMENT, CarePackageOrder.payment_status == PAYMENT_PENDING).scalar())
+    db.rollback()
+    if live is None:
+        return
+    from app.services import care_package_payment  # local: that module imports this one
+    if care_package_payment.verify_and_settle(db, live) == care_package_payment.SettleOutcome.UNREACHABLE:
+        raise OrderError(503, "payment_check_unavailable",
+                         "We could not check your payment with our payment provider. Please try again in a moment.")
+
+
 def create_order(db: Session, user: User, body: OrderCreateIn, now: Optional[datetime] = None) -> Tuple[CarePackageOrder, bool]:
     """Create the order, committed as ``pending_payment`` with no payment link yet (the caller starts the payment).
-    Returns ``(order, created)``: ``created`` is False for a replay of an earlier request with the same key."""
+    Returns ``(order, created)``: ``created`` is False for a replay of an earlier request with the same key. With ``renews_order_id`` it
+    is the renewal of that order (see the module doc)."""
     now = now or datetime.utcnow()
+    if body.idempotency_key.startswith(AUTO_RENEWAL_KEY_PREFIX):  # those keys are the server's own (one per automatic renewal)
+        raise OrderError(422, "invalid_idempotency_key", f"An idempotency key may not start with {AUTO_RENEWAL_KEY_PREFIX!r}.")
     patient = patient_of(db, user)
     fingerprint = request_hash(body)
     earlier = _by_key(db, patient.id, body.idempotency_key)
     if earlier is not None:
         return _replay(earlier, fingerprint), False
+    if body.renews_order_id is not None:
+        _settle_unpaid_renewal_first(db, patient, body.renews_order_id)
+    renews = _renewable(db, patient, body, now) if body.renews_order_id is not None else None
+    return _create(db, patient, body, fingerprint, now, renews)
 
+
+def _create(db: Session, patient: Patient, body: OrderCreateIn, fingerprint: str, now: datetime,
+            renews: Optional[CarePackageOrder] = None) -> Tuple[CarePackageOrder, bool]:
     try:
         quoted = care_packages.quote(db, task_codes=body.task_codes, condition_codes=body.condition_codes,
                                      term_months=body.term_months, addon_codes=body.addon_codes, tier=body.tier)
@@ -196,7 +271,13 @@ def create_order(db: Session, user: User, body: OrderCreateIn, now: Optional[dat
     addons = [{"code": a["code"], "display_name": a["display_name"], "visit_kind": kinds[a["code"]],
                "monthly_price_kobo": a["monthly_price_kobo"]} for a in quoted["addons"]]
     resolved = _resolve_choices(plan, body.specialist_choices)
-    starts_on, ends_on = term_dates(body.starts_on, body.term_months, now)
+    if renews is None:
+        starts_on, ends_on = term_dates(body.starts_on, body.term_months, now)
+        expires_at = now + timedelta(hours=settings.CARE_PACKAGE_PAYMENT_WINDOW_HOURS)
+    else:  # the new term begins the day the old one ends, and the offer lapses at that moment
+        starts_on = renews.ends_on + timedelta(days=1)
+        ends_on = add_months(starts_on, body.term_months) - timedelta(days=1)
+        expires_at = renewal_expiry(renews)
     pay_terms = _pay_terms(db, plan, price["monthly_package_kobo"], resolved, addons)
 
     code = _order_code(db)
@@ -216,7 +297,7 @@ def create_order(db: Session, user: User, body: OrderCreateIn, now: Optional[dat
         patient_city=body.patient_city, patient_state=body.patient_state, booking_for=body.booking_for,
         status=STATUS_PENDING_PAYMENT, payment_status=PAYMENT_PENDING,
         paystack_reference=f"PKG_{code[4:]}_{patient.id.hex[:8]}",
-        payment_expires_at=now + timedelta(hours=settings.CARE_PACKAGE_PAYMENT_WINDOW_HOURS),
+        payment_expires_at=expires_at, renews_order_id=renews.id if renews is not None else None,
         idempotency_key=body.idempotency_key, request_hash=fingerprint, pay_terms=pay_terms)
     db.add(order)
     try:
@@ -228,9 +309,30 @@ def create_order(db: Session, user: User, body: OrderCreateIn, now: Optional[dat
             raise
         return _replay(winner, fingerprint), False
     db.refresh(order)
-    logger.info("Care package order %s created (%s %s, %s months, %s kobo)", order.order_code, order.family, order.tier,
-                order.term_months, order.total_kobo)
+    logger.info("Care package order %s created (%s %s, %s months, %s kobo)%s", order.order_code, order.family, order.tier,
+                order.term_months, order.total_kobo, f", renewing {renews.order_code}" if renews is not None else "")
     return order, True
+
+
+def create_renewal(db: Session, old: CarePackageOrder, now: datetime) -> Tuple[CarePackageOrder, bool]:
+    """The cron's renewal of ``old`` (the caller holds its row lock): the same selection, tier, term, add-ons, choices and address, priced
+    by TODAY's catalogue. ``created`` is False when one already exists for the key. Raises ``OrderError`` when the quote refuses
+    (a plan or add-on that is no longer sold): nothing is created and a person decides what to offer the patient."""
+    patient = db.get(Patient, old.patient_id)
+    if patient is None or old.patient_address is None or old.patient_latitude is None or old.patient_longitude is None:
+        raise OrderError(409, "order_not_renewable", "The patient's account was erased.")
+    from app.schemas.care_package import SpecialistChoiceIn  # local: the schema module imports nothing from here
+    body = OrderCreateIn(
+        idempotency_key=AUTO_RENEWAL_KEY_PREFIX + old.id.hex, task_codes=list(old.task_codes), condition_codes=_conditions(old),
+        term_months=old.term_months, addon_codes=[a["code"] for a in old.addons], tier=old.tier,
+        specialist_choices=[SpecialistChoiceIn(kinds=c["kinds"], kind=c["kind"]) for c in old.specialist_choices],
+        patient_address=old.patient_address, patient_latitude=old.patient_latitude, patient_longitude=old.patient_longitude,
+        patient_city=old.patient_city, patient_state=old.patient_state, booking_for=old.booking_for, renews_order_id=old.id)
+    earlier = _by_key(db, patient.id, body.idempotency_key)
+    fingerprint = request_hash(body)
+    if earlier is not None:
+        return _replay(earlier, fingerprint), False
+    return _create(db, patient, body, fingerprint, now, old)
 
 
 # --- reads ------------------------------------------------------------------------------------------------------------------------
@@ -266,6 +368,37 @@ def _price(order: CarePackageOrder) -> Dict[str, int]:
             "subtotal_kobo": order.subtotal_kobo, "discount_kobo": order.discount_kobo, "total_kobo": order.total_kobo}
 
 
+def _monthly_total(order: CarePackageOrder) -> int:
+    return order.monthly_package_kobo + order.monthly_addons_kobo
+
+
+def _renewal_fields(session: Optional[Session], order: CarePackageOrder, now: datetime) -> Dict[str, Any]:
+    """The renewal links of an order: ``renews_order_id`` and ``renewal_of`` (a renewal's view of what it renews and what moved in the
+    price), ``renewal`` (the order's latest renewal, whatever its status) and ``renewal_opens_on`` (a paid running order only)."""
+    running = order.status == STATUS_ACTIVE and order.payment_status == PAYMENT_PAID
+    out: Dict[str, Any] = {"renews_order_id": str(order.renews_order_id) if order.renews_order_id else None, "renewal_of": None,
+                           "renewal": None, "renewal_opens_on": renewal_opens_on(order) if running else None}
+    if session is None:
+        return out
+    if order.renews_order_id is not None:
+        old = session.get(CarePackageOrder, order.renews_order_id)
+        if old is not None:
+            change = _monthly_total(order) - _monthly_total(old)
+            out["renewal_of"] = {"order_id": str(old.id), "order_code": old.order_code, "previous_term_months": old.term_months,
+                                 "previous_monthly_total_kobo": _monthly_total(old), "monthly_total_kobo": _monthly_total(order),
+                                 "monthly_change_kobo": change, "price_changed": change != 0,
+                                 "previous_total_kobo": old.total_kobo, "total_kobo": order.total_kobo}
+    latest = (session.query(CarePackageOrder).filter(CarePackageOrder.renews_order_id == order.id)
+              .order_by(CarePackageOrder.created_at.desc(), CarePackageOrder.id).first())
+    if latest is not None:
+        ok = is_payable(latest, now)
+        out["renewal"] = {"id": str(latest.id), "order_code": latest.order_code, "status": latest.status,
+                          "payment_status": latest.payment_status, "term_months": latest.term_months, "starts_on": latest.starts_on,
+                          "ends_on": latest.ends_on, "total_kobo": latest.total_kobo, "payment_expires_at": latest.payment_expires_at,
+                          "payment_url": latest.paystack_authorization_url if ok else None}
+    return out
+
+
 def view(order: CarePackageOrder, now: Optional[datetime] = None) -> Dict[str, Any]:
     """The order as its patient reads it. The pay terms and the Paystack bookkeeping are never in it."""
     now = now or datetime.utcnow()
@@ -275,7 +408,7 @@ def view(order: CarePackageOrder, now: Optional[datetime] = None) -> Dict[str, A
     team = (care_package_staffing.patient_care_team(session, order) if session is not None
             else {"staffing": None, "care_team": []})
     return {
-        **team, "id": str(order.id), "order_code": order.order_code, "status": order.status, "payment_status": order.payment_status,
+        **team, **_renewal_fields(session, order, now), "id": str(order.id), "order_code": order.order_code, "status": order.status, "payment_status": order.payment_status,
         "family": order.family, "tier": order.tier,
         "plan": {"display_name": order.plan_snapshot["display_name"], "provider_slots": order.plan_snapshot["provider_slots"],
                  "monthly_visits": order.plan_snapshot["monthly_visits"]},
@@ -307,11 +440,13 @@ def _admin_row(order: CarePackageOrder, patient_name: Optional[str], admin: Admi
             "patient_masked": masked,
             "family": order.family, "tier": order.tier, "term_months": order.term_months, "total_kobo": order.total_kobo,
             "status": order.status, "payment_status": order.payment_status, "paid_at": order.paid_at,
-            "refund_required": bool(order.refund_required), "created_at": order.created_at}
+            "refund_required": bool(order.refund_required), "created_at": order.created_at, "ends_on": order.ends_on,
+            "renews_order_id": str(order.renews_order_id) if order.renews_order_id else None}
 
 
 def admin_list(db: Session, admin: AdminUser, *, status: Optional[str], payment_status: Optional[str], refund_required: Optional[bool],
-               patient_id: Optional[uuid.UUID], q: Optional[str], limit: int, offset: int) -> Dict[str, Any]:
+               patient_id: Optional[uuid.UUID], q: Optional[str], limit: int, offset: int, is_renewal: Optional[bool] = None,
+               ends_within_days: Optional[int] = None, now: Optional[datetime] = None) -> Dict[str, Any]:
     query = db.query(CarePackageOrder, Patient.full_name).join(Patient, Patient.id == CarePackageOrder.patient_id)
     if status:
         query = query.filter(CarePackageOrder.status == status)
@@ -321,6 +456,12 @@ def admin_list(db: Session, admin: AdminUser, *, status: Optional[str], payment_
         query = query.filter(CarePackageOrder.refund_required.is_(refund_required))
     if patient_id:
         query = query.filter(CarePackageOrder.patient_id == patient_id)
+    if is_renewal is not None:
+        query = query.filter(CarePackageOrder.renews_order_id.isnot(None) if is_renewal else CarePackageOrder.renews_order_id.is_(None))
+    if ends_within_days is not None:  # a running term that ends within that many days (today included)
+        today = home_today(now or datetime.utcnow())
+        query = query.filter(CarePackageOrder.status == STATUS_ACTIVE, CarePackageOrder.ends_on >= today,
+                             CarePackageOrder.ends_on <= today + timedelta(days=ends_within_days))
     if q:
         query = query.filter(CarePackageOrder.order_code.ilike(q.strip().upper() + "%"))
     total = query.count()

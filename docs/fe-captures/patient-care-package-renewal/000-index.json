@@ -1,0 +1,108 @@
+{
+  "generated_by": "scripts/capture_care_package_renewal.py",
+  "run_tag": "df7b95",
+  "captured_at": "2026-12-01T22:34:35.132205Z",
+  "paystack": "LOCAL FAKE (app/tests/fake_meta.py)",
+  "captures": [
+    {
+      "file": "001-create-order-a.json",
+      "label": "create-order-a",
+      "status": 201
+    },
+    {
+      "file": "002-webhook-paid-a.json",
+      "label": "webhook-paid-a",
+      "status": 200
+    },
+    {
+      "file": "003-order-before-the-window.json",
+      "label": "order-before-the-window",
+      "status": 200
+    },
+    {
+      "file": "004-renewal-job.json",
+      "label": "renewal-job",
+      "status": null
+    },
+    {
+      "file": "005-renewal-notice-words.json",
+      "label": "renewal-notice-words",
+      "status": null
+    },
+    {
+      "file": "006-order-with-its-renewal.json",
+      "label": "order-with-its-renewal",
+      "status": 200
+    },
+    {
+      "file": "007-renewal-order.json",
+      "label": "renewal-order",
+      "status": 200
+    },
+    {
+      "file": "008-notifications.json",
+      "label": "notifications",
+      "status": 200
+    },
+    {
+      "file": "009-admin-renewals.json",
+      "label": "admin-renewals",
+      "status": 200
+    },
+    {
+      "file": "010-webhook-paid-renewal.json",
+      "label": "webhook-paid-renewal",
+      "status": 200
+    },
+    {
+      "file": "011-renewal-paid.json",
+      "label": "renewal-paid",
+      "status": 200
+    },
+    {
+      "file": "012-carer-notifications.json",
+      "label": "carer-notifications",
+      "status": 200
+    },
+    {
+      "file": "013-expiry-sweep.json",
+      "label": "expiry-sweep",
+      "status": null
+    },
+    {
+      "file": "014-order-with-its-expired-renewal.json",
+      "label": "order-with-its-expired-renewal",
+      "status": 200
+    },
+    {
+      "file": "015-checkout-renewal-wrong-start.json",
+      "label": "checkout-renewal-wrong-start",
+      "status": 422
+    },
+    {
+      "file": "016-checkout-renewal-other-patient.json",
+      "label": "checkout-renewal-other-patient",
+      "status": 404
+    },
+    {
+      "file": "017-checkout-renewal-too-early.json",
+      "label": "checkout-renewal-too-early",
+      "status": 409
+    },
+    {
+      "file": "018-checkout-renewal.json",
+      "label": "checkout-renewal",
+      "status": 201
+    },
+    {
+      "file": "019-checkout-renewal-replay.json",
+      "label": "checkout-renewal-replay",
+      "status": 200
+    },
+    {
+      "file": "020-checkout-renewal-already-renewed.json",
+      "label": "checkout-renewal-already-renewed",
+      "status": 409
+    }
+  ]
+}

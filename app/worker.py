@@ -22,6 +22,7 @@ from app.db.session import SessionLocal
 from app.services.booking_expiry import expire_unpaid_bookings
 from app.services.care_package_payment import expire_unpaid_orders
 from app.services.care_package_staffing import staff_paid_orders
+from app.services.care_package_renewal import renew_due_orders
 from app.services.care_package_rollover import rollover_due_orders
 from app.services.care_package_visits import lapse_due as lapse_package_visits
 from app.services.care_package_visits import sweep_missing_rows as create_missing_visit_rows
@@ -93,6 +94,14 @@ async def rollover_package_orders_job(ctx: dict) -> int:
     if rolled:
         logger.info("rollover_package_orders: staffed a new month for %d order(s)", rolled)
     return rolled
+
+
+async def renew_package_orders_job(ctx: dict) -> int:
+    """Make, price and offer the renewal of care package orders about a week before their term ends (app/services/care_package_renewal.py)."""
+    made = await asyncio.to_thread(_run_with_session, renew_due_orders)
+    if made:
+        logger.info("renew_package_orders: made %d renewal order(s)", made)
+    return made
 
 
 async def lapse_package_visits_job(ctx: dict) -> int:
@@ -299,7 +308,7 @@ class WorkerSettings:
                  kyc_reconcile_job,
                  func(transcribe_voice_note_job, timeout=200, max_tries=60, keep_result=0),
                  voice_note_sweep_job, location_nudge_job, care_alert_sweep_job, visit_day_sweep_job, expire_unpaid_orders_job,
-                 staff_paid_orders_job, lapse_package_visits_job, rollover_package_orders_job,
+                 staff_paid_orders_job, lapse_package_visits_job, rollover_package_orders_job, renew_package_orders_job,
                  fallguard_draft_purge_job]
     # Every minute, on the minute. A cron run is unique per scheduled minute across workers, and
     # the jobs are idempotent and lock-safe on top of that.
@@ -313,6 +322,7 @@ class WorkerSettings:
         cron(expire_unpaid_orders_job, minute=set(range(1, 60, 5)), second=45),  # every five minutes; an order's window is hours long
         cron(staff_paid_orders_job, minute=set(range(3, 60, 5)), second=55),  # every five minutes; settlement staffs an order at once, this is the retry
         cron(rollover_package_orders_job, minute={13, 43}, second=25),  # twice an hour; a month is staffed a week ahead, the lead is days
+        cron(renew_package_orders_job, minute={23, 53}, second=35),  # twice an hour; a renewal is made a week ahead and unpaid ones are retried here
         cron(lapse_package_visits_job, minute={8, 38}, second=15),  # twice an hour; a month ends at a calendar boundary, no rush
         cron(earnings_release_job, minute={0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55}, second=40),  # every 5 minutes
         cron(payout_batch_job, hour=6, minute=0, second=10),  # 06:00:10 UTC every day; it acts only on a payout day

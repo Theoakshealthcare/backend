@@ -1,0 +1,79 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/packages/orders/ae26e646-1327-4a21-b4a4-c04b9a6e374c",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "ae26e646-1327-4a21-b4a4-c04b9a6e374c",
+      "order_code": "PKG-223UCW62",
+      "status": "pending_payment",
+      "payment_status": "pending",
+      "family": "carer",
+      "tier": "basic",
+      "plan": {
+        "display_name": "Carers Basic",
+        "provider_slots": [
+          {
+            "kind": "carer",
+            "count": 2
+          }
+        ],
+        "monthly_visits": []
+      },
+      "term_months": 1,
+      "starts_on": "2027-01-02",
+      "ends_on": "2027-02-01",
+      "price": {
+        "monthly_package_kobo": 18000000,
+        "monthly_addons_kobo": 0,
+        "subtotal_kobo": 18000000,
+        "discount_kobo": 0,
+        "total_kobo": 18000000
+      },
+      "addons": [],
+      "task_codes": [
+        "laundry"
+      ],
+      "condition_codes": [],
+      "specialist_choices": [],
+      "patient_address": "12 Placeholder Street, Ikeja",
+      "patient_latitude": 6.4474,
+      "patient_longitude": 3.4723,
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself",
+      "paystack_reference": "PKG_223UCW62_5dbfd5b8",
+      "payment_url": "https://checkout.paystack.com/ac_a59b3970ad26",
+      "payment_access_code": "ac_a59b3970ad26",
+      "payment_expires_at": "2027-01-01T23:00:00",
+      "paid_at": null,
+      "paid_kobo": null,
+      "refund_required": false,
+      "created_at": "2026-12-01T22:34:34.356866",
+      "staffing": null,
+      "care_team": [],
+      "renews_order_id": "de85c390-dde5-43ed-9880-28cab2231505",
+      "renewal_of": {
+        "order_id": "de85c390-dde5-43ed-9880-28cab2231505",
+        "order_code": "PKG-T5TMA7AA",
+        "previous_term_months": 1,
+        "previous_monthly_total_kobo": 17000000,
+        "monthly_total_kobo": 18000000,
+        "monthly_change_kobo": 1000000,
+        "price_changed": true,
+        "previous_total_kobo": 17000000,
+        "total_kobo": 18000000
+      },
+      "renewal": null,
+      "renewal_opens_on": null
+    }
+  },
+  "note": "The renewal: a new order that starts the day after the old one ends, priced at TODAY's catalogue (the owner raised the monthly price). `renewal_of` shows what moved so the app can say so before the patient pays."
+}

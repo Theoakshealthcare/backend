@@ -1,0 +1,56 @@
+{
+  "request": {
+    "method": "IN-PROCESS",
+    "path": "app.services.care_package_renewal.notice_text",
+    "auth": null,
+    "body": null
+  },
+  "response": {
+    "status_code": null,
+    "headers": {},
+    "body": {
+      "push": {
+        "title": "Time to renew your care package",
+        "body": "Your care package ends on 01 Jan. Renew now to keep your care going without a gap.",
+        "data": {
+          "type": "package_renewal",
+          "order_id": "ae26e646-1327-4a21-b4a4-c04b9a6e374c"
+        }
+      },
+      "email": {
+        "subject": "Oakly - Renew your care package",
+        "heading": "Renew your care package",
+        "paragraphs": [
+          "Your care package PKG-T5TMA7AA ends on Fri 01 Jan 2027. Renew it to carry on from Sat 02 Jan 2027 with no gap, and your carers will be offered the next term first.",
+          "1 month, Carers Basic: N180,000. The monthly price has gone up by N10,000 since you last paid.",
+          "Nothing is charged unless you pay the link. If you do not, your package simply ends on its last day.",
+          "Pay here: <the Paystack checkout link>"
+        ],
+        "facts": [
+          [
+            "Renewal",
+            "PKG-223UCW62"
+          ],
+          [
+            "Term",
+            "1 month(s), from 02 Jan 2027 to 01 Feb 2027"
+          ],
+          [
+            "Total",
+            "N180,000"
+          ],
+          [
+            "Previous total",
+            "N170,000"
+          ],
+          [
+            "Pay by",
+            "01 Jan 2027"
+          ]
+        ],
+        "sent_to_a_verified_address": true
+      }
+    }
+  },
+  "note": "SIMULATED sender: no mail provider is configured here, so the e-mail is not delivered; these are the words the composing function returned for this renewal (the push is lock-screen safe: no amount, no address). The Expo push goes to registered devices only."
+}

@@ -1,0 +1,47 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/patient/notifications?limit=3",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "e5305194-135e-4614-8ec3-f6ab88672a0f",
+          "type": "package_renewal",
+          "title": "Time to renew your care package",
+          "body": "Your care package ends on 01 Jan. Renew now to keep your care going without a gap.",
+          "data": {
+            "target": "package_order",
+            "order_id": "ae26e646-1327-4a21-b4a4-c04b9a6e374c"
+          },
+          "read_at": null,
+          "created_at": "2026-12-25T09:00:00"
+        },
+        {
+          "id": "c03b60ca-e56b-4781-a072-e759a195866c",
+          "type": "package_renewal",
+          "title": "Time to renew your care package",
+          "body": "Your care package ends on 01 Jan. Renew now to keep your care going without a gap.",
+          "data": {
+            "target": "package_order",
+            "order_id": "a71746bf-ceac-4970-afbc-a170bcab280e"
+          },
+          "read_at": null,
+          "created_at": "2026-12-25T09:00:00"
+        }
+      ],
+      "total": 2,
+      "limit": 3,
+      "offset": 0,
+      "unread_count": 2
+    }
+  },
+  "note": "The in-app notice. Its `data.target` is `package_order`: open that order."
+}

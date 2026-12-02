@@ -226,6 +226,8 @@ class Settings(BaseSettings):
     CARE_PACKAGE_SLOT_START_LOCAL: str = "09:00"
     # Monthly rollover (slice 6): month k+1 of a multi-month order is staffed this many days before its first day.
     CARE_PACKAGE_ROLLOVER_LEAD_DAYS: int = 7
+    # Renewal (slice 7): the renewal order of a care package is made this many days before its term ends.
+    CARE_PACKAGE_RENEWAL_LEAD_DAYS: int = 7
     # WhatsApp patient channel (Meta Cloud API). See docs/sop/2026-10-06-whatsapp-foundations.md.
     # An empty app secret or verify token makes the webhook refuse every request (fail closed).
     WHATSAPP_PHONE_NUMBER_ID: str = ""
