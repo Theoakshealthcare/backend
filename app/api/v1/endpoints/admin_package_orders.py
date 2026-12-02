@@ -11,8 +11,8 @@ from app.api.deps import get_db, require_permission
 from app.db.models.admin import AdminUser
 from fastapi import Request
 
-from app.schemas.care_package import AdminCancelIn, AdminOrderRefundIn, AdminOrderDetail, AdminOrderList, CancelPreviewOut
-from app.services import care_package_cancel
+from app.schemas.care_package import AdminCancelIn, AdminOrderRefundIn, AdminOrderDetail, AdminOrderList, CancelPreviewOut, UnfilledOut
+from app.services import care_package_cancel, care_package_unfilled
 from app.services import care_package_orders as orders
 
 router = APIRouter()
@@ -85,6 +85,46 @@ def cancel_order(order_id: UUID, body: AdminCancelIn, request: Request, admin: A
     through the Finance limit like any refund. A reason is required and is audited (`package_order.cancel`)."""
     try:
         result = care_package_cancel.cancel(db, order_id, by="admin", reason=body.reason, admin=admin, request=request)
+        db.expire_all()
+        return {"outcome": result["outcome"], "order": orders.admin_detail(db, order_id, admin)}
+    except orders.OrderError as exc:
+        raise _http(exc)
+
+
+def _order_or_404(db: Session, order_id: UUID):
+    from app.db.models.care_package_order import CarePackageOrder
+    order = db.get(CarePackageOrder, order_id)
+    if order is None:
+        raise HTTPException(404, detail={"code": "order_not_found", "message": "We could not find that order."})
+    return order
+
+
+@router.get("/{order_id}/unfilled-slots", response_model=UnfilledOut, summary="Month-1 places nobody took, the extension, and the refund option")
+def unfilled_slots(order_id: UUID, admin: AdminUser = Depends(require_permission("bookings.read")), db: Session = Depends(get_db)) -> Any:
+    return care_package_unfilled.view(db, _order_or_404(db, order_id))
+
+
+@router.post("/{order_id}/slots/{slot_id}/cancel",
+             summary="Cancel a place nobody ever filled on the patient's behalf (audited; the refund needs a second admin to approve)")
+def cancel_unfilled_slot(order_id: UUID, slot_id: UUID, body: AdminCancelIn, request: Request,
+                         admin: AdminUser = Depends(require_permission("bookings.cancel")), db: Session = Depends(get_db)) -> Any:
+    """Same rules as the patient's. The refund request is raised as STAFF, so a different admin approves it (RF-D11). Audited
+    (`package_order.cancel_unfilled_slot`)."""
+    try:
+        result = care_package_unfilled.cancel_position(db, order_id, slot_id, by="admin", reason=body.reason, admin=admin, request=request)
+        db.expire_all()
+        return {"outcome": result["outcome"], "refund_id": result["refund_id"], "suggested_refund_kobo": result["suggested_refund_kobo"],
+                "unfilled": care_package_unfilled.view(db, _order_or_404(db, order_id))}
+    except orders.OrderError as exc:
+        raise _http(exc)
+
+
+@router.post("/{order_id}/cancel-unfilled",
+             summary="Cancel the whole order because nobody ever filled any place, on the patient's behalf (audited; second admin approves the refund)")
+def cancel_unfilled_order(order_id: UUID, body: AdminCancelIn, request: Request,
+                          admin: AdminUser = Depends(require_permission("bookings.cancel")), db: Session = Depends(get_db)) -> Any:
+    try:
+        result = care_package_cancel.cancel(db, order_id, by="admin", reason=body.reason, admin=admin, request=request, unfilled=True)
         db.expire_all()
         return {"outcome": result["outcome"], "order": orders.admin_detail(db, order_id, admin)}
     except orders.OrderError as exc:

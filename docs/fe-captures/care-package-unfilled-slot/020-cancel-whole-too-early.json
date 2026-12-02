@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/orders/98a0fcd3-878b-4308-82d6-701b498362cd/cancel-unfilled",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {}
+  },
+  "response": {
+    "status_code": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "option_not_open",
+        "message": "This option opens once the carer places have been unfilled for 14 days."
+      }
+    }
+  }
+}

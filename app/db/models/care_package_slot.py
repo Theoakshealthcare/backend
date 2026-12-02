@@ -40,6 +40,7 @@ class CarePackageSlot(Base):
         CheckConstraint("provider_kind IN ('carer','nurse')", name="ck_care_package_slots_kind"),
         CheckConstraint("status IN ('open','filled','done','unfilled','replacing','void')", name="ck_care_package_slots_status"),
         CheckConstraint("provider_pay_kobo >= 0 AND visit_minutes > 0 AND visit_days > 0", name="ck_care_package_slots_amounts"),
+        CheckConstraint("unstaffed_days >= 0 AND makeup_days >= 0 AND makeup_pay_kobo >= 0", name="ck_care_package_slots_unstaffed"),
         # one provider never FILLS two slots of one order in one month (a different month may be the same person). Only `filled`
         # counts: a slot whose caregiver dropped out part-way and whose series then closed is `done` under that caregiver, who may
         # by then hold another slot of the month, and the close must not fail on this index.
@@ -59,7 +60,16 @@ class CarePackageSlot(Base):
     visit_minutes = Column(Integer, nullable=False)  # the schedule the child was created with (minutes of one visit)
     visit_days = Column(Integer, nullable=False)  # ... and how many visit days it has
     status = Column(String, nullable=False, default=SLOT_OPEN, server_default=SLOT_OPEN)
-    filled_at = Column(DateTime, nullable=True)
+    filled_at = Column(DateTime, nullable=True)  # the LAST time a caregiver took it (a refill after a drop-out moves it)
+    first_filled_at = Column(DateTime, nullable=True)  # the FIRST time; NULL = nobody ever took this slot (set once, never cleared)
+    # The slot nobody fills (care_package_unfilled.py): month-1 lost days, the once-only claims of the two notices, the make-up care
+    # added to a last-month slot's child, and the position cancelled by the patient because nobody ever filled it.
+    unstaffed_days = Column(Integer, nullable=False, default=0, server_default="0")
+    unstaffed_alerted_at = Column(DateTime, nullable=True)
+    refund_option_notified_at = Column(DateTime, nullable=True)
+    makeup_days = Column(Integer, nullable=False, default=0, server_default="0")
+    makeup_pay_kobo = Column(BigInteger, nullable=False, default=0, server_default="0")
+    position_cancelled_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
     updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
 
@@ -92,6 +102,8 @@ def sync_from_booking(slot: CarePackageSlot, booking: Booking, now: Optional[dat
     if slot.status != status:
         if status == SLOT_FILLED:
             slot.filled_at = now or datetime.utcnow()
+            if slot.first_filled_at is None:
+                slot.first_filled_at = slot.filled_at
         slot.status, changed = status, True
     return changed
 

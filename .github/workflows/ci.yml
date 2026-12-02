@@ -138,6 +138,7 @@ jobs:
           poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-care-notes-append-only.md docs/fe-captures/care-notes-append-only --check
           poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-care-alerts.md docs/fe-captures/care-alerts --check
           poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-care-templates-docs-space.md docs/fe-captures/care-templates-docs-space --check
+          poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-care-package-unfilled-slot.md docs/fe-captures/care-package-unfilled-slot --check
           poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-specialist-providers.md docs/fe-captures/specialist-providers --check
           poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-patient-care-packages.md docs/fe-captures/patient-care-packages --check
           poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-patient-live-in.md docs/fe-captures/live-in --check

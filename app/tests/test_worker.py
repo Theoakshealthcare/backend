@@ -19,7 +19,7 @@ def test_worker_settings_import_and_register_the_cron_jobs():
                      "refund_dispatch_job", "refund_reconcile_job", "kyc_reconcile_job", "voice_note_sweep_job", "location_nudge_job",
                      "care_alert_sweep_job", "visit_day_sweep_job", "expire_unpaid_orders_job", "staff_paid_orders_job",
                      "lapse_package_visits_job", "rollover_package_orders_job", "renew_package_orders_job",
-                     "fallguard_draft_purge_job"}
+                     "unfilled_package_slots_job", "fallguard_draft_purge_job"}
     assert worker.WorkerSettings.redis_settings.host
     for cron_job in worker.WorkerSettings.cron_jobs:
         if cron_job.coroutine.__name__ == "earnings_release_job":
@@ -56,6 +56,9 @@ def test_worker_settings_import_and_register_the_cron_jobs():
             continue
         if cron_job.coroutine.__name__ == "lapse_package_visits_job":
             assert cron_job.minute == {8, 38} and cron_job.second == 15  # twice an hour: a month ends at a calendar boundary
+            continue
+        if cron_job.coroutine.__name__ == "unfilled_package_slots_job":
+            assert cron_job.minute == {18, 48} and cron_job.second == 5  # twice an hour, off the other jobs' slots
             continue
         if cron_job.coroutine.__name__ == "voice_note_sweep_job":
             assert cron_job.minute == set(range(1, 60, 5)) and cron_job.second == 25  # every five minutes, off the other jobs' slots

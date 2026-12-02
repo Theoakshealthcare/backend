@@ -1,0 +1,51 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/packages/staffing-queue?overdue=true",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "slot_id": "90ff76eb-6602-47b7-bdbb-dca02c752a27",
+          "status": "open",
+          "month_index": 1,
+          "months_total": 3,
+          "provider_kind": "carer",
+          "ordinal": 2,
+          "required_skill": "caregiver",
+          "provider_pay_kobo": 6800000,
+          "order_id": "a7b3b849-af7b-46da-a6ae-5aa58f083695",
+          "order_code": "PKG-DUBPS9OB",
+          "patient": {
+            "id": "f7ad879a-7246-4a91-a67d-d47be2632002",
+            "full_name": "Placeholder Patient",
+            "phone": "+2340000345001",
+            "masked": false
+          },
+          "city": "Lagos",
+          "state": "Lagos",
+          "booking_id": "2fcf5f27-f134-4973-b74b-7a67e1ebced0",
+          "booking_code": "WR2ATANM",
+          "dispatch_state": "dispatching",
+          "first_visit_at": "2026-11-12T08:00:00",
+          "waiting_minutes": 0,
+          "label": "PKG-DUBPS9OB: Carer 2, month 1 of 3",
+          "unstaffed_days": 20,
+          "overdue": true,
+          "refund_option_open": true
+        }
+      ],
+      "total": 1,
+      "limit": 25,
+      "offset": 0
+    }
+  },
+  "note": "The admin staffing queue, only the places the alert fired for: `overdue`, `unstaffed_days`, `refund_option_open`."
+}

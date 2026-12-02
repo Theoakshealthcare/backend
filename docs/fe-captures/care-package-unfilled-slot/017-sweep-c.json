@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "IN-PROCESS",
+    "path": "app.services.care_package_unfilled.sweep",
+    "auth": null,
+    "body": null
+  },
+  "response": {
+    "status_code": null,
+    "headers": {},
+    "body": {
+      "orders_processed": 2
+    }
+  },
+  "note": "SIMULATED time: order C moved back 7 days (database update), then the real sweep ran here."
+}

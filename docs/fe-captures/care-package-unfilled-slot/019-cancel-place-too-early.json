@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/orders/98a0fcd3-878b-4308-82d6-701b498362cd/slots/9e2ec7c9-329c-4ddb-a96e-4cd3156a205f/cancel",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {}
+  },
+  "response": {
+    "status_code": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "option_not_open",
+        "message": "You can cancel this place from 10 Dec if it is still unfilled.",
+        "opens_on": "2026-12-10"
+      }
+    }
+  },
+  "note": "Before `cancel_opens_on`: refused with the day it opens."
+}
