@@ -334,10 +334,11 @@ def test_permissions_are_read_live_not_from_the_token(db, client):
     assert client.get("/api/v1/admin/caregivers", headers=h).status_code == 200
     admin.roles = [db.scalar(select(AdminRole).where(AdminRole.key == "read_only_analyst"))]
     db.commit()
-    assert client.get("/api/v1/admin/refunds", headers=h).status_code == 200  # the analyst's payments.read (ADM-11), read live
-    admin.roles = []  # no role at all: not even caregivers.read (the analyst has it since ADM-11)
+    assert client.get("/api/v1/admin/caregivers", headers=h).status_code == 403  # read live: the analyst has no caregivers.read
+    assert client.get("/api/v1/admin/bookings", headers=h).status_code == 200  # but bookings.read (ADM-11)
+    admin.roles = []
     db.commit()
-    assert client.get("/api/v1/admin/caregivers", headers=h).status_code == 403
+    assert client.get("/api/v1/admin/bookings", headers=h).status_code == 403
 
 
 # --- refresh rotation, reuse detection, logout ---------------------------------------------------
