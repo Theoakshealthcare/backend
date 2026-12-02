@@ -609,6 +609,39 @@ def test_the_payslip_counts_released_earnings_only(db, client):
     assert "32,000.00" in client.get(url, headers=auth_headers(cg.user)).text
 
 
+def test_the_pdf_payslip_lists_every_earning_by_status_with_payouts(db, client):
+    # CG-X: a real PDF from the server (the app shared a .txt); pending and held visits are on it, unlike the CSV
+    from app.services import payslip_pdf
+    cg, booking, tx = completed_earning(db, client)
+    month = datetime.utcnow().strftime("%Y-%m")
+    r = client.get(f"{WALLET}/payslip", params={"month": month, "format": "pdf"}, headers=auth_headers(cg.user))
+    assert r.status_code == 200 and r.headers["content-type"] == "application/pdf"
+    assert r.content.startswith(b"%PDF-") and f'filename="payslip_{month}.pdf"' in r.headers["content-disposition"]
+    assert r.headers["cache-control"] == "no-store"
+    # the content, read through the pure layer: one pending visit, named by its code only
+    db.add(CaregiverTransaction(caregiver_id=cg.id, type="payout", amount=1_000_000, status="pending_approval"))
+    db.commit()
+    rows = [(t, booking.booking_code if t.booking_id else None) for t in txs(db, cg)]
+    slip = payslip_pdf.build(cg.full_name, datetime.utcnow().replace(day=1), rows, datetime.utcnow())
+    assert [(s.heading, [(line.title, line.amount_kobo) for line in s.lines]) for s in slip.sections] == [
+        ("Pending", [(f"Visit {booking.booking_code}", 3_200_000)]),
+        ("Money out", [("Payout to your bank", 1_000_000)])]
+    assert slip.sections[1].lines[0].detail == "Waiting for approval"
+    earnings.release_due(db, now=tx.available_at)
+    db.expire_all()
+    slip = payslip_pdf.build(cg.full_name, datetime.utcnow().replace(day=1), [(t, None) for t in txs(db, cg)], datetime.utcnow())
+    assert [s.heading for s in slip.sections] == ["Available", "Money out"] and slip.sections[0].total_kobo == 3_200_000
+    assert payslip_pdf.naira(-150) == "-₦1.50"
+
+
+def test_an_empty_month_is_still_a_pdf_and_a_bad_format_is_a_422(db, client):
+    cg = make_caregiver(db, approved=True)
+    r = client.get(f"{WALLET}/payslip", params={"month": "2026-01", "format": "pdf"}, headers=auth_headers(cg.user))
+    assert r.status_code == 200 and r.content.startswith(b"%PDF-")
+    assert client.get(f"{WALLET}/payslip", params={"month": "2026-01", "format": "doc"}, headers=auth_headers(cg.user)).status_code == 422
+    assert client.get(f"{WALLET}/payslip", params={"month": "2026-01"}, headers=auth_headers(cg.user)).headers["content-type"].startswith("text/csv")
+
+
 # --- withdrawing (removed in slice 2: the balance is paid out on a schedule) -----------------------------------------
 
 

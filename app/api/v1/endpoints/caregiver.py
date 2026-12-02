@@ -39,7 +39,8 @@ from app.schemas.caregiver import (
 from app.services.caregiver import CaregiverService
 from app.services.kyc_availability import ProviderAvailability, get_provider_availability
 from app.services.kyc_caregiver import CaregiverIdentityService, KycError
-from app.services import bank_accounts, booking_policy, payouts
+from app.services import bank_accounts, booking_policy, payouts, payslip_pdf
+from app.db.models.booking import Booking
 from app.services import earnings as earnings_service
 from app.db.models.caregiver import SERVICE_TYPES, EARNING_TYPES, CaregiverWallet, CaregiverTransaction, CaregiverBankAccount, Caregiver, CaregiverDocument
 
@@ -455,9 +456,12 @@ def get_wallet_transactions(
     ) for t in transactions]
 
 
-@router.get("/wallet/payslip")
+@router.get("/wallet/payslip", responses={200: {"content": {"text/csv": {}, "application/pdf": {}},
+                                                 "description": "CSV (released earnings) or, with format=pdf, the PDF payslip"}})
 def download_payslip(
     month: str = Query(..., description="Payslip month in YYYY-MM format"),
+    format: str = Query("csv", pattern="^(csv|pdf)$",
+                        description="csv (default): released earnings only. pdf: every earning of the month by status, with payouts (CG-X)"),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -475,6 +479,14 @@ def download_payslip(
     caregiver = db.query(Caregiver).filter(Caregiver.user_id == current_user.id).first()
     if not caregiver:
         raise HTTPException(status_code=404, detail="Caregiver profile not found.")
+    if format == "pdf":
+        rows = (db.query(CaregiverTransaction, Booking.booking_code)
+                .outerjoin(Booking, Booking.id == CaregiverTransaction.booking_id)
+                .filter(CaregiverTransaction.caregiver_id == caregiver.id, CaregiverTransaction.created_at >= start,
+                        CaregiverTransaction.created_at < end).all())
+        slip = payslip_pdf.build(caregiver.full_name or "Caregiver", start, rows, datetime.utcnow())
+        return Response(content=payslip_pdf.render(slip), media_type="application/pdf",
+                        headers={"Content-Disposition": f'attachment; filename="payslip_{month}.pdf"', "Cache-Control": "no-store"})
     transactions = db.query(CaregiverTransaction).filter(
         CaregiverTransaction.caregiver_id == caregiver.id,
         CaregiverTransaction.type.in_(EARNING_TYPES),
