@@ -1,0 +1,214 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/caregiver/home",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "profile_status": "approved",
+      "is_available": true,
+      "location_updated_at": "2026-12-02T10:33:45.467810",
+      "today_visits": [
+        {
+          "id": "f4edc8a6-a561-409d-997a-74ae9c594c7e",
+          "booking_code": "Q70LY51S",
+          "service_type": "nurse",
+          "status": "accepted",
+          "dispatch_state": "matched",
+          "scheduled_date": "2026-12-02T11:18:43.878204",
+          "scheduled_end_date": "2026-12-02T13:18:43.878204",
+          "duration_minutes": 120,
+          "duration_hours": 2,
+          "patient_name": "Ada Okafor",
+          "patient_address": "12 Admiralty Way, Lekki Phase 1",
+          "patient_city": "Lagos",
+          "patient_state": "Lagos",
+          "recurrence": null,
+          "visit_day": null,
+          "package": null
+        },
+        {
+          "id": "1714a5bd-225e-443f-afe3-8fbe6e2988f7",
+          "booking_code": "NF0WXM1W",
+          "service_type": "nurse",
+          "status": "accepted",
+          "dispatch_state": "matched",
+          "scheduled_date": "2026-12-02T14:30:00",
+          "scheduled_end_date": "2026-12-02T16:30:00",
+          "duration_minutes": 120,
+          "duration_hours": 2,
+          "patient_name": "Bola Adebayo",
+          "patient_address": "12 Admiralty Way, Lekki Phase 1",
+          "patient_city": "Lagos",
+          "patient_state": "Lagos",
+          "recurrence": {
+            "pattern": "daily",
+            "start_date": "2026-12-02",
+            "end_date": "2026-12-07",
+            "start_local": "15:30",
+            "minutes_per_day": 120,
+            "tz": "Africa/Lagos",
+            "visit_days": 6
+          },
+          "visit_day": {
+            "day_index": 1,
+            "day_date": "2026-12-02",
+            "starts_at": "2026-12-02T14:30:00",
+            "ends_at": "2026-12-02T16:30:00",
+            "status": "scheduled",
+            "days_total": 6,
+            "days_completed": 0,
+            "days_missed": 0,
+            "days_cancelled": 0,
+            "days_remaining": 6
+          },
+          "package": null
+        }
+      ],
+      "upcoming_visits": [],
+      "open_offers": [
+        {
+          "booking_id": "1fca8be5-b085-4fcb-a798-fff7fdc496f9",
+          "service_type": "caregiver",
+          "scheduled_date": "2026-12-03T08:00:00",
+          "scheduled_end_date": "2026-12-03T12:00:00",
+          "duration_minutes": 240,
+          "duration_hours": 4,
+          "area": "Lagos",
+          "state": "Lagos",
+          "offered_at": "2026-12-02T10:33:45.766437",
+          "recurrence": {
+            "pattern": "weekdays",
+            "start_date": "2026-12-03",
+            "end_date": "2027-01-01",
+            "minutes_per_day": 240,
+            "start_local": "09:00",
+            "weekdays": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "tz": "Africa/Lagos",
+            "visit_days": 22
+          },
+          "package": {
+            "kind": "carer",
+            "slot_label": "Carer slot, month 1 of 1 (2 carers needed)",
+            "month_index": 1,
+            "term_months": 1,
+            "term_label": "1 month",
+            "slots_needed": 2
+          }
+        },
+        {
+          "booking_id": "2ad95640-e92d-4e89-9532-d82ef360ed7e",
+          "service_type": "caregiver",
+          "scheduled_date": "2026-12-03T08:00:00",
+          "scheduled_end_date": "2026-12-03T12:00:00",
+          "duration_minutes": 240,
+          "duration_hours": 4,
+          "area": "Lagos",
+          "state": "Lagos",
+          "offered_at": "2026-12-02T10:33:45.751325",
+          "recurrence": {
+            "pattern": "weekdays",
+            "start_date": "2026-12-03",
+            "end_date": "2027-01-01",
+            "minutes_per_day": 240,
+            "start_local": "09:00",
+            "weekdays": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "tz": "Africa/Lagos",
+            "visit_days": 22
+          },
+          "package": {
+            "kind": "carer",
+            "slot_label": "Carer slot, month 1 of 1 (2 carers needed)",
+            "month_index": 1,
+            "term_months": 1,
+            "term_label": "1 month",
+            "slots_needed": 2
+          }
+        },
+        {
+          "booking_id": "fbf99918-b85e-4e5a-92f0-bda376346f0d",
+          "service_type": "nurse",
+          "scheduled_date": "2026-12-07T07:00:00",
+          "scheduled_end_date": "2026-12-07T08:30:00",
+          "duration_minutes": 90,
+          "duration_hours": 1.5,
+          "area": "Lagos",
+          "state": "Lagos",
+          "offered_at": "2026-12-02T10:33:45.603536",
+          "recurrence": {
+            "pattern": "weekdays",
+            "weekdays": [
+              0,
+              2,
+              4
+            ],
+            "start_date": "2026-12-07",
+            "end_date": "2026-12-18",
+            "start_local": "08:00",
+            "minutes_per_day": 90,
+            "tz": "Africa/Lagos",
+            "visit_days": 6
+          },
+          "package": null
+        },
+        {
+          "booking_id": "586cb782-62b0-40c2-87b3-faaebf7addb4",
+          "service_type": "nurse",
+          "scheduled_date": "2026-12-05T12:33:00",
+          "scheduled_end_date": "2026-12-05T15:33:00",
+          "duration_minutes": 180,
+          "duration_hours": 3,
+          "area": "Lagos",
+          "state": "Lagos",
+          "offered_at": "2026-12-02T10:33:45.579686",
+          "recurrence": null,
+          "package": null
+        },
+        {
+          "booking_id": "14f955e3-3187-4ea3-abe1-baf5b6f6d04c",
+          "service_type": "nurse",
+          "scheduled_date": "2026-12-04T12:33:00",
+          "scheduled_end_date": "2026-12-04T14:33:00",
+          "duration_minutes": 120,
+          "duration_hours": 2,
+          "area": "Lagos",
+          "state": "Lagos",
+          "offered_at": "2026-12-02T10:33:45.520933",
+          "recurrence": null,
+          "package": null
+        }
+      ],
+      "wallet_balance_naira": 16000.0,
+      "roles": [
+        {
+          "service_type": "nurse",
+          "label": "Nurse"
+        },
+        {
+          "service_type": "caregiver",
+          "label": "Caregiver"
+        }
+      ],
+      "can_author_care_plans": true,
+      "currency": "NGN"
+    }
+  }
+}

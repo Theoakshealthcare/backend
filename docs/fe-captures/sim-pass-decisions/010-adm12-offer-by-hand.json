@@ -1,0 +1,32 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/admin/bookings/1fca8be5-b085-4fcb-a798-fff7fdc496f9/assign",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "caregiver_id": "5e44c2fc-0ab7-4b45-ba74-0906226c8ffa",
+      "reason": "Placeholder: Chidi is free that month",
+      "force": false
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "1fca8be5-b085-4fcb-a798-fff7fdc496f9",
+      "booking_code": "E7GLI67W",
+      "status": "pending",
+      "payment_status": "paid",
+      "dispatch_state": "unmatched",
+      "caregiver_id": null,
+      "needs_address_check": false,
+      "refund_required": false,
+      "refund_required_reason": null,
+      "refund_amount_kobo": null,
+      "no_show_flagged_at": null,
+      "notified_caregivers": 1
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/me",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "ca6345b4-1f0f-4feb-8e29-9cec88cc34f6",
+      "email": "capture-analyst-fa3697@example.com",
+      "full_name": "Placeholder Admin",
+      "roles": [
+        "read_only_analyst"
+      ],
+      "permissions": [
+        "bookings.read",
+        "dashboard.read",
+        "people.read"
+      ]
+    }
+  }
+}

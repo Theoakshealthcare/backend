@@ -1,0 +1,30 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/caregiver/wallet/payslip?month=2026-12&format=doc",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": [
+        {
+          "type": "string_pattern_mismatch",
+          "loc": [
+            "query",
+            "format"
+          ],
+          "msg": "String should match pattern '^(csv|pdf)$'",
+          "input": "doc",
+          "ctx": {
+            "pattern": "^(csv|pdf)$"
+          }
+        }
+      ]
+    }
+  }
+}

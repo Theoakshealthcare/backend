@@ -1,0 +1,77 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/bookings?limit=2",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "fbf99918-b85e-4e5a-92f0-bda376346f0d",
+          "booking_code": "1QYVOZNH",
+          "service_type": "nurse",
+          "scheduled_date": "2026-12-07T07:00:00",
+          "scheduled_end_date": "2026-12-07T08:30:00",
+          "city": "Lagos",
+          "state": "Lagos",
+          "patient": {
+            "id": "a41c9a0a-83b1-4ee8-a2ef-03c97541fc61",
+            "full_name": "Ada O.",
+            "phone": "+234****0001",
+            "masked": true
+          },
+          "caregiver": null,
+          "status": "pending",
+          "payment_status": "paid",
+          "dispatch_state": "dispatching",
+          "total_amount_kobo": 6600000,
+          "channel": "app",
+          "created_at": "2026-12-02T10:33:45.588249",
+          "age_minutes": 2,
+          "needs_address_check": false,
+          "refund_required": false,
+          "no_show_flagged_at": null,
+          "no_show_suspected": false,
+          "package": null
+        },
+        {
+          "id": "586cb782-62b0-40c2-87b3-faaebf7addb4",
+          "booking_code": "9VGXYIL3",
+          "service_type": "nurse",
+          "scheduled_date": "2026-12-05T12:33:00",
+          "scheduled_end_date": "2026-12-05T15:33:00",
+          "city": "Lagos",
+          "state": "Lagos",
+          "patient": {
+            "id": "a41c9a0a-83b1-4ee8-a2ef-03c97541fc61",
+            "full_name": "Ada O.",
+            "phone": "+234****0001",
+            "masked": true
+          },
+          "caregiver": null,
+          "status": "pending",
+          "payment_status": "paid",
+          "dispatch_state": "dispatching",
+          "total_amount_kobo": 1650000,
+          "channel": "app",
+          "created_at": "2026-12-02T10:33:45.540844",
+          "age_minutes": 2,
+          "needs_address_check": false,
+          "refund_required": false,
+          "no_show_flagged_at": null,
+          "no_show_suspected": false,
+          "package": null
+        }
+      ],
+      "total": 12,
+      "limit": 2,
+      "offset": 0
+    }
+  }
+}
