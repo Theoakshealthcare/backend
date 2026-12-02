@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/orders/a75b5ec7-378f-41b8-82ca-ae06fb64ea3c/cancel",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {}
+  },
+  "response": {
+    "status_code": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": {
+        "code": "nothing_to_cancel",
+        "message": "This package is in its last month, so there is nothing left to cancel."
+      }
+    }
+  },
+  "note": "A one-month package that has started is in its last month: nothing is left to cancel."
+}

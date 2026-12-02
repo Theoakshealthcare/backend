@@ -4559,6 +4559,8 @@ _captures `283`, `284`_
 
 ## 12.12 Refunds (A3 slice 3): `/api/v1/admin/refunds`
 
+> **Update (care packages, slice 8).** A refund can now belong to a **care package order** instead of a booking. On every refund `booking_id` is **nullable** (null for an order's) and `order_id` and `order_code` are new nullable fields; the list filters by `order_id`. In the detail, `booking` is null for an order's refund and a new `order` object takes its place (what the order paid, months used, what is refundable, `staffed_months`); `take_back_*` are null and neither a wallet credit nor a caregiver take-back is possible for it (`422`). The captures in this section were recorded before this and show booking refunds only; the order refund shapes, live-captured, are in [the cancel guide](fe-integration-guide-patient-care-package-cancel.md) section 3.2.
+
 **What it is, in the console's terms.** A **refund** is one row in a queue that Finance works. Every refund is created `pending_approval`, a **person always approves it** (nothing is refunded automatically, even when nobody was at fault), it is paid **once**, through **one destination** (the family's original payment method through Paystack, or the family's Oakly wallet), and its status is **Paystack's word**, not a guess. A booking can have several refunds over its life (for example a fee refunded after the main refund) but **never two open at once**.
 
 A refund is created by:

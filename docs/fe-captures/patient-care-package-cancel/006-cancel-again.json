@@ -1,0 +1,120 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/packages/orders/70501d15-2421-46aa-876c-a43f318d2ea9/cancel",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {}
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "outcome": "already_cancelled",
+      "order": {
+        "id": "70501d15-2421-46aa-876c-a43f318d2ea9",
+        "order_code": "PKG-BTSDJ4WF",
+        "status": "cancelled",
+        "payment_status": "paid",
+        "family": "carer",
+        "tier": "gold",
+        "plan": {
+          "display_name": "Carers Gold",
+          "provider_slots": [
+            {
+              "kind": "carer",
+              "count": 2
+            }
+          ],
+          "monthly_visits": [
+            {
+              "count": 1,
+              "kinds": [
+                "nutritionist",
+                "physiotherapist"
+              ]
+            }
+          ]
+        },
+        "term_months": 3,
+        "starts_on": "2026-12-03",
+        "ends_on": "2027-03-02",
+        "price": {
+          "monthly_package_kobo": 22000000,
+          "monthly_addons_kobo": 0,
+          "subtotal_kobo": 66000000,
+          "discount_kobo": 500000,
+          "total_kobo": 65500000
+        },
+        "addons": [],
+        "task_codes": [
+          "laundry"
+        ],
+        "condition_codes": [],
+        "specialist_choices": [
+          {
+            "kind": "physiotherapist",
+            "kinds": [
+              "nutritionist",
+              "physiotherapist"
+            ]
+          }
+        ],
+        "patient_address": "12 Placeholder Street, Ikeja",
+        "patient_latitude": 6.4474,
+        "patient_longitude": 3.4723,
+        "patient_city": "Lagos",
+        "patient_state": "Lagos",
+        "booking_for": "Myself",
+        "paystack_reference": "PKG_BTSDJ4WF_84df332c",
+        "payment_url": null,
+        "payment_access_code": null,
+        "payment_expires_at": "2026-12-02T23:12:29.371351",
+        "paid_at": "2026-12-01T23:12:29.397517",
+        "paid_kobo": 65500000,
+        "refund_required": false,
+        "created_at": "2026-12-01T23:12:29.381280",
+        "staffing": "unstaffed",
+        "care_team": [
+          {
+            "month_index": 1,
+            "provider_kind": "carer",
+            "ordinal": 1,
+            "status": "void",
+            "caregiver_name": null,
+            "booking_id": "320702c9-3bf5-48e0-b7cf-ba9511d1a2f8"
+          },
+          {
+            "month_index": 1,
+            "provider_kind": "carer",
+            "ordinal": 2,
+            "status": "void",
+            "caregiver_name": null,
+            "booking_id": "b64e614e-9a62-49fe-91a9-587ed05996b8"
+          }
+        ],
+        "renews_order_id": null,
+        "renewal_of": null,
+        "renewal": null,
+        "cancellation": {
+          "cancelled_at": "2026-12-01T23:12:29.587210",
+          "effective_on": "2026-12-02",
+          "months_used": 0,
+          "reason": "Changed my mind",
+          "cancelled_by": "patient",
+          "refund": {
+            "status": "pending_approval",
+            "suggested_kobo": 65500000,
+            "approved_kobo": null,
+            "refunded_kobo": 0,
+            "requested_at": "2026-12-01T23:12:29.603469",
+            "processed_at": null
+          }
+        },
+        "renewal_opens_on": null
+      }
+    }
+  },
+  "note": "The same call again changes nothing: `outcome` is `already_cancelled` and the first request's record stands."
+}

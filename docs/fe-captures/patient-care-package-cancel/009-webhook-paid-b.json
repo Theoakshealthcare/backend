@@ -1,0 +1,26 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/payment/paystack/webhook",
+    "auth": "x-paystack-signature: <HMAC-SHA512 of the raw body with the Paystack secret>",
+    "body": {
+      "event": "charge.success",
+      "data": {
+        "reference": "PKG_NENTBD7G_84df332c",
+        "amount": 65500000,
+        "currency": "NGN",
+        "status": "success",
+        "fees": 25000
+      }
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {},
+    "body": {
+      "status": "success",
+      "message": "Webhook processed successfully"
+    }
+  },
+  "note": "The right amount: paid, active, month 1 staffed. SIMULATED: the event is sent by this script, signed like Paystack signs it."
+}

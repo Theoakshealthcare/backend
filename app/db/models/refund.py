@@ -15,7 +15,7 @@ Statuses:
 import uuid
 from datetime import datetime
 
-from sqlalchemy import BigInteger, Boolean, CheckConstraint, Column, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint, text
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, Column, Computed, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 
@@ -59,15 +59,24 @@ class Refund(Base):
         CheckConstraint(_in("origin", (REFUND_ORIGIN_SYSTEM, REFUND_ORIGIN_STAFF)), name="ck_refunds_origin"),
         CheckConstraint("destination IS NULL OR " + _in("destination", (REFUND_DEST_ORIGINAL, REFUND_DEST_WALLET)),
                         name="ck_refunds_destination"),
+        # A refund belongs to a booking OR to a care package order (slice 8), never both and never neither.
+        CheckConstraint("(booking_id IS NULL) <> (order_id IS NULL)", name="ck_refunds_one_subject"),
         # One open refund per booking: also what makes webhook matching by transaction reference unambiguous.
         Index("uq_refunds_one_open_per_booking", "booking_id", unique=True,
               postgresql_where=text(_in("status", REFUND_OPEN_STATUSES))),
+        Index("uq_refunds_one_open_per_order", "order_id", unique=True,
+              postgresql_where=text("order_id IS NOT NULL AND status IN ('pending_approval','approved','processing','needs_attention','needs_review','failed')")),  # a literal (the open statuses): no SQL is built at run time
+        Index("ix_refunds_order", "order_id"),
+        Index("ix_refunds_subject", "subject_id"),
         Index("ix_refunds_status", "status", "created_at"),
         Index("ix_refunds_booking", "booking_id"),
     )
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    booking_id = Column(UUID(as_uuid=True), ForeignKey("bookings.id"), nullable=False)
+    booking_id = Column(UUID(as_uuid=True), ForeignKey("bookings.id"), nullable=True)  # set for a booking refund, null for an order's
+    order_id = Column(UUID(as_uuid=True), ForeignKey("care_package_orders.id"), nullable=True)  # set for a care package order's refund
+    # The id of whatever was paid: the booking's or the order's (different uuids), so the refund code asks one column about either.
+    subject_id = Column(UUID(as_uuid=True), Computed("COALESCE(booking_id, order_id)", persisted=True), nullable=True)
     patient_id = Column(UUID(as_uuid=True), ForeignKey("patients.id"), nullable=False)  # who gets the money
     reason_code = Column(String, nullable=False)
     origin = Column(String, nullable=False)

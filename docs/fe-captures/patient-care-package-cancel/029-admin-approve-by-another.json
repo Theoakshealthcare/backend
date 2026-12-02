@@ -1,0 +1,68 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/admin/refunds/3964de36-0623-415b-b539-33556cda9bd6/approve",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "amount_naira": 600000
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "3964de36-0623-415b-b539-33556cda9bd6",
+      "booking_id": null,
+      "order_id": "e06f4034-12fa-4003-b7b2-e39625272e1e",
+      "order_code": "PKG-BK4LP2OF",
+      "booking_code": null,
+      "status": "approved",
+      "reason_code": "admin_cancelled",
+      "origin": "staff",
+      "suggested_amount_naira": 655000.0,
+      "amount_naira": 600000.0,
+      "destination": "original_method",
+      "take_back_from_caregiver": false,
+      "take_back_naira": 0.0,
+      "failure_reason": null,
+      "note": "Package PKG-BK4LP2OF cancelled; 0 of 3 months used. Unused 3 x 22000000 = 66000000 kobo, discount clawed back 0, suggested 65500000 kobo (capped by what is left to refund).",
+      "rejected_reason": null,
+      "requested_by": "f69292aa-310e-46ae-8e62-95e7e27df427",
+      "approved_by": "c37aeada-d604-4407-839d-b76dd4816350",
+      "review_flagged_at": null,
+      "review_reason": null,
+      "created_at": "2026-12-01T23:12:31.338391",
+      "approved_at": "2026-12-01T23:12:31.390701",
+      "processed_at": null,
+      "max_approvable_naira": 655000.0,
+      "available_actions": [],
+      "booking": null,
+      "order": {
+        "code": "PKG-BK4LP2OF",
+        "plan": "Carers Gold",
+        "status": "cancelled",
+        "term_months": 3,
+        "months_used": 0,
+        "cancel_effective_on": "2026-12-02",
+        "cancelled_by": "admin",
+        "cancel_reason": "Patient phoned to cancel",
+        "total_naira": 655000.0,
+        "paystack_fee_naira": 250.0,
+        "refunded_naira": 600000.0,
+        "refundable_naira": 55000.0,
+        "staffed_months": []
+      },
+      "suggestion_why": "The unused months of the cancelled package at the monthly price, less the upfront term discount that no longer applies; months that had started are not refunded. The note has the working.",
+      "attempts": [],
+      "take_back_reason": null,
+      "take_back_preview_naira": null,
+      "take_back_debited_naira": null,
+      "take_back_owed_naira": null,
+      "needs_super_admin": false,
+      "limit_naira": 50000.0
+    }
+  },
+  "note": "Another admin approves, and may approve less than suggested (never more than what is left to refund)."
+}

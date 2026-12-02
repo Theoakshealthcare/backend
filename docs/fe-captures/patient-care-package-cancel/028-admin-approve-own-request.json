@@ -1,0 +1,18 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/admin/refunds/3964de36-0623-415b-b539-33556cda9bd6/approve",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {}
+  },
+  "response": {
+    "status_code": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": "You raised this refund, so someone else must approve it."
+    }
+  },
+  "note": "The admin who raised it cannot approve it (RF-D11)."
+}

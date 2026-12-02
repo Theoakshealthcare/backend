@@ -244,7 +244,8 @@ class AccountErasureService:
             )
         orders = self._patient_orders(patient)
         today = datetime.utcnow().date()
-        if any(o.payment_status == "paid" and o.status == "active" and o.ends_on >= today for o in orders):
+        if any(o.payment_status == "paid" and o.status in ("active", "cancelled") and (o.cancel_effective_on or o.ends_on) >= today
+               for o in orders):  # (a cancelled package serves until its effective date)
             raise ErasureBlocked(
                 "You have a care package that is paid and has not ended yet. Contact support, then delete your account."
             )

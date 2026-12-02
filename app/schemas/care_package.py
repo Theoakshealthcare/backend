@@ -239,6 +239,24 @@ class RenewalOut(BaseModel):
     payment_url: Optional[str] = Field(description="the Paystack checkout link; present only while the renewal can still be paid")
 
 
+class CancellationRefundOut(BaseModel):
+    status: str = Field(description="pending_approval | approved | processing | needs_attention | needs_review | failed | succeeded | rejected | closed. Oakly approves every refund: `pending_approval` is 'we are reviewing it'")
+    suggested_kobo: Optional[int] = Field(description="what the cancel rule worked out; Oakly may approve less, never more")
+    approved_kobo: Optional[int] = Field(description="null until Oakly approves")
+    refunded_kobo: int = Field(description="what has actually been sent back so far")
+    requested_at: datetime
+    processed_at: Optional[datetime]
+
+
+class CancellationOut(BaseModel):
+    cancelled_at: datetime
+    effective_on: Optional[date] = Field(description="the last day of care: the month that had started keeps running until then")
+    months_used: Optional[int] = Field(description="months that had started: used, never refunded")
+    reason: Optional[str]
+    cancelled_by: Optional[str] = Field(description="patient | admin")
+    refund: Optional[CancellationRefundOut] = Field(description="null when nothing was refundable")
+
+
 class OrderOut(BaseModel):
     id: str
     order_code: str = Field(examples=["PKG-7K2M9QXA"])
@@ -274,6 +292,7 @@ class OrderOut(BaseModel):
     renews_order_id: Optional[str] = Field(None, description="set on a renewal: the order it continues")
     renewal_of: Optional[RenewalOfOut] = Field(None, description="set on a renewal: what it renews and how the price moved")
     renewal: Optional[RenewalOut] = Field(None, description="the order's most recent renewal (any status), or null when it has none")
+    cancellation: Optional[CancellationOut] = Field(None, description="set once the order is cancelled (status `cancelled`, or `expired` for an unpaid renewal): what was cancelled, until when care continues, and the refund")
     renewal_opens_on: Optional[date] = Field(None, description="for a paid running order: the first day its renewal can exist (null otherwise)")
 
 
@@ -390,6 +409,53 @@ class AdminOrderDetail(AdminOrderRow):
     refund_required_reason: Optional[str]
     pay_terms: dict = Field(description="the platform cut, the weights and each provider's computed monthly pay as snapshotted at creation")
     idempotency_key: str
+    cancellation: Optional[CancellationOut] = None
+    refund_kobo: int = Field(0, description="what has actually been refunded (succeeded refunds)")
+    cancelled_by_admin_id: Optional[str] = None
+
+
+class CancelIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    reason: Optional[str] = Field(None, max_length=500, description="why (optional for the patient)")
+
+
+class AdminCancelIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    reason: str = Field(min_length=3, max_length=500, description="required: it is audited")
+
+
+class AdminOrderRefundIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    amount_kobo: StrictInt = Field(gt=0, description="at most what is left to refund")
+    reason_code: Literal["paid_after_expiry", "paid_after_cancellation", "admin_cancelled", "complaint", "other"]
+    note: Optional[str] = Field(None, max_length=2000)
+
+
+class CancelPreviewOut(BaseModel):
+    can_cancel: bool
+    blocked_code: Optional[str] = Field(None, description="already_cancelled | nothing_to_cancel | order_not_cancellable")
+    blocked_message: Optional[str] = None
+    kind: Optional[str] = Field(None, description="paid | unpaid")
+    effective_on: Optional[date] = Field(None, description="the last day of care")
+    months_used: Optional[int] = None
+    months_unused: Optional[int] = None
+    monthly_list_kobo: Optional[int] = Field(None, description="package plus add-ons, per month, BEFORE the upfront discount")
+    paid_kobo: Optional[int] = None
+    unused_value_kobo: Optional[int] = Field(None, description="months_unused x monthly_list_kobo")
+    discount_clawed_back_kobo: Optional[int] = Field(None, description="the upfront term discount, taken back out of the unused months")
+    refund_kobo: int = Field(0, description="the suggested refund; Oakly approves it and may approve less")
+    already_refunded_kobo: Optional[int] = None
+    needs_approval: Optional[bool] = Field(None, description="true for a paid order: a person approves the refund, nothing is automatic")
+    voids: Optional[dict] = Field(None, description="{slots, visits}: how many of the later months' slots and visits are cancelled")
+    message: Optional[str] = None
+
+
+class CancelResultOut(BaseModel):
+    outcome: str = Field(description="cancelled | already_cancelled (a repeat of the same request: nothing changed)")
+    order: OrderOut
 
 
 # --- specialist and add-on visits (slice 5) ---------------------------------------------------------------------------------------

@@ -1,0 +1,36 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/packages/orders/118f435d-7611-48e6-95f6-297abf156906/cancellation-preview",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "can_cancel": true,
+      "blocked_code": null,
+      "blocked_message": null,
+      "kind": "paid",
+      "effective_on": "2026-12-06",
+      "months_used": 2,
+      "months_unused": 1,
+      "monthly_list_kobo": 22000000,
+      "paid_kobo": 65500000,
+      "unused_value_kobo": 22000000,
+      "discount_clawed_back_kobo": 500000,
+      "refund_kobo": 21500000,
+      "already_refunded_kobo": 0,
+      "needs_approval": true,
+      "voids": {
+        "slots": 2,
+        "visits": 1
+      },
+      "message": "Your care continues until the end of the month that has started. The months after it are cancelled."
+    }
+  },
+  "note": "Two months have started. The refund is the one unused month at the monthly price (22,000,000) less the upfront discount (500,000) that no longer applies. `effective_on` is the last day of care."
+}

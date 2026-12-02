@@ -1,0 +1,32 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/packages/orders/70501d15-2421-46aa-876c-a43f318d2ea9/cancellation-preview",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "can_cancel": false,
+      "blocked_code": "already_cancelled",
+      "blocked_message": "This order is already cancelled.",
+      "kind": null,
+      "effective_on": null,
+      "months_used": null,
+      "months_unused": null,
+      "monthly_list_kobo": null,
+      "paid_kobo": null,
+      "unused_value_kobo": null,
+      "discount_clawed_back_kobo": null,
+      "refund_kobo": 0,
+      "already_refunded_kobo": null,
+      "needs_approval": null,
+      "voids": null,
+      "message": null
+    }
+  }
+}
