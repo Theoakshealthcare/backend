@@ -541,8 +541,9 @@ def test_cancelling_a_place_after_the_sold_end_never_moves_the_end_into_the_past
     d0, sold_end = o.starts_on, o.ends_on
     a, b = month1(db, oid)
     accept(db, a.booking_id, candidate(db).id)
-    run(db, d0 + timedelta(days=33))  # place 2 lost the whole month (capped at 30): the term runs 30 days longer
-    assert reload(db, oid).extension_days == 30
+    run(db, d0 + timedelta(days=20))  # the cron runs every day of month 1 ...
+    run(db, d0 + timedelta(days=33))  # ... place 2 lost the whole month (capped at its length)
+    assert reload(db, oid).extension_days == (unfilled.month1_end(o) - d0).days + 1  # the whole of month 1, never more
     today = d0 + timedelta(days=33)
     unfilled.cancel_position(db, oid, b.id, by="patient", reason=None, patient_id=patient.id, now=at(today))
     o = reload(db, oid)
