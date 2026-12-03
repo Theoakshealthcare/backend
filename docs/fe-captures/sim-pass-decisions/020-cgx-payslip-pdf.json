@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/caregiver/wallet/payslip",
+    "params": {
+      "month": "2026-12",
+      "format": "pdf"
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/pdf",
+      "content-disposition": "attachment; filename=\"payslip_2026-12.pdf\"",
+      "cache-control": "no-store"
+    },
+    "body_first_bytes": "%PDF-1.4",
+    "body_bytes": 19875
+  }
+}

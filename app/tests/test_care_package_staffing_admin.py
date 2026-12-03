@@ -74,7 +74,7 @@ def test_the_staffing_queue_lists_what_needs_a_caregiver_most_urgent_first(db, c
     item = body["items"][0]
     assert set(item) == {"slot_id", "status", "month_index", "months_total", "provider_kind", "ordinal", "required_skill", "provider_pay_kobo",
                          "order_id", "order_code", "patient", "city", "state", "booking_id", "booking_code", "dispatch_state",
-                         "first_visit_at", "waiting_minutes", "label", "unstaffed_days", "overdue", "refund_option_open"}
+                         "first_visit_at", "waiting_minutes", "label", "pending_offer", "unstaffed_days", "overdue", "refund_option_open"}
     assert item["required_skill"] == "caregiver" and item["provider_pay_kobo"] == 6_800_000 and item["dispatch_state"] == "unmatched"
     assert item["patient"]["masked"] is False  # a Super Admin has people.pii
 
@@ -92,8 +92,10 @@ def test_the_staffing_queue_masks_the_patient_without_people_pii_and_ignores_unp
     support = make_admin(db, ("support",))
     items = client.get(f"{ADMIN}/packages/staffing-queue", headers=auth_headers(support)).json()["items"]
     assert len(items) == 2 and all(i["patient"]["masked"] is True for i in items)
-    analyst = make_admin(db, ("read_only_analyst",))
-    assert client.get(f"{ADMIN}/packages/staffing-queue", headers=auth_headers(analyst)).status_code == 403
+    analyst = make_admin(db, ("read_only_analyst",))  # ADM-11: reads the queue, patient shortened (no people.pii)
+    items = client.get(f"{ADMIN}/packages/staffing-queue", headers=auth_headers(analyst)).json()["items"]
+    assert len(items) == 2 and all(i["patient"]["masked"] is True for i in items)
+    assert client.get(f"{ADMIN}/packages/staffing-queue", headers=auth_headers(make_admin(db, ()))).status_code == 403
 
 
 def test_a_replacing_slot_is_in_the_queue_with_its_new_state(db, client, patient, fake_paystack):
@@ -133,6 +135,43 @@ def test_an_admin_can_only_assign_a_caregiver_whose_skill_matches_the_slot(db, c
     # reassigning to someone without the skill is refused too
     r = client.post(f"{ADMIN}/bookings/{first.booking_id}/reassign", json={"caregiver_id": str(nurse_only.id), "reason": "manual"}, headers=h)
     assert r.status_code == 409 and "skill" in r.text
+
+
+def test_an_offer_by_hand_shows_as_pending_on_all_three_admin_reads_until_the_caregiver_answers(db, client, patient, fake_paystack):
+    # ADM-12: after "Offer to caregiver" the queue rows said "Dispatch found nobody" with no sign an offer was waiting
+    oid = paid_order(db, client, patient.user)
+    first, second = slots(db, oid)
+    unmatch(db)
+    admin, support = make_admin(db), make_admin(db, ("support",))
+    h = auth_headers(admin)
+    carer, other = skilled(db, "caregiver"), skilled(db, "caregiver")
+    carer.full_name = "Placeholder Carer"
+    db.commit()
+
+    def reads(headers):
+        queue = {i["booking_id"]: i["pending_offer"] for i in client.get(f"{ADMIN}/packages/staffing-queue", headers=headers).json()["items"]}
+        order = {s["booking_id"]: s["pending_offer"] for s in client.get(f"{ADMIN}/packages/orders/{oid}", headers=headers).json()["slots"]}
+        unmatched = {i["id"]: i["pending_offer"] for i in client.get(f"{ADMIN}/bookings/unmatched", headers=headers).json()["items"]}
+        return queue, order, unmatched
+
+    assert all(v is None for read in reads(h) for v in read.values())  # nobody offered anything by hand yet
+    r = client.post(f"{ADMIN}/bookings/{first.booking_id}/assign", json={"caregiver_id": str(carer.id), "reason": "manual", "force": False}, headers=h)
+    assert r.status_code == 200, r.text
+    for read in reads(h):
+        offer = read[str(first.booking_id)]
+        assert offer["caregiver_id"] == str(carer.id) and offer["caregiver_name"] == "Placeholder Carer"
+        assert offer["offered_by"] == admin.full_name and offer["offered_at"]
+        assert read[str(second.booking_id)] is None  # only the slot that was offered
+    assert all(read[str(first.booking_id)]["caregiver_name"] == "Placeholder C." for read in reads(auth_headers(support)))  # no people.pii
+
+    # a decline ends it; a second offer to someone else is the one shown; an accept removes it (the row leaves the queues)
+    BookingService(db).handle_booking_action(first.booking_id, carer.id, BookingActionRequest(action="decline"))
+    assert all(read[str(first.booking_id)] is None for read in reads(h))
+    client.post(f"{ADMIN}/bookings/{first.booking_id}/assign", json={"caregiver_id": str(other.id), "reason": "again", "force": False}, headers=h)
+    assert all(read[str(first.booking_id)]["caregiver_id"] == str(other.id) for read in reads(h))
+    accept(db, first.booking_id, other.id)
+    queue, order, unmatched = reads(h)
+    assert str(first.booking_id) not in queue and str(first.booking_id) not in unmatched and order[str(first.booking_id)] is None
 
 
 def test_a_nurse_slot_needs_the_nurse_skill_and_an_ordinary_booking_is_unchanged(db, client, patient, fake_paystack):

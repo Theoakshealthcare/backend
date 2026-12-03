@@ -752,6 +752,17 @@ Owner decision 2026-11-30: specialists become real platform providers; care pack
 - [ ] Patient app: "Reschedule this visit" per day (monorepo `feature/series-reschedule-app`); caregiver app: open the job from the notice
 - [ ] Deferred: admin label for day-move rows, admin-made day move, `visit_day_id` column, package-order veto once a package link exists
 
+## 23. Simulator-pass decisions, backend half (2026-12-02) — 🟡 PR open, not merged
+([SOP](../sop/2026-12-02-sim-pass-decisions-backend.md), [FE guide](../fe-integration-guide-sim-pass-decisions.md), live-captured; branch `fix/sim-pass-decisions-backend`, migration `0053_sim_pass_data_fixes`)
+- [x] ADM-12 `pending_offer` on the staffing queue, order slots and unmatched queue (no migration; audit row + notification)
+- [x] ADM-11 Read-only Analyst: `bookings.read` + `people.read` (migration `0053`)
+- [ ] ADM-11 rest: `payments.read` / `caregivers.read` for the analyst, after those endpoints mask by `people.pii` (owner)
+- [x] SP-09 verified: an unmatched paid booking cancels with a full refund (test added)
+- [x] CG-X PDF payslip (`format=pdf`), CG-AB `provider_available` includes the widget settings, CG-N sibling slot leaves `open_offers`
+- [x] SP-07 clinician `score`; SP-18 condition label; SP-08 deletion SOP lists what stays
+- [ ] SP-08 purge job for kept records after their legal period (owner / counsel)
+- [x] `0053` re-pointed to `0052` after slice 9 (#117) merged
+
 ## Backlog / upcoming
 - [ ] **Founder decisions** for WhatsApp (PRD §16, D1–D11) and the Admin Console (PRD §14, A1–A10), including caregiver payout share, city pricing and the refund approval limit
 - [x] Push notifications for caregiver job offers (Expo). 2026-10-05, C3, [SOP](../sop/2026-10-05-caregiver-mobile-support.md). Patient-side pushes for app bookers: built 2026-11-07 (P8-BE, see section 3).

@@ -552,8 +552,10 @@ def test_the_identity_endpoints_need_a_token(db, client):
 
 def test_reading_needs_caregivers_read_only(db, client):
     c = cg(db, "needs_review")
-    assert client.get(f"{BASE}/{c.id}", headers=admin_headers(db, "read_only_analyst")).status_code == 403
-    assert client.get(BASE, params={"identity": "needs_review"}, headers=admin_headers(db, "read_only_analyst")).status_code == 403
+    nobody = auth_headers(make_admin(db, [], password=None))  # no role (the analyst holds caregivers.read since ADM-11)
+    assert client.get(f"{BASE}/{c.id}", headers=nobody).status_code == 403
+    assert client.get(BASE, params={"identity": "needs_review"}, headers=nobody).status_code == 403
+    assert client.get(f"{BASE}/{c.id}", headers=admin_headers(db, "read_only_analyst")).status_code == 403  # held back (PII)
     for role in ("finance", "support", "operations"):  # they hold caregivers.read, as for the rest of the detail
         assert client.get(f"{BASE}/{c.id}", headers=admin_headers(db, role)).status_code == 200
 

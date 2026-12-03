@@ -96,7 +96,9 @@ ROLE_PERMISSIONS: Dict[str, FrozenSet[str]] = {
         "clinical.read", "support.inbox", "fallguard.write", "prescriptions.manage",
         "careplans.read", "careplans.write", "careplans.templates",
     }),
-    READ_ONLY_ANALYST: frozenset({"dashboard.read"}),
+    # ADM-11 (owner 2026-12-02): reads whose endpoints already mask PII only. payments.read and caregivers.read wait until their
+    # endpoints mask by people.pii (migration 0053 says why).
+    READ_ONLY_ANALYST: frozenset({"dashboard.read", "bookings.read", "people.read"}),
 }
 
 assert set(ROLE_PERMISSIONS) == set(ROLE_NAMES)

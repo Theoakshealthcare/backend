@@ -20,6 +20,7 @@ from app.db.models.care_package_slot import NEEDS_STAFF, CarePackageSlot
 from app.db.models.patient import Patient
 from app.db.models.user import User
 from app.services.admin_bookings import _minutes, _party
+from app.services.admin_manual_offers import pending_manual_offers
 
 # Most urgent first: nobody took it, then a caregiver left, then still being offered.
 _URGENCY = {"unfilled": 0, "replacing": 1, "open": 2}
@@ -44,6 +45,7 @@ def staffing_queue(db: Session, admin: AdminUser, *, status: Optional[str], limi
     alert_first = case((CarePackageSlot.unstaffed_alerted_at.isnot(None) & CarePackageSlot.first_filled_at.is_(None), 0), else_=1)
     rows = query.order_by(alert_first, urgency, Booking.scheduled_date.asc(), CarePackageSlot.id).limit(limit).offset(offset).all()
     pii = "people.pii" in admin.permissions
+    offers = pending_manual_offers(db, [booking.id for _, _, booking, _, _ in rows], pii)
     items = []
     for slot, order, booking, patient, phone in rows:
         since = booking.dispatch_started_at or booking.created_at
@@ -56,6 +58,7 @@ def staffing_queue(db: Session, admin: AdminUser, *, status: Optional[str], limi
             "booking_code": booking.booking_code, "dispatch_state": booking.dispatch_state,
             "first_visit_at": booking.scheduled_date, "waiting_minutes": _minutes(now - since),
             "label": f"{order.order_code}: {slot.provider_kind.capitalize()} {slot.ordinal}, month {slot.month_index} of {order.term_months}",
+            "pending_offer": offers.get(booking.id),
             "unstaffed_days": int(slot.unstaffed_days or 0),
             "overdue": slot.unstaffed_alerted_at is not None and slot.first_filled_at is None,
             "refund_option_open": slot.refund_option_notified_at is not None and slot.first_filled_at is None

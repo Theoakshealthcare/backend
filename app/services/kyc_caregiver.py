@@ -66,6 +66,13 @@ def attempts_used(attempts) -> int:
     return sum(1 for a in attempts if a.status not in UNCOUNTED_STATUSES and RESET_MARK not in (a.reason_codes or ()))
 
 
+def widget_configured() -> bool:
+    """True when every Dojah widget setting the app needs is present. Without them ``start_session`` answers 503, so the state
+    endpoint must not say the provider is available (CG-AB: the carer was stuck at step 3 with no "continue without" option)."""
+    return bool(settings.DOJAH_APP_ID and settings.DOJAH_PUBLIC_KEY and settings.DOJAH_WIDGET_ID
+                and settings.KYC_WIDGET_PUBLIC_BASE_URL)
+
+
 class KycError(Exception):
     def __init__(self, status_code: int, code: str, message: str):
         super().__init__(message)
@@ -90,6 +97,7 @@ class CaregiverIdentityService:
         used = attempts_used(attempts)
         if available is None:
             available = self.availability.is_available()
+        available = bool(available and widget_configured())
         eligible = caregiver.identity_verification_status in RETRYABLE_IDENTITY_STATUSES and caregiver.profile_completion_step >= MIN_STEP
         return {
             "status": caregiver.identity_verification_status,
@@ -118,7 +126,7 @@ class CaregiverIdentityService:
                             "The identity-check consent text has changed. Reload and agree to the current version.")
         app_id, public_key, widget_id = settings.DOJAH_APP_ID, settings.DOJAH_PUBLIC_KEY, settings.DOJAH_WIDGET_ID
         available = self.availability.is_available()
-        if not (app_id and public_key and widget_id and settings.KYC_WIDGET_PUBLIC_BASE_URL) or not available:
+        if not widget_configured() or not available:
             raise KycError(503, "PROVIDER_UNAVAILABLE", "Identity verification is temporarily unavailable. Please try again later.")
 
         attempts = self._attempts(caregiver)

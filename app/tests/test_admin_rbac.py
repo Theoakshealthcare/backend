@@ -208,7 +208,10 @@ def test_prd_spot_checks():
     assert "caregivers.suspend" in p["operations"]  # PRD: Ops may suspend but not approve
     assert "refunds.approve" in p["finance"] and "refunds.approve" not in p["support"]
     assert "bookings.cancel_request" in p["support"] and "bookings.cancel" not in p["support"]
-    assert p["read_only_analyst"] == {"dashboard.read"}
+    # ADM-11 (owner 2026-12-02): the analyst reads the console, writes nothing and sees no PII, health text, documents or messages
+    assert p["read_only_analyst"] == {"dashboard.read", "bookings.read", "people.read"}
+    assert not {"payments.read", "caregivers.read", "people.pii"} & p["read_only_analyst"]  # those reads show unmasked PII today
+    assert all(perm.endswith(".read") for perm in p["read_only_analyst"])
     assert "clinical.read" in p["clinical_reviewer"] and "clinical.read" not in p["operations"]
     assert "admins.manage" not in set().union(*(v for k, v in p.items() if k != "super_admin"))
     # Finance reads the audit trail of the payouts it approves (owner decision 2026-10-19); nobody else but the Super Admin does

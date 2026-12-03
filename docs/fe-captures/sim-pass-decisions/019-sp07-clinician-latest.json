@@ -1,0 +1,68 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/fallguard/clinician/patients/a41c9a0a-83b1-4ee8-a2ef-03c97541fc61/latest",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "assessment_id": "4e113147-42bc-4110-910f-4eee52ec89a0",
+      "patient": {
+        "id": "a41c9a0a-83b1-4ee8-a2ef-03c97541fc61",
+        "name": "Ada Okafor"
+      },
+      "assessed_at": "2026-12-02T10:33:41.706144",
+      "can_override": true,
+      "original_tier": "LOW",
+      "shown_tier": "LOW",
+      "gate_tier": "LOW",
+      "lowest_allowed_tier": "LOW",
+      "urgent": false,
+      "provisional": false,
+      "score": 2,
+      "why": [],
+      "overrides": [],
+      "reasons": [
+        {
+          "code": "RECENT_FALL_NOT_CAPTURED",
+          "label": "A recent fall is not in the answers"
+        },
+        {
+          "code": "COGNITIVE_IMPAIRMENT_AFFECTED_ANSWERS",
+          "label": "Memory or thinking problems affected the answers"
+        },
+        {
+          "code": "INFORMANT_DISAGREES",
+          "label": "A family member or carer disagrees with the answers"
+        },
+        {
+          "code": "SCORE_UNDERSTATED_RISK",
+          "label": "The score is lower than this person's real risk"
+        },
+        {
+          "code": "SCORE_OVERSTATED_RISK",
+          "label": "The score is higher than this person's real risk"
+        },
+        {
+          "code": "OBJECTIVE_TEST_FINDINGS",
+          "label": "My own tests and observations show something different"
+        },
+        {
+          "code": "OTHER",
+          "label": "Another reason (say what in the note)"
+        }
+      ],
+      "tiers": [
+        "LOW",
+        "INTERMEDIATE",
+        "HIGH"
+      ],
+      "note_max_chars": 500
+    }
+  }
+}

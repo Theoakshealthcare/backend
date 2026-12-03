@@ -235,7 +235,7 @@ def test_reads_need_an_admin_with_bookings_read(db, client, path):
     assert client.get(f"{URL}{path}").status_code == 401
     patient = make_patient(db)
     assert client.get(f"{URL}{path}", headers=auth_headers(patient.user)).status_code == 401
-    nobody = make_admin(db, ["read_only_analyst"], password=None)
+    nobody = make_admin(db, [], password=None)  # no role: the analyst reads prices since ADM-11 (bookings.read)
     assert client.get(f"{URL}{path}", headers=auth_headers(nobody)).status_code == 403
     ok = make_admin(db, ["support"], password=None)
     assert client.get(f"{URL}{path}", headers=auth_headers(ok)).status_code == 200

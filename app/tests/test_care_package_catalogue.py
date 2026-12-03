@@ -177,6 +177,7 @@ def test_the_catalogue_carries_tasks_conditions_addons_discounts_and_the_vip_con
 def test_the_catalogue_never_tells_the_app_which_conditions_trigger_the_combo(db, client):
     body = client.get(f"{API}/catalogue", headers=_headers(db)).json()
     assert all(set(c) == {"code", "label"} for c in body["conditions"])
+    assert {c["code"]: c["label"] for c in body["conditions"]}["urtis"] == "Upper respiratory tract infections"  # SP-18, 0053
 
 
 def test_the_vip_number_comes_from_config(db, client, monkeypatch):

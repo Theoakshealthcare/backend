@@ -318,6 +318,23 @@ def test_a_caregiver_who_holds_one_slot_is_not_offered_the_other_and_cannot_acce
     assert [s.caregiver_id for s in slots(db, oid)] == [a.id, b.id]
 
 
+def test_a_held_slot_drops_the_sibling_slot_offer_from_the_caregivers_home(db, client, patient, fake_paystack):
+    # CG-N: wave 1 offers both slots to both candidates; once a holds one, the other leaves a's New Request list (b still sees it)
+    a, b = candidate(db, 0), candidate(db, 1)
+    oid = paid_order(db, client, patient.user)
+    first, second = slots(db, oid)
+
+    def offered(cg):
+        r = client.get("/api/v1/caregiver/home", headers=auth_headers(cg.user))
+        assert r.status_code == 200, r.text
+        return {o["booking_id"] for o in r.json()["open_offers"]}
+
+    assert offered(a) == offered(b) == {str(first.booking_id), str(second.booking_id)}
+    accept(db, first.booking_id, a.id)
+    assert offered(a) == set()  # the first is hers now (not an offer), the second is a sibling she may not take
+    assert offered(b) == {str(second.booking_id)}
+
+
 def test_the_same_caregiver_may_hold_slots_of_two_different_orders(db, client, patient, fake_paystack):
     a = candidate(db)
     one, two = paid_order(db, client, patient.user), paid_order(db, client, patient.user)

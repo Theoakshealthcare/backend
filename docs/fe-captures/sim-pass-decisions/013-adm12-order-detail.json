@@ -1,0 +1,148 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/packages/orders/3d7f4c20-2d15-4288-8d8b-f55ccb1abd02",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "3d7f4c20-2d15-4288-8d8b-f55ccb1abd02",
+      "order_code": "PKG-P5VAWUNO",
+      "patient_id": "730b3701-2baf-40a9-a575-efe261ae3ccf",
+      "patient_name": "Bola Adebayo",
+      "patient_masked": false,
+      "family": "carer",
+      "tier": "basic",
+      "term_months": 1,
+      "total_kobo": 17000000,
+      "status": "active",
+      "payment_status": "paid",
+      "paid_at": "2026-12-02T10:33:45.674327",
+      "refund_required": false,
+      "created_at": "2026-12-02T10:33:45.633593",
+      "ends_on": "2027-01-02",
+      "renews_order_id": null,
+      "staffed_months": [
+        1
+      ],
+      "refund_needs_finance_review": true,
+      "staffing": "partial",
+      "slots": [
+        {
+          "id": "ce118537-f7ea-4d49-b1fb-699782499550",
+          "month_index": 1,
+          "provider_kind": "carer",
+          "ordinal": 2,
+          "status": "open",
+          "provider_pay_kobo": 6800000,
+          "visit_minutes": 240,
+          "visit_days": 22,
+          "filled_at": null,
+          "booking_id": "1fca8be5-b085-4fcb-a798-fff7fdc496f9",
+          "booking_code": "E7GLI67W",
+          "dispatch_state": "unmatched",
+          "caregiver_id": null,
+          "caregiver_name": null,
+          "pending_offer": {
+            "caregiver_id": "5e44c2fc-0ab7-4b45-ba74-0906226c8ffa",
+            "caregiver_name": "Chidi Eze",
+            "offered_at": "2026-12-02T10:36:10.064800",
+            "offered_by": "Placeholder Admin"
+          }
+        },
+        {
+          "id": "9b7dfb80-a61f-4964-99f7-931ad3278dac",
+          "month_index": 1,
+          "provider_kind": "carer",
+          "ordinal": 1,
+          "status": "filled",
+          "provider_pay_kobo": 6800000,
+          "visit_minutes": 240,
+          "visit_days": 22,
+          "filled_at": "2026-12-02T10:36:10.000873",
+          "booking_id": "2ad95640-e92d-4e89-9532-d82ef360ed7e",
+          "booking_code": "15HANV9X",
+          "dispatch_state": "matched",
+          "caregiver_id": "ae5fdc3e-55a0-4cbb-ba80-2aa73b6e3553",
+          "caregiver_name": "Grace Adeyemi",
+          "pending_offer": null
+        }
+      ],
+      "plan": {
+        "display_name": "Carers Basic",
+        "provider_slots": [
+          {
+            "kind": "carer",
+            "count": 2
+          }
+        ],
+        "monthly_visits": []
+      },
+      "starts_on": "2026-12-03",
+      "price": {
+        "monthly_package_kobo": 17000000,
+        "monthly_addons_kobo": 0,
+        "subtotal_kobo": 17000000,
+        "discount_kobo": 0,
+        "total_kobo": 17000000
+      },
+      "addons": [],
+      "task_codes": [
+        "laundry"
+      ],
+      "specialist_choices": [],
+      "address_visible": true,
+      "patient_address": "12 Admiralty Way, Lekki Phase 1",
+      "patient_city": "Lagos",
+      "patient_state": "Lagos",
+      "booking_for": "Myself",
+      "paystack_reference": "PKG_P5VAWUNO_730b3701",
+      "payment_expires_at": "2026-12-03T10:33:45.610306",
+      "paid_kobo": 17000000,
+      "paystack_fee_kobo": 25000,
+      "payment_failure_reason": null,
+      "refund_required_reason": null,
+      "pay_terms": {
+        "monthly": {
+          "units": [
+            {
+              "kind": "carer",
+              "unit": "slot",
+              "weight": "1.000",
+              "ordinal": 1,
+              "provider_pay_kobo": 6800000
+            },
+            {
+              "kind": "carer",
+              "unit": "slot",
+              "weight": "1.000",
+              "ordinal": 2,
+              "provider_pay_kobo": 6800000
+            }
+          ],
+          "pool_kobo": 13600000,
+          "package_kobo": 17000000,
+          "platform_kobo": 3400000
+        },
+        "weights": {
+          "carer": "1.000",
+          "nurse": "1.000",
+          "doctor": "1.000",
+          "nutritionist": "1.000",
+          "physiotherapist": "1.000"
+        },
+        "cut_percent": 20,
+        "addon_visits": []
+      },
+      "idempotency_key": "01f8746f287e45b48e0be6481ac3e176",
+      "cancellation": null,
+      "refund_kobo": 0,
+      "cancelled_by_admin_id": null
+    }
+  }
+}

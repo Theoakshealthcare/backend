@@ -81,6 +81,7 @@ from app.services import booking_events, care_package_staffing, dispatch, dropou
 from app.services.booking_cancellation import flag_refund
 from app.services.notification_service import NotificationService
 from app.services import push as push_service
+from app.services.admin_manual_offers import pending_manual_offers
 from app.services.audit import AuditService
 
 logger = logging.getLogger(__name__)
@@ -352,6 +353,7 @@ class AdminBookingService:
         rows = query.order_by(Booking.scheduled_date.asc(), Booking.id).limit(limit).offset(offset).all()
         items = []
         labels = care_package_staffing.package_labels(self.db, [r[0] for r in rows])
+        offers = pending_manual_offers(self.db, [r[0].id for r in rows], "people.pii" in admin.permissions)
         for row in rows:
             b = row[0]
             queue_reason = "address_check" if b.needs_address_check else (
@@ -359,7 +361,7 @@ class AdminBookingService:
             since = b.dispatch_started_at or b.created_at
             items.append(UnmatchedItem(
                 **self._list_item(admin, row, now, labels), queue_reason=queue_reason,
-                waiting_minutes=_minutes(now - since)))
+                waiting_minutes=_minutes(now - since), pending_offer=offers.get(b.id)))
         return UnmatchedList(items=items, total=total, limit=limit, offset=offset)
 
     def candidates(self, booking_id: UUID, radius_km: Optional[float]) -> CandidateList:

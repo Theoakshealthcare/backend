@@ -341,6 +341,14 @@ def test_an_unconfigured_widget_is_an_outage_not_a_half_session(db, client, monk
     assert rows(db, IdentityVerification, caregiver_id=caregiver.id) == []
 
 
+@pytest.mark.parametrize("setting", ["DOJAH_APP_ID", "DOJAH_PUBLIC_KEY", "DOJAH_WIDGET_ID", "KYC_WIDGET_PUBLIC_BASE_URL"])
+def test_an_unconfigured_widget_is_reported_as_unavailable_by_the_state(db, client, monkeypatch, setting):
+    # CG-AB: the state said "available" while POST /sessions answered 503, so the app could not offer "continue without for now"
+    monkeypatch.setattr(settings, setting, "")
+    body = get_state(client, cg(db)).json()
+    assert body["provider_available"] is False and body["can_start"] is False
+
+
 # --- POST /identity-verification/{id}/client-event --------------------------------------------------------------------------
 def started(db, client):
     caregiver = cg(db)

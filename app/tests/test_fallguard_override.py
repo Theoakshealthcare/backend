@@ -493,7 +493,8 @@ def test_the_clinicians_view_has_the_tier_the_floor_the_reasons_and_no_answers_a
     assert v["overrides"] == [] and v["note_max_chars"] == 500 and v["tiers"] == ["LOW", "INTERMEDIATE", "HIGH"]
     assert [x["code"] for x in v["reasons"]] == list(fallguard_override.REASON_LABELS) and all(x["label"] for x in v["reasons"])
     assert set(v) == {"assessment_id", "patient", "assessed_at", "can_override", "original_tier", "shown_tier", "gate_tier",
-                      "lowest_allowed_tier", "urgent", "provisional", "why", "overrides", "reasons", "tiers", "note_max_chars"}
+                      "lowest_allowed_tier", "urgent", "provisional", "why", "overrides", "reasons", "tiers", "note_max_chars", "score"}
+    assert v["score"] == 4  # SP-07: the stored number, for the clinician only (the patient app shows the tier alone)
     assert audit(db) == [("RESULT_VIEWED_BY_CLINICIAN", "NURSE", "assessment", str(a.id))]
 
 

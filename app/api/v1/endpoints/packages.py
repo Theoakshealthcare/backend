@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_patient, get_current_user, get_db
 from app.db.models.user import User
 from app.schemas.care_package import (
-    CancelIn, CancelPreviewOut, CancelResultOut, CatalogueOut, OrderCreatedOut, OrderCreateIn, OrderListOut, OrderOut, OrderVerifyOut, PatientVisitsOut, PaymentLinkIn, QuoteIn, QuoteOut,
+    PackageCancelIn, CancelPreviewOut, CancelResultOut, CatalogueOut, OrderCreatedOut, OrderCreateIn, OrderListOut, OrderOut, OrderVerifyOut, PatientVisitsOut, PaymentLinkIn, QuoteIn, QuoteOut,
     SlotCancelResultOut, UnfilledOut)
 from app.services import care_package_cancel, care_package_unfilled
 from app.services import care_package_orders as orders
@@ -138,7 +138,7 @@ def get_cancellation_preview(order_id: UUID, user: User = Depends(get_current_pa
     409: {"description": "detail.code order_not_cancellable, nothing_to_cancel (last month), renewal_paid (cancel the paid renewal first; detail.renewal_order_id)"},
     503: {"description": "detail.code payment_check_unavailable (an unpaid order: Paystack could not be asked whether it was paid); nothing changed"}},
     summary="Cancel a package: it ends with the month that has started; the unused months are refunded after approval")
-def cancel_order(order_id: UUID, body: Optional[CancelIn] = Body(None), user: User = Depends(get_current_patient),
+def cancel_order(order_id: UUID, body: Optional[PackageCancelIn] = Body(None), user: User = Depends(get_current_patient),
                  db: Session = Depends(get_db)) -> Any:
     """Cancels the order. **A paid package keeps serving the month that has started; the later months are cancelled** (their carers
     released, their visits cancelled) and a refund REQUEST for the unused months is created: a person at Oakly approves it, nothing is
@@ -173,7 +173,7 @@ _UNFILLED_409 = {"description": "detail.code slot_filled (someone took it), opti
 @router.post("/orders/{order_id}/slots/{slot_id}/cancel", response_model=SlotCancelResultOut, responses={
     404: {"description": "detail.code order_not_found or slot_not_found"}, 409: _UNFILLED_409},
     summary="Cancel a carer/nurse place nobody ever filled, for a refund of its share (after approval)")
-def cancel_unfilled_slot(order_id: UUID, slot_id: UUID, body: Optional[CancelIn] = Body(None), user: User = Depends(get_current_patient),
+def cancel_unfilled_slot(order_id: UUID, slot_id: UUID, body: Optional[PackageCancelIn] = Body(None), user: User = Depends(get_current_patient),
                          db: Session = Depends(get_db)) -> Any:
     """Cancels that place for the rest of the package and creates a refund REQUEST for its share of the price over the whole term: a person at
     Oakly approves it, nothing is refunded automatically. The rest of the package carries on. Repeating the call changes nothing
@@ -193,7 +193,7 @@ def cancel_unfilled_slot(order_id: UUID, slot_id: UUID, body: Optional[CancelIn]
                                                   "order_not_cancellable, renewal_paid (detail.renewal_order_id)"},
     503: {"description": "detail.code payment_check_unavailable (an unpaid renewal could not be checked with Paystack); nothing changed"}},
     summary="Cancel the whole package because nobody ever filled any carer/nurse place; refunded after approval")
-def cancel_unfilled_order(order_id: UUID, body: Optional[CancelIn] = Body(None), user: User = Depends(get_current_patient),
+def cancel_unfilled_order(order_id: UUID, body: Optional[PackageCancelIn] = Body(None), user: User = Depends(get_current_patient),
                           db: Session = Depends(get_db)) -> Any:
     """Open only when every carer/nurse place was never filled for `refund_after_days` (see `GET .../unfilled-slots`, `whole_order`). Every place is
     cancelled; the months that started keep their specialist visits and add-ons until `cancellation.effective_on`, later months are cancelled;

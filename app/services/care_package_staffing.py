@@ -486,7 +486,9 @@ def admin_slots(db: Session, order_id: uuid.UUID, pii: bool = False) -> List[Dic
     """Every slot of an order for the admin: unfilled ones first (the people who must act), then by month. The caregiver's name is
     shortened ("Ada O.") unless ``pii``, like the caregiver on an admin booking."""
     from app.services.admin_bookings import mask_name  # local: admin_bookings imports this module
+    from app.services.admin_manual_offers import pending_manual_offers
     slots = slots_of(db, order_id)
+    offers = pending_manual_offers(db, [s.booking_id for s in slots if s.booking_id], pii) if slots else {}
     bookings = {b.id: b for b in db.query(Booking).filter(Booking.id.in_([s.booking_id for s in slots if s.booking_id]))} if slots else {}
     names = {c.id: c.full_name for c in db.query(Caregiver.id, Caregiver.full_name).filter(
         Caregiver.id.in_([s.caregiver_id for s in slots if s.caregiver_id]))} if slots else {}
@@ -502,6 +504,7 @@ def admin_slots(db: Session, order_id: uuid.UUID, pii: bool = False) -> List[Dic
                      "booking_id": str(s.booking_id) if s.booking_id else None,
                      "booking_code": b.booking_code if b else None, "dispatch_state": b.dispatch_state if b else None,
                      "caregiver_id": str(s.caregiver_id) if s.caregiver_id else None,
-                     "caregiver_name": (names.get(s.caregiver_id) if pii or s.caregiver_id not in names else mask_name(names[s.caregiver_id]))})
+                     "caregiver_name": (names.get(s.caregiver_id) if pii or s.caregiver_id not in names else mask_name(names[s.caregiver_id])),
+                     "pending_offer": offers.get(s.booking_id)})
     rows.sort(key=lambda r: (r["status"] not in NEEDS_STAFF, r["month_index"], r["provider_kind"], r["ordinal"]))
     return rows

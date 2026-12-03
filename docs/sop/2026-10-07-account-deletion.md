@@ -103,3 +103,32 @@ Run `alembic upgrade head` (round-trip tested). Roll back by reverting the commi
 Full suite: 1777 passed. CI steps clean.
 
 Known gap: a Paystack charge that succeeds after its deposit was marked failed here would still be credited by the existing webhook (`process_successful_payment` does not require `pending`). That is the pre-existing webhook behaviour and now lands in an erased patient's wallet; closing it needs a webhook change (ignore deposits for inactive patients and flag them for refund).
+
+## What stays after a deletion: the current list (updated 2026-12-02, SP-08)
+
+The apps' Delete Account dialog used to say "all your data will be deleted", which promised more than this service does. The owner
+approved interim wording on 2026-12-02 (**pending legal approval**): "Your profile and personal details are removed. Records we must
+keep by law, such as payments and FallGuard assessments, are kept for their legal period and then deleted." This table is what that
+sentence stands on, read from `app/services/account_erasure.py` as it is on `develop` at `682c6d3`. Anyone changing the eraser updates
+this table in the same PR.
+
+| Data | On deletion | Where in the code |
+|---|---|---|
+| Name, email, phone, photo, password, date of birth, gender, address, emergency contacts, blood group, allergies, conditions, medications | **Removed** (placeholders: `Deleted user`, `deleted+<uuid>@example.com`) | `_wipe_user`, `_wipe_patient`, `_wipe_caregiver` |
+| Push tokens, the notification feed, caregiver locations, the payout bank account | **Deleted** | `erase` (`PushToken`, `Notification`), `_wipe_caregiver` |
+| Unsubmitted FallGuard draft, voice notes of the person's own visits (rows and audio) | **Deleted** | `_wipe_patient`, `_wipe_voice_notes` |
+| Finished bookings and care package orders: address, coordinates, instructions, condition text, task and condition codes | **Removed**; the rows stay | `_wipe_finished_bookings`, `_wipe_package_orders` |
+| Care plans of the person, caregiver visit documentation text, a clinician's FallGuard note, chat messages the person sent | **Text removed**; the rows (ids, times) stay | `_wipe_care_plans`, `_wipe_visit_documentation`, `_wipe_patient`, `_wipe_user` (chat) |
+| KYC attempts: provider session ids, fingerprints | **Removed**; the attempt rows (status, times) stay | `_wipe_identity_verifications` |
+| Bookings: amounts, references, status, city and state, times | **Kept** | payment and tax records |
+| Wallets, transactions (bank details masked to `******1234`), payouts, refunds | **Kept** | financial records |
+| Consents (with an `account_erasure` withdrawal row added), support tickets, admin audit rows | **Kept** | legal and audit trail |
+| **FallGuard assessments** (answers and result), the clinician review's tier, reason and who/when, red-flag events | **Kept** | health record; the consent text promises `FALLGUARD_ASSESSMENT_RETENTION_YEARS` (7) years |
+| Vitals, prescriptions, medical records, caregiver clinical notes | **Kept**; caregivers' access is revoked | health records |
+| Caregiver background-check evidence, document references (files blanked), approval and suspension records | **Kept** | proof the check happened |
+| Care recipients the person booked for (other people) | **Kept** | other people's data |
+
+**Gap the wording depends on (open):** nothing deletes the kept records when their period ends. There is no retention or purge job
+for FallGuard results, payments or health records yet, so "then deleted" is a promise the code does not keep on its own today.
+Before legal approves the final text, either a purge job is built (with the periods counsel sets) or the sentence is changed. Logged
+as a follow-up in `docs/sop/2026-12-02-sim-pass-decisions-backend.md`.

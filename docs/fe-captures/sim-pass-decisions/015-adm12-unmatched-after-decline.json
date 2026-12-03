@@ -1,0 +1,64 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/bookings/unmatched",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "1fca8be5-b085-4fcb-a798-fff7fdc496f9",
+          "booking_code": "E7GLI67W",
+          "service_type": "caregiver",
+          "scheduled_date": "2026-12-03T08:00:00",
+          "scheduled_end_date": "2026-12-03T12:00:00",
+          "city": "Lagos",
+          "state": "Lagos",
+          "patient": {
+            "id": "730b3701-2baf-40a9-a575-efe261ae3ccf",
+            "full_name": "Bola Adebayo",
+            "phone": "+2348031230002",
+            "masked": false
+          },
+          "caregiver": null,
+          "status": "pending",
+          "payment_status": "paid",
+          "dispatch_state": "unmatched",
+          "total_amount_kobo": 6800000,
+          "channel": "app",
+          "created_at": "2026-12-02T10:33:45.723200",
+          "age_minutes": 2,
+          "needs_address_check": false,
+          "refund_required": false,
+          "no_show_flagged_at": null,
+          "no_show_suspected": false,
+          "package": {
+            "order_id": "3d7f4c20-2d15-4288-8d8b-f55ccb1abd02",
+            "order_code": "PKG-P5VAWUNO",
+            "slot_id": "ce118537-f7ea-4d49-b1fb-699782499550",
+            "visit_id": null,
+            "month_index": 1,
+            "months_total": 1,
+            "provider_kind": "carer",
+            "ordinal": 2,
+            "slot_status": "open",
+            "visit_status": null,
+            "label": "PKG-P5VAWUNO: Carer 2, month 1 of 1"
+          },
+          "queue_reason": "unmatched",
+          "waiting_minutes": 2,
+          "pending_offer": null
+        }
+      ],
+      "total": 1,
+      "limit": 25,
+      "offset": 0
+    }
+  }
+}

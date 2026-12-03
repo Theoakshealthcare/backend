@@ -6,6 +6,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
+from app.schemas.admin_booking import PendingOfferOut
 from app.schemas.booking import _CHANNELS_DESCRIPTION, PaymentChannels
 
 
@@ -360,6 +361,7 @@ class AdminSlotOut(BaseModel):
     dispatch_state: Optional[str]
     caregiver_id: Optional[str]
     caregiver_name: Optional[str]
+    pending_offer: Optional[PendingOfferOut] = Field(None, description="an admin's offer still waiting for the caregiver's answer; null when none")
 
 
 class StaffingQueueItem(BaseModel):
@@ -382,6 +384,7 @@ class StaffingQueueItem(BaseModel):
     first_visit_at: datetime
     waiting_minutes: int
     label: str
+    pending_offer: Optional[PendingOfferOut] = Field(None, description="an admin's offer still waiting for the caregiver's answer; null when none")
     unstaffed_days: int = Field(0, description="month 1: whole days since its first visit day with nobody on it (the term is extended by them)")
     overdue: bool = Field(False, description="true once the unfilled alert fired: nobody ever took it within the grace days")
     refund_option_open: bool = Field(False, description="true once the patient may cancel this place for a refund (never filled, 14 days)")
@@ -425,7 +428,7 @@ class AdminOrderDetail(AdminOrderRow):
     extension_days: int = Field(0, description="days `ends_on` was moved past the term as sold (a month-1 place went unfilled)")
 
 
-class CancelIn(BaseModel):
+class PackageCancelIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     reason: Optional[str] = Field(None, max_length=500, description="why (optional for the patient)")

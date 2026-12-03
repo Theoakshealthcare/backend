@@ -86,6 +86,7 @@ def test_roles_and_permissions_are_seeded(scratch):
     expected["super_admin"].discard("refunds.approve_above_limit")  # added by 0014
     for role in ("super_admin", "clinical_reviewer"):
         expected[role] -= {"careplans.read", "careplans.write", "careplans.templates"}  # added by 0019
+    expected["read_only_analyst"] -= {"bookings.read", "people.read"}  # added by 0053 (ADM-11)
     assert seeded == expected
 
 
