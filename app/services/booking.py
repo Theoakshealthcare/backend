@@ -809,7 +809,11 @@ class BookingService:
             ).all()
             booking_ids = [n.booking_id for n in notifications]
             query = self.db.query(Booking).filter(Booking.id.in_(booking_ids))
-        
+            from app.services import care_package_staffing  # local: it imports the dispatch module, which imports this one
+            # CG-N (sim pass 2, M-1): a slot of a package month in which she already holds another slot is no offer she can take
+            return [b for b in query.order_by(Booking.created_at.desc()).all()
+                    if not care_package_staffing.is_held_slot_sibling(self.db, b, caregiver_id)]
+
         elif status:
             query = query.filter(Booking.status == status)
         
@@ -823,8 +827,11 @@ class BookingService:
         
         if unread_only:
             query = query.filter(BookingNotification.is_read == False)
-        
-        return query.order_by(BookingNotification.created_at.desc()).all()
+
+        from app.services import care_package_staffing  # local: it imports the dispatch module, which imports this one
+        # CG-N (sim pass 2, M-1): an unanswered offer of a sibling slot is dropped; answered ones stay as history
+        return [n for n in query.order_by(BookingNotification.created_at.desc()).all()
+                if n.response is not None or not care_package_staffing.is_held_slot_sibling(self.db, n.booking, caregiver_id)]
 
     def send_chat_message(self, booking_id: UUID, sender_id: UUID, message: str) -> ChatMessage:
         """Send a chat message"""

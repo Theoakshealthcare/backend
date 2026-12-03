@@ -335,6 +335,36 @@ def test_a_held_slot_drops_the_sibling_slot_offer_from_the_caregivers_home(db, c
     assert offered(b) == {str(second.booking_id)}
 
 
+def test_a_held_slot_drops_the_sibling_slot_from_new_requests_and_notifications_too(db, client, patient, fake_paystack):
+    # Sim pass 2, M-1: CG-N's rule on the two other lists the app shows offers in. Started on a Tuesday (no weekday leaks in).
+    from app.tests.test_care_package_unfilled import next_tuesday
+    a, b = candidate(db, 0), candidate(db, 1)
+    oid = paid_order(db, client, patient.user, starts_on=next_tuesday().isoformat())
+    first, second = slots(db, oid)
+
+    def new_requests(cg):
+        r = client.get("/api/v1/booking/caregiver/bookings?status=new_requests", headers=auth_headers(cg.user))
+        assert r.status_code == 200, r.text
+        return {x["id"] for x in r.json()}
+
+    def open_offer_notes(cg):
+        r = client.get("/api/v1/booking/caregiver/notifications", headers=auth_headers(cg.user))
+        assert r.status_code == 200, r.text
+        return {n["booking_id"] for n in r.json() if n["response"] is None}
+
+    both = {str(first.booking_id), str(second.booking_id)}
+    assert new_requests(a) == new_requests(b) == open_offer_notes(a) == open_offer_notes(b) == both
+    accept(db, first.booking_id, a.id)
+    assert new_requests(a) == set() and open_offer_notes(a) == set()
+    assert new_requests(b) == open_offer_notes(b) == {str(second.booking_id)}  # b may still take it
+    held = client.get("/api/v1/booking/caregiver/notifications", headers=auth_headers(a.user)).json()
+    assert [(n["booking_id"], n["response"]) for n in held] == [(str(first.booking_id), "accept")]  # her own slot's offer stays
+
+    # CG-M unchanged: accepting the sibling is still refused with the same sentence
+    r = client.post(f"/api/v1/booking/caregiver/action/{second.booking_id}", json={"action": "accept"}, headers=auth_headers(a.user))
+    assert (r.status_code, r.json()["detail"]) == (403, "You already hold another slot of this care package")
+
+
 def test_the_same_caregiver_may_hold_slots_of_two_different_orders(db, client, patient, fake_paystack):
     a = candidate(db)
     one, two = paid_order(db, client, patient.user), paid_order(db, client, patient.user)

@@ -351,6 +351,14 @@ def excluded_caregivers(db: Session, booking: Booking) -> Set[uuid.UUID]:
         CarePackageSlot.id != slot.id, CarePackageSlot.caregiver_id.isnot(None), CarePackageSlot.status == SLOT_FILLED)}
 
 
+def is_held_slot_sibling(db: Session, booking: Booking, caregiver_id: uuid.UUID) -> bool:
+    """Read-only CG-N rule for the caregiver's offer lists (Home, Bookings > New Request, Notifications): True when ``booking`` is a slot
+    of a care package month in which ``caregiver_id`` already holds another slot. Accept refuses such an offer (``holds_another_slot``,
+    ``package_slot_already_held``), so it must not be shown as one she can take. No lock (a list, not an accept); no query for a
+    booking that is not a slot child."""
+    return booking.package_slot_id is not None and caregiver_id in excluded_caregivers(db, booking)
+
+
 def holds_another_slot(db: Session, booking: Booking, caregiver_id: uuid.UUID) -> bool:
     """True when ``caregiver_id`` already holds another slot of this child's order in the same month. Takes the order row lock first
     (the caller holds the booking lock, and every package accept takes the two in this order), so two accepts of two slots of one
