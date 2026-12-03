@@ -28,7 +28,8 @@ from app.tests.fake_meta import fake_paystack  # noqa: F401  (fixture)
 from app.tests.test_care_package_renewal import CHOICE
 from app.tests.test_care_package_visits import boss, outbox  # noqa: F401  (fixtures)
 from app.db.models.booking import BookingNotification
-from app.tests.test_care_package_staffing import API, candidate, paid_order, reload, slots
+from app.tests.test_care_package_staffing import API, candidate, reload, slots
+from app.tests.test_care_package_staffing import paid_order as _paid_order
 from app.tests.test_care_package_staffing import accept as _accept
 
 ADMIN = "/api/v1/admin/packages/orders"
@@ -104,6 +105,22 @@ def notices(db, user_id):
 
 def run(db, day):
     return unfilled.sweep(db, at(day))
+
+
+def next_tuesday() -> date:
+    """The first Tuesday from tomorrow (Lagos), by whatever "today" is now (the real one, or the one ``clock`` pinned)."""
+    tomorrow = orders.home_today(datetime.utcnow()) + timedelta(days=1)
+    return tomorrow + timedelta(days=(1 - tomorrow.weekday()) % 7)
+
+
+def paid_order(db, client, user, **kw):
+    """A paid order that starts on a TUESDAY, whatever day the suite runs on. Without a start date an order starts tomorrow, and the slots
+    visit on weekdays only, so the weekday of the run leaked into the counts: a Saturday or Sunday start moves the first visit to Monday
+    (every count from the first visit day, the 14 days before the refund option, the extension, came out one or two days short), and a
+    last visit that falls on a weekend ends the recipe on the Friday before. A Tuesday start keeps the first visit on the start day and
+    the sold last day, plus up to five make-up days, on a weekday."""
+    kw.setdefault("starts_on", next_tuesday().isoformat())
+    return _paid_order(db, client, user, **kw)
 
 
 def gold(db, client, user, term=3):
