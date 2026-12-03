@@ -77,8 +77,10 @@ services:
       redis:
         condition: service_healthy
     healthcheck:
-      # arq writes a health key to Redis on its first poll and then every hour (TTL one hour + 1 s): `--check` exits 0 while it exists.
-      test: ["CMD", "arq", "--check", "app.worker.WorkerSettings"]
+      # The worker writes a health key to Redis from its poll loop every 30 s (WorkerSettings.health_check_interval;
+      # TTL 31 s). The probe only GETs that key and imports nothing but redis. Not `arq --check`: it imports the whole app
+      # from source on every probe, which on this VPS took about as long as the timeout (docs/sop/2026-12-03-worker-healthcheck.md).
+      test: ["CMD", "python", "/app/scripts/worker_healthcheck.py"]
       interval: 60s
       timeout: 10s
       retries: 3
