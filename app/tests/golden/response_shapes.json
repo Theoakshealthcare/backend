@@ -125,6 +125,8 @@
     "audit_history": [
       {
         "action": "str",
+        "action_label": "str",
+        "admin_name": "str",
         "admin_user_id": "str",
         "created_at": "str",
         "entity_id": "str",

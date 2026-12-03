@@ -1,0 +1,55 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/bookings/46d0258c-29f8-40d3-b5ca-a38a8b5d96df/candidates",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "caregiver_id": "53a822c3-f7b2-4f58-908b-a4eea43af377",
+          "full_name": "Test Caregiver",
+          "specialization": "Nurse",
+          "distance_km": 0.67,
+          "estimated_arrival_minutes": 5,
+          "match_score": 231.66,
+          "skill_match": "exact"
+        },
+        {
+          "caregiver_id": "eee1e86f-ebcb-4a1e-b13a-37abac1e3971",
+          "full_name": "Test Caregiver",
+          "specialization": "Registered nurse",
+          "distance_km": 0.89,
+          "estimated_arrival_minutes": 5,
+          "match_score": 231.22,
+          "skill_match": "exact"
+        },
+        {
+          "caregiver_id": "cd1a8779-2ab7-4671-8799-605c955a57cb",
+          "full_name": "Test Caregiver",
+          "specialization": "General care",
+          "distance_km": 0.44,
+          "estimated_arrival_minutes": 5,
+          "match_score": 222.12,
+          "skill_match": "partial"
+        },
+        {
+          "caregiver_id": "ba6cbf5d-3ea3-4b36-920c-cd19e5c08436",
+          "full_name": "Test Caregiver",
+          "specialization": "Physiotherapy",
+          "distance_km": 0.22,
+          "estimated_arrival_minutes": 5,
+          "match_score": 212.56,
+          "skill_match": "none"
+        }
+      ]
+    }
+  },
+  "note": "Sorted by skill_match (exact, partial, none), then distance_km ascending. Every candidate holds the nurse skill."
+}

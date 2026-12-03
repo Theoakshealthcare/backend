@@ -189,6 +189,7 @@ def test_the_tier_and_family_price_order_is_enforced(client, hdr, db, family, ti
     d = detail(r)
     assert d["code"] == "price_order" and d["dearer"] == dearer and d["cheaper"] == cheaper
     assert "must cost more than" in d["message"]
+    assert "\u20a6" in d["message"] and "(N" not in d["message"]  # ADM-15: the naira sign, not a letter N
     assert audit_rows(db, "care_package.plan.update") == []
 
 

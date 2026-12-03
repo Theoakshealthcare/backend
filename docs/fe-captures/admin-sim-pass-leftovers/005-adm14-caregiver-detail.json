@@ -1,0 +1,98 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/caregivers/7b491e25-cb4d-412b-bb87-eecce093e14b",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "profile": {
+        "id": "7b491e25-cb4d-412b-bb87-eecce093e14b",
+        "user_id": "58d9bc9e-fc4e-4a94-a96c-b83ba75a13c5",
+        "email": "caregiver-e3becb73a3@example.com",
+        "full_name": "Test Caregiver",
+        "phone_number": "+2348584200217",
+        "date_of_birth": null,
+        "gender": null,
+        "state": "Lagos",
+        "address": null,
+        "emergency_contact_phone": null,
+        "specialization": "nurse",
+        "years_of_experience": 5,
+        "preferred_work_hours": null,
+        "service_areas": null,
+        "applying_as": null,
+        "profile_completion_step": 3,
+        "identity_verification_status": "pending",
+        "background_check_status": "pending",
+        "profile_status": "under_review",
+        "terms_accepted": false,
+        "privacy_policy_accepted": false,
+        "background_check_consent": false,
+        "created_at": "2026-12-03T10:33:06.792779",
+        "updated_at": "2026-12-03T10:33:06.792780"
+      },
+      "consents": {
+        "terms_accepted": false,
+        "privacy_policy_accepted": false,
+        "background_check_consent": false,
+        "consent_date": null
+      },
+      "documents": [],
+      "identity": {
+        "status": "pending",
+        "review_reason": null,
+        "attempts_used": 0,
+        "attempts_max": 3,
+        "can_reset": false,
+        "attempts": [],
+        "duplicate_of_caregiver_id": null
+      },
+      "background_check": {
+        "status": "pending",
+        "evidence": null,
+        "decided_by": null,
+        "decided_at": null
+      },
+      "decision": {
+        "approved_by": null,
+        "approved_at": null,
+        "suspended_at": null,
+        "suspension_reason": null,
+        "rejection_reason": null,
+        "changes_requested": null
+      },
+      "skills": [],
+      "requested_skills": [],
+      "licence_checklist": [],
+      "fallguard": {
+        "trained": false,
+        "trained_at": null,
+        "trained_by": null,
+        "can_review_results": false,
+        "clinical_roles": [],
+        "blocked_by": "not_approved",
+        "blocked_message": "Your Oakly account is not approved yet."
+      },
+      "audit_history": [
+        {
+          "id": "589b400d-9685-4fc1-8d75-122124d403bf",
+          "action": "caregiver.view",
+          "action_label": "Viewed the application",
+          "admin_user_id": "08beba31-8f82-451b-b120-b4e8501b9e75",
+          "admin_name": "Placeholder Admin",
+          "entity_type": "caregiver",
+          "entity_id": "7b491e25-cb4d-412b-bb87-eecce093e14b",
+          "reason": null,
+          "created_at": "2026-12-03T10:33:06.826731"
+        }
+      ]
+    }
+  },
+  "note": "audit_history[]: action (raw key), action_label (words), admin_name. The first view of this page is listed."
+}

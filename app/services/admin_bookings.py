@@ -42,7 +42,7 @@ from app.db.models.caregiver import Caregiver
 from app.db.models.patient import Patient, PatientTransaction
 from app.db.models.user import User
 from app.db.models.whatsapp_booking import BookingEvent
-from app.services import booking_reschedule
+from app.services import admin_labels, booking_reschedule
 from app.schemas.admin_booking import (
     VisitDayOut,
     AddressOut,
@@ -78,6 +78,7 @@ from app.schemas.admin_booking import (
 )
 from app.services import booking_cancellation as cancellation
 from app.services import booking_events, care_package_staffing, dispatch, dropout, earnings, patient_booking_cancel, visit_days
+from app.services.booking import specialization_match
 from app.services.booking_cancellation import flag_refund
 from app.services.notification_service import NotificationService
 from app.services import push as push_service
@@ -85,6 +86,8 @@ from app.services.admin_manual_offers import pending_manual_offers
 from app.services.audit import AuditService
 
 logger = logging.getLogger(__name__)
+
+SKILL_MATCH_RANK = {"exact": 0, "partial": 1, "none": 2}  # candidate order: best match first
 
 ACTIVE_VISIT = (BookingStatus.ACCEPTED, BookingStatus.EN_ROUTE)
 CAN_BE_CANCELLED = (BookingStatus.PENDING, BookingStatus.ACCEPTED, BookingStatus.EN_ROUTE)
@@ -369,13 +372,18 @@ class AdminBookingService:
         if booking is None:
             raise BookingNotFound()
         found = dispatch.find_candidates(self.db, booking, datetime.utcnow(), radius_km)
-        return CandidateList(items=[
+        items = [
             CandidateOut(
                 caregiver_id=c["caregiver_id"], full_name=c["full_name"], specialization=c.get("specialization"),
                 distance_km=c["distance_km"], estimated_arrival_minutes=c.get("estimated_arrival_minutes", 0),
-                match_score=c.get("final_match_score", c.get("match_score", 0)))
+                match_score=c.get("final_match_score", c.get("match_score", 0)),
+                skill_match=specialization_match(c.get("specialization"), booking.service_type))
             for c in found
-        ])
+        ]
+        # ADM-23: the admin picks from a list in a stated order (best specialization match, then nearest), not the
+        # dispatch score, whose time-of-day bonus makes neighbours with equal skill look shuffled.
+        items.sort(key=lambda c: (SKILL_MATCH_RANK[c.skill_match], c.distance_km, -c.match_score))
+        return CandidateList(items=items)
 
     def _clinical(self, admin: AdminUser, b: Booking) -> Tuple[ClinicalOut, List[str]]:
         """The condition and instructions, readable only with clinical.read. Returns the fields revealed so the
@@ -555,24 +563,26 @@ class AdminBookingService:
         for n, name in notices:
             if n.notification_type == "new_booking":
                 if n.response_at:
-                    t.append(TimelineEntry(at=n.response_at, kind="offer_response", title=f"Offer {n.response}",
-                                           actor=f"caregiver: {mask_name(name)}"))
+                    t.append(TimelineEntry(at=n.response_at, kind="offer_response",
+                                           title=admin_labels.offer_response_label(n.response),
+                                           actor=f"caregiver: {mask_name(name)}", code=n.response))
             else:
                 t.append(TimelineEntry(at=n.created_at, kind="notification_queued", title=n.title,
                                        actor="system", detail=f"to caregiver {mask_name(name)}"))
         for e in events:
-            t.append(TimelineEntry(at=e.created_at, kind="notification_queued", title=f"Event queued: {e.event}",
-                                   actor="system"))
+            label = admin_labels.event_label(e.event)
+            t.append(TimelineEntry(at=e.created_at, kind="notification_queued", title=f"Notice queued: {label}",
+                                   actor="system", code=e.event))
             if e.delivered_at:
                 t.append(TimelineEntry(at=e.delivered_at, kind="notification_delivered",
-                                       title=f"Event delivered: {e.event}", actor="system"))
+                                       title=f"Notice sent: {label}", actor="system", code=e.event))
         if b.actual_start_time:
             t.append(TimelineEntry(at=b.actual_start_time, kind="visit_started", title="Visit started"))
         if b.actual_end_time:
             t.append(TimelineEntry(at=b.actual_end_time, kind="visit_completed", title="Visit completed"))
         for row, admin_name in audit_rows:
-            t.append(TimelineEntry(at=row.created_at, kind="admin_action", title=row.action,
-                                   actor=f"admin: {admin_name}", detail=row.reason))
+            t.append(TimelineEntry(at=row.created_at, kind="admin_action", title=admin_labels.action_label(row.action),
+                                   actor=f"admin: {admin_name}", detail=row.reason, code=row.action))
         t.sort(key=lambda e: e.at)
         return t
 

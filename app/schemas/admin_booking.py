@@ -301,6 +301,10 @@ class TimelineEntry(BaseModel):
     title: str
     actor: Optional[str] = None  # "system", "caregiver: <name>" or "admin: <name>"
     detail: Optional[str] = None
+    code: Optional[str] = Field(None, description=(
+        "The raw key behind the title, for notices, offer responses and admin actions (e.g. 'no_caregiver_found', "
+        "'declined', 'booking.assign'); null for the other kinds. The title is already the human label: show the "
+        "title, use the code only to filter or map."))
 
 
 class RescheduleOut(BaseModel):
@@ -377,6 +381,9 @@ class BookingDetail(BaseModel):
                         "status and scheduled_date describe the CURRENT day.")
 
 
+SkillMatch = Literal["exact", "partial", "none"]
+
+
 class CandidateOut(BaseModel):
     caregiver_id: UUID
     full_name: str
@@ -384,10 +391,12 @@ class CandidateOut(BaseModel):
     distance_km: float
     estimated_arrival_minutes: int
     match_score: float
+    skill_match: SkillMatch = Field(description="How well the caregiver's specialization fits the service (every candidate "
+                                    "holds the skill). The list is sorted by this ('exact' first), then by distance_km.")
 
 
 class CandidateList(BaseModel):
-    items: List[CandidateOut]
+    items: List[CandidateOut] = Field(description="Best skill_match first, then nearest (distance_km ascending).")
 
 
 class BookingActionOut(BaseModel):

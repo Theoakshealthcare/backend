@@ -4,6 +4,8 @@ This covers all three repos: `backend` (FastAPI), `patient` (Expo), and `caregiv
 
 **Remotes (2026-10-12):** `innocent98` GitHub Actions is billing-blocked, so backend PRs and CI now run on `Theoakshealthcare/backend` (remote `oakly`); `origin` is resynced after each work spree.
 
+**Update (2026-12-03, admin sim-pass leftovers, backend half; branch `fix/admin-sim-pass-leftovers`, no migration; [SOP](../sop/2026-12-03-admin-sim-pass-leftovers.md), [FE guide](../fe-integration-guide-admin-sim-pass-leftovers.md), live-captured; section 24):** the owner's batch approval of the admin pass's Low/Info items: labels instead of raw keys in the booking timeline and application history (with the admin's name), "₦" in catalogue messages, a stated candidate order (skill match, then distance) and raising a refund by booking code. Additive fields only; no migration.
+
 **Update (2026-12-02, care package slot nobody fills; branch `feature/care-package-unfilled-slot`, migration `0052_care_package_unfilled_slot` (on `0051`); [SOP](../sop/2026-12-02-care-package-unfilled-slot.md), [FE guide](../fe-integration-guide-care-package-unfilled-slot.md), live-captured with a LOCAL FAKE Paystack and a SIMULATED clock):** a month-1 carer/nurse place nobody takes raises an admin alert and a patient notice after 3 days; the package's end date moves by the unstaffed days and the place gets them back as make-up care on its last month (no patient money moves; a longer order's last-month carer is topped up by the platform); after 14 days the patient may cancel the place (or the whole package when every place is empty) for a refund request Finance approves. Not verified with a real worker, push, e-mail or refund.
 
 **Update (2026-12-01, care package cancel and refund, slice 8; branch `feature/care-package-cancel` (slice 7 merged as #115), migration `0051_care_package_cancel`; [SOP](../sop/2026-12-01-care-package-cancel.md), [FE guide](../fe-integration-guide-patient-care-package-cancel.md), live-captured with a LOCAL FAKE Paystack, a SIMULATED clock and the real refund send job):** a patient (or an admin) cancels a package: care ends with the month that has started, later months are voided (positions, visits, carers released), and a refund REQUEST for the unused months is created (monthly price x unused months, less the upfront discount that no longer applies; the whole payment before the start; never more than is left to refund). Finance approves it through the existing refund flow, which now handles refunds of an ORDER as well as a booking. Not verified with a real Paystack refund, push or e-mail for the notices, or any screen.
@@ -752,7 +754,7 @@ Owner decision 2026-11-30: specialists become real platform providers; care pack
 - [ ] Patient app: "Reschedule this visit" per day (monorepo `feature/series-reschedule-app`); caregiver app: open the job from the notice
 - [ ] Deferred: admin label for day-move rows, admin-made day move, `visit_day_id` column, package-order veto once a package link exists
 
-## 23. Simulator-pass decisions, backend half (2026-12-02) — 🟡 PR open, not merged
+## 23. Simulator-pass decisions, backend half (2026-12-02) — ✅ merged 2026-12-03 as #118
 ([SOP](../sop/2026-12-02-sim-pass-decisions-backend.md), [FE guide](../fe-integration-guide-sim-pass-decisions.md), live-captured; branch `fix/sim-pass-decisions-backend`, migration `0053_sim_pass_data_fixes`)
 - [x] ADM-12 `pending_offer` on the staffing queue, order slots and unmatched queue (no migration; audit row + notification)
 - [x] ADM-11 Read-only Analyst: `bookings.read` + `people.read` (migration `0053`)
@@ -762,6 +764,16 @@ Owner decision 2026-11-30: specialists become real platform providers; care pack
 - [x] SP-07 clinician `score`; SP-18 condition label; SP-08 deletion SOP lists what stays
 - [ ] SP-08 purge job for kept records after their legal period (owner / counsel)
 - [x] `0053` re-pointed to `0052` after slice 9 (#117) merged
+
+## 24. Admin sim-pass leftovers, backend half (2026-12-03) — 🟡 PR open, not merged
+([SOP](../sop/2026-12-03-admin-sim-pass-leftovers.md), [FE guide](../fe-integration-guide-admin-sim-pass-leftovers.md), live-captured; branch `fix/admin-sim-pass-leftovers`, no migration; console half: monorepo `fix/admin-console-sim-pass-leftovers`)
+- [x] ADM-13 booking timeline titles are labels; `timeline[].code` carries the raw key (notices, offer responses, admin actions)
+- [x] ADM-14 application history: `audit_history[].action_label` and `admin_name`
+- [x] ADM-15 catalogue tier-order and discount-order messages use "₦" (catalogue captures re-run)
+- [x] ADM-23 assign candidates sorted by `skill_match` (exact, partial, none), then distance; dispatch waves unchanged
+- [x] ADM-30 `POST /admin/refunds` accepts `booking_code` (any case, spaces, `#`) as well as `booking_id`, exactly one
+- [x] ADM-29 needs no API change (fields already returned); ADM-25 no change (read-only rules intended)
+- [x] Tests: label coverage, timeline, history, candidate order, refund by code (+404/422), catalogue message, golden shape
 
 ## Backlog / upcoming
 - [ ] **Founder decisions** for WhatsApp (PRD §16, D1–D11) and the Admin Console (PRD §14, A1–A10), including caregiver payout share, city pricing and the refund approval limit

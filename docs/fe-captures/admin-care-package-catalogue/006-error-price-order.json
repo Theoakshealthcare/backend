@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "PUT",
-    "path": "/api/v1/admin/packages/plans/31c860cf-4162-4fc5-b6b8-9f8ab7b0a53c",
+    "path": "/api/v1/admin/packages/plans/4b1ae9c7-8c69-4ddd-a0f5-ed1e3b793b70",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "display_name": "Carers Gold",
@@ -21,7 +21,7 @@
     "body": {
       "detail": {
         "code": "price_order",
-        "message": "Carers Gold must cost more than Carers Basic (N180,000 a month). A higher tier costs more, and at the same tier Carers cost less than Nurses and Nurses less than the Combo.",
+        "message": "Carers Gold must cost more than Carers Basic (₦180,000 a month). A higher tier costs more, and at the same tier Carers cost less than Nurses and Nurses less than the Combo.",
         "dearer": "Carers Gold",
         "cheaper": "Carers Basic"
       }

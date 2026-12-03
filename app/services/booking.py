@@ -103,6 +103,18 @@ class BookingVisitCodeError(Exception):
         self.retry_after = retry_after
 
 
+def specialization_match(specialization: Optional[str], service_type: str) -> str:
+    """How well a caregiver's free-text specialization fits the service: 'exact', 'partial' or 'none'. Every candidate
+    already holds the skill (eligibility checks it); this only orders them, in dispatch and in the admin's candidate list."""
+    spec = (specialization or "").lower()
+    service = service_type.lower()
+    if service in spec:
+        return "exact"
+    if any(keyword in spec for keyword in (service[:4], "general", "all")):
+        return "partial"
+    return "none"
+
+
 class BookingService:
     def __init__(self, db: Session):
         self.db = db
@@ -387,11 +399,10 @@ class BookingService:
                 score += 5
             
             # Service type specialization bonus
-            specialization = (caregiver.get('specialization') or '').lower()
-            service_type = booking.service_type.lower()
-            if service_type in specialization:
+            match = specialization_match(caregiver.get('specialization'), booking.service_type)
+            if match == "exact":
                 score += 20  # Perfect match
-            elif any(keyword in specialization for keyword in [service_type[:4], 'general', 'all']):
+            elif match == "partial":
                 score += 10  # Partial match
             
             # Urgency factor (for future implementation)

@@ -319,13 +319,19 @@ def request_order_refund(db: Session, *, order_id: UUID, amount_kobo: int, reaso
     return refund
 
 
-def request_refund(db: Session, *, booking_id: UUID, amount_kobo: int, reason_code: str, note: Optional[str],
-                   admin: AdminUser, request: Optional[Request] = None) -> Refund:
-    """Staff raise a refund (a complaint, or anything else). Commits."""
+def request_refund(db: Session, *, booking_id: Optional[UUID] = None, amount_kobo: int, reason_code: str,
+                   note: Optional[str], admin: AdminUser, request: Optional[Request] = None,
+                   booking_code: Optional[str] = None) -> Refund:
+    """Staff raise a refund (a complaint, or anything else), naming the booking by id or by its code. Commits."""
     if reason_code not in REFUND_REASON_CODES:
         db.rollback()
         raise RefundInvalid("Unknown refund reason")
-    booking = db.query(Booking).filter(Booking.id == booking_id).with_for_update().populate_existing().first()
+    if (booking_id is None) == (booking_code is None):
+        db.rollback()
+        raise RefundInvalid("Name the booking by its id or its code")
+    which = (Booking.id == booking_id if booking_id is not None
+             else Booking.booking_code == "".join((booking_code or "").split()).lstrip("#").upper())
+    booking = db.query(Booking).filter(which).with_for_update().populate_existing().first()
     if booking is None:
         db.rollback()
         raise RefundNotFound("Booking not found")

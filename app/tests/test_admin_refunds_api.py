@@ -311,6 +311,20 @@ def test_naira_in_and_out(db, client):
     assert audit == 2  # every write is audited
 
 
+def test_a_refund_can_be_raised_with_the_booking_code(db, client):
+    """ADM-30: every admin page shows the 8-character code, so the raise form takes it (any case, spaces or a '#')."""
+    raiser = finance(db)
+    b = booking_with(db, total=BIG)
+    typed = f" #{b.booking_code[:4].lower()} {b.booking_code[4:].lower()} "
+    r = client.post(URL, json={"booking_code": typed, "amount_naira": 1000, "reason_code": "complaint"},
+                    headers=auth_headers(raiser))
+    assert r.status_code == 201, r.text
+    assert r.json()["booking_id"] == str(b.id) and r.json()["suggested_amount_naira"] == 1000.0
+    unknown = client.post(URL, json={"booking_code": "ZZZZ0000", "amount_naira": 1000, "reason_code": "complaint"},
+                          headers=auth_headers(raiser))
+    assert unknown.status_code == 404, unknown.text
+
+
 def test_approve_without_amount_takes_the_suggestion(db, client):
     refund = refund_row(db, booking_with(db), suggested=2_000_000)
     r = client.post(f"{URL}/{refund.id}/approve", json={}, headers=auth_headers(finance(db)))
@@ -334,6 +348,8 @@ def test_approve_body_validation_422s(db, client, body):
     ("", {"booking_id": str(uuid.uuid4()), "amount_naira": 10, "reason_code": "bogus"}),
     ("", {"booking_id": str(uuid.uuid4()), "amount_naira": 0, "reason_code": "complaint"}),
     ("", {"booking_id": "not-a-uuid", "amount_naira": 10, "reason_code": "complaint"}),
+    ("", {"booking_id": str(uuid.uuid4()), "booking_code": "ABCD1234", "amount_naira": 10, "reason_code": "complaint"}),
+    ("", {"booking_code": "", "amount_naira": 10, "reason_code": "complaint"}),
     (f"/{FAKE}/reject", {"reason": "   "}),
     (f"/{FAKE}/reject", {}),
     (f"/{FAKE}/close", {"reason": ""}),

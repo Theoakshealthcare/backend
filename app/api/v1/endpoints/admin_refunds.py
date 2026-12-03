@@ -285,7 +285,8 @@ def get_refund(refund_id: UUID, db: Session = Depends(get_db), admin: AdminUser 
 def request_refund(body: RefundRequestIn, request: Request, db: Session = Depends(get_db),
                    admin: AdminUser = Depends(require_permission("refunds.request"))):
     """Raise a refund by hand (a complaint, or anything else). It waits for someone else to approve it."""
-    refund = _guard(refunds.request_refund, db, booking_id=body.booking_id, amount_kobo=_kobo(body.amount_naira),
+    refund = _guard(refunds.request_refund, db, booking_id=body.booking_id, booking_code=body.booking_code,
+                    amount_kobo=_kobo(body.amount_naira),
                     reason_code=body.reason_code, note=body.note, admin=admin, request=request)
     return _after_change(db, admin, refund.id)
 

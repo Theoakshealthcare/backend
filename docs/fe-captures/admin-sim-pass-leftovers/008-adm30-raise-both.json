@@ -1,0 +1,30 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/admin/refunds",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "booking_id": "e69a3d5a-b57b-4440-8937-51151d044f6b",
+      "booking_code": "84D44581",
+      "amount_naira": 5000,
+      "reason_code": "complaint"
+    }
+  },
+  "response": {
+    "status_code": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": [
+        {
+          "type": "value_error",
+          "loc": [
+            "body"
+          ],
+          "msg": "Value error, send booking_id or booking_code (exactly one)"
+        }
+      ]
+    }
+  }
+}
