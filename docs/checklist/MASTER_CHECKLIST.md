@@ -13,8 +13,8 @@ This covers all three repos: `backend` (FastAPI), `patient` (Expo), and `caregiv
 | Mark | Meaning | Count |
 |---|---|---|
 | `- [x]` | done: merged and verified (backend: tests and live captures, usually against local fakes; apps: simulator or browser walk). Real third-party runs are separate boxes | **469** |
-| `- [ ] 🔶` | built and merged, **not verified** (no walk, or needs a real phone, real Paystack or a real worker) | **17** |
-| `- [ ]` (no mark) | planned or not built | **138** |
+| `- [ ] 🔶` | built and merged, **not verified** (no walk, or needs a real phone, real Paystack or a real worker) | **18** |
+| `- [ ]` (no mark) | planned or not built | **139** |
 | `- [ ] ⏸️` | deferred or parked by an owner decision | **39** |
 | `- [ ] ⛔ ~~…~~` | cut or obsolete (reason on the line); never ticked | **18** |
 | `- [ ] ❓` | unknown: could not be settled from PRs, SOPs or code (listed at the end) | **11** |
@@ -584,6 +584,8 @@ Owner decisions 2026-11-08: a service with no price stays hidden; every service 
 - [ ] ❓ Rotate the leaked Paystack, Zoho, Gemini, Cloudinary and Prembly keys, then create and commit `.env.staging.enc` (owner) — **❓ unknown (12-03):** `.env.staging.enc` and `.env.production.enc` committed (#63) and Paystack test keys rotated (#78); the other rotations are not recorded
 - [ ] WP7 first live run on the VPS; exercise auto-rollback and manual rollback once; then production only after DEP-5 sign-off — **12-03:** partly: first live run 2026-11-22; an automatic rollback happened live on 2026-12-03 (`06ee6c8` failed the health check, rollback healthy); manual rollback and production remain
 - [ ] Follow-ups: read the PR's first Semgrep and Trivy results; commit `.test_durations`; off-server backups and an alert; gitleaks in CI; feed three fixes back to the template repo (SOP follow-ups) — **12-03:** partly: `.test_durations` committed (#62), Semgrep and Trivy run and block in CI; off-server backups, gitleaks and the template feedback remain
+- [ ] 🔶 Worker healthcheck no longer imports the app (2026-12-03, branch `fix/worker-healthcheck`, [SOP](../sop/2026-12-03-worker-healthcheck.md)): staging CD rolled back `06ee6c8` and `3cbe7c2` because `arq --check` (a whole-app import, compiled from source on every probe) took about the 10 s timeout on the VPS; now `scripts/worker_healthcheck.py` reads only the Redis key and arq refreshes it every 30 s. Tests and a live scratch-Redis run pass; **not yet seen on staging** (tick when a CD run shows the worker healthy within about 90 s)
+  - [ ] Follow-up: precompile bytecode in the image (`compileall`) to cut the API's 11 s boot
 
 ## 19. Clinician review, Phase 2 sign-off and FallGuard v2.0 — 🟡 in progress (templates, vitals flags, care alerts, reschedule, medications and FallGuard v2 backend + patient app merged and sim-walked; clinical-lead approvals and FallGuard extras open) ([build map](../plans/2026-11-25-clinician-phase2-build-map.md))
 - [x] Settle conflicts: wallet (owner refuses), drug reminders vs the medication notice, family details spec, who is alerted — **✔ 12-03:** settled 2026-11-25: no wallet, no drug reminders, family out of v1 (data rule recorded), alerts to the family contact and the admin queue
@@ -789,11 +791,17 @@ Owner decision 2026-11-30: specialists become real platform providers; care pack
 - [x] ADM-29 needs no API change (fields already returned); ADM-25 no change (read-only rules intended)
 - [x] Tests: label coverage, timeline, history, candidate order, refund by code (+404/422), catalogue message, golden shape
 
+## 25. Caregiver sim pass 2, backend fixes M-1 and M-2 (2026-12-03) — ✅ merged (backend#122)
+([SOP](../sop/2026-12-03-caregiver-clockout-start-and-sibling-slot.md), [FE guide](../fe-integration-guide-sim-pass-2-caregiver.md), live-captured; branch `fix/caregiver-clockout-and-sibling-slot`, no migration)
+- [x] M-2 `actual_start_time` on the assigned caregiver's booking views (top level + `visit_day`; a series shows the current day's start)
+- [x] M-1 sibling package slot leaves New Request and Notifications (shared `is_held_slot_sibling`, CG-M refusal unchanged)
+- [ ] Caregiver app: regenerate `packages/api-client` types; simulator re-check of the clock-out warning after a reload
+
 ## 26. Console role scope and server text (2026-12-03) — 🟡 PR open, not merged
 ([SOP](../sop/2026-12-03-console-role-scope-and-server-text.md), [FE guide](../fe-integration-guide-role-scope-server-text.md), live-captured; branch `fix/console-role-scope-and-server-text`, migration `0054_pricing_read_permission`)
 - [x] ADM2-03 `pricing.read` (Super Admin, Operations, Finance) for the package catalogue and pay weights; Support keeps Prices
 - [x] L-2 payslip PDF code once; L-5 visit-day notice names the client and new date (push: date, no name); ADM2-08 refund notes in naira
-- [ ] Console: hide Package catalogue and Provider pay weights without `pricing.read` (monorepo, same branch name)
+- [x] Console: hide Package catalogue and Provider pay weights without `pricing.read` (monorepo#115, same branch name, open)
 
 ## Backlog / upcoming
 - [ ] **Founder decisions** for WhatsApp (PRD §16, D1–D11) and the Admin Console (PRD §14, A1–A10), including caregiver payout share, city pricing and the refund approval limit — **12-03:** most admin ones answered (80% caregiver share, ₦50,000 Finance limit, 20% platform cut); the WhatsApp D1-D11 are parked with the channel

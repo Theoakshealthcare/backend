@@ -15,7 +15,7 @@ import secrets
 import uuid
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from sqlalchemy import func
@@ -190,6 +190,25 @@ def summary(db: Session, booking: Booking) -> Optional[Dict[str, Any]]:
     day = current_day(days) or days[-1]
     view = day_view(day)
     return {**{key: view[key] for key in SUMMARY_KEYS}, **counts(days)}
+
+
+def start_stamps(db: Session, booking: Booking) -> Tuple[Optional[datetime], Optional[datetime]]:
+    """When the visit really started (naive UTC), for the assigned caregiver's own views only: ``(booking level, visit_day level)``.
+
+    These are the columns the short-visit rule reads: an ordinary booking's ``actual_start_time`` (``earnings.is_short_visit``), a
+    series day's own ``actual_start_time`` (``_is_short_day``). For a series the booking-level value is the CURRENT open day's start,
+    never the booking column: that column keeps the previous day's start until the next day is started (``_reset_flow`` leaves it),
+    and a clock-out timer read from it would count from yesterday. Once no day is open it is the column ``close_series`` set (the last
+    completed day). The visit-day value is the start of the day ``summary`` shows. An ordinary booking: ``(column, None)``."""
+    if not is_series(booking):
+        return booking.actual_start_time, None
+    days = days_of(db, booking)
+    if not days:
+        return booking.actual_start_time, None
+    day = current_day(days)
+    if day is not None:
+        return day.actual_start_time, day.actual_start_time
+    return booking.actual_start_time, days[-1].actual_start_time
 
 
 # --- creating the rows ----------------------------------------------------------------------------------------------------

@@ -158,7 +158,7 @@ def build_home(db: Session, caregiver: Caregiver, now: Optional[datetime] = None
             for n, b in rows
             # CG-N: once this caregiver holds one slot of a care package, a sibling slot of the same month is not hers to take
             # (accept refuses it with package_slot_already_held), so it leaves her New Request list. Read only: no lock taken.
-            if not (b.package_slot_id is not None and caregiver.id in care_package_staffing.excluded_caregivers(db, b))
+            if not care_package_staffing.is_held_slot_sibling(db, b, caregiver.id)
         ]
 
     return {

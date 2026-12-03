@@ -124,6 +124,20 @@ def attach_notes_window(booking_dict: dict, booking: Booking, caregiver: Optiona
     return booking_dict
 
 
+def attach_visit_start(booking_dict: dict, booking: Booking, caregiver_id: Optional[UUID], db: Session) -> dict:
+    """Add when the visit really started (``actual_start_time``, top level and, for a series, inside ``visit_day``) to a view that
+    belongs to the booking's assigned caregiver: the app times clock-out from it and warns before a short visit's pay is held, also
+    after a reload. The values are ``visit_days.start_stamps`` (the columns the short-visit hold reads). Never called for patients,
+    admins or a caregiver who only holds an offer: theirs stay null (top level) and absent (``visit_day``)."""
+    if caregiver_id is None or booking.caregiver_id != caregiver_id:
+        return booking_dict
+    top, day = visit_days.start_stamps(db, booking)
+    booking_dict["actual_start_time"] = top
+    if booking_dict.get("visit_day") is not None:
+        booking_dict["visit_day"] = {**booking_dict["visit_day"], "actual_start_time": day}
+    return booking_dict
+
+
 def hide_package_money(enriched: dict, booking: Booking) -> dict:
     """A care package child's amounts are the caregiver's share of the package month, not a price the patient paid (the ORDER is what
     they paid): the patient's own views must not show them, or the provider pay split leaks. Caregiver and admin views are untouched."""
@@ -154,6 +168,7 @@ def enrich_booking_with_details(
     booking_dict["visit_code"] = None
     booking_dict["duration_hours"] = booking.duration_hours  # derived from duration_minutes (not a column any more)
     booking_dict["caregiver_earning"] = None  # only the assigned caregiver's own views add it (attach_caregiver_earning)
+    booking_dict["actual_start_time"] = None  # likewise (attach_visit_start): the column is a series' PREVIOUS day after a day closes
     # What the booker paid to cancel and the refund's state belong to the booker only: the patient views add them back
     # (patient_booking_cancel.attach_cancel_info); caregivers and admins never get them from here.
     booking_dict["cancel_fee_tier"] = None
@@ -767,6 +782,7 @@ def get_caregiver_bookings(
             booking, booking_service.db, viewer_caregiver_id=caregiver.id
         )
         attach_notes_window(enriched_booking, booking, caregiver)
+        attach_visit_start(enriched_booking, booking, caregiver.id, booking_service.db)
         enriched_bookings.append(attach_caregiver_earning(enriched_booking, booking, caregiver.id))
     
     return enriched_bookings
@@ -813,9 +829,9 @@ def get_caregiver_notifications(
             "is_read": n.is_read,
             "created_at": n.created_at,
             "response": n.response,
-            "booking": attach_caregiver_earning(
+            "booking": attach_visit_start(attach_caregiver_earning(
                 enrich_booking_with_details(n.booking, booking_service.db, viewer_caregiver_id=caregiver.id),
-                n.booking, caregiver.id),
+                n.booking, caregiver.id), n.booking, caregiver.id, booking_service.db),
         }
         for n in notifications
     ]
@@ -878,6 +894,7 @@ async def handle_booking_action(
             booking, booking_service.db, viewer_caregiver_id=caregiver.id
         )
         attach_caregiver_earning(enriched_booking, booking, caregiver.id)
+        attach_visit_start(enriched_booking, booking, caregiver.id, booking_service.db)
         return {"message": f"Booking {action_data.action} successfully", "booking": enriched_booking}
     except BookingActionForbidden as e:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=_action_detail(action_data.action, str(e), e.code))
@@ -934,6 +951,7 @@ def get_booking_details(
     if isinstance(current_user, User) and current_user.user_type == "caregiver":  # ensure_booking_read_access: the assigned one
         caregiver = booking_service.db.query(Caregiver).filter(Caregiver.user_id == current_user.id).first()
         attach_caregiver_earning(enriched_booking, booking, caregiver.id if caregiver else None)
+        attach_visit_start(enriched_booking, booking, caregiver.id if caregiver else None, booking_service.db)
         attach_notes_window(enriched_booking, booking, caregiver)
     if isinstance(current_user, User) and current_user.user_type == "patient":  # ensure_booking_read_access: its own patient
         hide_package_money(enriched_booking, booking)
