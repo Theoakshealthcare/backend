@@ -19,9 +19,9 @@ Three rules the screens must show, in the admin's words:
 
 | Who | Can |
 |---|---|
-| any admin with `bookings.read` (Operations, Finance, Support, Clinical Reviewer, Super Admin) | read the catalogue, preview pay weights |
+| `pricing.read` (Super Admin, Operations, Finance; since 2026-12-03, ADM2-03: it was `bookings.read`, see [the role scope guide](fe-integration-guide-role-scope-server-text.md)) | read the catalogue, preview pay weights |
 | `pricing.write` (**Super Admin only** today; the same permission as the Prices page and the service catalogue) | every PUT |
-| anyone else | `403 detail: "Access denied. Missing permission: pricing.write"` on a PUT; the read is `403` for a role without `bookings.read` |
+| anyone else | `403 detail: "Access denied. Missing permission: pricing.write"` on a PUT; the read and the preview are `403 "Access denied. Missing permission: pricing.read"` for Support, Clinical Reviewer, Read-only Analyst and Verification |
 
 ## 2. Read everything: `GET /catalogue`
 
@@ -574,7 +574,7 @@ What a provider is paid for one package month is **a share of the plan's monthly
 
 `pay.plan_shares` shows, per plan, what each kind of provider gets per month with the weights as stored: `pool_kobo` (the price after the cut), `platform_kobo` (the cut plus rounding), and `shares` (`count` units of that kind at `each_kobo` each). **An either/or plan has one row per choice** (`choice` is set; it is `null` for a plan with no choice), because the patient's pick changes the split.
 
-**Preview before saving.** `POST /pay-weights/preview` takes the proposed weights and returns the same `plan_shares` for them, changing nothing. Any admin with `bookings.read` may call it. The weight editor should call it on every edit and show **old and new per plan side by side**.
+**Preview before saving.** `POST /pay-weights/preview` takes the proposed weights and returns the same `plan_shares` for them, changing nothing. Any admin with `pricing.read` may call it. The weight editor should call it on every edit and show **old and new per plan side by side**.
 
 <!-- capture: 017-preview-pay-weights.json request.body -->
 ```json

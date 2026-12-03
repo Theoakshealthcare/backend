@@ -161,6 +161,12 @@ def local_date(booking: Booking, moment: datetime) -> date:
     return moment.replace(tzinfo=timezone.utc).astimezone(_zone(booking)).date()
 
 
+def _client_name(booking: Booking) -> str:
+    """The client's name for the caregiver's in-app notice (she sees it on the booking already). Never in a push (lock screen)."""
+    name = (booking.patient.full_name if booking.patient is not None else None) or ""
+    return name.strip() or "Your client"
+
+
 def _local_text(booking: Booking, moment: datetime) -> str:
     return moment.replace(tzinfo=timezone.utc).astimezone(_zone(booking)).strftime("%a %-d %b, %H:%M")
 
@@ -437,10 +443,10 @@ def _apply(db: Session, booking: Booking, day: BookingVisitDay, days: List[Booki
     if booking.caregiver_id is not None:
         db.add(BookingNotification(
             booking_id=booking.id, caregiver_id=booking.caregiver_id, title="Visit day moved",
-            message=f"The patient moved one visit day of this booking from {_local_text(booking, old_start)} to "
-                    f"{_local_text(booking, new)}. The rest of the series is unchanged.",
+            message=f"{_client_name(booking)}'s visit day of {_local_text(booking, old_start)} was moved to "
+                    f"{_local_text(booking, new)} (booking {booking.booking_code}). The rest of the series is unchanged.",
             notification_type="booking_update", response="info"))  # informational: a non-null response keeps it off the offers list
-        notify = {"caregiver_id": booking.caregiver_id}
+        notify = {"caregiver_id": booking.caregiver_id, "new_text": _local_text(booking, new)}
     logger.info("series %s: visit day %s moved %s -> %s", booking.booking_code, day.day_index, old_start, new)
     return row, notify
 
@@ -454,7 +460,7 @@ def _push(db: Session, booking: Booking, notify: Optional[Dict[str, Any]]) -> No
         if user_id is not None:
             push_service.get_push_service().send_to_users(
                 db, [user_id], title="Visit day moved",
-                body=f"One visit day of booking {booking.booking_code} was moved by the patient.",
+                body=f"A visit day of booking {booking.booking_code} was moved to {notify['new_text']}.",
                 data={"type": PUSH_TYPE, "booking_id": str(booking.id)})
     except Exception:
         db.rollback()

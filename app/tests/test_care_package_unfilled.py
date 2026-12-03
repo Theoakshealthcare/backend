@@ -343,6 +343,7 @@ def test_the_refund_option_opens_after_14_days_with_a_notice_and_a_place_can_be_
     (refund,) = refund_rows(db, oid)
     assert (refund.status, refund.reason_code, refund.origin, refund.suggested_amount_kobo) == (
         "pending_approval", "no_caregiver_found", "system", 25_500_000)
+    assert "₦255,000" in refund.note and "kobo" not in refund.note  # ADM2-08: naira for Finance
     gone = [s for s in slots(db, oid) if s.ordinal == 2]
     assert all(s.status == "void" for s in gone) and gone[0].position_cancelled_at is not None
     assert child(db, gone[0]).status == BookingStatus.CANCELLED
@@ -383,6 +384,7 @@ def test_the_whole_order_when_every_place_is_empty_refunds_everything_but_the_vi
     assert "No carer could be found" in [n.body for n in db.query(Notification).filter_by(user_id=patient.user_id, type="package_cancelled")][0]
     (refund,) = refund_rows(db, basic)
     assert (refund.suggested_amount_kobo, refund.reason_code) == (17_000_000, "no_caregiver_found")
+    assert "suggested ₦170,000" in refund.note and "kobo" not in refund.note  # ADM2-08 (the sim pass quoted this note)
     assert all(s.status == "void" for s in slots(db, basic))
     again = client.post(f"{API}/orders/{basic}/cancel-unfilled", json={}, headers=auth_headers(patient.user))
     assert again.status_code == 200 and again.json()["outcome"] == "already_cancelled" and len(refund_rows(db, basic)) == 1

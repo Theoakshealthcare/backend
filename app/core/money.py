@@ -27,3 +27,10 @@ def kobo_to_naira(kobo: int) -> Decimal:
     Never feed the result back into arithmetic that gets stored; money stays in integer kobo.
     """
     return (Decimal(int(kobo)) / 100).quantize(Decimal("0.01"))
+
+
+def naira_text(kobo: int) -> str:
+    """'₦180,000' (or '₦180,000.50', '-₦500'): money as people read it, in admin messages and notes. Never raw kobo (ADM-15, ADM2-08)."""
+    sign = "-" if int(kobo) < 0 else ""
+    whole, rest = divmod(abs(int(kobo)), 100)
+    return f"{sign}\u20a6{whole:,}" + (f".{rest:02d}" if rest else "")

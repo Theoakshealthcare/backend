@@ -791,11 +791,17 @@ Owner decision 2026-11-30: specialists become real platform providers; care pack
 - [x] ADM-29 needs no API change (fields already returned); ADM-25 no change (read-only rules intended)
 - [x] Tests: label coverage, timeline, history, candidate order, refund by code (+404/422), catalogue message, golden shape
 
-## 25. Caregiver sim pass 2, backend fixes M-1 and M-2 (2026-12-03) — 🟡 PR open, not merged
+## 25. Caregiver sim pass 2, backend fixes M-1 and M-2 (2026-12-03) — ✅ merged (backend#122)
 ([SOP](../sop/2026-12-03-caregiver-clockout-start-and-sibling-slot.md), [FE guide](../fe-integration-guide-sim-pass-2-caregiver.md), live-captured; branch `fix/caregiver-clockout-and-sibling-slot`, no migration)
 - [x] M-2 `actual_start_time` on the assigned caregiver's booking views (top level + `visit_day`; a series shows the current day's start)
 - [x] M-1 sibling package slot leaves New Request and Notifications (shared `is_held_slot_sibling`, CG-M refusal unchanged)
 - [ ] Caregiver app: regenerate `packages/api-client` types; simulator re-check of the clock-out warning after a reload
+
+## 26. Console role scope and server text (2026-12-03) — 🟡 PR open, not merged
+([SOP](../sop/2026-12-03-console-role-scope-and-server-text.md), [FE guide](../fe-integration-guide-role-scope-server-text.md), live-captured; branch `fix/console-role-scope-and-server-text`, migration `0054_pricing_read_permission`)
+- [x] ADM2-03 `pricing.read` (Super Admin, Operations, Finance) for the package catalogue and pay weights; Support keeps Prices
+- [x] L-2 payslip PDF code once; L-5 visit-day notice names the client and new date (push: date, no name); ADM2-08 refund notes in naira
+- [x] Console: hide Package catalogue and Provider pay weights without `pricing.read` (monorepo#115, same branch name, open)
 
 ## Backlog / upcoming
 - [ ] **Founder decisions** for WhatsApp (PRD §16, D1–D11) and the Admin Console (PRD §14, A1–A10), including caregiver payout share, city pricing and the refund approval limit — **12-03:** most admin ones answered (80% caregiver share, ₦50,000 Finance limit, 20% platform cut); the WhatsApp D1-D11 are parked with the channel

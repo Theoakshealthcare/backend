@@ -129,6 +129,20 @@ def test_the_caregiver_is_told_by_a_notice_and_a_push_and_keeps_the_job(db, expo
     assert all("Lekki" not in str(m) for m in expo.messages)
 
 
+def test_the_notice_names_the_client_and_the_new_date_the_push_only_the_date(db, expo):
+    # Sim pass 2, L-5: with two series she could not tell which one moved. The in-app notice names the client; the push (lock
+    # screen) carries the new date and the booking code, never the client's name.
+    patient, cg, booking = build(db)
+    db.add(PushToken(user_id=cg.user_id, token="ExponentPushToken[series-l5]", platform="ios"))
+    db.commit()
+    go(db, patient, booking, day_of(db, booking, 2), at(date(2026, 12, 8)))
+    notice = db.query(BookingNotification).filter_by(booking_id=booking.id, notification_type="booking_update").one()
+    assert patient.full_name in notice.message and "Tue 8 Dec, 09:00" in notice.message
+    (push,) = [m for m in expo.messages if m["to"] == "ExponentPushToken[series-l5]"]
+    assert "Tue 8 Dec, 09:00" in push["body"] and booking.booking_code in push["body"]
+    assert patient.full_name not in str(push)
+
+
 def test_the_audit_row_records_the_move_without_a_price_or_a_released_caregiver(db):
     patient, cg, booking = build(db)
     go(db, patient, booking, day_of(db, booking, 2), at(date(2026, 12, 8)), request_id="req-1")

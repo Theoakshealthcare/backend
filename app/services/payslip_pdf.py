@@ -93,7 +93,9 @@ def build(caregiver_name: str, month: datetime, rows: Iterable[Tuple[Any, Option
     for tx, code in rows:
         amount = int(tx.amount or 0)
         if tx.type in EARNING_TYPES and tx.status in by_status:
-            by_status[tx.status].lines.append(Line(tx.created_at, _title(tx, code), tx.reference or "", amount))
+            # an earning's reference IS its booking code, already in the title: printed once (L-2)
+            detail = "" if code and tx.reference == code else (tx.reference or "")
+            by_status[tx.status].lines.append(Line(tx.created_at, _title(tx, code), detail, amount))
         elif tx.type in (TX_PAYOUT, TX_WITHDRAWAL):
             money_out.lines.append(Line(tx.created_at, _title(tx, code), PAYOUT_STATUS.get(tx.status, tx.status), amount))
         elif tx.type == TX_REFUND_TAKE_BACK and tx.status == TX_SUCCESSFUL:  # a voided one only shrank a pending earning

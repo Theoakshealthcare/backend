@@ -37,7 +37,7 @@ def _run(call: Callable[[], Dict[str, Any]]) -> Dict[str, Any]:
 
 
 @router.get("/catalogue", response_model=CatalogueAdminOut, summary="Everything an admin can edit, with its versions")
-def get_catalogue(db: Session = Depends(get_db), _admin: AdminUser = Depends(require_permission("bookings.read"))) -> Any:
+def get_catalogue(db: Session = Depends(get_db), _admin: AdminUser = Depends(require_permission("pricing.read"))) -> Any:
     return svc.catalogue(db)
 
 
@@ -83,5 +83,5 @@ def put_pay_weights(body: PayWeightsWrite, request: Request, db: Session = Depen
 @router.post("/pay-weights/preview", response_model=PayWeightsPreviewOut, responses=_ERRORS,
              summary="What proposed weights would pay each provider (changes nothing)")
 def preview_pay_weights(body: PayWeightsPreviewIn, db: Session = Depends(get_db),
-                        _admin: AdminUser = Depends(require_permission("bookings.read"))) -> Any:
+                        _admin: AdminUser = Depends(require_permission("pricing.read"))) -> Any:
     return _run(lambda: svc.preview_pay_weights(db, body.weights))

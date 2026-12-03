@@ -43,6 +43,7 @@ from sqlalchemy import func
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from app.core.money import naira_text
 from app.core.config import settings
 from app.db.models.admin import AdminUser
 from app.db.models.booking import Booking, BookingStatus
@@ -551,7 +552,7 @@ def cancel_position(db: Session, order_id: uuid.UUID, slot_id: uuid.UUID, *, by:
             db, order, reason_code=REFUND_REASON, origin=REFUND_ORIGIN_SYSTEM if by == "patient" else REFUND_ORIGIN_STAFF,
             suggested_kobo=suggested, requested_by_admin_id=admin.id if (admin is not None and by == "admin") else None,
             note=(f"Package {order.order_code}: {position[0]} {position[1]} never filled, cancelled for the rest of the term. Position "
-                  f"value {value} kobo a month x {order.term_months} months, re-priced: suggested {suggested} kobo."))
+                  f"value {naira_text(value)} a month x {order.term_months} months, re-priced: suggested {naira_text(suggested)}."))
         apply_extension(db, order, slots, today)  # this position's lost days no longer extend the term
         word = _kind_word(position[0])
         _notice(db, order, outbox, f"{first.id}:cancelled", f"Unfilled {word} place cancelled",

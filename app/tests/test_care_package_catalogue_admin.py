@@ -486,8 +486,8 @@ def test_a_reader_can_read_and_preview_but_not_edit(client, db):
     assert client.post(f"{ADMIN}/pay-weights/preview", json={"weights": ONES}, headers=reader).status_code == 200
     assert put_weights(client, reader, cat["pay"]["version"], ONES).status_code == 403
     assert client.get(f"{ADMIN}/catalogue", headers=auth_headers(make_admin(db, [], password=None))).status_code == 403  # no role
-    analyst = auth_headers(make_admin(db, ["read_only_analyst"], password=None))  # ADM-11: reads, never edits
-    assert client.get(f"{ADMIN}/catalogue", headers=analyst).status_code == 200
+    analyst = auth_headers(make_admin(db, ["read_only_analyst"], password=None))  # ADM2-03 (owner 2026-12-03) supersedes ADM-11 here
+    assert client.get(f"{ADMIN}/catalogue", headers=analyst).status_code == 403  # the catalogue and pay weights: pricing.read only
     assert put_plan(client, analyst, plan, monthly_price_kobo=18000000).status_code == 403
 
 

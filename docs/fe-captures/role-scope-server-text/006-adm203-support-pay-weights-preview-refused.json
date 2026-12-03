@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/admin/packages/pay-weights/preview",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "weights": {}
+    }
+  },
+  "response": {
+    "status_code": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": "Access denied. Missing permission: pricing.read"
+    }
+  },
+  "note": "The pay-weights preview needs pricing.read too (the request body is never looked at: the permission is checked first)."
+}
