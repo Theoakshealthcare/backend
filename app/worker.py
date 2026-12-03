@@ -355,4 +355,8 @@ class WorkerSettings:
     log_results = False
     job_timeout = 55  # finish inside the minute so runs never pile up
     max_jobs = 4
+    # arq writes its health key from the poll loop every health_check_interval seconds, with a TTL one second longer.
+    # Its default is an hour: a key lost for any reason then stayed lost for up to an hour. Every 30 s means each
+    # 60 s Docker probe (scripts/worker_healthcheck.py) sees a write from the last half minute.
+    health_check_interval = 30
     max_tries = 5  # inbound WhatsApp messages retry on failure; the cron jobs are idempotent and never raise Retry
