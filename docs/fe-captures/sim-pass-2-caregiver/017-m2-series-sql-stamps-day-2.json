@@ -1,0 +1,29 @@
+{
+  "request": {
+    "method": "SQL",
+    "path": "SELECT bookings.actual_start_time, booking_visit_days.actual_start_time ... (slot 1)",
+    "auth": null,
+    "body": null
+  },
+  "response": {
+    "status_code": null,
+    "headers": {},
+    "body": [
+      {
+        "booking_status": "ACCEPTED",
+        "booking_actual_start_time": "2026-12-03T16:35:15.712593",
+        "day_index": 1,
+        "day_status": "completed",
+        "day_actual_start_time": "2026-12-03T16:35:15.712593"
+      },
+      {
+        "booking_status": "ACCEPTED",
+        "booking_actual_start_time": "2026-12-03T16:35:15.712593",
+        "day_index": 2,
+        "day_status": "scheduled",
+        "day_actual_start_time": null
+      }
+    ]
+  },
+  "note": "SQL, read only: the booking row still holds day 1's start (`booking_actual_start_time`); the API shows day 2's (null)."
+}

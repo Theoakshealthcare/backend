@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/booking/caregiver/action/7d327ad7-8e05-4f37-8777-0612ea78822b",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "action": "accept"
+    }
+  },
+  "response": {
+    "status_code": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": "You already hold another slot of this care package"
+    }
+  },
+  "note": "Unchanged (CG-M): if the app still holds an old copy of the offer, accept is refused with this sentence. `detail` is a PLAIN STRING on the accept action."
+}

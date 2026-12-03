@@ -1,0 +1,29 @@
+{
+  "request": {
+    "method": "SQL",
+    "path": "UPDATE booking_visit_days SET starts_at = now() + 10 min ... WHERE day_index = 1 (and the booking's mirrored window)",
+    "auth": null,
+    "body": null
+  },
+  "response": {
+    "status_code": null,
+    "headers": {},
+    "body": [
+      {
+        "booking_status": "ACCEPTED",
+        "booking_actual_start_time": null,
+        "day_index": 1,
+        "day_status": "scheduled",
+        "day_actual_start_time": null
+      },
+      {
+        "booking_status": "ACCEPTED",
+        "booking_actual_start_time": null,
+        "day_index": 2,
+        "day_status": "scheduled",
+        "day_actual_start_time": null
+      }
+    ]
+  },
+  "note": "SQL, not an API call: the first visit day is moved to start in ten minutes, so it can be started now. It stands in for waiting until the visit day. Nothing has started: every start stamp is null."
+}

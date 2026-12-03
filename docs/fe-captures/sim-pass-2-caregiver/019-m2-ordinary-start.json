@@ -1,0 +1,87 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/booking/caregiver/action/486df1a1-90b5-4d98-a9a1-81ef6a9bc6fd",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "action": "start",
+      "visit_code": "<4-digit visit code from the family>"
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Booking start successfully",
+      "booking": {
+        "id": "486df1a1-90b5-4d98-a9a1-81ef6a9bc6fd",
+        "booking_code": "3GZ2VKG0",
+        "channel": "app",
+        "patient_id": "0f41b3c0-1d9b-46d5-bfef-217b16ab1734",
+        "patient_details": {
+          "patient_id": "0f41b3c0-1d9b-46d5-bfef-217b16ab1734",
+          "full_name": "Placeholder Patient",
+          "phone_number": "+2340000174001",
+          "profile_image_url": null,
+          "emergency_contact_name": null,
+          "emergency_contact_phone": null
+        },
+        "caregiver_id": "c63a70fc-8119-4722-b701-fda1eab8174b",
+        "caregiver_details": {
+          "caregiver_id": "c63a70fc-8119-4722-b701-fda1eab8174b",
+          "full_name": "Placeholder Carer Two",
+          "specialization": "Elderly Care",
+          "profile_image_url": null,
+          "current_latitude": 6.4514,
+          "current_longitude": 3.4723,
+          "distance_from_patient": 0.44,
+          "estimated_arrival_time": 5,
+          "last_location_update": "2026-12-03T16:35:15.344452",
+          "is_online": true
+        },
+        "service_type": "nurse",
+        "assistance_type": "Placeholder assistance",
+        "condition": null,
+        "duration_minutes": 120,
+        "duration_hours": 2,
+        "scheduled_date": "2026-12-03T17:25:15",
+        "scheduled_end_date": "2026-12-03T19:25:15",
+        "actual_start_time": "2026-12-03T16:35:16.021638",
+        "actual_end_time": null,
+        "patient_address": "12 Placeholder Street, Lekki",
+        "patient_latitude": 6.4474,
+        "patient_longitude": 3.4723,
+        "patient_city": "Lagos",
+        "patient_state": "Lagos",
+        "status": "in_progress",
+        "payment_status": "paid",
+        "paystack_reference": "BKG_3GZ2VKG0_0f41b3c0",
+        "payment_expires_at": "2026-12-03T17:05:15.896577",
+        "payment_failure_reason": null,
+        "total_amount": "11000.00",
+        "service_fee": "10000.00",
+        "platform_fee": "1000.00",
+        "total_amount_kobo": 1100000,
+        "service_fee_kobo": 1000000,
+        "platform_fee_kobo": 100000,
+        "special_instructions": null,
+        "booking_for": "myself",
+        "cancel_reason": null,
+        "refund_required": false,
+        "refund_required_reason": null,
+        "dispatch_state": "matched",
+        "dispatch_started_at": "2026-12-03T16:35:15.922181",
+        "visit_code": null,
+        "arrived_at": null,
+        "caregiver_earning": 8000.0,
+        "recurrence": null,
+        "visit_day": null,
+        "package": null,
+        "created_at": "2026-12-03T16:35:15.897082",
+        "updated_at": "2026-12-03T16:35:16.022195"
+      }
+    }
+  }
+}

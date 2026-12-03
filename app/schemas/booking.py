@@ -344,6 +344,11 @@ class BookingResponse(BaseModel):
     arrived_at: Optional[datetime] = Field(
         None, description="When the assigned caregiver tapped \"I've arrived\" (UTC); null until then. The status does not "
                           "change: the visit still starts with the visit code.")
+    actual_start_time: Optional[datetime] = Field(
+        None, description="When the visit really started (UTC): the moment the caregiver entered the visit code. Caregiver views "
+                          "of their own booking only; null before the start and for everyone else. A recurring booking: the CURRENT "
+                          "visit day's start (null until that day is started; also inside visit_day). The value the short-visit "
+                          "pay hold is judged from.")
     caregiver_earning: Optional[float] = Field(
         None, description="Naira the assigned caregiver earns for completing this visit (their share of the service fee, from "
                           "the terms copied onto the booking when it was created). Caregiver views only, for an accepted, "
@@ -361,7 +366,8 @@ class BookingResponse(BaseModel):
                           "Null for an ordinary booking. scheduled_date / scheduled_end_date are then the CURRENT visit day's window.")
     visit_day: Optional[Dict[str, Any]] = Field(
         None, description="A recurring booking's current visit day (day_index, starts_at, ends_at, status, ...) with the counts "
-                          "days_total / days_completed / days_missed / days_cancelled / days_remaining. Null for an ordinary booking.")
+                          "days_total / days_completed / days_missed / days_cancelled / days_remaining. Null for an ordinary booking. "
+                          "The assigned caregiver's own views add actual_start_time (that day's real start, UTC, null until started).")
     package: Optional[PackageMarker] = Field(
         None, description="Set when this booking is one slot of a paid care package (what kind of slot, which month of how many); "
                           "null for an ordinary booking. Never carries money or any identity.")

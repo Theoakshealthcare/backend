@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/booking/caregiver/bookings?status=new_requests",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": []
+  },
+  "note": "FIXED (M-1): slot 2 is gone. It is a sibling of the slot she holds, which accept refuses. Slot 1 is hers now, so it is not a request either."
+}
