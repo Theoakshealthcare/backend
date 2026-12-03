@@ -36,6 +36,7 @@ from sqlalchemy import func
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from app.core.money import naira_text
 from app.core.config import settings
 from app.db.models.admin import AdminUser
 from app.db.models.booking import Booking, BookingStatus
@@ -375,15 +376,17 @@ def cancel(db: Session, order_id: uuid.UUID, *, by: str, reason: Optional[str], 
                 uq = _unfilled_quote(db, order, used)
                 suggested, kind = uq["refund_kobo"], "no_caregiver_found"
                 note = (f"Package {order.order_code} cancelled because no carer ever filled any place; {used} of {order.term_months} months "
-                        f"started. Paid {int(order.paid_kobo or 0)} - {used} x {uq['monthly_list_kobo']} (monthly list without the carer "
-                        f"places) - already refunded {uq['already_refunded_kobo']}: suggested {suggested} kobo.")
+                        f"started. Paid {naira_text(int(order.paid_kobo or 0))} - {used} x {naira_text(uq['monthly_list_kobo'])} (monthly list "
+                        f"without the carer places) - already refunded {naira_text(uq['already_refunded_kobo'])}: suggested "
+                        f"{naira_text(suggested)}.")
             else:
                 q = _quote_of(db, order, used)
                 suggested = suggested_refund(db, order, q)
                 kind = "cancelled_by_booker" if by == "patient" else "admin_cancelled"
                 note = (f"Package {order.order_code} cancelled; {q.months_used} of {order.term_months} months used. Unused "
-                        f"{q.months_unused} x {q.monthly_list_kobo} = {q.unused_value_kobo} kobo, discount clawed back "
-                        f"{q.discount_clawed_back_kobo}, suggested {q.refund_kobo} kobo (capped by what is left to refund).")
+                        f"{q.months_unused} x {naira_text(q.monthly_list_kobo)} = {naira_text(q.unused_value_kobo)}, discount clawed back "
+                        f"{naira_text(q.discount_clawed_back_kobo)}, suggested {naira_text(q.refund_kobo)} (capped by what is left to "
+                        f"refund).")
             refund = refunds.open_order_refund(
                 db, order, reason_code=kind, origin=REFUND_ORIGIN_SYSTEM if by == "patient" else REFUND_ORIGIN_STAFF,
                 suggested_kobo=suggested, requested_by_admin_id=admin.id if (admin is not None and by == "admin") else None, note=note)

@@ -1,0 +1,40 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/me",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "0a3c1d9b-7042-455d-bb11-bb07cda3b437",
+      "email": "operations-9a04c6@example.com",
+      "full_name": "Placeholder Admin",
+      "roles": [
+        "operations"
+      ],
+      "permissions": [
+        "bookings.address",
+        "bookings.assign",
+        "bookings.cancel",
+        "bookings.dispatch",
+        "bookings.read",
+        "caregivers.read",
+        "caregivers.suspend",
+        "dashboard.read",
+        "people.pii",
+        "people.read",
+        "people.suspend",
+        "pricing.read",
+        "refunds.request",
+        "settings.write",
+        "support.inbox",
+        "whatsapp.read"
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "request": {
+    "method": "PUSH",
+    "path": "what the local fake Expo received from the API",
+    "auth": null,
+    "body": null
+  },
+  "response": {
+    "status_code": null,
+    "headers": {},
+    "body": [
+      {
+        "title": "Visit day moved",
+        "body": "A visit day of booking JMIEC9NK was moved to Thu 10 Dec, 11:00.",
+        "data": {
+          "type": "booking_visit_day_rescheduled",
+          "booking_id": "1b6316d9-1c84-417d-9ca9-6188a7080ac4"
+        }
+      }
+    ]
+  },
+  "note": "NOT an API response: the push the API sent (the device token is left out). FIXED (L-5): it carries the new time and the booking code, never the client's name (a lock screen is not private)."
+}

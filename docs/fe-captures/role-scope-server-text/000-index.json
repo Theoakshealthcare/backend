@@ -1,0 +1,82 @@
+[
+  {
+    "file": "001-adm203-operations-catalogue.json",
+    "label": "adm203-operations-catalogue",
+    "status": 200
+  },
+  {
+    "file": "002-adm203-finance-catalogue.json",
+    "label": "adm203-finance-catalogue",
+    "status": 200
+  },
+  {
+    "file": "003-adm203-support-catalogue-refused.json",
+    "label": "adm203-support-catalogue-refused",
+    "status": 403
+  },
+  {
+    "file": "004-adm203-clinical-reviewer-catalogue-refused.json",
+    "label": "adm203-clinical-reviewer-catalogue-refused",
+    "status": 403
+  },
+  {
+    "file": "005-adm203-read-only-analyst-catalogue-refused.json",
+    "label": "adm203-read-only-analyst-catalogue-refused",
+    "status": 403
+  },
+  {
+    "file": "006-adm203-support-pay-weights-preview-refused.json",
+    "label": "adm203-support-pay-weights-preview-refused",
+    "status": 403
+  },
+  {
+    "file": "007-adm203-support-prices-service-catalog.json",
+    "label": "adm203-support-prices-service-catalog",
+    "status": 200
+  },
+  {
+    "file": "008-adm203-support-prices-booking-settings.json",
+    "label": "adm203-support-prices-booking-settings",
+    "status": 200
+  },
+  {
+    "file": "009-adm203-support-me.json",
+    "label": "adm203-support-me",
+    "status": 200
+  },
+  {
+    "file": "010-adm203-operations-me.json",
+    "label": "adm203-operations-me",
+    "status": 200
+  },
+  {
+    "file": "011-l5-patient-moves-visit-day-3.json",
+    "label": "l5-patient-moves-visit-day-3",
+    "status": 200
+  },
+  {
+    "file": "012-l5-caregiver-notifications.json",
+    "label": "l5-caregiver-notifications",
+    "status": 200
+  },
+  {
+    "file": "013-l5-push-received-by-fake-expo.json",
+    "label": "l5-push-received-by-fake-expo",
+    "status": null
+  },
+  {
+    "file": "014-adm208-patient-cancels-3-month-package.json",
+    "label": "adm208-patient-cancels-3-month-package",
+    "status": 200
+  },
+  {
+    "file": "015-adm208-finance-refund-queue.json",
+    "label": "adm208-finance-refund-queue",
+    "status": 200
+  },
+  {
+    "file": "016-adm208-finance-refund-detail.json",
+    "label": "adm208-finance-refund-detail",
+    "status": 200
+  }
+]

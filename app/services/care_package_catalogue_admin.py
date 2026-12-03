@@ -26,6 +26,7 @@ from fastapi import Request
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.core.money import naira_text
 from app.core.config import settings
 from app.db.models.admin import AdminUser
 from app.db.models.care_package import (
@@ -55,10 +56,7 @@ class CatalogueError(Exception):
         return {"code": self.code, "message": self.message, **self.extra}
 
 
-def naira(kobo: int) -> str:
-    """'₦180,000' (or '₦180,000.50'): the sign the console shows everywhere else (ADM-15; it was 'N180,000')."""
-    whole, rest = divmod(int(kobo), 100)
-    return f"\u20a6{whole:,}" + (f".{rest:02d}" if rest else "")
+naira = naira_text  # '₦180,000': the sign the console shows everywhere else (ADM-15; it was 'N180,000')
 
 
 def version_of(snapshot: Any) -> str:

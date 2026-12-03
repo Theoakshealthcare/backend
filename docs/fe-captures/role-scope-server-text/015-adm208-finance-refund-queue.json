@@ -1,0 +1,82 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/refunds",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "65ad9495-ff5c-48ff-a1e8-e08bd55b0367",
+          "booking_id": null,
+          "order_id": "1897fbf1-643c-47a2-bfc0-5c99340e231c",
+          "order_code": "PKG-PE7T6OBP",
+          "booking_code": null,
+          "status": "pending_approval",
+          "reason_code": "cancelled_by_booker",
+          "origin": "system",
+          "suggested_amount_naira": 505000.0,
+          "amount_naira": null,
+          "destination": null,
+          "take_back_from_caregiver": false,
+          "take_back_naira": 0.0,
+          "failure_reason": null,
+          "note": "Package PKG-PE7T6OBP cancelled; 0 of 3 months used. Unused 3 x ₦170,000 = ₦510,000, discount clawed back ₦0, suggested ₦505,000 (capped by what is left to refund).",
+          "rejected_reason": null,
+          "requested_by": null,
+          "approved_by": null,
+          "review_flagged_at": null,
+          "review_reason": null,
+          "created_at": "2026-12-03T17:32:10.108256",
+          "approved_at": null,
+          "processed_at": null,
+          "max_approvable_naira": 50000.0,
+          "available_actions": [
+            "approve",
+            "reject"
+          ]
+        },
+        {
+          "id": "07bc2dc0-69ac-46c2-9825-bc87754d455b",
+          "booking_id": null,
+          "order_id": "1c2cf063-a100-40c0-b18d-f20d8380656a",
+          "order_code": "PKG-46F2GW94",
+          "booking_code": null,
+          "status": "pending_approval",
+          "reason_code": "cancelled_by_booker",
+          "origin": "system",
+          "suggested_amount_naira": 505000.0,
+          "amount_naira": null,
+          "destination": null,
+          "take_back_from_caregiver": false,
+          "take_back_naira": 0.0,
+          "failure_reason": null,
+          "note": "Package PKG-46F2GW94 cancelled; 0 of 3 months used. Unused 3 x ₦170,000 = ₦510,000, discount clawed back ₦0, suggested ₦505,000 (capped by what is left to refund).",
+          "rejected_reason": null,
+          "requested_by": null,
+          "approved_by": null,
+          "review_flagged_at": null,
+          "review_reason": null,
+          "created_at": "2026-12-03T17:31:50.313719",
+          "approved_at": null,
+          "processed_at": null,
+          "max_approvable_naira": 50000.0,
+          "available_actions": [
+            "approve",
+            "reject"
+          ]
+        }
+      ],
+      "total": 2,
+      "limit": 50,
+      "offset": 0
+    }
+  },
+  "note": "FIXED (ADM2-08): `note` is written in naira. Before, raw kobo (the sim pass quoted \"Paid 17000000 - 1 x 0 ... suggested 17000000 kobo\")."
+}

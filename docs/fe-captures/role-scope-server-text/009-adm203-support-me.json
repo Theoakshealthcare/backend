@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/me",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "172435a5-2c12-4629-b7d1-0216ff4b692d",
+      "email": "support-9a04c6@example.com",
+      "full_name": "Placeholder Admin",
+      "roles": [
+        "support"
+      ],
+      "permissions": [
+        "bookings.cancel_request",
+        "bookings.read",
+        "caregivers.read",
+        "dashboard.read",
+        "people.read",
+        "refunds.request",
+        "support.inbox",
+        "whatsapp.read"
+      ]
+    }
+  },
+  "note": "The console hides the Package catalogue and Provider pay weights pages when `permissions` lacks pricing.read."
+}

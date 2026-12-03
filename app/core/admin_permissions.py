@@ -55,6 +55,7 @@ ALL_PERMISSIONS: FrozenSet[str] = frozenset({
     "people.pii",
     "people.suspend",
     "clinical.read",
+    "pricing.read",
     "pricing.write",
     "pricing.request",
     "settings.write",
@@ -77,6 +78,7 @@ ROLE_PERMISSIONS: Dict[str, FrozenSet[str]] = {
         "bookings.dispatch", "bookings.assign", "bookings.cancel", "bookings.address",
         "refunds.request", "people.read", "people.pii", "people.suspend", "settings.write",
         "support.inbox", "whatsapp.read",
+        "pricing.read",  # ADM2-03 (owner 2026-12-03): the package catalogue and the carer pay weights (migration 0054)
     }),
     VERIFICATION: frozenset({
         "dashboard.read", "caregivers.read", "caregivers.approve", "caregivers.suspend",
@@ -86,6 +88,7 @@ ROLE_PERMISSIONS: Dict[str, FrozenSet[str]] = {
         "dashboard.read", "caregivers.read", "bookings.read", "payments.read",
         "payments.reconcile", "refunds.request", "refunds.approve", "payouts.execute",
         "ledger.adjust_request", "people.read", "pricing.request", "exports.pii", "audit.read",
+        "pricing.read",  # ADM2-03 (owner 2026-12-03): the package catalogue and the carer pay weights (migration 0054)
     }),
     SUPPORT: frozenset({
         "dashboard.read", "caregivers.read", "bookings.read", "bookings.cancel_request",

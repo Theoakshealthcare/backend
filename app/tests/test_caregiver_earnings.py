@@ -627,6 +627,7 @@ def test_the_pdf_payslip_lists_every_earning_by_status_with_payouts(db, client):
         ("Pending", [(f"Visit {booking.booking_code}", 3_200_000)]),
         ("Money out", [("Payout to your bank", 1_000_000)])]
     assert slip.sections[1].lines[0].detail == "Waiting for approval"
+    assert booking.booking_code not in slip.sections[0].lines[0].detail  # L-2: the code is in the title once, not again beside it
     earnings.release_due(db, now=tx.available_at)
     db.expire_all()
     slip = payslip_pdf.build(cg.full_name, datetime.utcnow().replace(day=1), [(t, None) for t in txs(db, cg)], datetime.utcnow())

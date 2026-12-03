@@ -210,6 +210,7 @@ def test_cancelling_in_month_two_keeps_months_one_and_two_voids_month_three_and_
     assert vs[3] == "skipped" and vs[1] == "pending_schedule" and vs[2] == "pending_schedule"
     (row,) = refund_rows(db, oid)
     assert (row.suggested_amount_kobo, row.status) == (21_500_000, "pending_approval") and "2 of 3 months used" in row.note
+    assert "₦215,000" in row.note and "kobo" not in row.note  # ADM2-08: Finance reads naira, never raw kobo
     assert row.amount_kobo is None  # Finance decides the amount
     # month 3's carers were pre-assigned before it was voided: it never ran, so Finance is not shown it as a worked month
     admin = make_admin(db)

@@ -54,14 +54,14 @@ ADMIN_ONLY = {
     ("GET", f"{API}/admin/packages/orders/{{order_id}}/unfilled-slots"): "bookings.read",
     ("POST", f"{API}/admin/packages/orders/{{order_id}}/slots/{{slot_id}}/cancel"): "bookings.cancel",
     ("POST", f"{API}/admin/packages/orders/{{order_id}}/cancel-unfilled"): "bookings.cancel",
-    ("GET", f"{API}/admin/packages/catalogue"): "bookings.read",
+    ("GET", f"{API}/admin/packages/catalogue"): "pricing.read",
     ("PUT", f"{API}/admin/packages/plans/{{plan_id}}"): "pricing.write",
     ("PUT", f"{API}/admin/packages/addons/{{code}}"): "pricing.write",
     ("PUT", f"{API}/admin/packages/discounts"): "pricing.write",
     ("PUT", f"{API}/admin/packages/tasks/{{code}}"): "pricing.write",
     ("PUT", f"{API}/admin/packages/conditions/{{code}}"): "pricing.write",
     ("PUT", f"{API}/admin/packages/pay-weights"): "pricing.write",
-    ("POST", f"{API}/admin/packages/pay-weights/preview"): "bookings.read",
+    ("POST", f"{API}/admin/packages/pay-weights/preview"): "pricing.read",
     ("GET", f"{API}/admin/booking-policy"): "bookings.read",
     ("PATCH", f"{API}/admin/booking-policy"): "settings.write",
     ("GET", f"{API}/admin/service-catalog"): "bookings.read",
@@ -223,6 +223,22 @@ def test_prd_spot_checks():
     care_plan_perms = {"careplans.read", "careplans.write", "careplans.templates"}
     assert care_plan_perms <= p["clinical_reviewer"] and care_plan_perms <= p["super_admin"]
     assert not care_plan_perms & set().union(*(v for k, v in p.items() if k not in ("super_admin", "clinical_reviewer")))
+
+
+def test_catalogue_and_pay_weights_are_hidden_from_support_clinical_and_analyst(client, role_headers):
+    # ADM2-03 (owner 2026-12-03): the package catalogue and the carer pay weights are read by the Super Admin, Operations and
+    # Finance only; Support keeps the read-only Prices page (service catalogue and booking settings). Literal on purpose: the
+    # route matrix follows the code, this pins the decision.
+    readers = {"super_admin", "operations", "finance"}  # every other role is refused, the three named by the owner included
+    reads = [("GET", f"{API}/admin/packages/catalogue", None),
+             ("POST", f"{API}/admin/packages/pay-weights/preview", {"weights": {}})]
+    for role in ROLES:
+        for method, url, body in reads:
+            status = client.request(method, url, json=body, headers=role_headers[role]).status_code
+            assert (status == 403) == (role not in readers) and status != 401, (role, url, status)
+    for url in (f"{API}/admin/service-catalog", f"{API}/booking-settings/"):
+        assert client.get(url, headers=role_headers["support"]).status_code == 200, url
+    assert {k for k, v in ROLE_PERMISSIONS.items() if "pricing.read" in v} == {"super_admin", "operations", "finance"}
 
 
 def test_only_super_admin_can_approve_above_limit():
