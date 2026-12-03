@@ -1,0 +1,50 @@
+{
+  "captures": [
+    {
+      "file": "001-adm23-candidates.json",
+      "label": "adm23-candidates",
+      "status": 200
+    },
+    {
+      "file": "002-adm13-offer-by-hand.json",
+      "label": "adm13-offer-by-hand",
+      "status": 200
+    },
+    {
+      "file": "003-adm13-cancel.json",
+      "label": "adm13-cancel",
+      "status": 200
+    },
+    {
+      "file": "004-adm13-booking-detail.json",
+      "label": "adm13-booking-detail",
+      "status": 200
+    },
+    {
+      "file": "005-adm14-caregiver-detail.json",
+      "label": "adm14-caregiver-detail",
+      "status": 200
+    },
+    {
+      "file": "006-adm30-raise-by-code.json",
+      "label": "adm30-raise-by-code",
+      "status": 201
+    },
+    {
+      "file": "007-adm30-raise-unknown-code.json",
+      "label": "adm30-raise-unknown-code",
+      "status": 404
+    },
+    {
+      "file": "008-adm30-raise-both.json",
+      "label": "adm30-raise-both",
+      "status": 422
+    },
+    {
+      "file": "009-adm30-raise-neither.json",
+      "label": "adm30-raise-neither",
+      "status": 422
+    }
+  ],
+  "base": "local scratch API"
+}

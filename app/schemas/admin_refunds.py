@@ -7,7 +7,7 @@ from decimal import Decimal
 from typing import Annotated, List, Literal, Optional
 from uuid import UUID
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
 RefundStatusName = Literal["pending_approval", "approved", "processing", "needs_attention", "needs_review", "failed",
                            "succeeded", "rejected", "closed"]
@@ -36,10 +36,19 @@ class _In(BaseModel):
 
 
 class RefundRequestIn(_In):
-    booking_id: UUID
+    booking_id: Optional[UUID] = Field(None, description="The booking's id. Send this or booking_code, not both.")
+    booking_code: Optional[str] = Field(None, min_length=1, max_length=32,
+                                        description="The booking's 8-character code as the console shows it (any case, "
+                                                    "spaces ignored). Send this or booking_id, not both.")
     amount_naira: Decimal = Field(gt=0, le=MAX_NAIRA, decimal_places=2)
     reason_code: RefundReasonCode
     note: Optional[str] = Field(None, max_length=2000)
+
+    @model_validator(mode="after")
+    def _one_booking(self) -> "RefundRequestIn":
+        if (self.booking_id is None) == (self.booking_code is None):
+            raise ValueError("send booking_id or booking_code (exactly one)")
+        return self
 
 
 class RefundApproveIn(_In):

@@ -1,0 +1,72 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/admin/refunds",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "booking_code": "#84d4 4581",
+      "amount_naira": 5000,
+      "reason_code": "complaint",
+      "note": "Placeholder complaint"
+    }
+  },
+  "response": {
+    "status_code": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "286efea2-0563-44e0-b284-e5f75fefffd9",
+      "booking_id": "e69a3d5a-b57b-4440-8937-51151d044f6b",
+      "order_id": null,
+      "order_code": null,
+      "booking_code": "84D44581",
+      "status": "pending_approval",
+      "reason_code": "complaint",
+      "origin": "staff",
+      "suggested_amount_naira": 5000.0,
+      "amount_naira": null,
+      "destination": null,
+      "take_back_from_caregiver": false,
+      "take_back_naira": 0.0,
+      "failure_reason": null,
+      "note": "Placeholder complaint",
+      "rejected_reason": null,
+      "requested_by": "2cb83cda-5ca8-4ac9-9820-f7d078ff8c5b",
+      "approved_by": null,
+      "review_flagged_at": null,
+      "review_reason": null,
+      "created_at": "2026-12-03T10:33:07.125774",
+      "approved_at": null,
+      "processed_at": null,
+      "max_approvable_naira": 44000.0,
+      "available_actions": [
+        "reject"
+      ],
+      "booking": {
+        "code": "84D44581",
+        "status": "completed",
+        "channel": "app",
+        "cancel_fee_tier": null,
+        "cancel_fee_naira": null,
+        "caregiver_assigned": false,
+        "caregiver_arrived": false,
+        "completed": true,
+        "total_naira": 44000.0,
+        "paystack_fee_naira": null,
+        "refunded_naira": 0.0,
+        "refundable_naira": 44000.0
+      },
+      "order": null,
+      "suggestion_why": "The amount entered when this refund was raised.",
+      "attempts": [],
+      "take_back_reason": null,
+      "take_back_preview_naira": 0.0,
+      "take_back_debited_naira": null,
+      "take_back_owed_naira": null,
+      "needs_super_admin": false,
+      "limit_naira": 50000.0
+    }
+  },
+  "note": "The code as typed (any case, spaces and a leading '#' are ignored)."
+}

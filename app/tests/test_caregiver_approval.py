@@ -174,6 +174,11 @@ def test_detail_has_everything_and_is_audited(db, client, admin):
     assert body["skills"] == [{"service_type": "nurse", "sub_specialty": None}]
     assert isinstance(body["audit_history"], list)
     assert len(audit_rows(db, "caregiver.view")) == 1
+    # ADM-14: the history names the admin and says what they did in words (the view above is now in it)
+    again = client.get(f"{BASE}/{cg.id}", headers=auth_headers(admin)).json()["audit_history"]
+    viewed = next(h for h in again if h["action"] == "caregiver.view")
+    assert viewed["action_label"] == "Viewed the application"
+    assert viewed["admin_name"] == admin.full_name and viewed["admin_user_id"] == str(admin.id)
 
 
 def test_detail_404(client, admin):

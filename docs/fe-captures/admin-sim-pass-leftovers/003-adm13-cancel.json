@@ -1,0 +1,32 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/admin/bookings/46d0258c-29f8-40d3-b5ca-a38a8b5d96df/cancel",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "reason_code": "duplicate",
+      "reason": "Placeholder: booked twice",
+      "refund": "full"
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "46d0258c-29f8-40d3-b5ca-a38a8b5d96df",
+      "booking_code": "519EB458",
+      "status": "cancelled",
+      "payment_status": "paid",
+      "dispatch_state": null,
+      "caregiver_id": null,
+      "needs_address_check": false,
+      "refund_required": true,
+      "refund_required_reason": "admin_cancelled_full",
+      "refund_amount_kobo": 4400000,
+      "no_show_flagged_at": null,
+      "notified_caregivers": 0
+    }
+  }
+}

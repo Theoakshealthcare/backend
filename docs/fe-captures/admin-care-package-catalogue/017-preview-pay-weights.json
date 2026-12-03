@@ -49,7 +49,7 @@
       ],
       "plan_shares": [
         {
-          "plan_id": "416b5d50-ce52-4f76-9788-3c94dd158767",
+          "plan_id": "ef59c42f-e6bc-4b30-a72b-36f094733913",
           "display_name": "Carers Basic",
           "monthly_price_kobo": 18000000,
           "choice": null,
@@ -65,7 +65,7 @@
           ]
         },
         {
-          "plan_id": "31c860cf-4162-4fc5-b6b8-9f8ab7b0a53c",
+          "plan_id": "4b1ae9c7-8c69-4ddd-a0f5-ed1e3b793b70",
           "display_name": "Carers Gold",
           "monthly_price_kobo": 22000000,
           "choice": "Nutritionist / Dietitian",
@@ -87,7 +87,7 @@
           ]
         },
         {
-          "plan_id": "31c860cf-4162-4fc5-b6b8-9f8ab7b0a53c",
+          "plan_id": "4b1ae9c7-8c69-4ddd-a0f5-ed1e3b793b70",
           "display_name": "Carers Gold",
           "monthly_price_kobo": 22000000,
           "choice": "Physiotherapist",
@@ -109,7 +109,7 @@
           ]
         },
         {
-          "plan_id": "48007d57-89e5-48d6-9df7-93a3d91f2334",
+          "plan_id": "b827e46c-70cc-4738-907d-dc6cc0222be1",
           "display_name": "Carers Premium",
           "monthly_price_kobo": 27000000,
           "choice": null,
@@ -137,7 +137,7 @@
           ]
         },
         {
-          "plan_id": "bab7d209-9728-4af5-a386-7324f69239b7",
+          "plan_id": "ac3709ea-0a0e-42a5-8e5c-9b33338de5ef",
           "display_name": "Nurses Basic",
           "monthly_price_kobo": 27000000,
           "choice": null,
@@ -153,7 +153,7 @@
           ]
         },
         {
-          "plan_id": "1a920a55-125f-4a0d-8300-930ecae3b396",
+          "plan_id": "fb14fe1b-cd8d-4bcb-8987-643ec88e80c7",
           "display_name": "Nurses Gold",
           "monthly_price_kobo": 29000000,
           "choice": "Nutritionist / Dietitian",
@@ -175,7 +175,7 @@
           ]
         },
         {
-          "plan_id": "1a920a55-125f-4a0d-8300-930ecae3b396",
+          "plan_id": "fb14fe1b-cd8d-4bcb-8987-643ec88e80c7",
           "display_name": "Nurses Gold",
           "monthly_price_kobo": 29000000,
           "choice": "Physiotherapist",
@@ -197,7 +197,7 @@
           ]
         },
         {
-          "plan_id": "3cb8ecc4-2a27-4973-b39b-0f0f903cd39a",
+          "plan_id": "936315b0-86ed-4332-95a0-c5413f569ad2",
           "display_name": "Nurses Premium",
           "monthly_price_kobo": 37600000,
           "choice": null,
@@ -225,7 +225,7 @@
           ]
         },
         {
-          "plan_id": "a6bd9b48-ea8c-4f1c-9df7-4c60597fcdc1",
+          "plan_id": "39b0e634-efe9-4ce5-85bc-83f2759cc881",
           "display_name": "Combo Basic",
           "monthly_price_kobo": 39500000,
           "choice": null,
@@ -247,7 +247,7 @@
           ]
         },
         {
-          "plan_id": "07d1855d-22d7-49eb-b080-d96683f4e3e2",
+          "plan_id": "e4ec639a-4598-42a1-9819-6c9814d83f06",
           "display_name": "Combo Gold",
           "monthly_price_kobo": 43000000,
           "choice": null,
@@ -275,7 +275,7 @@
           ]
         },
         {
-          "plan_id": "b5fbd646-8b2b-44b6-a9f2-86da37b1c811",
+          "plan_id": "b112eabd-5113-494d-a8a9-7bf9b30f77e0",
           "display_name": "Combo Premium",
           "monthly_price_kobo": 48500000,
           "choice": null,

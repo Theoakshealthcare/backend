@@ -56,8 +56,9 @@ class CatalogueError(Exception):
 
 
 def naira(kobo: int) -> str:
+    """'₦180,000' (or '₦180,000.50'): the sign the console shows everywhere else (ADM-15; it was 'N180,000')."""
     whole, rest = divmod(int(kobo), 100)
-    return f"N{whole:,}" + (f".{rest:02d}" if rest else "")
+    return f"\u20a6{whole:,}" + (f".{rest:02d}" if rest else "")
 
 
 def version_of(snapshot: Any) -> str:

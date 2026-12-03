@@ -13,11 +13,12 @@ from fastapi import Request
 from sqlalchemy import and_, func, or_
 from sqlalchemy.orm import Session
 
+from app.db.models.admin import AdminUser
 from app.db.models.audit import AdminAuditLog
 from app.db.models.booking import Booking, BookingStatus
 from app.db.models.user import User
 from app.db.models.caregiver import SERVICE_TYPE_LABELS, Caregiver, CaregiverDocument, CaregiverSkill
-from app.services import fallguard_override, kyc_admin, provider_roles
+from app.services import admin_labels, fallguard_override, kyc_admin, provider_roles
 from app.services.audit import AuditService
 
 PROFILE_STATUSES = (
@@ -166,7 +167,8 @@ class CaregiverApprovalService:
         )
         doc_ids = [str(d.id) for d in docs]
         history = (
-            self.db.query(AdminAuditLog)
+            self.db.query(AdminAuditLog, AdminUser.full_name)
+            .outerjoin(AdminUser, AdminUser.id == AdminAuditLog.admin_user_id)
             .filter(
                 ((AdminAuditLog.entity_type == "caregiver") & (AdminAuditLog.entity_id == str(cg.id)))
                 | ((AdminAuditLog.entity_type == "caregiver_document") & AdminAuditLog.entity_id.in_(doc_ids))
@@ -227,11 +229,12 @@ class CaregiverApprovalService:
             "fallguard": self.fallguard_block(cg),
             "audit_history": [
                 {
-                    "id": h.id, "action": h.action, "admin_user_id": h.admin_user_id,
+                    "id": h.id, "action": h.action, "action_label": admin_labels.action_label(h.action),
+                    "admin_user_id": h.admin_user_id, "admin_name": admin_name,
                     "entity_type": h.entity_type, "entity_id": h.entity_id,
                     "reason": h.reason, "created_at": h.created_at,
                 }
-                for h in history
+                for h, admin_name in history
             ],
         }
         # Viewing identity data and documents is itself an auditable read (AD-FR-85).

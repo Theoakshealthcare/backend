@@ -1,0 +1,32 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/admin/bookings/46d0258c-29f8-40d3-b5ca-a38a8b5d96df/assign",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": {
+      "caregiver_id": "53a822c3-f7b2-4f58-908b-a4eea43af377",
+      "reason": "Placeholder: closest nurse",
+      "force": false
+    }
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "46d0258c-29f8-40d3-b5ca-a38a8b5d96df",
+      "booking_code": "519EB458",
+      "status": "pending",
+      "payment_status": "paid",
+      "dispatch_state": null,
+      "caregiver_id": null,
+      "needs_address_check": false,
+      "refund_required": false,
+      "refund_required_reason": null,
+      "refund_amount_kobo": null,
+      "no_show_flagged_at": null,
+      "notified_caregivers": 1
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "PUT",
-    "path": "/api/v1/admin/packages/plans/416b5d50-ce52-4f76-9788-3c94dd158767",
+    "path": "/api/v1/admin/packages/plans/ef59c42f-e6bc-4b30-a72b-36f094733913",
     "auth": "Bearer <ACCESS_TOKEN_JWT>",
     "body": {
       "display_name": "Carers Basic",
@@ -20,9 +20,9 @@
     },
     "body": {
       "version": "206b15c1f9f87139",
-      "updated_at": "2026-12-01T17:53:27.949335",
+      "updated_at": "2026-12-03T10:32:21.593101",
       "updated_by_name": "Placeholder Admin",
-      "id": "416b5d50-ce52-4f76-9788-3c94dd158767",
+      "id": "ef59c42f-e6bc-4b30-a72b-36f094733913",
       "family": "carer",
       "tier": "basic",
       "display_name": "Carers Basic",

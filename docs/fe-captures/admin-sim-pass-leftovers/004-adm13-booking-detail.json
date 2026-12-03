@@ -1,0 +1,182 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/admin/bookings/46d0258c-29f8-40d3-b5ca-a38a8b5d96df",
+    "auth": "Bearer <ACCESS_TOKEN_JWT>",
+    "body": null
+  },
+  "response": {
+    "status_code": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "46d0258c-29f8-40d3-b5ca-a38a8b5d96df",
+      "booking_code": "519EB458",
+      "service_type": "nurse",
+      "assistance_type": "home_visit",
+      "booking_for": "myself",
+      "duration_minutes": 240,
+      "duration_hours": 4,
+      "scheduled_date": "2026-12-04T10:33:05.347687",
+      "scheduled_end_date": "2026-12-04T14:33:05.347687",
+      "actual_start_time": null,
+      "actual_end_time": null,
+      "status": "cancelled",
+      "channel": "app",
+      "cancel_reason": "duplicate",
+      "created_at": "2026-12-03T10:33:05.349384",
+      "updated_at": "2026-12-03T10:33:06.496606",
+      "age_minutes": 0,
+      "patient": {
+        "id": "a13a0a99-91a0-411a-84db-81a4f570fb00",
+        "full_name": "Test Patient",
+        "phone": "+2348226835235",
+        "masked": false
+      },
+      "caregiver": null,
+      "address": {
+        "city": "Lagos",
+        "state": "Lagos",
+        "visible": true,
+        "line": "1 Test Close, Lekki",
+        "latitude": 6.4474,
+        "longitude": 3.4723,
+        "needs_address_check": false
+      },
+      "clinical": {
+        "masked": false,
+        "has_condition": false,
+        "has_special_instructions": false,
+        "condition": null,
+        "special_instructions": null
+      },
+      "price": {
+        "total_kobo": 4400000,
+        "service_fee_kobo": 4000000,
+        "platform_fee_kobo": 400000
+      },
+      "payment": {
+        "status": "paid",
+        "paystack_reference": "BKG_21b994966bdc",
+        "failure_reason": null,
+        "expires_at": null,
+        "refund_required": true,
+        "refund_required_reason": "admin_cancelled_full",
+        "refund_amount_kobo": 4400000,
+        "attempts": []
+      },
+      "cancel_terms": {
+        "policy_source": "live_policy",
+        "policy": {
+          "free_hours": 12,
+          "late_hours": 2,
+          "fee_percent": 20,
+          "late_fee_percent": 50
+        },
+        "snapshot": null,
+        "would_apply_now": {
+          "allowed": false,
+          "refusal": "closed",
+          "tier": null,
+          "fee_percent": 0,
+          "fee_kobo": 0,
+          "refund_kobo": 0,
+          "as_of": "2026-12-03T10:33:06.518459"
+        },
+        "applied": null
+      },
+      "dispatch": {
+        "state": null,
+        "started_at": null,
+        "waves": [],
+        "offers": [
+          {
+            "caregiver_id": "53a822c3-f7b2-4f58-908b-a4eea43af377",
+            "caregiver_name": "Test Caregiver",
+            "offered_at": "2026-12-03T10:33:06.464989",
+            "response": "booking_cancelled",
+            "response_at": "2026-12-03T10:33:06.504694"
+          }
+        ]
+      },
+      "events": [
+        {
+          "event": "no_caregiver_found",
+          "created_at": "2026-12-03T10:33:06.472658",
+          "delivered_at": null,
+          "attempts": 0,
+          "last_error": null
+        },
+        {
+          "event": "booking_cancelled_by_admin",
+          "created_at": "2026-12-03T10:33:06.500430",
+          "delivered_at": null,
+          "attempts": 0,
+          "last_error": null
+        }
+      ],
+      "no_show_flagged_at": null,
+      "no_show_suspected": false,
+      "note_count": 0,
+      "timeline": [
+        {
+          "at": "2026-12-03T10:33:05.349384",
+          "kind": "booking_created",
+          "title": "Booking created via app",
+          "actor": "system",
+          "detail": null,
+          "code": null
+        },
+        {
+          "at": "2026-12-03T10:33:06.463640",
+          "kind": "admin_action",
+          "title": "Offered to a caregiver",
+          "actor": "admin: Placeholder Admin",
+          "detail": "Placeholder: closest nurse",
+          "code": "booking.assign"
+        },
+        {
+          "at": "2026-12-03T10:33:06.472658",
+          "kind": "notification_queued",
+          "title": "Notice queued: No caregiver found",
+          "actor": "system",
+          "detail": null,
+          "code": "no_caregiver_found"
+        },
+        {
+          "at": "2026-12-03T10:33:06.500430",
+          "kind": "notification_queued",
+          "title": "Notice queued: Cancelled by Oakly",
+          "actor": "system",
+          "detail": null,
+          "code": "booking_cancelled_by_admin"
+        },
+        {
+          "at": "2026-12-03T10:33:06.504694",
+          "kind": "offer_response",
+          "title": "Offer withdrawn: booking cancelled",
+          "actor": "caregiver: Test C.",
+          "detail": null,
+          "code": "booking_cancelled"
+        },
+        {
+          "at": "2026-12-03T10:33:06.507771",
+          "kind": "admin_action",
+          "title": "Cancelled the booking",
+          "actor": "admin: Placeholder Admin",
+          "detail": "Placeholder: booked twice",
+          "code": "booking.cancel"
+        }
+      ],
+      "available_actions": [],
+      "reschedule_count": 0,
+      "reschedule_credit_due_kobo": 0,
+      "reschedules": [],
+      "package": null,
+      "recurrence": null,
+      "visit_days": []
+    }
+  },
+  "note": "timeline[].title is the label; timeline[].code is the raw key (null for kinds without one)."
+}

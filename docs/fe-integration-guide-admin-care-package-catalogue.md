@@ -32,9 +32,9 @@ One call returns every editable part, **including what is switched off** (the pa
 [
   {
     "version": "157637c205f97f65",
-    "updated_at": "2026-12-01T17:53:12.964166",
+    "updated_at": "2026-12-03T10:31:38.026849",
     "updated_by_name": null,
-    "id": "416b5d50-ce52-4f76-9788-3c94dd158767",
+    "id": "ef59c42f-e6bc-4b30-a72b-36f094733913",
     "family": "carer",
     "tier": "basic",
     "display_name": "Carers Basic",
@@ -52,7 +52,7 @@ One call returns every editable part, **including what is switched off** (the pa
 [
   {
     "version": "c8f7f00bf2aea2e1",
-    "updated_at": "2026-12-01T17:53:12.964166",
+    "updated_at": "2026-12-03T10:31:38.026849",
     "updated_by_name": null,
     "code": "doctor_visit",
     "display_name": "Monthly doctor visit",
@@ -88,7 +88,7 @@ One call returns every editable part, **including what is switched off** (the pa
       "discount_kobo": 1500000
     }
   ],
-  "updated_at": "2026-12-01T17:53:12.964166",
+  "updated_at": "2026-12-03T10:31:38.026849",
   "updated_by_name": null,
   "max_term_months": 12
 }
@@ -99,7 +99,7 @@ One call returns every editable part, **including what is switched off** (the pa
 [
   {
     "version": "5c27e8f66da9c559",
-    "updated_at": "2026-12-01T17:53:12.964166",
+    "updated_at": "2026-12-03T10:31:38.026849",
     "updated_by_name": null,
     "code": "bathing_grooming",
     "category": "carer",
@@ -109,7 +109,7 @@ One call returns every editable part, **including what is switched off** (the pa
   },
   {
     "version": "aa516653d0ddc443",
-    "updated_at": "2026-12-01T17:53:12.964166",
+    "updated_at": "2026-12-03T10:31:38.026849",
     "updated_by_name": null,
     "code": "toileting",
     "category": "carer",
@@ -125,7 +125,7 @@ One call returns every editable part, **including what is switched off** (the pa
 [
   {
     "version": "e16456f49f84003d",
-    "updated_at": "2026-12-01T17:53:12.964166",
+    "updated_at": "2026-12-03T10:31:38.026849",
     "updated_by_name": null,
     "code": "diabetes",
     "label": "Diabetes",
@@ -135,7 +135,7 @@ One call returns every editable part, **including what is switched off** (the pa
   },
   {
     "version": "7926210e16228913",
-    "updated_at": "2026-12-01T17:53:12.964166",
+    "updated_at": "2026-12-03T10:31:38.026849",
     "updated_by_name": null,
     "code": "hypertension",
     "label": "Hypertension",
@@ -180,7 +180,7 @@ The pay part (section 7), trimmed to its header and two plan rows:
     }
   ],
   "cut_percent": 20,
-  "updated_at": "2026-12-01T17:53:13.198024",
+  "updated_at": "2026-12-03T10:31:38.080246",
   "updated_by_name": null
 }
 ```
@@ -189,7 +189,7 @@ The pay part (section 7), trimmed to its header and two plan rows:
 ```json
 [
   {
-    "plan_id": "416b5d50-ce52-4f76-9788-3c94dd158767",
+    "plan_id": "ef59c42f-e6bc-4b30-a72b-36f094733913",
     "display_name": "Carers Basic",
     "monthly_price_kobo": 17000000,
     "choice": null,
@@ -205,7 +205,7 @@ The pay part (section 7), trimmed to its header and two plan rows:
     ]
   },
   {
-    "plan_id": "31c860cf-4162-4fc5-b6b8-9f8ab7b0a53c",
+    "plan_id": "4b1ae9c7-8c69-4ddd-a0f5-ed1e3b793b70",
     "display_name": "Carers Gold",
     "monthly_price_kobo": 22000000,
     "choice": "Nutritionist / Dietitian",
@@ -261,9 +261,9 @@ Editable: `display_name`, `description`, `monthly_price_kobo`, `enabled`, `sort_
 ```json
 {
   "version": "206b15c1f9f87139",
-  "updated_at": "2026-12-01T17:53:27.949335",
+  "updated_at": "2026-12-03T10:32:21.593101",
   "updated_by_name": "Placeholder Admin",
-  "id": "416b5d50-ce52-4f76-9788-3c94dd158767",
+  "id": "ef59c42f-e6bc-4b30-a72b-36f094733913",
   "family": "carer",
   "tier": "basic",
   "display_name": "Carers Basic",
@@ -282,7 +282,7 @@ Price rule: **a higher tier costs more, and at one tier Carers cost less than Nu
 {
   "detail": {
     "code": "price_order",
-    "message": "Carers Gold must cost more than Carers Basic (N180,000 a month). A higher tier costs more, and at the same tier Carers cost less than Nurses and Nurses less than the Combo.",
+    "message": "Carers Gold must cost more than Carers Basic (₦180,000 a month). A higher tier costs more, and at the same tier Carers cost less than Nurses and Nurses less than the Combo.",
     "dearer": "Carers Gold",
     "cheaper": "Carers Basic"
   }
@@ -328,7 +328,7 @@ Editable: `display_name`, `description`, `monthly_price_kobo` (up to N5,000,000)
 ```json
 {
   "version": "e028f8fd838523c6",
-  "updated_at": "2026-12-01T17:53:28.243028",
+  "updated_at": "2026-12-03T10:32:21.683088",
   "updated_by_name": "Placeholder Admin",
   "code": "nurse_visit",
   "display_name": "Monthly nurse visit",
@@ -390,7 +390,7 @@ The **whole ladder** is replaced in one call (an empty `tiers` list means no dis
       "discount_kobo": 2500000
     }
   ],
-  "updated_at": "2026-12-01T17:53:28.325891",
+  "updated_at": "2026-12-03T10:32:21.704865",
   "updated_by_name": "Placeholder Admin",
   "max_term_months": 12
 }
@@ -401,7 +401,7 @@ The **whole ladder** is replaced in one call (an empty `tiers` list means no dis
 {
   "detail": {
     "code": "discount_order",
-    "message": "The discount for 6 months (N8,000) must not be smaller than the one for 3 months (N9,000)."
+    "message": "The discount for 6 months (₦8,000) must not be smaller than the one for 3 months (₦9,000)."
   }
 }
 ```
@@ -416,7 +416,7 @@ Task editable: `label`, `enabled`, `sort_order`, `version`, optional `reason`. C
 ```json
 {
   "version": "e9146b22ae9f0a72",
-  "updated_at": "2026-12-01T17:53:28.620340",
+  "updated_at": "2026-12-03T10:32:21.757463",
   "updated_by_name": "Placeholder Admin",
   "code": "laundry",
   "category": "carer",
@@ -430,7 +430,7 @@ Task editable: `label`, `enabled`, `sort_order`, `version`, optional `reason`. C
 ```json
 {
   "version": "71855d513d16149b",
-  "updated_at": "2026-12-01T17:53:30.666174",
+  "updated_at": "2026-12-03T10:32:21.990170",
   "updated_by_name": "Placeholder Admin",
   "code": "stroke",
   "label": "Stroke",
@@ -627,7 +627,7 @@ What a provider is paid for one package month is **a share of the plan's monthly
 ```json
 [
   {
-    "plan_id": "416b5d50-ce52-4f76-9788-3c94dd158767",
+    "plan_id": "ef59c42f-e6bc-4b30-a72b-36f094733913",
     "display_name": "Carers Basic",
     "monthly_price_kobo": 18000000,
     "choice": null,

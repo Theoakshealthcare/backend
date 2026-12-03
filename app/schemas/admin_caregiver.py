@@ -189,8 +189,10 @@ class SkillOut(BaseModel):
 
 class AuditEntry(BaseModel):
     id: UUID
-    action: str
+    action: str = Field(description="The raw key, e.g. 'caregiver.view'. Show action_label.")
+    action_label: str = Field(description="What the admin did, in words, e.g. 'Viewed the application'.")
     admin_user_id: UUID
+    admin_name: Optional[str] = Field(None, description="The admin's full name (null only if the admin row is gone).")
     entity_type: str
     entity_id: Optional[str] = None
     reason: Optional[str] = None

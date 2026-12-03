@@ -212,8 +212,13 @@ def test_detail_has_every_section_and_a_timeline(client, db, boss):
     assert kinds[0] == "booking_created" and "wave_sent" in kinds and "admin_action" in kinds
     assert [t["at"] for t in d["timeline"]] == sorted(t["at"] for t in d["timeline"])
     admin_entry = next(t for t in d["timeline"] if t["kind"] == "admin_action")
-    assert admin_entry["title"] == "booking.cancel" and admin_entry["detail"] == "dupe"
-    assert admin_entry["actor"].startswith("admin: ")
+    assert admin_entry["title"] == "Cancelled the booking" and admin_entry["detail"] == "dupe"  # ADM-13: a label
+    assert admin_entry["code"] == "booking.cancel" and admin_entry["actor"].startswith("admin: ")
+    notices = [(t["kind"], t["title"], t["code"]) for t in d["timeline"] if t["kind"].startswith("notification_")]
+    assert ("notification_queued", "Notice queued: Payment received", "payment_received") in notices
+    assert ("notification_delivered", "Notice sent: Payment received", "payment_received") in notices
+    assert ("notification_queued", "Notice queued: Cancelled by Oakly", "booking_cancelled_by_admin") in notices
+    assert not [t["title"] for t in d["timeline"] if "_" in t["title"] or "booking." in t["title"]]  # no raw keys
     assert client.get(f"{BASE}/{b.id}", headers=boss).status_code == 200
     assert client.get(f"{BASE}/00000000-0000-0000-0000-000000000000", headers=boss).status_code == 404
 
@@ -678,7 +683,21 @@ def test_candidates_lists_matches_best_first(client, db, ops):
     assert r.status_code == 200
     assert [c["caregiver_id"] for c in r.json()["items"]] == [str(near.id), str(far.id)]
     assert set(r.json()["items"][0]) == {"caregiver_id", "full_name", "specialization", "distance_km",
-                                         "estimated_arrival_minutes", "match_score"}
+                                         "estimated_arrival_minutes", "match_score", "skill_match"}
+
+
+def test_candidates_are_sorted_by_skill_match_then_distance(client, db, ops):
+    """ADM-23: the admin's list is in a stated order: best specialization match first, then nearest."""
+    none_near = candidate(db, 0, specialization="Physiotherapy")
+    partial_mid = candidate(db, 1, specialization="General care")
+    exact_far = candidate(db, 3, specialization="Registered nurse")
+    exact_mid = candidate(db, 2, specialization="nurse")
+    b = paid(db, service_type="nurse")
+    items = client.get(f"{BASE}/{b.id}/candidates", headers=ops).json()["items"]
+    assert [c["caregiver_id"] for c in items] == [str(exact_mid.id), str(exact_far.id), str(partial_mid.id),
+                                                  str(none_near.id)]
+    assert [c["skill_match"] for c in items] == ["exact", "exact", "partial", "none"]
+    assert items[0]["distance_km"] <= items[1]["distance_km"]
 
 
 # === concurrency ==============================================================================================
