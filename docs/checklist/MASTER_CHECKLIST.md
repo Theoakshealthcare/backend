@@ -4,6 +4,23 @@ This covers all three repos: `backend` (FastAPI), `patient` (Expo), and `caregiv
 
 **Remotes (2026-10-12):** `innocent98` GitHub Actions is billing-blocked, so backend PRs and CI now run on `Theoakshealthcare/backend` (remote `oakly`); `origin` is resynced after each work spree.
 
+## Where we are 2026-12-03 (read this first)
+
+**Heads:** backend `oakly/develop` = `c5e4a35` (#119; single alembic head `0053`; staging CD green), monorepo `oakly/main` = `e2a9282` (#109). No PRs open apart from this reconcile. **Built and merged:** the whole booking platform (app and WhatsApp channels, dispatch, payments, refunds, payouts, earnings), the caregiver app, the rebuilt patient app (`apps/patient`), the admin console, KYC (Dojah), care plans and notes (append-only, offline sync), vitals flags and care alerts, medications, FallGuard v2.0 (scoring, consent, alerts, drafts, PDF, clinician override), reschedule (single booking and one visit day of a series), recurring visits, specialists as providers, and care packages slices 1 to 9 (catalogue to the place nobody fills) with their patient, carer and admin screens. **Verified:** every backend slice by its tests and live captures against local fakes; every app and console screen by the 2026-12-02 simulator passes (patient #100, caregiver #101, admin #102) and the follow-up walks (#103-#110, 375 pt on the iPhone 13 mini in #109). **Never verified live:** real Paystack transfers, refunds and package payments; a push on a real phone; an e-mail seen in an inbox; Android; VoiceOver; Dojah on a phone. **Next (lead's order):** second simulator pass (everything new, 375 pt, Android), then one APK per app on the owner's word; small backend field CG-T; date-dependence sweep of the package tests. **Parked or cut by the owner:** WhatsApp channel and Meta verification (parked), family view (out of v1), Bluetooth (deferred), wallet and drug reminders (will not be built), medication AI check (stays off).
+
+## Status legend and snapshot (reconciled 2026-12-03 against both repos' merged PRs, the SOPs and the code)
+
+| Mark | Meaning | Count |
+|---|---|---|
+| `- [x]` | done: merged and verified (backend: tests and live captures, usually against local fakes; apps: simulator or browser walk). Real third-party runs are separate boxes | **469** |
+| `- [ ] 🔶` | built and merged, **not verified** (no walk, or needs a real phone, real Paystack or a real worker) | **17** |
+| `- [ ]` (no mark) | planned or not built | **138** |
+| `- [ ] ⏸️` | deferred or parked by an owner decision | **39** |
+| `- [ ] ⛔ ~~…~~` | cut or obsolete (reason on the line); never ticked | **18** |
+| `- [ ] ❓` | unknown: could not be settled from PRs, SOPs or code (listed at the end) | **11** |
+
+Total 692 task lines. Before this pass (at `c5e4a35`): 407 done, 269 open; last reconciled 2026-11-30. Section headers and older "Update" lines that say "PR open, not merged" predate the merges; the header status and the line notes are current. This pass ticked 62, marked 17 built-unverified, 36 deferred, 17 cut and 11 unknown, left 126 as planned, and added 16 new boxes from the handoff (Backlog and Deferred follow-ups). Each reconciled line ends with a dated note (`— **✔ 12-03:** …`) giving the PR or SOP. Monorepo PR numbers are written "monorepo #N" (`Theoakshealthcare/oaklycare-caregiver-mobile`); a bare #N is `Theoakshealthcare/backend`. The per-slice "Update" paragraphs below are history.
+
 **Update (2026-12-03, admin sim-pass leftovers, backend half; branch `fix/admin-sim-pass-leftovers`, no migration; [SOP](../sop/2026-12-03-admin-sim-pass-leftovers.md), [FE guide](../fe-integration-guide-admin-sim-pass-leftovers.md), live-captured; section 24):** the owner's batch approval of the admin pass's Low/Info items: labels instead of raw keys in the booking timeline and application history (with the admin's name), "₦" in catalogue messages, a stated candidate order (skill match, then distance) and raising a refund by booking code. Additive fields only; no migration.
 
 **Update (2026-12-02, care package slot nobody fills; branch `feature/care-package-unfilled-slot`, migration `0052_care_package_unfilled_slot` (on `0051`); [SOP](../sop/2026-12-02-care-package-unfilled-slot.md), [FE guide](../fe-integration-guide-care-package-unfilled-slot.md), live-captured with a LOCAL FAKE Paystack and a SIMULATED clock):** a month-1 carer/nurse place nobody takes raises an admin alert and a patient notice after 3 days; the package's end date moves by the unstaffed days and the place gets them back as make-up care on its last month (no patient money moves; a longer order's last-month carer is topped up by the platform); after 14 days the patient may cancel the place (or the whole package when every place is empty) for a refund request Finance approves. Not verified with a real worker, push, e-mail or refund.
@@ -98,7 +115,7 @@ This covers all three repos: `backend` (FastAPI), `patient` (Expo), and `caregiv
 
 **Update (2026-10-07):** Backend PRs #1–#32 and caregiver monorepo PRs #1–#11 are merged. Done since the last roll-up: admin A0 (#21) and A1 console (monorepo #6); tech debt (#23); WhatsApp W1–W3 (#22, #24, #27), default multipliers and geocoding (#28), drop-out re-dispatch with two-tier fees and the booking policy (#30), caregiver cancel window (#32); A2 bookings ops API (#26, backend only); account deletion as anonymisation (#29); pricing settings audit (#31); caregiver app account, wallet, notifications and directions screens (monorepo #7–#11). Migrations `0001`–`0010` are on `main`. Still open: A2 console screens, A3–A5, W4–W5, the remaining caregiver app screens (section 8), and the owner and device items.
 
-**Snapshot (2026-10-27):** 
+**Snapshot (2026-10-27, history; the current one is at the top):** 
 - **Items:** 210 done (`[x]`), 158 open (`[ ]`), counted over every task line (the 2026-10-21 count was 209 and 156).
 - **Sections done:** 11 (tech debt), 12 (account deletion), 13 (pricing audit). Section 8 (Phase C) has C0–C4 and the post-C4 fixes merged, but its remaining screens are not built and the device run is pending, so it is in progress, not done.
 - **Sections in progress:** 0, 6, 7, 8, 9 (A0, A1, the A2 API, A3 slices 1, 2 and 3 merged on the backend; slice 2's screens are merged; slice 3's console screens and a live Paystack run remain for payouts and refunds), 10 (W1–W3b done; the live Meta check proved the pipeline but delivery waits on Meta business verification).
@@ -107,10 +124,7 @@ This covers all three repos: `backend` (FastAPI), `patient` (Expo), and `caregiv
 
 **Baseline:** the full review of all three repos on 2026-09-24 (it predates this file).
 
-**Legend:**
-- `[x]` done and verified
-- `[ ]` not done
-- ⚠️ critical: security or money
+**Legend:** see "Status legend" at the top (2026-12-03). ⚠️ still marks critical security or money items.
 
 ---
 
@@ -127,24 +141,24 @@ This covers all three repos: `backend` (FastAPI), `patient` (Expo), and `caregiv
   - [x] E3 Redis + ARQ worker, unpaid-booking expiry. 2026-10-05, #13, migration `9b1d4e7a3c52`, [SOP](../sop/2026-10-05-jobs-and-dispatch.md)
   - [x] E4 skills-based matching + dispatch waves. 2026-10-05, #13, same migration and SOP
   - [x] E1 migration baseline: one migration `0001_baseline`, built from the models; the test harness uses it. 2026-10-05, [SOP](../sop/2026-10-05-migration-baseline.md). No production data exists, so there was nothing to preserve.
-- [ ] Clean the ruff backlog, then enforce the full ruleset and `ruff format`
+- [ ] Clean the ruff backlog, then enforce the full ruleset and `ruff format` — **12-03:** still open: CI runs only `ruff check --select E9,F63,F7,F82` (`.github/workflows/ci.yml:118`)
 - [x] Python 3.11 → 3.13. 2026-10-06, #23, [SOP](../sop/2026-10-06-tech-debt.md)
 - [x] Library swaps: passlib → pwdlib · python-jose → PyJWT · google-generativeai → google-genai. 2026-10-06, same SOP
 
 ## 1. Secrets & repo hygiene — 🟡 in progress (code fixes merged; key rotation is an owner action)
-- [ ] ⚠️ **Owner:** rotate every secret in the committed backend `.env` ([runbook](../sop/2026-10-05-secrets-and-rotation.md)): JWT secret, SMTP, Gemini, Paystack keys and webhook secret, Cloudinary, Supabase DB password
+- [ ] ❓ ⚠️ **Owner:** rotate every secret in the committed backend `.env` ([runbook](../sop/2026-10-05-secrets-and-rotation.md)): JWT secret, SMTP, Gemini, Paystack keys and webhook secret, Cloudinary, Supabase DB password — **❓ unknown (12-03):** Paystack test keys rotated (#78, 2026-11-24); whether JWT, Gemini, Cloudinary, Supabase and the Zoho keys were rotated is not recorded
 - [x] Re-encryption script for vitals and FallGuard data with multi-key support. 2026-10-05, `security/secrets`, [SOP + runbook](../sop/2026-10-05-secrets-and-rotation.md)
 - [x] `.env` untracked; configuration comes from the server env file (Docker). 2026-10-05, `security/secrets`
 - [x] Removed the hardcoded DB password and credentials from the code; required settings fail fast. 2026-10-05, `security/secrets`
-- [ ] ⚠️ Patient app: remove the committed release keystore and its passwords (`android/gradle.properties`), and decide whether to reset the Play upload key
-- [ ] Decide on a history rewrite (`git filter-repo`) for each repo
+- [ ] ❓ ⚠️ Patient app: remove the committed release keystore and its passwords (`android/gradle.properties`), and decide whether to reset the Play upload key — **❓ unknown (12-03):** old `patient` repo only (the monorepo `apps/patient` replaced it); not recorded whether the keystore was removed or the upload key reset
+- [ ] Decide on a history rewrite (`git filter-repo`) for each repo — **12-03:** owner decision still open
 - [x] Backend `__pycache__` files untracked. 2026-10-05
-- [ ] Untrack the caregiver app's `.env`
+- [x] Untrack the caregiver app's `.env` — **✔ 12-03:** the monorepo tracks no `.env` (`git ls-files`, 2026-12-03)
 
 ## 2. Backend security & money fixes — 🟡 in progress (most fixes merged; remaining items below)
 - [x] ⚠️ Authenticate the booking WebSockets (they currently use hardcoded demo users) — `security/access-control`, 2026-10-05
 - [x] ⚠️ Require auth and ownership checks on the prescription endpoints — `security/access-control`, 2026-10-05
-- [ ] ⚠️ Admin approval for caregiver identity; stop accepting the verification result from the client. Designed 2026-10-27: the provider's signed webhook, confirmed by an authenticated pull, is the only source of `verified`; the client route answers 410 (section 14, slices K2–K4, [design](../plans/2026-10-27-caregiver-kyc-design.md)). Note: the route is already non-authoritative in code (`process_verification_result` only moves to `in_progress`), but it still stores arbitrary client JSON
+- [x] ⚠️ Admin approval for caregiver identity; stop accepting the verification result from the client. Designed 2026-10-27: the provider's signed webhook, confirmed by an authenticated pull, is the only source of `verified`; the client route answers 410 (section 14, slices K2–K4, [design](../plans/2026-10-27-caregiver-kyc-design.md)). Note: the route is already non-authoritative in code (`process_verification_result` only moves to `in_progress`), but it still stores arbitrary client JSON — **✔ 12-03:** client route answers 410 and only the signed provider webhook plus pull decides (#27, #30, #33, #34; Dojah #35); real Dojah still unverified (K8)
 - [x] ⚠️ Make the caregiver document uploads private (they're under the public `/uploads` mount) — 2026-10-05, `security/access-control` (no legacy files to migrate)
 - [x] ⚠️ Reject refresh tokens used as access tokens (check the `type` claim) — `security/access-control`, 2026-10-05
 - [x] ⚠️ Validate that withdrawal amounts are positive, and lock the wallet row — 2026-10-05, `security/money`
@@ -153,24 +167,24 @@ This covers all three repos: `backend` (FastAPI), `patient` (Expo), and `caregiv
 - [x] Wallet transactions: remove the nested `db.begin()` — 2026-10-05, `security/money`
 - [x] Password reset: fix the email arguments that cause a 500 — 2026-11-07, `fix/forgot-password-email` (device-pass-1 DP1-01; unknown emails now get the same 200; [SOP](../sop/2026-11-07-forgot-password-email.md))
 - [x] Password reset: a short emailed code instead of the ~200-character JWT — 2026-11-07, `feature/password-reset-code` (migration `0022`, PR #42; hashed 5-digit code, 15 min, 5 tries, 3 emails/h, 20 wrong/24 h; reset applies the policy and ends other sessions; legacy token form kept, deprecated; [SOP](../sop/2026-11-07-password-reset-code.md), [FE guide](../fe-integration-guide-password-reset.md), live-captured)
-    - [ ] **App** patient `resetPassword({code, newPassword})` adapter sends `{email, code, new_password}`; caregiver `ResetPassword.tsx` to a 5-digit code field; then switch the legacy token form off (`PASSWORD_RESET_LEGACY_TOKEN_ENABLED=false`) and delete it
+    - [ ] **App** patient `resetPassword({code, newPassword})` adapter sends `{email, code, new_password}`; caregiver `ResetPassword.tsx` to a 5-digit code field; then switch the legacy token form off (`PASSWORD_RESET_LEGACY_TOKEN_ENABLED=false`) and delete it — **12-03:** apps send the code since monorepo #32 (walked end to end in #109, SP-23); left: `PASSWORD_RESET_LEGACY_TOKEN_ENABLED` is still `True` (`app/core/config.py:193`), switch it off and delete the token form
 
 - [x] Visit rules from device pass 1 (DP1-05, DP1-06, cancel follow-up #1) — 2026-11-07, `feature/visit-rules` (not pushed; [SOP](../sop/2026-11-07-visit-rules.md); no migration, 0021 stays reserved)
   - [x] Short-visit hold: a visit completed after under 50% of the booked time on site is credited `held` for Finance (constant `SHORT_VISIT_MIN_PERCENT`); `start` unchanged by decision
   - [x] Final decline: accept after decline is `403 "You declined this offer"`; `response` added to the caregiver notification list
   - [x] Wallet-credit refunds off in v1: `REFUND_WALLET_CREDIT_ENABLED` (default false), `409 wallet_refunds_disabled`
-  - [ ] Re-run the caregiver and admin FE captures so the guides' **[not live]** passages become captures
-- [ ] Password reset: build a real reset experience: the email carries a ~200-character JWT the caregiver must paste as a "code"; use a short code or a working deep link (needs a product decision and an app change)
+  - [ ] Re-run the caregiver and admin FE captures so the guides' **[not live]** passages become captures — **12-03:** still open: the caregiver guide has 46 and the admin guide 50 `not live` mentions
+- [x] Password reset: build a real reset experience: the email carries a ~200-character JWT the caregiver must paste as a "code"; use a short code or a working deep link (needs a product decision and an app change) — **✔ 12-03:** 5-digit code (#42) and both apps (monorepo #32); walked end to end with a delivered code on 2026-12-03 (monorepo #109, SP-23)
 - [x] Vitals access grant: stop comparing a user ID with a patient ID: grant, revoke and list fixed 2026-11-07 (`fix/profile-vitals-validation`, [SOP](../sop/2026-11-07-vitals-access-grants.md)). The `accepted`-status half was fixed 2026-10-27: only an `in_progress` visit or a grant gives a caregiver access
 - [x] Only the booking's own caregiver can cancel it or change its state; only paid bookings can be accepted — `security/access-control`, 2026-10-05
 - [x] Public diagnostics removed: `/booking/ws/stats` is admin-only, `/auth/test-cloudinary` deleted — 2026-10-05
 - [x] `GET /caregiver/verification-status` returned 500 instead of 403/404 — 2026-09-29
-- [ ] Rate limiting on login, OTP and password recovery
-- [ ] Fix the Alembic migration graph (two roots) so `upgrade head` works on an empty DB
-- [ ] Share WebSocket state across workers (Redis), or run a single worker
-- [ ] Move document storage off the local disk (Cloudinary or S3)
+- [ ] Rate limiting on login, OTP and password recovery — **12-03:** partly: the reset code (#42) and change-password (#37) are limited; app login and refresh still have no limit
+- [x] Fix the Alembic migration graph (two roots) so `upgrade head` works on an empty DB — **✔ 12-03:** one baseline `0001` (E1, 2026-10-05) and the one-head check in `scripts/ci_smoke.py` (#46); single head `0053` today
+- [ ] ⛔ ~~Share WebSocket state across workers (Redis), or run a single worker~~ — **⛔ cut (12-03):** no WebSocket is mounted (`endpoints/websocket.py` is dead code, SOP 2026-11-25-post-visit-windows-location); tracking and chat are polled (monorepo #31)
+- [ ] Move document storage off the local disk (Cloudinary or S3) — **12-03:** still local: private files under `PRIVATE_UPLOAD_DIR` (`app/services/caregiver.py:112`)
 
-## 3. Patient app — ⏸️ paused (patients use WhatsApp, see sections 6 and 10)
+## 3. Patient app (old `patient` repo list) — ➡️ superseded by the monorepo `apps/patient` (monorepo #20 onward), simulator-verified 2026-12-02 (#100; 375 pt in #109); patient WhatsApp channel parked
 - [x] Auth: login, register, verify email, profile edit
 - [x] Booking: preview, create, Paystack pay, list, details
 - [x] FallGuard: questions, submit, result, history
@@ -180,106 +194,106 @@ This covers all three repos: `backend` (FastAPI), `patient` (Expo), and `caregiv
 - [x] Bank account in another name is held for Finance review instead of refused; name match accepts short forms (2026-11-25, `feature/bank-name-review`, migration `0030`, [SOP](../sop/2026-11-25-bank-name-review.md)); **open:** console page for the queue, live Paystack lookup, push + CI
   - [x] Caregiver told when Finance decides a held account (push + e-mail, once, no other name in the text) and the wallet summary shows `payout_account_hold` / `payout_held_kobo` (2026-12-01, `feature/bank-decision-notifications`, no migration, [SOP](../sop/2026-11-25-bank-name-review.md), [FE guide 10.2/10.3](../fe-integration-guide-caregiver.md)); verified by tests and live captures against fake Paystack and fake Expo; **open:** real device push, caregiver app banner (`feature/held-payout-wallet`)
 - [x] FallGuard advice works with the owner's key: `GEMINI_MODEL` setting (default `gemini-3.5-flash`), 404 fallback to `gemini-3.1-flash-lite`, failures logged (class + status), submit never raises (2026-11-08, `fix/gemini-model-bank-name`, [SOP](../sop/2026-11-08-gemini-model-bank-name.md)); **a real Gemini call from the API is still unverified**
-  - [ ] Owner: confirm the seeded option values (Q21, Q23, Q24 look reversed; Q10 overlaps). Not changed in code
-  - [ ] Require every active question to be answered? (today a partial submission is accepted)
+  - [ ] ⛔ ~~Owner: confirm the seeded option values (Q21, Q23, Q24 look reversed; Q10 overlaps). Not changed in code~~ — **⛔ cut (12-03):** the 24-question screener was replaced by FallGuard v2.0 (#85); its questions are the vendored handover JSON
+  - [ ] ⛔ ~~Require every active question to be answered? (today a partial submission is accepted)~~ — **⛔ cut (12-03):** replaced by FallGuard v2.0 scoring (#85)
 - [x] "Pay now" after an app restart: `POST /booking/{id}/payment-link` (merged #44, [SOP](../sop/2026-11-07-patient-payment-link.md))
   - [x] Paystack link stored at create (`bookings.paystack_authorization_url` / `paystack_access_code`, migration `0023`), route returns it instead of re-initialising a seen reference; old bookings with no stored link fall back to 503 and drain with the 30-minute window; Alembic single-head check in `scripts/ci_smoke.py` (2026-11-07, `feature/payment-url-persist`, [SOP](../sop/2026-11-07-payment-link-persist.md), [FE guide](../fe-integration-guide-patient-bookings.md) section 10; Opus reviewed; **not proven against the real Paystack**)
-  - [ ] Prove the stored link against Paystack test mode; re-point the patient "Pay now" screen
+  - [ ] 🔶 Prove the stored link against Paystack test mode; re-point the patient "Pay now" screen — **🔶 built, unverified (12-03):** Pay now uses the stored link (monorepo #33, walked against a fake in the 2026-12-02 patient sim pass); the owner paid by card and transfer on staging in Paystack test mode (handoff 2026-11-25), but the after-restart link itself was never shown against real Paystack
   - [x] Optional Paystack `channels` (`card`, `bank_transfer`) on `POST /booking/create` and, for a booking with no stored link, `POST /booking/{id}/payment-link`; absent = today's payload byte for byte; the first link wins (2026-11-24, `feat/booking-paylink-channels`, no migration, [SOP](../sop/2026-11-24-booking-paylink-channels.md), [FE guide section 14](../fe-integration-guide-patient-bookings.md)); open: Paystack test-mode check that `bank_transfer` is enabled for the integration, Opus review of the money-path diff
-  - [ ] **Store the create-time `authorization_url` (migration) so the link works against the real Paystack**: Paystack refuses a repeated reference; the fake accepts it. Lead to decide
+  - [x] **Store the create-time `authorization_url` (migration) so the link works against the real Paystack**: Paystack refuses a repeated reference; the fake accepts it. Lead to decide — **✔ 12-03:** migration `0023`, #46
 - [x] Empty `booking_settings` is a 503 `booking_settings_not_configured`; every new environment needs its first pricing version (`POST /booking-settings/`), never auto-seeded
-- [ ] Profile edit clears `user.patient`, which silently breaks vitals
+- [ ] ⛔ ~~Profile edit clears `user.patient`, which silently breaks vitals~~ — **⛔ cut (12-03):** duplicate of the next line
 
-- [ ] Profile edit clears `user.patient`, which silently breaks vitals (backend: `PUT /auth/profile` now saves and answers flat; the app must re-read `/auth/me`, see the [FE guide](../fe-integration-guide-patient-profile-vitals.md))
-- [ ] Token refresh can deadlock on a 401
-- [ ] Vitals insights and caregiver-access response shapes don't match the backend
-- [ ] Password reset flow, full logout. Delete account: the backend is fixed (section 12); the apps still need the screen and the 409 message
-- [ ] Replace mocks: home, notifications, chat, AI note taker, tracking map, wallet, prescriptions
+- [x] Profile edit clears `user.patient`, which silently breaks vitals (backend: `PUT /auth/profile` now saves and answers flat; the app must re-read `/auth/me`, see the [FE guide](../fe-integration-guide-patient-profile-vitals.md)) — **✔ 12-03:** backend #43; `apps/patient` re-reads the profile (monorepo #33); Edit profile and vitals walked in the 2026-12-02 patient sim pass (#100)
+- [ ] ⛔ ~~Token refresh can deadlock on a 401~~ — **⛔ cut (12-03):** old patient app; replaced by `apps/patient` with its own secure session (monorepo #20)
+- [ ] ⛔ ~~Vitals insights and caregiver-access response shapes don't match the backend~~ — **⛔ cut (12-03):** old patient app; `apps/patient` vitals and sharing are wired to the real shapes (monorepo #26, #33) and were walked 2026-12-02
+- [ ] 🔶 Password reset flow, full logout. Delete account: the backend is fixed (section 12); the apps still need the screen and the 409 message — **🔶 built, unverified (12-03):** reset (monorepo #32), logout and the delete dialog exist and were walked (sim passes 2026-12-02); the delete itself and its 409 message were not run; the wording waits for legal (SP-08)
+- [x] Replace mocks: home, notifications, chat, AI note taker, tracking map, wallet, prescriptions — **✔ 12-03:** `apps/patient`: no screen shows sample data (2026-12-02 patient sim pass, #100); wallet will NOT be built (owner 2026-11-25); prescriptions deferred (Phase 2 sheet)
   - [x] **Backend for notifications (P8-BE)** 2026-11-07, `feature/patient-notifications`, migration `0021`: `notifications` table, `GET /patient/notifications` (paged, `unread_count`), `POST .../{id}/read`, `POST .../read-all`, outbox delivery to feed + Expo push for confirmed/paid, caregiver found/changed/on the way/arrived, visit started/completed, cancelled (caregiver or Oakly), no caregiver found, refund started/completed/needs bank details; lock-screen-safe text; failures never touch the booking; erasure deletes the feed
-  - [ ] App screen: notification list, badge, push registration and tap-to-open (slice P8, needs EAS project and APNs/FCM keys)
+  - [ ] 🔶 App screen: notification list, badge, push registration and tap-to-open (slice P8, needs EAS project and APNs/FCM keys) — **🔶 built, unverified (12-03):** list, badge and tap-to-open built (monorepo #26) and walked on the simulator; push registration and a delivered push never seen on a real phone
   - [x] A caregiver "I've arrived" step so `caregiver_arrived` is sent: the `arrived` action stamps `bookings.arrived_at` and fires it, once per assignment, app bookings (2026-11-07, `feature/caregiver-arrived-earning`, migration `0024`, [SOP](../sop/2026-11-07-caregiver-arrived-earning-policy.md)); caregiver app button and a device delivery proof still to do
-- [ ] Remove about 4.5k lines of dead code (`FallguardAssessment1–24`, `VitalDetails`, old hooks)
-- [ ] Move tokens to `expo-secure-store`; base URL from `EXPO_PUBLIC_API_URL`
-- [ ] Expo SDK 53 → 57, one SDK at a time; new architecture on; MMKV 4
+- [ ] ⛔ ~~Remove about 4.5k lines of dead code (`FallguardAssessment1–24`, `VitalDetails`, old hooks)~~ — **⛔ cut (12-03):** old patient repo; `apps/patient` is a new app (monorepo #20) and the old repo is not shipped
+- [x] Move tokens to `expo-secure-store`; base URL from `EXPO_PUBLIC_API_URL` — **✔ 12-03:** `apps/patient/src/auth/secureStorage.ts`, `EXPO_PUBLIC_API_URL` in `src/api/config.ts` (monorepo #20)
+- [x] Expo SDK 53 → 57, one SDK at a time; new architecture on; MMKV 4 — **✔ 12-03:** `apps/patient` is on Expo `~57.0.27` (monorepo #20)
 
 ## 4. Caregiver app (old prototype list) — ➡️ superseded by section 8
-- [ ] Expo SDK 53 → 57 (before the bug fixes); `expo-av` → `expo-audio`
-- [ ] Login navigation after the first success; session restore and auth gate; token refresh
-- [ ] Setup step 1 sends `house_address` but the backend expects `address`
-- [ ] Service calls: throw on failure, or check `.success`; unwrap `.data`
-- [ ] Bookings status filter; register the `BookingDetails`, chat and notes screens
-- [ ] Real Home: earnings, wallet, availability, job requests
-- [ ] Identity verification against the real backend flow (now section 14, KYC with Dojah)
+- [ ] ⛔ ~~Expo SDK 53 → 57 (before the bug fixes); `expo-av` → `expo-audio`~~ — **⛔ cut (12-03):** old prototype superseded by monorepo `apps/caregiver` (section 8)
+- [ ] ⛔ ~~Login navigation after the first success; session restore and auth gate; token refresh~~ — **⛔ cut (12-03):** old prototype superseded by section 8
+- [ ] ⛔ ~~Setup step 1 sends `house_address` but the backend expects `address`~~ — **⛔ cut (12-03):** old prototype superseded by section 8
+- [ ] ⛔ ~~Service calls: throw on failure, or check `.success`; unwrap `.data`~~ — **⛔ cut (12-03):** old prototype superseded by section 8
+- [ ] ⛔ ~~Bookings status filter; register the `BookingDetails`, chat and notes screens~~ — **⛔ cut (12-03):** old prototype superseded by section 8
+- [ ] ⛔ ~~Real Home: earnings, wallet, availability, job requests~~ — **⛔ cut (12-03):** old prototype superseded by section 8 (live Home, C4)
+- [ ] ⛔ ~~Identity verification against the real backend flow (now section 14, KYC with Dojah)~~ — **⛔ cut (12-03):** moved to section 14
 
-## 5. Cross-repo — ⚪ planned
-- [ ] Shared package: UI kit, theme, auth store, API client (about 30 files are duplicated today)
-- [ ] API types generated from `/api/v1/openapi.json`
-- [ ] Single source for docs: the backend `docs/` replaces the copied `*_INTEGRATION_GUIDE.md` files
-- [ ] FE integration guides rebuilt from captured live responses
+## 5. Cross-repo — 🟡 in progress (generated API client and live-capture FE guides done; a shared UI kit and one docs source still open)
+- [ ] Shared package: UI kit, theme, auth store, API client (about 30 files are duplicated today) — **12-03:** partly: only `packages/api-client` is shared; UI kit, theme and auth store are per app
+- [x] API types generated from `/api/v1/openapi.json` — **✔ 12-03:** `packages/api-client` is regenerated from the backend OpenAPI for every app PR (monorepo C0 onward)
+- [ ] Single source for docs: the backend `docs/` replaces the copied `*_INTEGRATION_GUIDE.md` files — **12-03:** still open: the backend still carries `BOOKING_`, `FALLGUARD_` and `FRONTEND_AUTH_INTEGRATION_GUIDE.md`
+- [x] FE integration guides rebuilt from captured live responses — **✔ 12-03:** every guide since C3 is rendered from live captures and checked by `render_fe_guide --check` in CI
 
-## 6. WhatsApp patient channel — 🟡 in progress (W1–W3b merged; see section 10)
+## 6. WhatsApp patient channel — ⏸️ parked by the owner (W1–W3b merged; Meta business verification parked 2026-12-03; see section 10)
 Spec: [PRD](../prd/PRD-whatsapp-patient-channel.md) · [proposal](../proposals/2026-09-29-whatsapp-patient-channel.md). The IDs below refer to requirements in the PRD.
-- [ ] **Launch prerequisites (PRD §6):**
+- [ ] ⏸️ **Launch prerequisites (PRD §6):** — **⏸️ deferred (12-03):** WhatsApp channel parked by the owner (2026-11-07; Meta verification parked 2026-12-03)
   - [x] Caregiver approval flow exists (P1). 2026-10-05, E5
   - [x] Matching uses structured skills (P2). 2026-10-05, E4
-  - [ ] Caregiver app reports location (P3). Met in code by C4; needs device verification
+  - [ ] 🔶 Caregiver app reports location (P3). Met in code by C4; needs device verification — **🔶 built, unverified (12-03):** location notices and visit tracking walked on the simulator (2026-12-02, #101); never on a real phone
   - [x] Dispatch waves and timeout (P4). 2026-10-05, E4
   - [x] Paystack webhook safe to replay and checks the amount (P5). 2026-10-05, WP-D
   - [x] Scheduler, including expiry of unpaid bookings (P6). 2026-10-05, E3
   - [x] Bookings no longer require an email (P7). 2026-10-06, W1 (phone-first users)
   - [x] Caregiver actions check ownership (P8). 2026-10-05, WP-A
-  - [ ] Critical security items closed (P9)
+  - [ ] Critical security items closed (P9) — **12-03:** left: owner secret rotation (section 1), the old keystore, plaintext app `Booking.condition` (deferred follow-ups)
   - [x] Money stored in kobo (P10). 2026-10-05, E2
-  - [ ] Meta business verified (P11)
-- [ ] **Meta onboarding:** business portfolio, verification, dedicated number, display name, WhatsApp Business Account, payment method, templates (PRD §13–14)
-- [ ] **Infrastructure:**
+  - [ ] ⏸️ Meta business verified (P11) — **⏸️ deferred (12-03):** parked by the owner 2026-12-03
+- [ ] ⏸️ **Meta onboarding:** business portfolio, verification, dedicated number, display name, WhatsApp Business Account, payment method, templates (PRD §13–14) — **⏸️ deferred (12-03):** parked by the owner 2026-12-03
+- [x] **Infrastructure:** — **✔ 12-03:** all three below done
   - [x] Redis. 2026-10-05, E3
   - [x] Worker queue and scheduler. 2026-10-05, E3 (ARQ)
-  - [ ] Non-sleeping hosting plan
-- [ ] **Data model:** contacts, conversations, message metadata, care recipients and relationships, consents, quotes, dispatch waves, ratings, templates (PRD §10). Done: W1 tables, `quotes` and booking columns (W2, `0005_whatsapp_booking`), dispatch waves (earlier). Missing: ratings, a `message_templates` table (the registry is code for now)
+  - [x] Non-sleeping hosting plan — **✔ 12-03:** staging runs on the owner's VPS (DEP-4) at `staging-api.oaklycare.com` since 2026-11-22 (#61-#66)
+- [ ] ⏸️ **Data model:** contacts, conversations, message metadata, care recipients and relationships, consents, quotes, dispatch waves, ratings, templates (PRD §10). Done: W1 tables, `quotes` and booking columns (W2, `0005_whatsapp_booking`), dispatch waves (earlier). Missing: ratings, a `message_templates` table (the registry is code for now) — **⏸️ deferred (12-03):** rest (ratings, `message_templates`) parked with the WhatsApp channel
 - [x] **Webhook, Flow data endpoint and outbound sender** (WA-FR-1–4, §11). Webhook and sender 2026-10-06, W1 (own httpx client, not PyWa); Flow data endpoint (RSA-OAEP + AES-GCM, signature, ping/INIT/data_exchange/BACK) 2026-10-06, W2
 - [x] **Consent and opt-out** (WA-FR-5–9). 2026-10-06, W1, #22 (button consent, STOP / STOP DATA / START; the consent Flow is deferred)
 - [x] **Menu and navigation** (WA-FR-10–12). Menu and two-miss handover W1; 30-minute idle expiry that never loses a created booking W2
 - [x] **Booking Flow and location request** (WA-FR-13–17). 2026-10-06, W2, #24 (verified locally against the fake Meta; not yet on Meta's Flow builder). No pin: the typed address is geocoded (Google, optional key) and a confident in-city result is used; otherwise the booking is held for an address check (2026-10-06, #28)
 - [x] **Quote with 30-minute price lock** (WA-FR-18–21). 2026-10-06, W2. A service with no configured multiplier is priced at the default 1.0 in both channels, one shared lookup, logged for ops (2026-10-06, #28); admins make multipliers configurable in A4
 - [x] **Paystack link, expiry and webhook confirmation** (WA-FR-22–27). 2026-10-06, W2 (WA-FR-26 callback page waits for the web companion, W4)
-- [ ] **Matching and assignment notifications** (WA-FR-28–31). Caregiver-assigned message shipped in W3 (#27, 2026-10-06); `matching_delayed` and `no_caregiver_found` (WA-FR-29/31) are not built
-- [ ] **Visit lifecycle notifications and visit code** (WA-FR-32–37). Visit code, on my way, started and completed messages shipped in W3 (#27, 2026-10-06); the 24 h / 1 h reminders are not built
+- [ ] ⏸️ **Matching and assignment notifications** (WA-FR-28–31). Caregiver-assigned message shipped in W3 (#27, 2026-10-06); `matching_delayed` and `no_caregiver_found` (WA-FR-29/31) are not built — **⏸️ deferred (12-03):** parked with the WhatsApp channel
+- [ ] ⏸️ **Visit lifecycle notifications and visit code** (WA-FR-32–37). Visit code, on my way, started and completed messages shipped in W3 (#27, 2026-10-06); the 24 h / 1 h reminders are not built — **⏸️ deferred (12-03):** parked with the WhatsApp channel
 - [x] **My bookings and cancellation policy** (WA-FR-38–39). 2026-10-06, W3, #27; two-tier fee and admin policy 2026-10-07, #30
 - [x] **Emergency screen, human handover, no-medical-advice guard** (WA-FR-40–42). 2026-10-06, W1 (state emergency numbers still to be verified)
-- [ ] **Web companion:** magic links, step-up authentication, tracking and booking pages (WA-FR-43–48). Planned as W4 (section 10)
-- [ ] **Phase 2:**
-  - [ ] FallGuard via a WhatsApp Flow, scored on the server (WA-FR-49–51)
-  - [ ] Vitals reminders (WA-FR-52)
-  - [ ] Recipient consent and care circle (WA-FR-53–55)
-  - [ ] Pidgin
-  - [ ] Abuja launch
-- [ ] **Phase 3:** doctor teleconsultation (WA-FR-56–58)
-- [ ] **Compliance:** impact assessment (DPIA), privacy notice, data protection officer, NDPC registration check, retention periods (WA-NFR-9–10)
+- [ ] ⏸️ **Web companion:** magic links, step-up authentication, tracking and booking pages (WA-FR-43–48). Planned as W4 (section 10) — **⏸️ deferred (12-03):** parked with the WhatsApp channel (W4)
+- [ ] ⏸️ **Phase 2:** — **⏸️ deferred (12-03):** parked with the WhatsApp channel
+  - [ ] ⏸️ FallGuard via a WhatsApp Flow, scored on the server (WA-FR-49–51) — **⏸️ deferred (12-03):** parked with the WhatsApp channel
+  - [ ] ⏸️ Vitals reminders (WA-FR-52) — **⏸️ deferred (12-03):** parked with the WhatsApp channel
+  - [ ] ⏸️ Recipient consent and care circle (WA-FR-53–55) — **⏸️ deferred (12-03):** parked with the WhatsApp channel; family view is out of v1
+  - [ ] ⏸️ Pidgin — **⏸️ deferred (12-03):** parked with the WhatsApp channel
+  - [ ] ⏸️ Abuja launch — **⏸️ deferred (12-03):** parked with the WhatsApp channel
+- [ ] ⏸️ **Phase 3:** doctor teleconsultation (WA-FR-56–58) — **⏸️ deferred (12-03):** parked; video visits deferred (Phase 2 sheet)
+- [ ] **Compliance:** impact assessment (DPIA), privacy notice, data protection officer, NDPC registration check, retention periods (WA-NFR-9–10) — **12-03:** owner and counsel; not started as far as recorded
 
-## 7. Admin Console — 🟡 in progress (A0, A1 merged; A2 API merged; see section 9)
+## 7. Admin Console — 🟡 in progress (bookings, refunds, payouts, earnings, prices, packages and care-alert consoles merged and walked 2026-12-02, #102; overview, people, payments and the audit page not built)
 Spec: [PRD](../prd/PRD-admin-console.md). v1 must ship before the WhatsApp closed pilot.
 - [x] **Admin auth:** separate admin identity, TOTP MFA, a single `require_permission` check, roles and permissions, invite flow, bootstrap CLI. (AD-FR-81–84) Done in A0 (#21, 2026-10-06), see section 9. `create_test_admin.py` and the default credentials were already removed in Phase 0.
 - [x] **Append-only audit log and audit viewer** (AD-FR-85): the log was Phase 0; the viewer API `GET /admin/audit` is A0. The console screen is not built (moved to A5).
-- [ ] **Overview:** KPIs, items needing attention, current supply (AD-FR-1–6)
+- [ ] **Overview:** KPIs, items needing attention, current supply (AD-FR-1–6) — **12-03:** the console Overview is a placeholder (`OverviewPlaceholder`)
 - [x] **Caregiver verification:** queue, detail, document, identity and background decisions, approve/reject, structured skills, suspend (AD-FR-7–14). 2026-10-06, backend E5 (#12) and the A1 console (monorepo #6)
-- [ ] **Private document storage:** signed URLs, migrate existing files, remove the public `/uploads` access (AD-FR-15–18)
-- [ ] **Bookings:** list and detail, unmatched queue, assign/reassign, admin cancel, status correction (AD-FR-19–25). API merged 2026-10-06 (A2, #26); console screens not built
-- [ ] **Payments:** payment list, webhook exceptions, daily reconciliation (AD-FR-28–31)
+- [ ] **Private document storage:** signed URLs, migrate existing files, remove the public `/uploads` access (AD-FR-15–18) — **12-03:** partly: documents are private and served only through authenticated routes since 2026-10-05; no signed URLs and still on the server disk
+- [x] **Bookings:** list and detail, unmatched queue, assign/reassign, admin cancel, status correction (AD-FR-19–25). API merged 2026-10-06 (A2, #26); console screens not built — **✔ 12-03:** API #26, console monorepo #6, walked as four roles in the 2026-12-02 admin pass (#102)
+- [ ] **Payments:** payment list, webhook exceptions, daily reconciliation (AD-FR-28–31) — **12-03:** not built (`/money/payments` is an unbuilt route in the admin pass)
 - [x] **Refunds v2:** exactly one destination per refund, approval limits, refund webhooks, notifications (AD-FR-32–36). Built and verified locally 2026-10-21, merged 2026-10-27 (#19, `f4b2f80`); API only (console screens, a live Paystack run and app-patient notifications open)
-- [ ] **Caregiver pay:** earnings credited on completion and ledger done (A3 slice 1); scheduled Paystack Transfer payout batches with admin approval done in code, tested against a fake Paystack (A3 slice 2, 2026-10-12, not yet run against live Paystack); ledger adjustments (AD-FR-42) open
-- [ ] **People:** search, masked view, suspend, consent records (AD-FR-45–48)
-- [ ] **Pricing:** (APIs `/booking-settings` and `/admin/booking-policy` exist; console screens are A4) versioned price books with preview and publish; service areas; Nigerian form options (AD-FR-51–56)
-- [ ] **Support inbox:** WhatsApp handovers, 24-hour window enforcement, urgent alerts (AD-FR-59–63)
-- [ ] **Ratings list and low-rating review tasks** (AD-FR-65)
-- [ ] **FallGuard question editor with versioning;** remove the admin calls from the patient app (AD-FR-68–69). *Superseded 2026-11-25: FallGuard v2.0 questions are versioned JSON released with the code (PDF SR-14), so there is no editor; the admin create, update and delete routes answer 410.*
-- [ ] **Break-glass clinical access, with every access audited** (AD-FR-73–74)
-- [ ] **WhatsApp ops:** templates, number health, opt-outs (AD-FR-75–77)
-- [ ] **CSV exports with masking** (AD-FR-88)
-- [ ] **v1.1:** partial refunds, scheduled payouts, city pricing, prescription ops, quality card, charts, live map
-- [ ] **v2:** clinicians and MDCN checks, pharmacy partners (AD-FR-79–80, 72)
+- [ ] **Caregiver pay:** earnings credited on completion and ledger done (A3 slice 1); scheduled Paystack Transfer payout batches with admin approval done in code, tested against a fake Paystack (A3 slice 2, 2026-10-12, not yet run against live Paystack); ledger adjustments (AD-FR-42) open — **12-03:** slices 1-2 and their consoles merged and walked; open: ledger adjustments (AD-FR-42) and a live Paystack transfer
+- [ ] **People:** search, masked view, suspend, consent records (AD-FR-45–48) — **12-03:** not built (`/people` is an unbuilt route)
+- [ ] **Pricing:** (APIs `/booking-settings` and `/admin/booking-policy` exist; console screens are A4) versioned price books with preview and publish; service areas; Nigerian form options (AD-FR-51–56) — **12-03:** partly: Prices page with versions and publish (monorepo #88) and Booking policy page (#43) walked 2026-12-02; service areas and form options not built
+- [ ] ⏸️ **Support inbox:** WhatsApp handovers, 24-hour window enforcement, urgent alerts (AD-FR-59–63) — **⏸️ deferred (12-03):** WhatsApp handovers parked with the channel; care alerts have their own queue (monorepo #77)
+- [ ] **Ratings list and low-rating review tasks** (AD-FR-65) — **12-03:** no ratings exist (Phase 2 sheet: brand rating only, unclear)
+- [ ] ⛔ ~~**FallGuard question editor with versioning;** remove the admin calls from the patient app (AD-FR-68–69). *Superseded 2026-11-25: FallGuard v2.0 questions are versioned JSON released with the code (PDF SR-14), so there is no editor; the admin create, update and delete routes answer 410.*~~ — **⛔ cut (12-03):** superseded 2026-11-25 by FallGuard v2.0 versioned JSON (see the note on this line)
+- [ ] **Break-glass clinical access, with every access audited** (AD-FR-73–74) — **12-03:** not built
+- [ ] ⏸️ **WhatsApp ops:** templates, number health, opt-outs (AD-FR-75–77) — **⏸️ deferred (12-03):** parked with the WhatsApp channel
+- [ ] **CSV exports with masking** (AD-FR-88) — **12-03:** not built
+- [ ] **v1.1:** partial refunds, scheduled payouts, city pricing, prescription ops, quality card, charts, live map — **12-03:** backlog
+- [ ] **v2:** clinicians and MDCN checks, pharmacy partners (AD-FR-79–80, 72) — **12-03:** partly: specialist licence documents and per-role rules (#98); no MDCN check, no pharmacy partner
 
-## 8. Phase C: Caregiver app (supply side) — 🟡 in progress (C0–C4 and the post-C4 fixes merged; remaining screens not built; device verification pending)
+## 8. Phase C: Caregiver app (supply side) — 🟡 in progress (built and simulator-verified 2026-12-02, #101, 375 pt in #109; Learn, refer and earn, complaints, data export not built; never run on a real phone)
 Plan: `docs/plans/2026-10-05-caregiver-app.md` in the caregiver monorepo. Goal: nurses and caregivers sign up, get approved, go available, receive offers by push, accept, and run the visit.
 - [x] **C0 Monorepo scaffold**: pnpm workspace, `packages/api-client`, CI. Merged 2026-10-06, caregiver#1
 - [x] **C1 Expo SDK 57 upgrade and cleanup**: continuous native generation, unused dependencies removed, `expo-secure-store`, typecheck/lint/test in CI. Merged 2026-10-06, caregiver#2. ⚠️ The iOS Simulator run is pending a newer Xcode (26.2 can't build SDK 57).
@@ -294,8 +308,8 @@ Plan: `docs/plans/2026-10-05-caregiver-app.md` in the caregiver monorepo. Goal: 
   - [x] 8. Opus review (approve-with-fixes; offer-view, ping-availability and suspension fixes applied), merged as backend#15
 - [x] **C2 Core flows on the typed client**: React Query, single-flight refresh, auth gate, onboarding and verification status, bookings and offers (offer view only), 51 tests. Merged 2026-10-06, caregiver#3. The review also fixed an api-client retry bug for requests with a body.
 - [x] **C4 Supply features**: availability toggle, foreground location (and background only from on my way until complete; pings never carry `is_available`), serialised tracking controller, push registration and tap-to-open, visit flow with code and lockout, live Home on `/caregiver/home`. 168 tests. Merged 2026-10-06, caregiver#4
-  - [ ] Verify on a device or Simulator against a local backend (blocked: Xcode 26.2 can't build SDK 57)
-  - [ ] Real push: EAS project + `projectId`, APNs/FCM credentials (owner)
+  - [x] Verify on a device or Simulator against a local backend (blocked: Xcode 26.2 can't build SDK 57) — **✔ 12-03:** caregiver simulator pass against a local API (2026-12-02, monorepo #101; 375 pt in #109); a real phone is still open
+  - [ ] ❓ Real push: EAS project + `projectId`, APNs/FCM credentials (owner) — **❓ unknown (12-03):** EAS project and Firebase config are in (monorepo #21, #24); not recorded whether a push ever reached the owner's Android phone
 - [x] **Post-C4 screens and fixes** (caregiver monorepo)
   - [x] Account, wallet, notifications and directions screens. 2026-10-07, #7
   - [x] About and FAQ open the Oakly website. 2026-10-07, #8
@@ -303,36 +317,36 @@ Plan: `docs/plans/2026-10-05-caregiver-app.md` in the caregiver monorepo. Goal: 
   - [x] Fixed, width-responsive type scale; no mid-word wraps; onboarding and nav fixes. 2026-10-07, #10
   - [x] On-my-way window; drop-out button only for WhatsApp bookings more than 2 h out. 2026-10-07, #11
   - [x] Expo SDK 57 patch bumps. 2026-10-06, #5
-- [ ] **Remaining screens from the [gap analysis](../plans/2026-10-06-caregiver-design-gap-analysis.md)** (backend #25 is the analysis only; none built)
+- [ ] **Remaining screens from the [gap analysis](../plans/2026-10-06-caregiver-design-gap-analysis.md)** (backend #25 is the analysis only; none built) — **12-03:** most built (below); left: FallGuard incident log, Learn, Refer and earn, Complaints, Account and data export
   - [x] Client profile: `GET /caregiver/bookings/{booking_id}/client` (assigned caregiver, live visit only, one 404 otherwise; Opus-reviewed; FE guide with captures), `feat/caregiver-client-profile` stacked on the vitals fix, [SOP](../sop/2026-10-27-caregiver-client-profile.md). App screen in the monorepo (stacked on the Vitals tab). Not yet merged. Care plan section awaits care plans; vitals per relative awaits `care_recipient_id` on vitals
   - [x] Chats list: `GET /caregiver/chats` (2026-11-24, `feat/caregiver-chats-list`, no migration; [SOP](../sop/2026-11-24-caregiver-chats-list.md); FE guide section 7 from live captures `250`-`256`): the caregiver's conversations with patient name, service, status, visit start and a 140-character last message, cursor paged, no `unread_count` (the chat records no read state). Not merged. Follow-ups: read tracking + unread badge, index on `chat_messages.booking_id`
   - [x] Vitals backend fix: caregivers got a 500 on every `/vitals` call (`'active'` is not a booking status). Fixed with 12 new tests, `fix/vitals-caregiver-access`, [SOP](../sop/2026-10-27-vitals-caregiver-access-fix.md). Not yet merged
-  - [ ] Vitals tab: manual entry, charts, report (app built on `feat/caregiver-vitals`, SOP in the monorepo `docs/sop/2026-10-27-caregiver-vitals-tab.md`; needs the fix above deployed; Critical/Normal chips, insights, device pass pending)
-  - [ ] FallGuard incident log and questionnaire
-  - [ ] **Care plans** (design and slice plan: [2026-10-27-caregiver-care-plans-design.md](../plans/2026-10-27-caregiver-care-plans-design.md); owner decisions of 2026-10-27: nurses and a Clinical Reviewer create/edit, other caregivers view and tick tasks, no family view in v1, seeded templates, medications record-only, plan follows the client and is visible only while assigned, Fernet at rest). Four backend slices and three app slices, one PR each, none merged yet
-    - [ ] Design doc, builder check, seeded template drafts and slice plan: written 2026-10-27 on branch `docs/care-plans-design` (docs only, not merged)
-    - [ ] Owner confirms the design's assumptions A1-A11 (section 12 of the doc), and a clinician reviews the seeded templates and the medication "not clinical advice" copy before go-live. **Clinician review pack written 2026-11-07 ([docs/clinical/clinician-review-pack.md](../clinical/clinician-review-pack.md): templates, medication notice, vitals ranges and flags, FallGuard questions and bands, emergency handling), awaiting the clinical lead's sign-off; nothing is signed off yet**
+  - [x] Vitals tab: manual entry, charts, report (app built on `feat/caregiver-vitals`, SOP in the monorepo `docs/sop/2026-10-27-caregiver-vitals-tab.md`; needs the fix above deployed; Critical/Normal chips, insights, device pass pending) — **✔ 12-03:** monorepo #8, #16; walked 2026-12-02 (#101, rows 19 and 40)
+  - [ ] FallGuard incident log and questionnaire — **12-03:** not built in the caregiver app (only the clinician's override screen, monorepo #99)
+  - [x] **Care plans** (design and slice plan: [2026-10-27-caregiver-care-plans-design.md](../plans/2026-10-27-caregiver-care-plans-design.md); owner decisions of 2026-10-27: nurses and a Clinical Reviewer create/edit, other caregivers view and tick tasks, no family view in v1, seeded templates, medications record-only, plan follows the client and is visible only while assigned, Fernet at rest). Four backend slices and three app slices, one PR each, none merged yet — **✔ 12-03:** B1-B4 (#26, #29, #31, #32) and M1-M3 (monorepo #10-#12) merged; see the children for what is unverified
+    - [x] Design doc, builder check, seeded template drafts and slice plan: written 2026-10-27 on branch `docs/care-plans-design` (docs only, not merged) — **✔ 12-03:** merged as #23
+    - [ ] ❓ Owner confirms the design's assumptions A1-A11 (section 12 of the doc), and a clinician reviews the seeded templates and the medication "not clinical advice" copy before go-live. **Clinician review pack written 2026-11-07 ([docs/clinical/clinician-review-pack.md](../clinical/clinician-review-pack.md): templates, medication notice, vitals ranges and flags, FallGuard questions and bands, emergency handling), awaiting the clinical lead's sign-off; nothing is signed off yet** — **❓ unknown (12-03):** the clinician pack was answered 2026-11-25 and the approved text shipped as version 2 (#86); not recorded whether the owner confirmed A1-A11 or whether an admin marked the templates reviewed on staging
     - [x] **B1 Foundation** (2026-10-27, `feat/care-plans-core`, stacked on K1's `feat/kyc-foundation`, migration `0016_care_plans_core`, not merged; [SOP](../sop/2026-10-27-care-plans-core.md); Opus-reviewed; FE guide section 16 from live captures): subject and access rule shared with the client profile; `can_author_care_plans` on `GET /caregiver/home`; `care_plan_templates` + 5 seeds, `care_plans`, `care_plan_goals`, `care_plan_tasks`, `care_plan_events`; templates list/preview, assigned list, candidates, visit summary, create (blank or from a template), get, patch (allergies, special instructions, complete/archive), goals add/edit/remove; `family_visible` (default false) on goals/tasks plus the tested family access check over `CareRelationship` and consent (not exposed); erasure hook; `reencrypt_health_data` column list; Opus review; SOP, FE guide from captures
     - [x] **B2 Ticks, notes, progress** (2026-10-28, `feat/care-plans-tasks`, stacked on B1's `feat/care-plans-core` (#26), migration `0017_care_plan_ticks_and_notes`, not merged; [SOP](../sop/2026-10-28-care-plans-ticks-notes.md); Opus-reviewed; FE guide sections 16.13-16.20 from live captures): `care_plan_task_completions`, `care_plan_observations` (`family_visible` default false, settable by no request); task add/edit/remove, day view, idempotent tick/untick (today in Africa/Lagos, own in-progress visit, share-locked against plan completion), observations (append-only, keyset paged), progress over visit days, `progress_percent` on the assigned list; `capabilities.can_tick_tasks`/`can_add_observation`; erasure wipes note bodies; re-encrypt list and an introspection test over every `care_plan*` table
     - [x] **B3 Medications** (2026-10-28, `feat/care-plans-medications`, cut from `oakly/main` 11f7e48, migration `0018_care_plan_medications`, not pushed or merged; [SOP](../sop/2026-10-28-care-plans-medications.md); Opus-reviewed; FE guide sections 16.21-16.25 from live captures `240`-`244`): `care_plan_medications` (name, strength, dose, route, reason, prescriber and note are one Fernet JSON; frequency, times and dates plaintext); add, edit, stop (stopped, never deleted; a stopped one is not editable); `medications` on the plan detail; record only (D4), the "not clinical advice" wording is one constant (`MEDICATION_NOTICE`) used in the OpenAPI descriptions; erasure nulls the ciphertext, re-encrypt list extended. **Go-live gate unchanged: a clinician signs off the notice wording**
     - [x] **B4 Admin API** (2026-10-28, `feat/care-plans-admin`, stacked on B3, migration `0019_care_plan_admin_permissions`, data only; [SOP](../sop/2026-10-28-care-plans-admin.md); Opus-reviewed, 2 MED fixed; admin FE guide section 12.13 from live captures `500`-`513`): `careplans.read/write/templates` for the Clinical Reviewer and Super Admin; 17 admin routes (list, open, create, edit, goal/task/medication writes, notes read/write, template list and sign-off) over the same services as the caregiver routes; every admin write is an `admin_audit_log` row in the same transaction, and so is opening a plan, reading its notes, a stale-version `409` and a no-change write; no plan text in any audit row. **No console screens in v1** (the Clinical Reviewer authors through the API). **Go-live gate unchanged: every seeded template reviewed (now possible through the review route) or removed**. Follow-up: caregiver B1-B3 `404`/`409` responses lack `no-store`
-    - [ ] **M1 App: hub, create, details, goals** (monorepo `feat/caregiver-care-plans-hub`, after B1): Home card (nurse only), Assigned/Templates tabs, template preview and client picker, create form, details accordions, add goal, Edit Plan, client-profile "Care plan" row
-    - [ ] **M2 App: ticks, notes, progress** (monorepo, after B2): day tabs and ticks, add task, observations and special notes, View Progress, "add notes before clock-out" prompt
-    - [ ] **M3 App: medications** (monorepo, after B3): list, add form, "not clinical advice" banner
-    - [ ] Device pass for the care plan screens (with the rest of the caregiver app)
-  - [ ] Chat relay via WhatsApp
-  - [ ] Masked calling (no recording)
-  - [ ] Change password
+    - [x] **M1 App: hub, create, details, goals** (monorepo `feat/caregiver-care-plans-hub`, after B1): Home card (nurse only), Assigned/Templates tabs, template preview and client picker, create form, details accordions, add goal, Edit Plan, client-profile "Care plan" row — **✔ 12-03:** monorepo #10; hub, template preview and plan from a visit walked 2026-12-02 (#101; create-from-template not walked)
+    - [x] **M2 App: ticks, notes, progress** (monorepo, after B2): day tabs and ticks, add task, observations and special notes, View Progress, "add notes before clock-out" prompt — **✔ 12-03:** monorepo #11; clock-out prompt and notes walked 2026-12-02 (#101)
+    - [ ] 🔶 **M3 App: medications** (monorepo, after B3): list, add form, "not clinical advice" banner — **🔶 built, unverified (12-03):** monorepo #12, #81; Jest only, not in the 2026-12-02 caregiver walk
+    - [ ] 🔶 Device pass for the care plan screens (with the rest of the caregiver app) — **🔶 built, unverified (12-03):** simulator only (2026-12-02); create-from-template and medications not walked; no real phone
+  - [ ] ⏸️ Chat relay via WhatsApp — **⏸️ deferred (12-03):** parked with the WhatsApp channel
+  - [ ] ⏸️ Masked calling (no recording) — **⏸️ deferred (12-03):** calling is off by decision (monorepo SOP 2026-10-30-caregiver-calling-hidden)
+  - [ ] 🔶 Change password — **🔶 built, unverified (12-03):** backend #37; app #17 (see below)
     - [x] **Backend** `POST /api/v1/auth/change-password` (2026-10-30, `feature/change-password`, migration `0020_user_token_version`, not pushed or merged; [SOP](../sop/2026-10-30-change-password.md); FE guide section 17, live-captured): current password required, 8-72 byte policy, per-account backoff after 5 wrong current passwords, every older token revoked and a fresh pair returned
-    - [ ] **App** Change password screen (monorepo `feature/change-password-screen`, after the backend PR merges and `pnpm api:sync`): current / new / confirm, show-hide, an inline error per code, success toast, stay signed in
-  - [ ] KYC: ID and face (Dojah; section 14 below, slices K0–K8, [design](../plans/2026-10-27-caregiver-kyc-design.md))
-  - [ ] Learn
-  - [ ] Refer and earn
-  - [ ] Complaints
-  - [ ] Account and data export
+    - [ ] 🔶 **App** Change password screen (monorepo `feature/change-password-screen`, after the backend PR merges and `pnpm api:sync`): current / new / confirm, show-hide, an inline error per code, success toast, stay signed in — **🔶 built, unverified (12-03):** monorepo #17; Jest only; the 2026-12-02 walk saw only the empty submit
+  - [ ] 🔶 KYC: ID and face (Dojah; section 14 below, slices K0–K8, [design](../plans/2026-10-27-caregiver-kyc-design.md)) — **🔶 built, unverified (12-03):** built and merged (section 14); the live Dojah pass K8 is open
+  - [ ] Learn — **12-03:** backlog (Learn tab)
+  - [ ] Refer and earn — **12-03:** backlog
+  - [ ] Complaints — **12-03:** backlog
+  - [ ] Account and data export — **12-03:** backlog
 - Launch prerequisite P3 (caregiver app reports location) is met in code by C4; it still needs device verification.
 
-## 9. Phase A: Admin Console v1 — 🟡 in progress (A0, A1 merged; A2 backend merged)
+## 9. Phase A: Admin Console v1 — 🟡 in progress (A0–A3 backend and consoles merged; A4 partly; A5 not built; live Paystack never run)
 Plan: [`docs/plans/2026-10-06-admin-console.md`](../plans/2026-10-06-admin-console.md). PRD: [`docs/prd/PRD-admin-console.md`](../prd/PRD-admin-console.md).
 - [x] **A0** Admin identity: separate `admin_users`, TOTP MFA, roles and permissions, `require_permission` on every admin route, invites, bootstrap CLI, rate limits and lockout. merged 2026-10-06, #21, migration `0003_admin_identity`, [SOP](../sop/2026-10-06-admin-auth.md), [FE guide](../fe-integration-guide-admin.md). Opus review findings fixed 2026-10-06 (trusted proxies, password throttle vs MFA lock, single-use `mfa_token`, logout/refresh race); see the SOP addendum.
   - [x] 1. Tables: `admin_users`, `admin_roles`, `admin_role_permissions`, `admin_user_roles`, `admin_refresh_tokens`, `admin_rate_limits`; old `admins` dropped; audit and approval columns re-pointed at `admin_users`
@@ -352,8 +366,8 @@ Plan: [`docs/plans/2026-10-06-admin-console.md`](../plans/2026-10-06-admin-conso
   - [x] BFF with httpOnly refresh cookie, single-flight refresh (browser + per-token in the BFF, 2 s late-caller grace)
   - [x] Security review fixes: proxy segment validation + allowlist (`admin/`, `caregiver/documents/`), 1 MB body cap, CSP with per-request nonce, HSTS in production, open-redirect guard; Opus re-review clean
   - [x] Verified: 121 admin tests, Playwright e2e 8/8 against the local docker stack, production build checked in Chromium (no CSP violations)
-  - [ ] Audit log viewer page (API exists; moved to A5)
-- [ ] **A2** Bookings ops: list and detail with timeline, unmatched queue, assign, reassign, cancel, status correction. **Backend merged 2026-10-06 (#26)**, migration `0006_admin_bookings_ops`, [SOP](../sop/2026-10-06-admin-bookings-ops.md), [FE guide](../fe-integration-guide-admin.md) section 12. Console screens not built (item 10).
+  - [ ] Audit log viewer page (API exists; moved to A5) — **12-03:** not built (`/admin/audit` is an unbuilt route)
+- [x] **A2** Bookings ops: list and detail with timeline, unmatched queue, assign, reassign, cancel, status correction. **Backend merged 2026-10-06 (#26)**, migration `0006_admin_bookings_ops`, [SOP](../sop/2026-10-06-admin-bookings-ops.md), [FE guide](../fe-integration-guide-admin.md) section 12. Console screens not built (item 10). — **✔ 12-03:** backend #26, console monorepo #6, walked 2026-12-02 (#102)
   - [x] 1. `GET /admin/bookings`: filters (status, payment, dispatch state, channel, city, service, caregiver, date ranges, address check, no-show), search (code, names, phone), sort, pagination, masking by permission
   - [x] 2. `GET /admin/bookings/{id}`: price, payment, dispatch waves and offers, outbox events, timeline, `available_actions`; address behind `bookings.address`; condition decrypted only with `clinical.read` and every reveal audited
   - [x] 3. Unmatched queue: `address_check` (WhatsApp hold), `unmatched`, `sla_breached` (`UNMATCHED_SLA_MINUTES`)
@@ -363,8 +377,8 @@ Plan: [`docs/plans/2026-10-06-admin-console.md`](../plans/2026-10-06-admin-conso
   - [x] 7. Tests: route x role matrix, each action's effects and audit, clinical masking, two race tests (admin assign vs caregiver accept, two simultaneous cancels)
   - [x] 8. FE guide section 12 from live captures 079 to 118 (`capture_admin_flow.py --section bookings`), `--check` clean
   - [x] 9. Opus review of the lock, permission and clinical paths: clean, 2 findings fixed with tests
-  - [ ] 10. **A2 console screens:** list, detail with timeline, unmatched queue, action dialogs (backend done)
-- [ ] **A3** Money. Slice 1 (caregiver earnings, API only) done 2026-10-07, [SOP](../sop/2026-10-07-caregiver-earnings.md), migration `0011_caregiver_earnings`. Slice 2 (caregiver payouts, API only) merged 2026-10-12 (#14), [SOP](../sop/2026-10-12-caregiver-payouts.md), migration `0012_caregiver_payouts`. Slice 3 (refunds v2, API only) merged 2026-10-27 (#19, `f4b2f80`), [SOP](../sop/2026-10-21-refunds-v2.md), migration `0014_refunds_v2`
+  - [x] 10. **A2 console screens:** list, detail with timeline, unmatched queue, action dialogs (backend done) — **✔ 12-03:** monorepo #6; walked as four roles 2026-12-02 (#102, rows 12-17)
+- [ ] **A3** Money. Slice 1 (caregiver earnings, API only) done 2026-10-07, [SOP](../sop/2026-10-07-caregiver-earnings.md), migration `0011_caregiver_earnings`. Slice 2 (caregiver payouts, API only) merged 2026-10-12 (#14), [SOP](../sop/2026-10-12-caregiver-payouts.md), migration `0012_caregiver_payouts`. Slice 3 (refunds v2, API only) merged 2026-10-27 (#19, `f4b2f80`), [SOP](../sop/2026-10-21-refunds-v2.md), migration `0014_refunds_v2` — **12-03:** slices 1-3 and their consoles merged and walked; open: live Paystack runs, payments list, ledger adjustments
   - [x] Slice 1: earnings credited on completion (80% of the service fee, snapshotted on the booking, held 24 hours, admin-editable in `booking_policies`)
   - [x] Slice 1: caregiver ledger rows (`caregiver_transactions`: pending clearance, held, voided, released), unique per booking and type
   - [x] Slice 1: `GET /caregiver/wallet` adds `available_balance`, `pending_balance`, `held_balance`
@@ -394,11 +408,11 @@ Plan: [`docs/plans/2026-10-06-admin-console.md`](../plans/2026-10-06-admin-conso
   - [x] Slice 2 fourth money review (2026-10-12): `resolve` locks all attempts under the lock and refuses (`409`) when a late webhook paid another attempt (or changed the verified one) while Paystack was being asked; `retry` reads eligibility and the freeze after the wallet lock; an amount mismatch flags the payout `needs_attention` whatever its status; a failure or reversal after an admin-forced `paid` (`payout_attempts.forced`) needs attention, freezes and credits nothing; unfreeze debits the shortfall from earnings that built up while frozen and refuses a leftover unless written off; resolve is money-safe for a payout flagged after its money returned
   - [x] Slice 2 fourth review: property test reads paid from the fake Paystack and asserts the overpayment is on record (`paid + available + reserved <= earned + shortfall + written off`), with unfreeze both ways; admin FE guide re-captured live (258 and 259 changed, numbering unchanged)
   - [x] Slice 2 invariant: admin FE guide re-captured live (payouts captures 183 to 301: freeze fields, resolve netting, unfreeze, the sent-newer-payout case); caregiver wallet response unchanged, so its captures are as they were (prose note only)
-  - [ ] Slice 2: **run one real payout against a live Paystack test account** (transfer, webhook, balance, bank list, name lookup) before any real money
-  - [ ] Slice 2: **disable OTP for API transfers in the Paystack dashboard** (a transfer in the `otp` state stays `processing` until an admin resolves it with `POST /admin/payouts/{id}/resolve`)
+  - [ ] Slice 2: **run one real payout against a live Paystack test account** (transfer, webhook, balance, bank list, name lookup) before any real money — **12-03:** never done
+  - [ ] Slice 2: **disable OTP for API transfers in the Paystack dashboard** (a transfer in the `otp` state stays `processing` until an admin resolves it with `POST /admin/payouts/{id}/resolve`) — **12-03:** owner; not recorded
   - [x] Slice 2: console screens for batches and payouts and the caregiver app's bank-account screen. Merged 2026-10-19, Theoakshealthcare/oaklycare-caregiver-mobile #1–#3
   - [x] Finance can approve and cancel payouts (2026-10-19, owner decision): approve batch, cancel batch, cancel payout on `payouts.execute` (already in Finance's role since `0003`, so no migration); retry, resolve, unfreeze stay `ledger.adjust`. Admin FE guide re-captured live (payouts captures 183 to 302). [SOP](../sop/2026-10-19-finance-approves-payouts.md)
-  - [ ] Console: gate Approve/Cancel on `payouts.execute` and Retry/Resolve/Unfreeze on `ledger.adjust` (follows this backend change)
+  - [x] Console: gate Approve/Cancel on `payouts.execute` and Retry/Resolve/Unfreeze on `ledger.adjust` (follows this backend change) — **✔ 12-03:** monorepo #5; walked as Finance and Super Admin 2026-12-02 (#102, rows 31 and 34)
   - [x] Slice 3 (refunds v2, built 2026-10-21, merged 2026-10-27 as #19, `f4b2f80`): refunds queue, replacing the `refund_required` flag as the work list. Tasks (plan `docs/plans/2026-10-21-refunds-v2-plan.md`):
     - [x] T1: migration `0014_refunds_v2` (`refunds`, `refund_attempts`, `partially_refunded`, `owed_kobo`, `refund_take_back`, `refunds.approve_above_limit`), models, one open refund per booking
     - [x] T2: Paystack edge: create / fetch / list / retry-with-customer-details, fake refund endpoints, Paystack fee recorded at settlement
@@ -412,15 +426,15 @@ Plan: [`docs/plans/2026-10-06-admin-console.md`](../plans/2026-10-06-admin-conso
     - [x] T10: SOP, this checklist, admin FE guide 12.12 from live captures 303 to 415 (fake Paystack), local CI; found and fixed the admin booking `partially_refunded` 500
     - [x] Final Opus review and two re-review waves (wave 3: no new Critical or Important)
   - [x] Gap closed (RF-D8): on the app channel a caregiver cancel of a paid booking now queues a full refund (it used to return early with no flag)
-  - [ ] Payments list, daily reconciliation and the webhook-exceptions queue (AD-FR-28–31)
-  - [ ] Slice 3: **run one real refund against a live Paystack test account** (create by transaction reference, `refund.*` webhooks, the numeric bank id on bank details, list/fetch) before any real money
-  - [ ] Slice 3: console screens for the refunds queue (the contract is the FE guide section 12.12)
-  - [ ] Bank list and account-name resolve endpoints
-- [ ] **A4** Pricing and policy console screens: versioned price books, service areas, form options, policies. The APIs exist (`/booking-settings` #31, `/admin/booking-policy` #30); no screens
-- [ ] **A5** People (masked), break-glass clinical access, audit viewer page (API exists), CSV exports
-- [ ] **FE integration guide for admin** (`docs/fe-integration-guide-admin.md`), generated from live captures. A0 part done (sign-in, admin management, audit, permissions); extend it with each later package
+  - [ ] Payments list, daily reconciliation and the webhook-exceptions queue (AD-FR-28–31) — **12-03:** not built
+  - [ ] Slice 3: **run one real refund against a live Paystack test account** (create by transaction reference, `refund.*` webhooks, the numeric bank id on bank details, list/fetch) before any real money — **12-03:** never done
+  - [x] Slice 3: console screens for the refunds queue (the contract is the FE guide section 12.12) — **✔ 12-03:** monorepo #7 (package refunds #104); walked 2026-12-02 (#102, rows 20-22)
+  - [x] Bank list and account-name resolve endpoints — **✔ 12-03:** slice 2, #14 (see above); the owner confirmed a real name lookup on staging (handoff 2026-11-29)
+- [ ] **A4** Pricing and policy console screens: versioned price books, service areas, form options, policies. The APIs exist (`/booking-settings` #31, `/admin/booking-policy` #30); no screens — **12-03:** partly: Prices (monorepo #88) and Booking policy (#43) built and walked; service areas and form options not built
+- [ ] **A5** People (masked), break-glass clinical access, audit viewer page (API exists), CSV exports — **12-03:** not built
+- [x] **FE integration guide for admin** (`docs/fe-integration-guide-admin.md`), generated from live captures. A0 part done (sign-in, admin management, audit, permissions); extend it with each later package — **✔ 12-03:** extended with every admin package since A0 (sections up to 12.15 plus the package guides), checked in CI
 
-## 10. Phase W: WhatsApp patient channel (same backend) — 🟡 in progress (W1–W3b merged; W4, W5 planned)
+## 10. Phase W: WhatsApp patient channel (same backend) — ⏸️ parked by the owner (W1–W3b merged; W4, W5 not started)
 Plan: [`docs/plans/2026-10-06-whatsapp-channel.md`](../plans/2026-10-06-whatsapp-channel.md). Built and tested locally against a fake Meta; real phone tests later need a Meta developer test number (not business verification).
 - [x] **W1** Foundations: phone-first users, contacts, conversations, message metadata, consents, care recipients, support conversations; signed webhook and queue; Cloud API client; state machine with consent, STOP/START, menu, emergency screen, handover; fake Meta. 2026-10-06, #22, migration `0004_whatsapp_foundations`, [SOP](../sop/2026-10-06-whatsapp-foundations.md). Verified locally and by `scripts/whatsapp_local_e2e.py` on the Docker stack; not run against real Meta. Opus security review fixes applied 2026-10-06 (no message body in Redis, keyed contact refs, wider emergency lexicon and captions, 503 message-loss, chunked body cap, hostile payloads, blocked-contact emergencies, phone-only Paystack email): see the SOP addendum.
   - [x] Phone-first users (`users.email` nullable, E.164 helper); app registration still requires an email
@@ -429,8 +443,8 @@ Plan: [`docs/plans/2026-10-06-whatsapp-channel.md`](../plans/2026-10-06-whatsapp
   - [x] `MetaCloudClient`: timeout, retry on 429/5xx and connect errors, metadata recorded
   - [x] Pure conversation engine: first contact, button consent, STOP / STOP DATA / START, menu, two-miss handover, emergency screen (English + Pidgin), clinical-advice guard
   - [x] Fake Meta (`app/tests/fake_meta.py`) and the Docker end-to-end script
-  - [ ] **Owner:** real-Meta check with a developer test number and a tunnel ([steps in the SOP](../sop/2026-10-06-whatsapp-foundations.md#local-testing-with-a-meta-developer-test-number--tunnel)). Partly done 2026-10-19: handshake, signed POST, dedupe, queue, engine and the consent reply send all ran live; **delivery of the reply is blocked** (Meta error 131031 "Business Account locked") until Meta business verification completes (started 2026-10-27). Left open until a message is delivered and the script in the SOP passes
-  - [ ] Deferred to W2: consent Flow (checkboxes) replaces the buttons; one-time-code linking of an existing app account; idle expiry (WA-FR-12)
+  - [ ] ⏸️ **Owner:** real-Meta check with a developer test number and a tunnel ([steps in the SOP](../sop/2026-10-06-whatsapp-foundations.md#local-testing-with-a-meta-developer-test-number--tunnel)). Partly done 2026-10-19: handshake, signed POST, dedupe, queue, engine and the consent reply send all ran live; **delivery of the reply is blocked** (Meta error 131031 "Business Account locked") until Meta business verification completes (started 2026-10-27). Left open until a message is delivered and the script in the SOP passes — **⏸️ deferred (12-03):** Meta business verification parked by the owner 2026-12-03
+  - [ ] ⏸️ Deferred to W2: consent Flow (checkboxes) replaces the buttons; one-time-code linking of an existing app account; idle expiry (WA-FR-12) — **⏸️ deferred (12-03):** parked with the WhatsApp channel
 - [x] **W2** Booking in chat: booking Flow and encrypted data endpoint, location, locked quote, Paystack link, templates. 2026-10-06, #24, migration `0005_whatsapp_booking`, [SOP](../sop/2026-10-06-whatsapp-booking.md). Verified locally and by `scripts/whatsapp_local_e2e.py` on the Docker stack against a fake Meta and a fake Paystack; not run against real Meta.
   - [x] Booking Flow JSON (`app/channels/whatsapp/flows/booking.json`, version 6.3) with a structure test; six screens (who, new recipient, service with per-hour price, date and slots, duration/condition/instructions, address and city)
   - [x] Flow data endpoint `POST /api/v1/whatsapp/flows/data`: signature (432), RSA-OAEP + AES-128-GCM with flipped-IV reply (421 on tamper), ping, INIT, data_exchange, BACK; the condition is encrypted straight into the draft and never returned
@@ -444,8 +458,8 @@ Plan: [`docs/plans/2026-10-06-whatsapp-channel.md`](../plans/2026-10-06-whatsapp
   - [x] Template registry in code (5 W2 templates, utility; `payment_refund_pending` added by the security review) and the 24-hour window rule enforced in `send_and_record`
   - [x] Conversation states `booking_flow -> awaiting_location -> quoted -> awaiting_payment -> idle`; 30-minute idle expiry
   - [x] Condition encrypted on the booking (`condition_encrypted`), never in a message, table, log or Redis (asserted)
-  - [ ] **Owner:** upload the Flow to Meta's builder, set the endpoint, upload the public key, submit the 4 templates, set `WHATSAPP_BOOKING_FLOW_ID` (steps in the SOP)
-  - [ ] Deferred: operator action to clear `needs_address_check` and start dispatch (API in A2, #26; console screen not built); supply-aware time slots; web-companion payment return page (W4); `message_templates` table with Meta approval status
+  - [ ] ⏸️ **Owner:** upload the Flow to Meta's builder, set the endpoint, upload the public key, submit the 4 templates, set `WHATSAPP_BOOKING_FLOW_ID` (steps in the SOP) — **⏸️ deferred (12-03):** parked with the WhatsApp channel
+  - [ ] ⏸️ Deferred: operator action to clear `needs_address_check` and start dispatch (API in A2, #26; console screen not built); supply-aware time slots; web-companion payment return page (W4); `message_templates` table with Meta approval status — **⏸️ deferred (12-03):** parked with the WhatsApp channel
 - [x] **W3** Notifications (channel-agnostic) and my bookings/cancel. 2026-10-06, #27, migration `0007_whatsapp_notifications` (on top of A2's `0006_admin_bookings_ops`), [SOP](../sop/2026-10-06-whatsapp-notifications.md). Verified locally and by `scripts/whatsapp_local_e2e.py`; not run against real Meta.
   - [x] `NotificationService` (`app/services/notification_service.py`): domain change -> outbox rows in the same transaction; WhatsApp for the booker, Expo push for the caregiver; nothing sent inline
   - [x] Events from the existing transitions: caregiver assigned, visit code issued, on my way, started, completed, cancelled by the caregiver (refund flagged, booker told), admin cancel and refund started/done (hooks for A2)
@@ -453,8 +467,8 @@ Plan: [`docs/plans/2026-10-06-whatsapp-channel.md`](../plans/2026-10-06-whatsapp
   - [x] My bookings: 5 most recent for the contact, their recipients and their app bookings; detail with status-driven actions; stateless buttons, ownership re-checked on every tap
   - [x] Cancel in chat: policy shown before confirming; full refund before assignment or >12 h out; a fee of the service fee inside 12 h (now two tiers from the admin policy, see the drop-out item below); in progress hands to a human; refund queued with `refund_amount_kobo`; unpaid reuses W2's verify-before-cancel; race with the caregiver tested (mutation-checked)
   - [x] Seven templates added to the registry (essential flags decide who still hears after STOP); migration `0007`
-  - [ ] **Owner:** submit the 12 templates (list in the [W3 SOP](../sop/2026-10-06-whatsapp-notifications.md#owner-steps-nothing-here-has-been-done)); decide the cancellation fee; check `visit_code` category with Meta
-  - [ ] Deferred: visit reminders 24 h/1 h, `matching_delayed`, `no_caregiver_found` (WA-FR-29/31/32/33); ~~re-dispatch after a caregiver drops out~~ (done, below); rating buttons, photo header, tracking and View-booking links (W4); the A2 admin cancel/refund hooks are wired (#26)
+  - [ ] ⏸️ **Owner:** submit the 12 templates (list in the [W3 SOP](../sop/2026-10-06-whatsapp-notifications.md#owner-steps-nothing-here-has-been-done)); decide the cancellation fee; check `visit_code` category with Meta — **⏸️ deferred (12-03):** parked with the WhatsApp channel
+  - [ ] ⏸️ Deferred: visit reminders 24 h/1 h, `matching_delayed`, `no_caregiver_found` (WA-FR-29/31/32/33); ~~re-dispatch after a caregiver drops out~~ (done, below); rating buttons, photo header, tracking and View-booking links (W4); the A2 admin cancel/refund hooks are wired (#26) — **⏸️ deferred (12-03):** parked with the WhatsApp channel
 - [x] **W3b** Caregiver drop-out re-dispatch, two-tier cancellation fee, admin-editable booking policy. 2026-10-07, #30, migration `0010_dropout_fee_tiers`, [SOP](../sop/2026-10-07-dropout-redispatch-and-fee-tiers.md). Verified locally and by `scripts/whatsapp_local_e2e.py`; not run against real Meta.
   - [x] Drop-out of a paid WhatsApp booking: reopened and re-dispatched (never back to the caregiver who dropped), booker told with no action needed; app bookings unchanged
   - [x] No replacement by the decision lead, a drop-out inside the re-dispatch lead, or after "on my way": the booker gets Keep waiting / Pick another time / Full refund (stateless `bk:*` buttons, ownership and state re-checked under the lock); Keep waiting hands over to a person at the start time; Pick another time opens a ticket; Full refund is the whole amount, no fee
@@ -462,12 +476,12 @@ Plan: [`docs/plans/2026-10-06-whatsapp-channel.md`](../plans/2026-10-06-whatsapp
   - [x] Two-tier family fee (free, 20%, 50% of the service fee), tier stored on the booking, `late_cancel_compensable` decided under the lock from a qualifying on-my-way (movement check unit-tested)
   - [x] `booking_policies` row + `GET`/`PATCH /admin/booking-policy` (reason, audit old to new, `settings.write`); cancellation tiers snapshotted on quote and booking; `WHATSAPP_CANCEL_*` env settings removed
   - [x] Two templates (`dropout_replacing`, `dropout_choice`) added to the registry and the SOP owner list
-  - [ ] **Owner:** submit templates 13 and 14; tell the caregiver app team a dropped WhatsApp booking now comes back as `pending` from `cancel`
+  - [ ] ⏸️ **Owner:** submit templates 13 and 14; tell the caregiver app team a dropped WhatsApp booking now comes back as `pending` from `cancel` — **⏸️ deferred (12-03):** parked with the WhatsApp channel
   - [x] Caregiver cancel window (owner decision; merged 2026-10-07, #32), [SOP](../sop/2026-10-07-caregiver-cancel-window.md): `POST /booking/caregiver/action/{id}` `cancel` on a WhatsApp booking is refused with `409` unless it is `accepted` and more than `dropout_redispatch_min_lead_minutes` before the start; inside that, en route or in progress the caregiver contacts support (admins reassign or cancel through the A2 routes); app bookings unchanged; `channel` now returned on the caregiver booking responses
   - [x] Caregiver paid from `late_cancel_compensable` and `caregiver_late_fee_share_percent` (A3 slice 1, 2026-10-07)
-  - [ ] Deferred: admin console views of drop-outs and a policy page; rescheduling ("Pick another time" is a person for now)
-- [ ] **W4** Web companion: API and `apps/companion` (magic links, step-up auth, tracking and booking pages, Paystack return page; not started)
-- [ ] **W5** FallGuard Flow, vitals reminders, care circle, Pidgin (not started)
+  - [ ] ⏸️ Deferred: admin console views of drop-outs and a policy page; rescheduling ("Pick another time" is a person for now) — **⏸️ deferred (12-03):** policy page built (monorepo #43) and rescheduling built (#87, #104); the drop-out view is parked with the channel
+- [ ] ⏸️ **W4** Web companion: API and `apps/companion` (magic links, step-up auth, tracking and booking pages, Paystack return page; not started) — **⏸️ deferred (12-03):** parked with the WhatsApp channel
+- [ ] ⏸️ **W5** FallGuard Flow, vitals reminders, care circle, Pidgin (not started) — **⏸️ deferred (12-03):** parked with the WhatsApp channel
 
 ## 11. Tech debt — 🟢 done, merged 2026-10-06 (#23, [SOP](../sop/2026-10-06-tech-debt.md))
 - [x] passlib → pwdlib, python-jose → PyJWT (app tokens), google-generativeai → google-genai
@@ -497,7 +511,7 @@ Plan: [`docs/plans/2026-10-06-whatsapp-channel.md`](../plans/2026-10-06-whatsapp
 Design and slice plan: [docs/plans/2026-10-27-caregiver-kyc-design.md](../plans/2026-10-27-caregiver-kyc-design.md). **Provider change 2026-10-30:** the owner dropped Prembly (unresponsive) and chose Dojah; the design stands and the delta is [docs/plans/2026-10-30-caregiver-kyc-dojah-delta.md](../plans/2026-10-30-caregiver-kyc-dojah-delta.md). Owner decisions 2026-10-27: (provider was Prembly); mandatory before approval with the admin override kept; failures to the review queue, never auto-reject; store only the provider reference and result (no images); the provider's signed webhook is the source of truth. Order and parallelism are in design section 14. K1, K2, K3, K4 and K5 are ticked.
 - [x] **K0** ~~Spike and provider setup~~ **closed 2026-10-30: Prembly dropped** (unresponsive); replaced by KD1 below, the K7b spike and the K8 live pass. (Original text: owner gets a Prembly account, a dashboard widget, sandbox keys and a funded wallet; spike the RN SDK on Expo 57 in a dev build; capture a real webhook and session body; settle the open questions Q1–Q10 and decide widget vs own-camera fallback)
 - [x] ⚠️ **KD1** Dojah backend adapter (2026-10-30, branch `feat/kyc-dojah-adapter`, no migration (0015 edited in place, greenfield), [SOP](../sop/2026-10-30-kyc-dojah-adapter.md); Opus review done on webhook auth, pull authority, reference binding and PII; built against a fake from the Timp/Weysure shapes, **nothing verified against real Dojah**): `app/services/dojah.py` (client, whitelisted parse) replaces `prembly.py`; `x-dojah-signature` hex HMAC over the raw body, derived ledger dedupe key (no idempotency header exists), server-minted `OKL-<uuid4 hex>` reference stored on the attempt before the widget opens and bound by exact match, `Completed` is not a pass (government + selfie + `DOJAH_FACE_MATCH_THRESHOLD`), liveness is a boolean, reconcile pulls every quiet attempt by its own reference (undelivered-list discovery removed), `POST .../sessions` returns `{app_id, public_key, widget_id, reference_id, ...}`, `DOJAH_*` config and boot guard, fake Dojah, tests, both FE guides re-captured
-  - [ ] Owner: Dojah sandbox account, App ID / public key / secret key / widget id and the webhook Secret (K8)
+  - [x] Owner: Dojah sandbox account, App ID / public key / secret key / widget id and the webhook Secret (K8) — **✔ 12-03:** owner set the Dojah values and the webhook secret (decisions 2026-11-29); the staging widget page loads since #72
 - [x] ⚠️ **KD2** Hosted Dojah widget page (2026-10-30, merged as #36 (branch `feat/kyc-widget-page`), no migration, [SOP](../sop/2026-10-30-kyc-widget-page.md); Opus review done on the token, output encoding, CSP and return link; **the page was never run against Dojah's real widget**, the CSP allows all of `*.dojah.io` for that reason): the app opens a page we host in the in-app browser instead of Dojah's native SDK (owner decision 2026-10-30). `GET /api/v1/kyc/widget/{token}` (no auth header, hidden from OpenAPI) renders only the public values and the `OKL-` reference; the token is a 30-minute HMAC link keyed by a key derived from `SECRET_KEY` (no table); `POST .../sessions` gains `widget_url`; `KYC_WIDGET_PUBLIC_BASE_URL` (required, https, in production) and `KYC_RETURN_URL` (scheme allow-list); CSP with a per-response nonce, `Permissions-Policy` for the camera, no-store, and the access log redacts the token
 - [x] **K1** Foundation (2026-10-27, branch `feat/kyc-foundation`, [SOP](../sop/2026-10-27-kyc-foundation.md); built against the public docs, nothing verified against real Prembly) (migration `0015_caregiver_kyc`): `identity_verifications`, `kyc_webhook_events`, `identity_verification_events`; CHECK on `identity_verification_status` (adds `needs_review`); drop the Onfido columns and the client-JSON columns; `consents` type `identity_verification`; `app/services/prembly.py`; `FakePrembly`; delete `onfido.py` and `ONFIDO_*`; erasure update
 - [x] **K2** Caregiver API (2026-10-28, branch `feat/kyc-caregiver-api`, [SOP](../sop/2026-10-28-kyc-caregiver-api.md); no Prembly call exists yet, FE guide captured against the test harness with seeded attempt rows): `GET /identity-verification`, `POST .../sessions` (consent recorded, attempt cap, one active attempt), `client-event` (non-authoritative), `defer`; `POST .../result` answers 410; FE guide section
@@ -507,21 +521,21 @@ Design and slice plan: [docs/plans/2026-10-27-caregiver-kyc-design.md](../plans/
 - [x] **K6** (merged, monorepo #13, 2026-10-30; Vitest/RTL only, **no live browser pass**; monorepo SOP `2026-10-30-admin-kyc-console.md`) Admin console (monorepo): queue filter and badge, identity card with the provider summary, reset action
 - [x] **K7a** (merged, monorepo #14, 2026-10-30; Jest only with a mocked service, **not device-verified**; monorepo SOP `2026-10-30-caregiver-kyc-screens.md`) Caregiver app screens and states (monorepo): identity route after Step 2, intro and consent, checking, verified, try again, under review, unavailable, expired, error; `setupRouteFor` and gate tests
 - [x] **K7b** (merged, monorepo #15, 2026-10-30; Jest only, **not device-verified**; monorepo SOP `2026-10-30-caregiver-kyc-launch.md`) Caregiver app widget integration (monorepo): open `widget_url` (KD2) with `expo-web-browser`'s auth session (owner decision 2026-10-30: no native Dojah SDK), camera permissions, client events, return deep link
-- [ ] **K8** Live sandbox pass on a device, one live-key check by the owner, FE guide rows marked verified live, SOP, reconcile this section; settle every UNCONFIRMED item D1-D14 in `kyc_seam.py` and the KD1 SOP
-- [ ] Owner: a Data Processing Agreement and processing location from Dojah; counsel check of the NDPA lawful basis and the consent wording; retention after erasure (proposed 12 months of status + timestamp + reference); keep or drop the NIN/BVN fingerprint
-- [ ] Owner: a person and channel for the "Dojah wallet low or empty" alert (an empty wallet fails every verification at once)
+- [ ] **K8** Live sandbox pass on a device, one live-key check by the owner, FE guide rows marked verified live, SOP, reconcile this section; settle every UNCONFIRMED item D1-D14 in `kyc_seam.py` and the KD1 SOP — **12-03:** never done
+- [ ] Owner: a Data Processing Agreement and processing location from Dojah; counsel check of the NDPA lawful basis and the consent wording; retention after erasure (proposed 12 months of status + timestamp + reference); keep or drop the NIN/BVN fingerprint — **12-03:** owner and counsel
+- [x] Owner: a person and channel for the "Dojah wallet low or empty" alert (an empty wallet fails every verification at once) — **✔ 12-03:** `KYC_ALERT_EMAIL` set for staging and production (#73)
 - [x] **Admin e-mails for caregiver onboarding** (2026-11-24, branch `feat/admin-notify-emails`, no migration, [SOP](../sop/2026-11-24-admin-notify-emails.md)): active admins holding `caregivers.approve` (plus optional `ADMIN_NOTIFY_EMAIL`) are mailed when a profile is submitted/resubmitted, an identity check ends as `needs_review`, or a document is added while `under_review`/`changes_requested` (one per caregiver per 30 minutes); best effort, after the commit, name and console link only. Real Resend delivery not yet seen on staging.
 
-## 15. AI voice notes (caregiver note transcription) — 🟡 built, not merged; real Gemini unverified
+## 15. AI voice notes (caregiver note transcription) — 🟡 merged (#49), on for staging (#69) and the APK builds (monorepo #106); never recorded on a real phone
 - [x] Plan, API contract, data model and test plan (2026-11-07, merged #47)
 - [x] B1-B3 in one pass (2026-11-08, branch `feature/ai-note-transcription`, migration `0025`): models, provider interface with `FakeGemini`, access, caregiver routes with consent and raw-body audio, worker job with claim, retries and concurrency cap, booker and `clinical.read` reads, sweeper, erasure, audit, rotation columns
 - [x] FE guide from live captures, checked in CI (`docs/fe-integration-guide-caregiver-ai-notes.md`)
-- [ ] B4: live smoke with the owner's Gemini key (m4a accepted? latency, tokens, Pidgin quality), then switch `VOICE_NOTES_ENABLED` on
-- [ ] Counsel review of the consent copy and the NDPA position; a data processing agreement; decide retention (proposed 365 days)
-- [ ] Patient opt-out; booker sees transcript or only the summary (owner)
-- [ ] Encrypt or move the plaintext typed notes (`booking_notes`)
+- [ ] 🔶 B4: live smoke with the owner's Gemini key (m4a accepted? latency, tokens, Pidgin quality), then switch `VOICE_NOTES_ENABLED` on — **🔶 built, unverified (12-03):** a real Gemini call ran once with synthetic speech (#51); voice notes are on for staging (#69) and the APK builds (monorepo #106, owner 2026-12-02); never recorded on a real phone
+- [ ] Counsel review of the consent copy and the NDPA position; a data processing agreement; decide retention (proposed 365 days) — **12-03:** owner and counsel
+- [ ] Patient opt-out; booker sees transcript or only the summary (owner) — **12-03:** owner
+- [ ] Encrypt or move the plaintext typed notes (`booking_notes`) — **12-03:** still plaintext (`booking_notes.content`, `app/db/models/booking.py:362`)
 
-## 16. Staging deploy kit — 🟡 prepared, NOT run on a server (waiting for the owner's VPS). Partly superseded 2026-11-21 by section 18: one compose file, encrypted env files, shared VPS
+## 16. Staging deploy kit — 🟢 run: staging deployed 2026-11-22 (#61-#66), superseded in part by section 18 (one compose file, encrypted env files, shared VPS); restore test, full smoke PASS and a phone push not recorded
 Runbook [`docs/deploy/staging.md`](../deploy/staging.md), [SOP](../sop/2026-11-08-staging-deploy-kit.md). Items are ticked only where the thing was actually checked; "prepared" means written and checked offline, never run on a server.
 - [x] Runbook for a fresh Ubuntu VPS: owner's list, sizing, DNS, server prep, Docker, code and secrets, nginx + Let's Encrypt, first deploy, backups, first-run steps, smoke, mobile rebuild, rollback, voice-notes switch-on, operate, verified-vs-not (prepared, not run on a server)
 - [x] `docker-compose.staging.yml` (since 2026-11-21 the one `docker-compose.prod.yml` for both environments): db, redis, api, worker, no host db/redis ports, restart policies, healthchecks, log rotation, volumes (`config` parses; `db` and `redis` services run live on a throwaway project; api/worker services not run)
@@ -531,15 +545,15 @@ Runbook [`docs/deploy/staging.md`](../deploy/staging.md), [SOP](../sop/2026-11-0
 - [x] `scripts/staging_smoke.py` (health, webhooks, pricing, email code, login, Paystack link, push token, optional Expo receipt) and `scripts/staging_set_pricing.py` (one-time pricing row, never auto-seeded): tested against fake servers only
 - [x] ~~`.github/workflows/deploy-staging.yml` (draft)~~ replaced 2026-11-21 by `cd-staging.yml` / `cd-production.yml` (section 18)
 - [x] Proposed `EXPO_PUBLIC_API_URL` diff for both `eas.json` files, written in the runbook (NOT applied to the monorepo)
-- [ ] Owner provides: domain, VPS (**decided: 8 GB RAM / 4 vCPU, one server for both environments**, EU region for now), email provider (Resend, replaced SMTP/Zoho 2026-11-23), Paystack test keys, Dojah sandbox values, Gemini key, Cloudinary, first price list, Super Admin email
-- [ ] **First real deploy** following the runbook; then fix what it finds and update the runbook's section 16
-- [ ] Restore test passes on the real schema; nightly backup cron running
-- [ ] Smoke script all PASS against the real server (sign-up code arrives by email, Paystack test payment credits the wallet via the webhook)
-- [ ] Apply the `eas.json` diff, rebuild both Android preview APKs, upload the Firebase Admin key to Expo with `eas credentials`, push test on a real phone
-- [ ] Turn `VOICE_NOTES_ENABLED` on (after push works; real Gemini smoke)
-- [ ] Switch on the deploy workflow (Environments, secrets, `STAGING_DEPLOY_ENABLED`): section 18, WP6
+- [x] Owner provides: domain, VPS (**decided: 8 GB RAM / 4 vCPU, one server for both environments**, EU region for now), email provider (Resend, replaced SMTP/Zoho 2026-11-23), Paystack test keys, Dojah sandbox values, Gemini key, Cloudinary, first price list, Super Admin email — **✔ 12-03:** staging live on the owner's domain and VPS since 2026-11-22, Resend mail, Paystack test keys (#78), Dojah, the owner paid test bookings there (handoff 2026-11-25)
+- [x] **First real deploy** following the runbook; then fix what it finds and update the runbook's section 16 — **✔ 12-03:** 2026-11-22, fixes #61-#66
+- [ ] ❓ Restore test passes on the real schema; nightly backup cron running — **❓ unknown (12-03):** not recorded on the VPS
+- [ ] ❓ Smoke script all PASS against the real server (sign-up code arrives by email, Paystack test payment credits the wallet via the webhook) — **❓ unknown (12-03):** the `staging-e2e` job exists (#58); not recorded whether every check passed against staging
+- [ ] 🔶 Apply the `eas.json` diff, rebuild both Android preview APKs, upload the Firebase Admin key to Expo with `eas credentials`, push test on a real phone — **🔶 built, unverified (12-03):** preview builds point at staging (monorepo #45) and APKs were built from `main` `32d2ca1`; a push delivered to a real phone is not recorded
+- [x] Turn `VOICE_NOTES_ENABLED` on (after push works; real Gemini smoke) — **✔ 12-03:** on for staging (#69); production is not deployed yet
+- [x] Switch on the deploy workflow (Environments, secrets, `STAGING_DEPLOY_ENABLED`): section 18, WP6 — **✔ 12-03:** staging CD runs on every `develop` merge (handoff 2026-12-03); production CD stays off until DEP-5
 
-## 17. Phase 2: service catalogue and half-hour bookings — 🟡 both backend slices merged (#55 `fb1f16b`, #56 `a4d6b79`, 2026-11-08/09); apps and console not built (prices and surge UNKNOWN: all configurable, nothing invented)
+## 17. Phase 2: service catalogue and half-hour bookings — 🟡 both backend slices merged (#55, #56); patient app and the console Prices page use them (monorepo #78, #88); caregiver minutes handling not checked; WhatsApp parked; video deferred
 Owner decisions 2026-11-08: a service with no price stays hidden; every service is a home visit (video deferred); durations move to half-hour steps with a shortest booking per service. [SOP slice 1](../sop/2026-11-08-service-catalogue.md).
 - [x] Slice 1 (`feature/service-catalogue`, migration `0026`): `service_catalog` table seeded without prices (nurse on, other four off)
 - [x] Bookable rule: enabled AND priced (multiplier in `booking_settings`; nurse priced at 1.0 when none set)
@@ -548,13 +562,13 @@ Owner decisions 2026-11-08: a service with no price stays hidden; every service 
 - [x] WhatsApp Flow offers only bookable services
 - [x] Live captures (patient 200-208, admin 900-916) and both FE guides
 - [x] Slice 2 (`feature/booking-minutes`, migration `0027`, [SOP](../sop/2026-11-08-booking-minutes.md)): `duration_minutes` on bookings (hours is derived), 30-minute steps, `422 invalid_duration`, one rounding rule, every `duration_hours` use walked, property tests, live captures (patient 300-319, admin 920)
-- [ ] WhatsApp half-hour bookings (the channel stays whole hours)
-- [ ] Apps and console: send `duration_minutes`, handle `invalid_duration`, type `duration_hours` as a number (compatibility risks are in the SOP)
-- [ ] Admin console screens for the catalogue, pricing and surge (separate slice)
-- [ ] Patient and caregiver apps read `/booking/services` and the minutes fields (separate slices)
-- [ ] Video visits: no provider chosen (deferred)
+- [ ] ⏸️ WhatsApp half-hour bookings (the channel stays whole hours) — **⏸️ deferred (12-03):** parked with the WhatsApp channel
+- [ ] 🔶 Apps and console: send `duration_minutes`, handle `invalid_duration`, type `duration_hours` as a number (compatibility risks are in the SOP) — **🔶 built, unverified (12-03):** the patient app sends `duration_minutes` (`apps/patient/src/services/booking.service.ts`) and was walked; the caregiver app and console with a fractional `duration_hours` were not checked
+- [x] Admin console screens for the catalogue, pricing and surge (separate slice) — **✔ 12-03:** Prices page with the service switches (monorepo #88), walked 2026-12-02 (#102, rows 35-36); no surge rules exist to edit
+- [ ] 🔶 Patient and caregiver apps read `/booking/services` and the minutes fields (separate slices) — **🔶 built, unverified (12-03):** the patient app reads it (`domain/bookingChoices.ts`) and was walked; the caregiver app's minutes handling was not checked
+- [ ] ⏸️ Video visits: no provider chosen (deferred) — **⏸️ deferred (12-03):** video deferred (Phase 2 sheet)
 
-## 18. Deployment pipeline (adopt `backend-devops-template`) — 🟡 WP1-WP5 merged 2026-11-21 (backend #58, `91b9cbf`, CI green); WP6 owner clicks and WP7 live run wait
+## 18. Deployment pipeline (adopt `backend-devops-template`) — 🟡 merged (#58); staging CD live since 2026-11-22 (automatic rollback seen live 2026-12-03); production waits for DEP-5
 [Plan](../plans/2026-11-21-deployment-workflow.md), [SOP](../sop/2026-11-21-deployment-adoption.md), guides in [`docs/deployment/`](../deployment/). Model: `develop` builds one image, staging tests it, `main` redeploys that exact image by digest. Staging and production are two stacks on **one** VPS. **All CD jobs are off** until the repository variables `STAGING_DEPLOY_ENABLED` / `PRODUCTION_DEPLOY_ENABLED` are `true`. The template has never run live; Oakly's first deploy is its first test.
 - [x] Owner decisions DEP-1 (two branches: yes), DEP-2 (encrypted `.env.<env>.enc` in git, one shared key; none committed until the leaked keys are rotated), DEP-3 (repo now private), DEP-4 (one VPS for both, 8 GB / 4 vCPU), DEP-5 (first production release waits for sign-off and live passes). All answered 2026-11-21.
 - [x] WP1 `develop` created from `main` on `oakly` at `1cf9c75` (2026-11-21). Not done: `develop` as the default branch (an owner click in WP6); the stale 2025 `oakly/staging` branch is still there (owner deletes it).
@@ -564,15 +578,15 @@ Owner decisions 2026-11-08: a service with no price stays hidden; every service 
 - [x] WP5 staging smoke test from `scripts/staging_smoke.py` as the `staging-e2e` job. **Verified against the scratch stack.** Merged 2026-11-21 as #58 (`91b9cbf`), CI green: 4 test shards ran in 10-17 minutes wall, Semgrep and Trivy pass (Trivy first found 12 fixable CVEs: lockfile bumps and pip removed from the image).
 - [x] Staging deployed and reachable at `https://staging-api.oaklycare.com` (2026-11-22, after fixes in #61-#65; mark-verified fix in #66). Not yet: pricing row, first admin, a verified image.
 - [x] Email moved from SMTP (Zoho refused the login) to Resend (2026-11-23, [SOP](../sop/2026-11-23-email-resend.md)); real delivery on staging not yet seen
-- [ ] Staging API stalls (owner's phone test, 2026-11-23): 1 gunicorn worker restarting about every 80 s; raised to 3 workers, recycle limit 5000 ([SOP](../sop/2026-11-23-staging-api-workers.md)). Not proven on staging yet; the source of about 13 requests/s and the 120 s waits still to find
+- [ ] ❓ Staging API stalls (owner's phone test, 2026-11-23): 1 gunicorn worker restarting about every 80 s; raised to 3 workers, recycle limit 5000 ([SOP](../sop/2026-11-23-staging-api-workers.md)). Not proven on staging yet; the source of about 13 requests/s and the 120 s waits still to find — **❓ unknown (12-03):** not recorded whether the 3-worker change cured the stalls on staging
 - [x] KYC hosted page hung on "Loading the verification widget..." (CSP blocked Dojah's eval; the loader looped): fixed 2026-11-24, [SOP](../sop/2026-11-24-kyc-widget-csp-eval.md); real-credential run on a phone still to do
-- [ ] WP6 GitHub Environments, secrets (including `VPS_SSH_FINGERPRINT`), branch rules, off-switch variables (default branch already switched to `develop` by the owner, 2026-11-21) (owner clicks: [`GITHUB_ACTIONS_SETUP.md`](../deployment/GITHUB_ACTIONS_SETUP.md))
-- [ ] Rotate the leaked Paystack, Zoho, Gemini, Cloudinary and Prembly keys, then create and commit `.env.staging.enc` (owner)
-- [ ] WP7 first live run on the VPS; exercise auto-rollback and manual rollback once; then production only after DEP-5 sign-off
-- [ ] Follow-ups: read the PR's first Semgrep and Trivy results; commit `.test_durations`; off-server backups and an alert; gitleaks in CI; feed three fixes back to the template repo (SOP follow-ups)
+- [ ] ❓ WP6 GitHub Environments, secrets (including `VPS_SSH_FINGERPRINT`), branch rules, off-switch variables (default branch already switched to `develop` by the owner, 2026-11-21) (owner clicks: [`GITHUB_ACTIONS_SETUP.md`](../deployment/GITHUB_ACTIONS_SETUP.md)) — **❓ unknown (12-03):** staging half works (CD deploys to staging); the production Environment, secrets and branch rules are not recorded
+- [ ] ❓ Rotate the leaked Paystack, Zoho, Gemini, Cloudinary and Prembly keys, then create and commit `.env.staging.enc` (owner) — **❓ unknown (12-03):** `.env.staging.enc` and `.env.production.enc` committed (#63) and Paystack test keys rotated (#78); the other rotations are not recorded
+- [ ] WP7 first live run on the VPS; exercise auto-rollback and manual rollback once; then production only after DEP-5 sign-off — **12-03:** partly: first live run 2026-11-22; an automatic rollback happened live on 2026-12-03 (`06ee6c8` failed the health check, rollback healthy); manual rollback and production remain
+- [ ] Follow-ups: read the PR's first Semgrep and Trivy results; commit `.test_durations`; off-server backups and an alert; gitleaks in CI; feed three fixes back to the template repo (SOP follow-ups) — **12-03:** partly: `.test_durations` committed (#62), Semgrep and Trivy run and block in CI; off-server backups, gitleaks and the template feedback remain
 
-## 19. Clinician review, Phase 2 sign-off and FallGuard v2.0 — 🔵 in progress (FallGuard backend scoring built 2026-11-25, PR open) ([build map](../plans/2026-11-25-clinician-phase2-build-map.md))
-- [ ] Settle conflicts: wallet (owner refuses), drug reminders vs the medication notice, family details spec, who is alerted
+## 19. Clinician review, Phase 2 sign-off and FallGuard v2.0 — 🟡 in progress (templates, vitals flags, care alerts, reschedule, medications and FallGuard v2 backend + patient app merged and sim-walked; clinical-lead approvals and FallGuard extras open) ([build map](../plans/2026-11-25-clinician-phase2-build-map.md))
+- [x] Settle conflicts: wallet (owner refuses), drug reminders vs the medication notice, family details spec, who is alerted — **✔ 12-03:** settled 2026-11-25: no wallet, no drug reminders, family out of v1 (data rule recorded), alerts to the family contact and the admin queue
 - [x] The three files the PDF ships (`fallguard_scoring.py`, `test_fallguard_scoring.py` TV1-TV17, `questionnaire_v2_0.json`) were supplied by the owner on 2026-11-25 and are vendored unmodified into backend #85; our earlier hand-made re-implementation was deleted ([SOP](../sop/2026-11-25-fallguard-v2-backend.md), "What changed when the reference arrived")
 - [x] 1a care template text (version 2, clinician-approved), caregiver own-documentation space (private, audited admin read), Elderly template for nurse or caregiver, nurse 2 h grace for care-plan notes. Built 2026-11-25 (backend `feature/care-templates-docs-space`, migration `0031`; [SOP](../sop/2026-11-25-care-templates-docs-space.md); [FE guide](../fe-integration-guide-care-templates-docs-space.md)). PRs open, not merged; app screens need a simulator pass; templates still `pending` until an admin signs them off
 - [x] 1b vitals flag engine and badges: server flags on every vitals response (no migration), badges in the caregiver and patient apps; 2026-11-25, `feature/vitals-flags` + monorepo `feature/vitals-flags-badges`, [SOP](../sop/2026-11-25-vitals-flags.md), [FE guide](../fe-integration-guide-vitals-flags.md). Open: seven clinician questions in the SOP; visual pass on a device pending
@@ -585,40 +599,40 @@ Owner decisions 2026-11-08: a service with no price stays hidden; every service 
   - [x] Family delivery: e-mail + push, only consenting (`share_with_family`), verified contacts; first name + one sentence + "call 112" for critical; best effort after commit
   - [x] Admin API under `support.inbox` (list, detail, acknowledge, resolve with note), audited; critical e-mail through `admin_notify`
   - [x] Console page (monorepo PR)
-  - [ ] Family screen in the apps and WhatsApp delivery (parked by the owner)
-- [ ] Reschedule (free more than 12 h before, 2 free, 28 days, re-match, dynamic price): 🟡 backend built on `feature/booking-reschedule`, migration `0034` (after 0033), PR #87 open, **not merged, needs the Opus money review** ([design](../plans/2026-11-25-booking-reschedule.md), [SOP](../sop/2026-11-25-booking-reschedule.md), [FE guide](../fe-integration-guide-patient-booking-reschedule.md))
+  - [ ] ⏸️ Family screen in the apps and WhatsApp delivery (parked by the owner) — **⏸️ deferred (12-03):** family view is out of v1 and WhatsApp is parked (owner)
+- [x] Reschedule (free more than 12 h before, 2 free, 28 days, re-match, dynamic price): 🟡 backend built on `feature/booking-reschedule`, migration `0034` (after 0033), PR #87 open, **not merged, needs the Opus money review** ([design](../plans/2026-11-25-booking-reschedule.md), [SOP](../sop/2026-11-25-booking-reschedule.md), [FE guide](../fe-integration-guide-patient-booking-reschedule.md)) — **✔ 12-03:** merged #87 and #89, Opus-reviewed (handoff 2026-11-30); screens below
   - [x] Rules: strictly more than 12 h away, 2 free per booking (the 3rd is refused), new time more than 12 h and at most 28 days from now; the three numbers are admin settings (`/admin/booking-policy`)
   - [x] Caregiver released (visit code, on-my-way, arrived, no-show marks cleared), told by in-app notice and push; stale offers closed; accept refuses a stale offer
   - [x] Re-match by the normal wave dispatch; nobody accepts leads to the existing admin unmatched queue
   - [x] Price recomputed at the live settings: the booking keeps what was paid, a lower price is recorded as `credit_due`, a higher one is refused (`price_increase_needs_support`); no money moves
   - [x] Idempotent (`request_id`, or the same target time), race tests for double submit and reschedule against a caregiver accept
   - [x] Admin booking detail shows the history; FE guide with live captures (`docs/fe-captures/booking-reschedule/`)
-  - [ ] Patient app screens (hide the option when `can_reschedule` is false), admin console fields and history
-  - [ ] Admin-made manual reschedule (beyond 28 days, past the limit, price increase) with a patient notice event
+  - [x] Patient app screens (hide the option when `can_reschedule` is false), admin console fields and history — **✔ 12-03:** monorepo #82; whole-booking sheet and admin history walked 2026-12-02 (#100 row 13, #102 row 14)
+  - [ ] Admin-made manual reschedule (beyond 28 days, past the limit, price increase) with a patient notice event — **12-03:** not built
   - [x] The `credit_due` difference is the latest quote only and is queued as a pending refund when the visit is completed (follow-up PR after the Opus review; a cancel needs nothing extra); matching restarts at a reschedule; a decline stays final
-  - [ ] Owner decisions: what a price increase should do (absorb, top-up payment, cancel and rebook); whether a booking under 12 h away with no caregiver may move
+  - [ ] Owner decisions: what a price increase should do (absorb, top-up payment, cancel and rebook); whether a booking under 12 h away with no caregiver may move — **12-03:** owner; today a higher price is refused (`price_increase_needs_support`)
 - [x] Medications: caregiver add and edit with a supervisor statement, before/after history, admin read and console page, AI interaction check built but OFF by default (2026-11-29, `feature/medication-changes`, migration `0036_medication_history`, [SOP](../sop/2026-11-29-medication-changes.md); open: owner decides whether to switch the AI check on, notice wording review, caregiver stop, real supervisor approval)
-- [ ] FallGuard v2.0 (replaces the 24-question screener):
+- [ ] FallGuard v2.0 (replaces the 24-question screener): — **12-03:** backend and patient flow merged (#85, #95, #108, #109, #114; monorepo #80, #83, #94, #98, #103); open children below
   - [x] Backend scoring and config, branch `feature/fallguard-v2-scoring`, PR open, not merged (2026-11-25): questionnaire JSON, pure scoring library, recommendation catalogue, immutable versioned results (`0033`), `/questions`, `/config`, `/submit`, `/history`, 10 per hour limit, 503 `SCORING_UNAVAILABLE`, old seed script and admin editor retired ([SOP](../sop/2026-11-25-fallguard-v2-backend.md), [FE guide](../fe-integration-guide-patient-fallguard.md))
   - [x] Appendix E sign-off: the owner signed off FallGuard v2.0 on 2026-11-29 and said it can launch (the PDF names the clinical lead as signer; [SOP](../sop/2026-11-25-fallguard-v2-backend.md), open question 1)
-  - [ ] Still open: the clinical lead approves the DRAFT gate-reason sentences (served by `/config` since 2026-11-29), per-state emergency numbers, content version number, the outside AI service stays OFF (SOP open questions 2, 3, 6, 7)
-  - [ ] Patient app screens (after the backend is reviewed)
+  - [ ] Still open: the clinical lead approves the DRAFT gate-reason sentences (served by `/config` since 2026-11-29), per-state emergency numbers, content version number, the outside AI service stays OFF (SOP open questions 2, 3, 6, 7) — **12-03:** clinical lead; the medication/FallGuard outside AI stays OFF by owner decision
+  - [x] Patient app screens (after the backend is reviewed) — **✔ 12-03:** monorepo #80, #83, #94; walked 2026-12-02 (#100, rows 24-30)
   - [x] Consent (S4) and gate-reason sentences, DRAFT text (2026-11-29, branch `feature/fallguard-consent`, migration `0037`, PR open, not merged): `GET`/`POST /fallguard/consents`, append-only `fg_consent`, `submit` refused without an active SERVICE consent (SR-10), SHARING guard ready (no sharing route yet), RESEARCH_TRAINING flag only; **legal approves the consent text and the retention period (placeholder 7 years); the clinical lead approves the gate sentences** ([SOP](../sop/2026-11-29-fallguard-consent-gate-reasons.md), [FE guide](../fe-integration-guide-patient-fallguard.md)). Patient-app side: monorepo `feature/fallguard-consent-app`, stacked on #80
   - [x] Red-flag events, 'Alert my carer' (SHARING guard, carers on the current or next booking only, 1 per 5 min, audited, honest 409/502), server drafts (30 days, sealed), result by id, `Idempotency-Key` on submit: built 2026-12-01, branch `feature/fallguard-alerts-drafts`, migration `0045`, PR open, not merged ([SOP](../sop/2026-12-01-fallguard-alerts-drafts.md), [FE guide](../fe-integration-guide-fallguard-alerts-drafts.md), live-captured). Open: five owner questions in the SOP (next-booking horizon 48 h is ours; carer-app push tap; other recipients)
   - [x] Result summary PDF (on demand, never stored, every download audited in the new `fg_audit_log`): built 2026-12-01, branch `feature/fallguard-result-pdf`, migration `0047` (stacked on #108), PR open ([SOP](../sop/2026-12-01-fallguard-result-pdf.md), [FE guide](../fe-integration-guide-fallguard-pdf.md), live-captured). App buttons not built
   - [x] **Tier override, backend** (owner's seven answers of 2026-12-01; built 2026-12-01, branch `feature/fallguard-override`, migration `0049`, PR open, not merged): trained nurse, physio or doctor with a verified licence, only for a client they have a visit with (48 h) who shares, raise or lower to the safety floor only (lowering below it refused), sealed 500-character note never shown to the patient, `result.overridden`, push and feed row, PDF prints both tiers, admin training flag and review history, audited ([SOP](../sop/2026-12-01-fallguard-tier-override.md), [FE guide](../fe-integration-guide-fallguard-override.md), live-captured)
-    - [ ] Patient app: "Reviewed by your clinician" label, both tiers, push opens the result (monorepo, PR 2)
-    - [ ] Carer app: the clinician's review screen (monorepo, PR 3) and the admin console switch on the caregiver detail page
-    - [ ] The clinical lead approves the seven reason labels
-  - [ ] **Drop the v1 tables and code: held** (handover: no destructive migration during the pilot); only the dead seed script is gone
-  - [ ] Patient app wiring of the above (button with consent prompt, resume a draft, reopen a result): PR 2, monorepo `feature/fallguard-app-wiring`
-  - [ ] Access grants, override, Part D clinical tests, care plans, recommendation flags
-  - [ ] Check-ins, reassessment reminders, PDF export
-  - [ ] Caregiver module, admin console (version registry, flags, kill switch, go-live lock), monitors, analytics, hardening
-- [ ] Server enforcement of the caregiver name lock
+    - [ ] 🔶 Patient app: "Reviewed by your clinician" label, both tiers, push opens the result (monorepo, PR 2) — **🔶 built, unverified (12-03):** monorepo #98 (the patient sees the level only, SP-07, #106); an overridden result is not in the patient walk and the push tap needs a phone
+    - [x] Carer app: the clinician's review screen (monorepo, PR 3) and the admin console switch on the caregiver detail page — **✔ 12-03:** monorepo #99; walked 2026-12-02 (#101 rows 26-27, #102 row 10)
+    - [ ] The clinical lead approves the seven reason labels — **12-03:** clinical lead
+  - [ ] ⏸️ **Drop the v1 tables and code: held** (handover: no destructive migration during the pilot); only the dead seed script is gone — **⏸️ deferred (12-03):** held until the pilot ends (owner); contract migration is in the backlog
+  - [x] Patient app wiring of the above (button with consent prompt, resume a draft, reopen a result): PR 2, monorepo `feature/fallguard-app-wiring` — **✔ 12-03:** monorepo #94; drafts, Alert my carer and reopened results walked 2026-12-02 (#100, rows 24-29)
+  - [ ] Access grants, override, Part D clinical tests, care plans, recommendation flags — **12-03:** partly: override built (#114, monorepo #98/#99); access grants, Part D tests, care-plan links and flags not built
+  - [ ] Check-ins, reassessment reminders, PDF export — **12-03:** partly: PDF built (#109, monorepo #103, sim-walked incl. 375 pt); check-ins and reminders not built (no endpoint)
+  - [ ] Caregiver module, admin console (version registry, flags, kill switch, go-live lock), monitors, analytics, hardening — **12-03:** not built
+- [ ] Server enforcement of the caregiver name lock — **12-03:** not built (the lock is app-side only)
 - [x] 2 h grace for care-plan observations (owner said yes 2026-11-25; assigned nurse only; built in 1a)
 
-## 21. Specialist providers (doctor, physiotherapist, nutritionist / dietitian, carer, nurse) — 🟡 backend built and PR open (`feature/specialist-providers`, migration `0040`); app and console PR open (monorepo `feature/specialist-providers-app`); nothing merged, no device check ([SOP](../sop/2026-11-30-specialist-providers.md))
+## 21. Specialist providers (doctor, physiotherapist, nutritionist / dietitian, carer, nurse) — 🟢 merged (backend #98, monorepo #84), simulator-walked 2026-12-02; owner decisions and a real-device pass open ([SOP](../sop/2026-11-30-specialist-providers.md))
 Owner decision 2026-11-30: specialists become real platform providers; care packages create their visits as child bookings.
 - [x] Audit of the whole path per role (SOP table); every gap listed
 - [x] Label: one type `nutritionist`, "Nutritionist / Dietitian" (no new DB value)
@@ -629,13 +643,13 @@ Owner decision 2026-11-30: specialists become real platform providers; care pack
 - [x] Caregiver API: `roles` on home, `GET /caregiver/documents`, licence wording on `form-options`, upload fields
 - [x] Catalogue rows for doctor / physiotherapist / nutritionist (from 60 min, 30-minute steps, nutritionist from 30), unpriced and off; unpriced = "not bookable on its own" proven for all three
 - [x] Live captures and FE guide
-- [ ] Caregiver app: role-aware onboarding copy, per-role licence upload, documents screen, role labels (monorepo PR open)
-- [ ] Admin console: roles filter, licence checklist per role, approved providers per specialty, role rules page (monorepo PR open)
-- [ ] Owner decisions: licence wording per role, carer licence yes/no, standalone prices, visit lengths
-- [ ] G1 per-role specialization / service-area lists; G3 skill-based ranking; G5 per-role suspension; ratings (none exist)
-- [ ] Real-device pass: a specialist joins, is approved, is offered a package child booking and does a visit
+- [x] Caregiver app: role-aware onboarding copy, per-role licence upload, documents screen, role labels (monorepo PR open) — **✔ 12-03:** monorepo #84; setup step 2 roles and licence blocks walked 2026-12-02 (#101 rows 5, 7)
+- [x] Admin console: roles filter, licence checklist per role, approved providers per specialty, role rules page (monorepo PR open) — **✔ 12-03:** monorepo #84; Applications filter and Providers page walked 2026-12-02 (#102 rows 6, 11)
+- [ ] Owner decisions: licence wording per role, carer licence yes/no, standalone prices, visit lengths — **12-03:** owner; specialist prices are placeholders the owner enters in Money > Prices (decisions 2026-11-30)
+- [ ] G1 per-role specialization / service-area lists; G3 skill-based ranking; G5 per-role suspension; ratings (none exist) — **12-03:** not built
+- [ ] Real-device pass: a specialist joins, is approved, is offered a package child booking and does a visit — **12-03:** never done
 
-## 20. Care packages (Care Services Document: monthly packages, specialist visits, add-ons) — 🔵 designed 2026-11-30, slice 1 built (PR open); everything else planned ([design](../plans/2026-11-30-care-packages.md) section 12 has sizes and the owner questions)
+## 20. Care packages (Care Services Document: monthly packages, specialist visits, add-ons) — 🟢 slices 1-9 merged (#97, #102, #103, #105, #106, #110-#113, #115-#117, test fix #120) with patient, carer and admin screens (monorepo #90, #92, #95-#97, #104, #107), simulator-verified; never run with real Paystack, a real worker, push or e-mail ([design](../plans/2026-11-30-care-packages.md) section 12 has sizes and the owner questions)
 - [x] Design document: data model, order/slot/visit state machines, selection pseudocode, pricing maths with worked examples, staffing and matching, caregiver pay, admin screens, API list, failure modes, migration plan, open questions with defaults (2026-11-30)
 - [x] Slice 1: catalogue tables seeded from the PDF (migration `0038`), pure family selection, pure package pricing with the 3/6/9-month discount, `GET /packages/catalogue`, `POST /packages/quote`, FE guide live-captured ([SOP](../sop/2026-11-30-care-packages-catalogue.md)); PR open, not merged
   - [x] `care_package_plans` (9), `_addons` (2), `_term_discounts` (3), `_tasks` (24), `_conditions` (33, twelve combo triggers)
@@ -647,20 +661,20 @@ Owner decision 2026-11-30: specialists become real platform providers; care pack
   - [x] `version` (409 `stale_version`), idempotent retries, tier and family price order, `last_enabled_task`, reason required for money
   - [x] `POST /admin/packages/pay-weights/preview` (what proposed weights pay per plan)
   - [x] Sold orders never change (test); RBAC matrix updated
-  - [ ] Console screens (slice B): BUILT, walked in a real browser, PR open `Theoakshealthcare/oaklycare-caregiver-mobile#97`, not merged, so not checked yet; needs this PR merged first
-- [ ] Slice 3: orders and payment (BUILT 2026-11-30, branch `feature/care-package-orders`, migration `0043`, PR open, not merged, so not checked yet; [SOP](../sop/2026-11-30-care-package-orders.md), [FE guide](../fe-integration-guide-patient-care-package-orders.md), captures against a LOCAL FAKE Paystack): no staffing; money, own PR
+  - [x] Console screens (slice B): BUILT, walked in a real browser, PR open `Theoakshealthcare/oaklycare-caregiver-mobile#97`, not merged, so not checked yet; needs this PR merged first — **✔ 12-03:** merged as monorepo #97; walked 2026-12-02 (#102 rows 23-27)
+- [x] Slice 3: orders and payment (BUILT 2026-11-30, branch `feature/care-package-orders`, migration `0043`, PR open, not merged, so not checked yet; [SOP](../sop/2026-11-30-care-package-orders.md), [FE guide](../fe-integration-guide-patient-care-package-orders.md), captures against a LOCAL FAKE Paystack): no staffing; money, own PR — **✔ 12-03:** merged as #103
   - [x] `care_package_orders` + `care_package_pay_weights` (seeded 1.0), CHECKs on the money columns and the paid fields
   - [x] `POST /packages/orders`: server re-prices with the quote's function, snapshots price/term/discount/add-ons/tasks/conditions/picks/address, `expected_total_kobo` guard (`409 price_changed`), idempotency key (replay, reuse, race)
   - [x] Provider pay snapshot (`pay_terms`): the cut, the weights, each unit's monthly pay (`care_package_pay`, the design's worked examples are tests)
   - [x] Payment through the existing Paystack path: pay-link (stored link, Paystack asked first, advisory lock, `channels`), `PKG_` webhook branch, `verify-payment`, ONE row-locked idempotent settlement that checks the amount against the snapshot
   - [x] Money after expiry is flagged `refund_required` (nothing refunded or credited); expiry sweep + worker cron
   - [x] Patient reads (own order, own list); admin read (`bookings.read`) with the pay terms
-  - [ ] Verified with a REAL Paystack test payment (the captures and tests use a fake)
+  - [ ] Verified with a REAL Paystack test payment (the captures and tests use a fake) — **12-03:** never done
   - [x] Review fixes: key-rotation list, account erasure (refuse running/owed, wipe the rest), mismatch and non-NGN charges flagged `refund_required`, pay terms from the quoted price
   - [x] The resolved slot schedule is snapshotted in `plan_snapshot.slot_schedule`
-  - [ ] Refund/credit of `refund_required` orders (slice 8)
-- [ ] Slice 4a-pre: recurring child bookings (one booking per slot per month with a per-day visit table; design section 7a; the existing booking model cannot express a recurring window)
-- [ ] Slice 4a: staffing, children and dispatch (BUILT 2026-12-01, branch `feature/care-package-staffing`, migration `0044`, PR open, not merged, so not checked yet; [SOP](../sop/2026-12-01-care-package-staffing.md), [FE guide](../fe-integration-guide-patient-care-package-staffing.md)): money-adjacent, own PR. Proceeds on the owner's default schedule (one 4-hour visit each weekday of a 30-day term, about 22 days; configurable; `schedule_confirmed` stays false until the owner confirms)
+  - [x] Refund/credit of `refund_required` orders (slice 8) — **✔ 12-03:** `POST /admin/packages/orders/{id}/refund-request` in slice 8 (#116)
+- [x] Slice 4a-pre: recurring child bookings (one booking per slot per month with a per-day visit table; design section 7a; the existing booking model cannot express a recurring window) — **✔ 12-03:** recurring visits #100 (section 21b)
+- [x] Slice 4a: staffing, children and dispatch (BUILT 2026-12-01, branch `feature/care-package-staffing`, migration `0044`, PR open, not merged, so not checked yet; [SOP](../sop/2026-12-01-care-package-staffing.md), [FE guide](../fe-integration-guide-patient-care-package-staffing.md)): money-adjacent, own PR. Proceeds on the owner's default schedule (one 4-hour visit each weekday of a 30-day term, about 22 days; configurable; `schedule_confirmed` stays false until the owner confirms) — **✔ 12-03:** merged as #105 (marker #110)
   - [x] `care_package_slots` + `bookings.package_slot_id` (migration `0044`, round trip tested, one head)
   - [x] On payment: month-1 slots (one per provider position) and one recurring child booking per slot (service type carer to caregiver, nurse to nurse, channel app, paid), built from the order's snapshots; `provider_pay_kobo` snapshotted
   - [x] Dispatched through the normal offer waves, package offer text and push; first visit never before tomorrow
@@ -669,41 +683,41 @@ Owner decision 2026-11-30: specialists become real platform providers; care pack
   - [x] Idempotent on webhook replay, races and the sweep; staffing in a savepoint so it never undoes a payment; `staff_paid_orders` cron
   - [x] Orders gain `staffing` and `care_team` (patient), `staffing` and `slots` (admin)
   - [x] `package` marker on the caregiver-facing booking payloads and the home `open_offers` (branch `feature/caregiver-package-marker`, PR open, not merged)
-  - [ ] Verified with a real Paystack payment and a real worker run
-  - [ ] Conditions on the child booking (owner: what may a carer or nurse see)
-- [ ] Slice 4b: staffing, admin and guards (BUILT 2026-12-01, branch `feature/care-package-staffing-admin`, stacked on 4a, no migration, PR open, not merged, so not checked yet; [SOP](../sop/2026-12-01-care-package-staffing-admin.md), [FE guide](../fe-integration-guide-patient-care-package-staffing.md) section 6, live-captured)
+  - [ ] Verified with a real Paystack payment and a real worker run — **12-03:** never done
+  - [ ] Conditions on the child booking (owner: what may a carer or nurse see) — **12-03:** owner
+- [x] Slice 4b: staffing, admin and guards (BUILT 2026-12-01, branch `feature/care-package-staffing-admin`, stacked on 4a, no migration, PR open, not merged, so not checked yet; [SOP](../sop/2026-12-01-care-package-staffing-admin.md), [FE guide](../fe-integration-guide-patient-care-package-staffing.md) section 6, live-captured) — **✔ 12-03:** merged as #106
   - [x] `package` (order code + slot) on the admin booking list, unmatched queue and detail
   - [x] `GET /admin/packages/staffing-queue` (unfilled, replacing, open; most urgent first; masked patient; `bookings.read`)
   - [x] Assign / reassign refuse a caregiver without the slot's skill (carer slot: `caregiver`, nurse slot: `nurse`), forced or not
   - [x] Drop-out of a child: reopened for a replacement, never a refund (tested end to end)
   - [x] Refund guard: booking paths refuse a child (4a); order detail reports `staffed_months` and `refund_needs_finance_review`
-  - [ ] Order-level refund enforcing the Finance review (slice 8)
-  - [ ] Slot-keyed assign route; admin console screens
-- [ ] Slice 5: specialist and add-on visits as **platform providers** (BUILT 2026-12-01, branch `feature/care-package-visits`, migration `0048_care_package_visits`, PR open, not merged, so not checked yet; [SOP](../sop/2026-12-01-care-package-visits.md), [FE guide](../fe-integration-guide-patient-care-package-visits.md), live-captured). Defaults of design section 14 applied: Q18 an admin sets the date, Q19 a visit nobody took lapses at month end with an admin e-mail
+  - [x] Order-level refund enforcing the Finance review (slice 8) — **✔ 12-03:** slice 8, #116
+  - [ ] Slot-keyed assign route; admin console screens — **12-03:** console done (staffing assign, monorepo #97, walked); no slot-keyed route (the console assigns through the booking route)
+- [x] Slice 5: specialist and add-on visits as **platform providers** (BUILT 2026-12-01, branch `feature/care-package-visits`, migration `0048_care_package_visits`, PR open, not merged, so not checked yet; [SOP](../sop/2026-12-01-care-package-visits.md), [FE guide](../fe-integration-guide-patient-care-package-visits.md), live-captured). Defaults of design section 14 applied: Q18 an admin sets the date, Q19 a visit nobody took lapses at month end with an admin e-mail — **✔ 12-03:** merged as #112
   - [x] `care_package_visits` rows for every month created at payment from `pay_terms` (plan visits and add-ons), pay snapshotted; savepoint plus sweep, idempotent
   - [x] Admin sets the date (`PUT /admin/packages/visits/{id}`): one paid child booking of the visit's service type, dispatched by skill; `scheduled` on accept, `done` on completion (existing earnings credit exactly the share, `visit_share_percent` 100)
   - [x] `unfilled` then manual assign with the skill check; drop-out reopens the same child (never a refund); `skipped` (admin, audited) and `lapsed` (cron, admin e-mail); a cancelled child frees the visit for a new date
   - [x] Guards on `package_visit_id` mirroring `package_slot_id` (`Booking.is_package_child`): refunds, fees, late-cancel credit, patient amounts hidden, patient cancel and reschedule `409 package_booking`, WhatsApp list
   - [x] Patient read `GET /packages/orders/{id}/visits`; admin queue `GET /admin/packages/visits`
-  - [ ] Verified with a real Paystack payment and a real worker run
-  - [ ] Patient notifications (date set, provider accepted, lapsed); a "move the date" action; patient date requests; console screens
-- [ ] Slice 6: monthly rollover and provider pay (BUILT 2026-12-01, branch `feature/care-package-rollover`, stacked on slice 5, no migration, PR open, not merged, so not checked yet; [SOP](../sop/2026-12-01-care-package-rollover.md), [FE guide](../fe-integration-guide-patient-care-package-rollover.md), live-captured with a simulated clock). **Pay is decided 2026-11-30:** pool = package price x (1 - platform cut), split by per-kind weights (default 1.0), floor, remainder to the platform; add-on visits paid in full after the cut
+  - [ ] Verified with a real Paystack payment and a real worker run — **12-03:** never done
+  - [ ] Patient notifications (date set, provider accepted, lapsed); a "move the date" action; patient date requests; console screens — **12-03:** not built; the console has no visits queue page
+- [x] Slice 6: monthly rollover and provider pay (BUILT 2026-12-01, branch `feature/care-package-rollover`, stacked on slice 5, no migration, PR open, not merged, so not checked yet; [SOP](../sop/2026-12-01-care-package-rollover.md), [FE guide](../fe-integration-guide-patient-care-package-rollover.md), live-captured with a simulated clock). **Pay is decided 2026-11-30:** pool = package price x (1 - platform cut), split by per-kind weights (default 1.0), floor, remainder to the platform; add-on visits paid in full after the cut — **✔ 12-03:** merged as #113
   - [x] `rollover_package_orders_job`: month k+1 staffed 7 days before month k ends (`CARE_PACKAGE_ROLLOVER_LEAD_DAYS`), in order, never a finished month, idempotent and race-safe under the order lock
   - [x] Previous holder of the same position pre-assigned when still eligible (child born accepted, code, notices); otherwise ordinary dispatch
   - [x] Built from the sale (pay, pattern); month capped to its own length so months never overlap
   - [x] Provider pay through the existing earnings: exactly the position's share once per child; short-visit exemption (attendance rule only); replacement credited whole and held for Finance (design default 7)
-  - [ ] Verified with a real worker run
-  - [ ] Patient notified of a new month's team; clash detection for a continuing caregiver; STAFFING_GRACE_DAYS alert; automatic release of a changed-hands credit (owner)
-- [ ] Slice 7: renewal (BUILT 2026-12-01, branch `feature/care-package-renewal`, migration `0050_care_package_renewal`, PR open, not merged, so not checked yet; [SOP](../sop/2026-12-01-care-package-renewal.md), [FE guide](../fe-integration-guide-patient-care-package-renewal.md), live-captured): owner decisions of 2026-12-01 (re-price at the then-current catalogue, pay link only, same carers first); money, own PR
+  - [ ] Verified with a real worker run — **12-03:** never done
+  - [ ] Patient notified of a new month's team; clash detection for a continuing caregiver; STAFFING_GRACE_DAYS alert; automatic release of a changed-hands credit (owner) — **12-03:** partly: the staffing grace alert shipped with slice 9 (#117); the rest not built
+- [x] Slice 7: renewal (BUILT 2026-12-01, branch `feature/care-package-renewal`, migration `0050_care_package_renewal`, PR open, not merged, so not checked yet; [SOP](../sop/2026-12-01-care-package-renewal.md), [FE guide](../fe-integration-guide-patient-care-package-renewal.md), live-captured): owner decisions of 2026-12-01 (re-price at the then-current catalogue, pay link only, same carers first); money, own PR — **✔ 12-03:** merged as #115
   - [x] `renew_package_orders_job`: the renewal order 7 days before the term ends (`CARE_PACKAGE_RENEWAL_LEAD_DAYS`), same selection, tier, term, add-ons, picks, address; re-priced at today's catalogue; idempotent, race-safe, one live renewal per order (index + key + lock)
   - [x] Payment link, and push + in-app notice + verified e-mail ONCE (`renewal_notified_at` claim); price change shown (`renewal_of`)
   - [x] Unpaid: expires at the old term's end (nothing charged), never recreated by the job; late payment flagged `refund_required`
   - [x] Paid: starts the day after the old term (no gap, no overlap); the same carers pre-assigned (like the rollover); an unfilled position dispatched
   - [x] Patient renews with another tier or term through the checkout (`renews_order_id`); an unpaid automatic renewal is replaced, a paid one is final
   - [x] Admin list: `renews_order_id`, `ends_on`, filters `is_renewal`, `ends_within_days`
-  - [ ] Verified with a real worker run, a real Paystack payment, a delivered push and e-mail
-  - [ ] Admin alert when a plan or add-on is no longer sold and no renewal can be made; patient app and console screens
-- [ ] Slice 8: cancel and refund (BUILT 2026-12-01, branch `feature/care-package-cancel`, stacked on slice 7, migration `0051_care_package_cancel`, PR open, not merged, so not checked yet; [SOP](../sop/2026-12-01-care-package-cancel.md), [FE guide](../fe-integration-guide-patient-care-package-cancel.md), live-captured); money, own PR
+  - [ ] Verified with a real worker run, a real Paystack payment, a delivered push and e-mail — **12-03:** never done
+  - [ ] Admin alert when a plan or add-on is no longer sold and no renewal can be made; patient app and console screens — **12-03:** partly: patient and console screens built and sim-verified (monorepo #104); the admin alert is not built
+- [x] Slice 8: cancel and refund (BUILT 2026-12-01, branch `feature/care-package-cancel`, stacked on slice 7, migration `0051_care_package_cancel`, PR open, not merged, so not checked yet; [SOP](../sop/2026-12-01-care-package-cancel.md), [FE guide](../fe-integration-guide-patient-care-package-cancel.md), live-captured); money, own PR — **✔ 12-03:** merged as #116
   - [x] `GET /packages/orders/{id}/cancellation-preview` and `POST .../cancel` (patient); admin `POST /admin/packages/orders/{id}/cancel` (`bookings.cancel`, audited, reason required)
   - [x] Effective at the end of the current month: started months used and never refunded; later months' slots, visits and child bookings voided, carers released and told; started or finished children never touched; the rollover and renewal skip a cancelled order
   - [x] Refund formula (integer kobo): unused months at the monthly price less the upfront discount clawed back; the whole payment before the start; tested at terms 1/2/3/5/6/8/9/12 for every number of months used
@@ -711,22 +725,22 @@ Owner decision 2026-11-30: specialists become real platform providers; care pack
   - [x] Idempotent, race-safe (order lock, one open refund per order); unpaid order closed (Paystack asked first); an unpaid renewal closed with its package, a paid one must be cancelled first
   - [x] Admin refund queue shows package refunds with an `order` context
   - [x] `POST /admin/packages/orders/{id}/refund-request`: the way back for a payment that arrived after an order expired or was cancelled (`refund_required`), the slice 3 follow-up
-  - [ ] Verified with a real Paystack refund; push and e-mail for the notices; patient app and console screens
+  - [ ] Verified with a real Paystack refund; push and e-mail for the notices; patient app and console screens — **12-03:** partly: screens built and sim-verified (monorepo #104); real refund, push and e-mail never done
   - [x] A slot nobody ever filled: built in its own slice below (2026-12-02)
-- [ ] Slot nobody fills (design 11, question 6; BUILT 2026-12-02, branch `feature/care-package-unfilled-slot`, migration `0052_care_package_unfilled_slot`, PR open, not merged, so not checked yet; [SOP](../sop/2026-12-02-care-package-unfilled-slot.md), [FE guide](../fe-integration-guide-care-package-unfilled-slot.md), live-captured with a simulated clock); money, own PR
+- [x] Slot nobody fills (design 11, question 6; BUILT 2026-12-02, branch `feature/care-package-unfilled-slot`, migration `0052_care_package_unfilled_slot`, PR open, not merged, so not checked yet; [SOP](../sop/2026-12-02-care-package-unfilled-slot.md), [FE guide](../fe-integration-guide-care-package-unfilled-slot.md), live-captured with a simulated clock); money, own PR — **✔ 12-03:** merged as #117 (test fix #120)
   - [x] Whole Lagos days counted from the first visit day to the first fill (recomputed, stored as a maximum, idempotent); `first_filled_at` on slots
   - [x] Admin alert (e-mail to `bookings.assign`, `overdue` flag and filter in the staffing queue) and patient notice after `CARE_PACKAGE_STAFFING_GRACE_DAYS` (3), once
   - [x] `ends_on` extended by the largest loss among live places (`extension_days`); each place's own days delivered as make-up on its last-month child (extended series or built in by the rollover); top-up for a longer order; sold visits capped by the sold end
   - [x] Renewal: an unpaid renewal moves with the end; a paid renewal freezes the extension
   - [x] After `CARE_PACKAGE_UNFILLED_REFUND_DAYS` (14): cancel a never-filled place (re-priced refund request) or the whole order when every place is empty; Finance approves through the existing flow; the ordinary cancel never refunds a place twice
   - [x] Race-safe (SKIP LOCKED cron, children then order for the cancel; accept-vs-cancel, sweep-vs-cancel, sweep-vs-sweep tested); admin routes in the RBAC matrix; cron in `test_worker`
-  - [ ] Owner: who pays a longer order's make-up (platform top-up today, or pro-rate the late carer's month 1)
-  - [ ] Later months' unfilled places and never-replaced drop-outs; verified with a real worker, push and e-mail; app and console screens
-- [ ] Patient app: questionnaire (tasks, conditions, no provider category), tiers, term and add-ons, checkout, My package (monorepo, several PRs)
-- [ ] Admin console: catalogue, orders, slots, visits queue (orders, staffing, catalogue and pay weights BUILT in `Theoakshealthcare/oaklycare-caregiver-mobile#97`, PR open; the visits queue waits for slice 5)
-- [ ] Caregiver app: slot offer card, package badge
+  - [ ] Owner: who pays a longer order's make-up (platform top-up today, or pro-rate the late carer's month 1) — **12-03:** owner; the lead recommended keep as built (handoff 2026-12-02)
+  - [ ] Later months' unfilled places and never-replaced drop-outs; verified with a real worker, push and e-mail; app and console screens — **12-03:** partly: screens built and sim-verified (monorepo #107); later months, never-replaced drop-outs and a real worker/push/e-mail not done
+- [x] Patient app: questionnaire (tasks, conditions, no provider category), tiers, term and add-ons, checkout, My package (monorepo, several PRs) — **✔ 12-03:** monorepo #90, #92, #95; walked 2026-12-02 (#100 rows 31-34)
+- [ ] Admin console: catalogue, orders, slots, visits queue (orders, staffing, catalogue and pay weights BUILT in `Theoakshealthcare/oaklycare-caregiver-mobile#97`, PR open; the visits queue waits for slice 5) — **12-03:** partly: catalogue, orders, staffing, pay weights done (monorepo #97, walked); the visits queue page is not built
+- [x] Caregiver app: slot offer card, package badge — **✔ 12-03:** monorepo #96; walked 2026-12-02 (#101 rows 10-13)
 
-## 21. Recurring visits (care-packages slice 4a-pre) — 🟡 backend built 2026-11-30, PR open, not merged; app screens in a separate PR
+## 21b. Recurring visits (care-packages slice 4a-pre) — 🟢 merged (#100, monorepo #86), simulator-walked 2026-12-02
 ([design addendum](../plans/2026-11-30-recurring-visits.md), [SOP](../sop/2026-11-30-recurring-visits.md), [FE guide](../fe-integration-guide-recurring-visits.md); migration `0041`, points at `0040_specialist_providers`, the lead re-points)
 - [x] Design addendum: model, mirror rule, accept, missed day, drop-out, earnings, windows, refusals, what stays unchanged
 - [x] `bookings.recurrence` + `booking_visit_days` (migration `0041_recurring_visits`, round trip tested)
@@ -737,12 +751,12 @@ Owner decision 2026-11-30: specialists become real platform providers; care pack
 - [x] Missed-day sweep (ARQ cron), drop-out reopens the remaining days, admin detail shows the days, admin cancel cancels open days
 - [x] Series reschedule and patient cancel refused with codes; `correct_status` refused for a series
 - [x] Existing booking, dispatch, arrival, reschedule, earnings, chat/notes and drop-out test files run unchanged and green
-- [ ] Caregiver app: today's visit card and day-aware actions (monorepo branch `feature/recurring-visits-app`)
-- [ ] Opus review of the money-adjacent parts (see the SOP) before merge
+- [x] Caregiver app: today's visit card and day-aware actions (monorepo branch `feature/recurring-visits-app`) — **✔ 12-03:** monorepo #86; walked 2026-12-02 (#101 rows 15-17)
+- [ ] ❓ Opus review of the money-adjacent parts (see the SOP) before merge — **❓ unknown (12-03):** merged as #100; not recorded whether the Opus review ran before the merge
 - [x] Series reschedule: one day at a time, built 2026-12-01 (section 22)
-- [ ] Not built: admin reinstate/override of a day, notifications for a missed day, per-person earning split
+- [ ] Not built: admin reinstate/override of a day, notifications for a missed day, per-person earning split — **12-03:** still not built
 
-## 22. Series reschedule: the patient moves one visit day (2026-12-01) — 🟡 backend PR open, not merged; patient and caregiver apps in separate PRs
+## 22. Series reschedule: the patient moves one visit day (2026-12-01) — 🟢 merged (#104, monorepo #91), simulator-walked 2026-12-02
 ([SOP](../sop/2026-12-01-series-reschedule.md), [FE guide](../fe-integration-guide-patient-series-reschedule.md), live-captured; branch `feature/series-reschedule`, **no migration**)
 - [x] Owner decision 2026-12-01: one visit day at a time, same free rules as a single booking; whole-series move and whole-series patient cancel stay refused
 - [x] `GET /booking/{id}/visit-days`, `GET .../visit-days/{day_id}/reschedule-terms`, `POST .../visit-days/{day_id}/reschedule` (booker only, idempotent)
@@ -750,22 +764,22 @@ Owner decision 2026-11-30: specialists become real platform providers; care pack
 - [x] Caregiver stays on the series and is told (notice + `booking_visit_day_rescheduled` push); open days renumbered in date order, the mirror re-pointed
 - [x] Audit and idempotency through `booking_reschedules` rows; whole-series refusal message points at the day move
 - [x] 51 tests, 20 live captures, FE guide
-- [ ] Opus review of the booking and money rules (in progress with the PR)
-- [ ] Patient app: "Reschedule this visit" per day (monorepo `feature/series-reschedule-app`); caregiver app: open the job from the notice
-- [ ] Deferred: admin label for day-move rows, admin-made day move, `visit_day_id` column, package-order veto once a package link exists
+- [ ] ❓ Opus review of the booking and money rules (in progress with the PR) — **❓ unknown (12-03):** merged as #104; not recorded whether the Opus review finished
+- [ ] 🔶 Patient app: "Reschedule this visit" per day (monorepo `feature/series-reschedule-app`); caregiver app: open the job from the notice — **🔶 built, unverified (12-03):** patient monorepo #91, walked 2026-12-02 (#100 row 12); the caregiver notice opens the job in code, the push tap needs a real phone
+- [ ] Deferred: admin label for day-move rows, admin-made day move, `visit_day_id` column, package-order veto once a package link exists — **12-03:** still deferred
 
 ## 23. Simulator-pass decisions, backend half (2026-12-02) — ✅ merged 2026-12-03 as #118
 ([SOP](../sop/2026-12-02-sim-pass-decisions-backend.md), [FE guide](../fe-integration-guide-sim-pass-decisions.md), live-captured; branch `fix/sim-pass-decisions-backend`, migration `0053_sim_pass_data_fixes`)
 - [x] ADM-12 `pending_offer` on the staffing queue, order slots and unmatched queue (no migration; audit row + notification)
 - [x] ADM-11 Read-only Analyst: `bookings.read` + `people.read` (migration `0053`)
-- [ ] ADM-11 rest: `payments.read` / `caregivers.read` for the analyst, after those endpoints mask by `people.pii` (owner)
+- [ ] ⏸️ ADM-11 rest: `payments.read` / `caregivers.read` for the analyst, after those endpoints mask by `people.pii` (owner) — **⏸️ deferred (12-03):** analyst reads held until those endpoints mask PII (decisions 2026-12-02)
 - [x] SP-09 verified: an unmatched paid booking cancels with a full refund (test added)
 - [x] CG-X PDF payslip (`format=pdf`), CG-AB `provider_available` includes the widget settings, CG-N sibling slot leaves `open_offers`
 - [x] SP-07 clinician `score`; SP-18 condition label; SP-08 deletion SOP lists what stays
-- [ ] SP-08 purge job for kept records after their legal period (owner / counsel)
+- [ ] SP-08 purge job for kept records after their legal period (owner / counsel) — **12-03:** owner and counsel
 - [x] `0053` re-pointed to `0052` after slice 9 (#117) merged
 
-## 24. Admin sim-pass leftovers, backend half (2026-12-03) — 🟡 PR open, not merged
+## 24. Admin sim-pass leftovers, backend half (2026-12-03) — ✅ merged 2026-12-03 as #119 (console half monorepo #110)
 ([SOP](../sop/2026-12-03-admin-sim-pass-leftovers.md), [FE guide](../fe-integration-guide-admin-sim-pass-leftovers.md), live-captured; branch `fix/admin-sim-pass-leftovers`, no migration; console half: monorepo `fix/admin-console-sim-pass-leftovers`)
 - [x] ADM-13 booking timeline titles are labels; `timeline[].code` carries the raw key (notices, offer responses, admin actions)
 - [x] ADM-14 application history: `audit_history[].action_label` and `admin_name`
@@ -782,31 +796,50 @@ Owner decision 2026-11-30: specialists become real platform providers; care pack
 - [ ] Caregiver app: regenerate `packages/api-client` types; simulator re-check of the clock-out warning after a reload
 
 ## Backlog / upcoming
-- [ ] **Founder decisions** for WhatsApp (PRD §16, D1–D11) and the Admin Console (PRD §14, A1–A10), including caregiver payout share, city pricing and the refund approval limit
+- [ ] **Founder decisions** for WhatsApp (PRD §16, D1–D11) and the Admin Console (PRD §14, A1–A10), including caregiver payout share, city pricing and the refund approval limit — **12-03:** most admin ones answered (80% caregiver share, ₦50,000 Finance limit, 20% platform cut); the WhatsApp D1-D11 are parked with the channel
 - [x] Push notifications for caregiver job offers (Expo). 2026-10-05, C3, [SOP](../sop/2026-10-05-caregiver-mobile-support.md). Patient-side pushes for app bookers: built 2026-11-07 (P8-BE, see section 3).
-- [ ] Medical records and family members endpoints (tables exist, no API)
+- [ ] ⏸️ Medical records and family members endpoints (tables exist, no API) — **⏸️ deferred (12-03):** family view is out of v1 (owner 2026-11-25)
+
+**Added 2026-12-03 (from the master handoff), in the lead's order:**
+- [ ] Second simulator pass on everything new since the 2026-12-02 passes, on a 375 pt phone and on Android; then ONE APK per app, only on the owner's word (decisions 2026-12-01)
+- [ ] CG-T: `actual_start_time` on the ordinary `BookingResponse` (a small backend field; the caregiver clock-out timer falls back to the remembered start today; series days already carry it), then the app reads it (monorepo #109 SOP)
+- [ ] Sweep the other care-package tests (`test_care_package_staffing`, `_cancel`, `_renewal` and the other `paid_order` / `checkout` users) for weekday- or month-end date dependence (follow-up of #120 and monorepo #108)
+- [ ] Production `EXPO_PUBLIC_API_URL` in the eas `production` profile before any store build (needs the production API URL from the owner)
+- [ ] Learn tab, an "Oakly Admin" support chat, unread badges (the chat records no read state)
+- [ ] Services beyond Nurse: names and prices from the owner (catalogue rows stay off and unpriced until then)
+- [ ] Specialist standalone prices: the owner enters them in Admin > Money > Prices (placeholders, services off)
+- [ ] Contract migration dropping the FallGuard v1 tables, only after the pilot ends (owner: no destructive migration during the pilot)
 
 ## Deferred follow-ups
+**Added 2026-12-03 (from the master handoff and owner decisions):**
+- [ ] (Verification) Real Paystack transfers, refunds and package payments, a push delivered to a real phone, and a real e-mail seen in an inbox: **never verified live** (only booking payments by card and transfer on staging in test mode, and a name lookup, were seen by the owner)
+- [ ] (Verification) **Android and VoiceOver never verified**: every simulator pass was iOS (Pro, 16e, 13 mini) and no accessibility pass has run
+- [ ] (Legal) FallGuard consent text and retention period (placeholder 7 years), interim Delete Account wording (SP-08), the CG-H background-check consent page; SP-13 FallGuard low-tier clinical content; SP-19 support e-mail
+- [ ] (Owner) Repos back to private and GitHub billing; `ADMIN_NOTIFY_EMAIL` if wanted
+- [ ] ⏸️ Bluetooth / smartwatch devices — **⏸️ deferred:** until the owner names devices (2026-11-25)
+- [ ] ⏸️ Meta business verification and the WhatsApp patient channel — **⏸️ deferred:** parked by the owner (WhatsApp 2026-11-07, Meta 2026-12-03)
+- [ ] ⏸️ Medication AI interaction check — **⏸️ deferred:** built, stays OFF (`MEDICATION_AI_CHECK_ENABLED`) until the owner's privacy decision
+- [ ] ⛔ ~~Wallet (patient stored value) and drug reminders~~ — **⛔ cut:** will NOT be built (owner 2026-11-25); "Medication reminder" stays only as a carer task label
 - [x] (Test determinism) Care-plan progress tests failed when CI ran across Lagos midnight (23:00-24:00 UTC; PRs #88 and #89 on 2026-11-25): fixed 2026-11-29 with one care-plan clock, `app/core/clock.py`, pinned by `app/tests/clock_helpers.py`; reproduced 10 of 20 failures on the old code with a simulated clock and 0 on the new ([SOP](../sop/2026-11-29-test-time-determinism.md)). Other services (`fallguard.py`, `caregiver_home.py`, `dispatch.py`, `location_nudge.py`) still read the real clock; move them onto the seam when a test needs to pin them
-- [ ] (Staging kit) Admin console on staging; off-server backups and a backup-failure alert; Trivy and Semgrep (now in CI, results pending); pin `requires-python` below 3.14; (unused settings removed 2026-11-21, `Settings` ignores unknown keys); `/docs` is public on staging ([SOP](../sop/2026-11-08-staging-deploy-kit.md))
+- [ ] (Staging kit) Admin console on staging; off-server backups and a backup-failure alert; Trivy and Semgrep (now in CI, results pending); pin `requires-python` below 3.14; (unused settings removed 2026-11-21, `Settings` ignores unknown keys); `/docs` is public on staging ([SOP](../sop/2026-11-08-staging-deploy-kit.md)) — **12-03:** partly: the console is live at `admin.oaklycare.com` (CORS #70), Semgrep and Trivy run in CI; off-server backups, the alert, the Python pin and public `/docs` not recorded
 - [x] (Patient notifications, bookings, password reset, fallguard) their FE guides are in CI's `render_fe_guide --check` (2026-11-07, `feature/caregiver-arrived-earning`).
-- [ ] (Patient notifications) ~~Add the guide to CI's `render_fe_guide --check`~~ done; feed retention period; `refund_needs_bank_details` wording changes once the app has a bank-details flow ([SOP](../sop/2026-11-07-patient-notifications.md))
+- [ ] (Patient notifications) ~~Add the guide to CI's `render_fe_guide --check`~~ done; feed retention period; `refund_needs_bank_details` wording changes once the app has a bank-details flow ([SOP](../sop/2026-11-07-patient-notifications.md)) — **12-03:** feed retention and the bank-details wording still open
 - [x] (Change password) Password reset bumps `token_version` — done 2026-11-07 with the reset code ([SOP](../sop/2026-11-07-password-reset-code.md))
-- [ ] (Change password) App-user `register` has no server-side password policy (`reset-password` now has it); `register`'s 422 also still echoes the password in `input`
-- [ ] (Password reset code) Per-IP / global limiter on `/auth/reset-password` and `/auth/password-recovery`; case-insensitive account lookup; `PUT /auth/profile` does not persist `full_name`/`email`/`password` (pre-existing); add the new FE guide to CI's `render_fe_guide --check` ([SOP](../sop/2026-11-07-password-reset-code.md))
+- [ ] (Change password) App-user `register` has no server-side password policy (`reset-password` now has it); `register`'s 422 also still echoes the password in `input` — **12-03:** still open
+- [ ] (Password reset code) Per-IP / global limiter on `/auth/reset-password` and `/auth/password-recovery`; case-insensitive account lookup; `PUT /auth/profile` does not persist `full_name`/`email`/`password` (pre-existing); add the new FE guide to CI's `render_fe_guide --check` ([SOP](../sop/2026-11-07-password-reset-code.md)) — **12-03:** still open
 
 
 - [x] (Visit rules) The 50% short-visit threshold is the `booking_policy` field `short_visit_min_percent`, snapshotted into `earnings_terms` (migration `0024`, [SOP](../sop/2026-11-07-caregiver-arrived-earning-policy.md))
-- [ ] (Visit rules) Admin console (`apps/admin`): hide the Oakly-wallet refund destination and "Switch to wallet" while `REFUND_WALLET_CREDIT_ENABLED` is off, read the coded 409 (`detail.code`), show a held short-visit earning's reason
-- [ ] (Visit rules) Caregiver app: hide Accept/Decline when the notification `response` is not `null`; label a held earning "Under review"
-- [ ] (Visit rules) Decide whether a caregiver who declined may be re-offered the visit by a drop-out wave or an operator (today yes, as a new offer); a system hold leaves no `admin_audit_log` row (the column is NOT NULL); `start` is still not time-gated (owner: follow the backend)
-- [ ] (Change password) Password reset by email (`/auth/reset-password`) should also bump `token_version` so a reset ends every session; today only change-password does
-- [ ] (Change password) App-user `register` and `reset-password` have no server-side password policy (change-password enforces 8 characters, 72 bytes, 5 distinct); `register`'s 422 also still echoes the password in `input`
-- [ ] (Change password) App-user login and refresh have no lockout or rate limit (only admin login does); `/auth/login/mobile` can be guessed without a wait
-- [ ] (Change password) App-user auth events are not audited (`admin_audit_log` is admin-only); a password change is logged by user id only. Add an app-user audit table, and an email or push notice "your password was changed"
-- [ ] (Care plans, after v1) Family read-only view through W4; admin console screens for plans and templates, and template create/edit; medication reminders and a per-dose record (clinical sign-off); creating a `CareRecipient` for app bookings that have none (today they get no plan); merging the plan's allergies with the patient record's; per-recipient vitals (same subject problem); retention period for plans ([design](../plans/2026-10-27-caregiver-care-plans-design.md) section 15)
-- [ ] (WhatsApp) Business-scoped user ids (`contacts[].user_id`, `messages[].from_user_id`, `statuses[].recipient_user_id`, `NG.<digits>`) are accepted and ignored, not stored. Decide whether to store them (a stable id if Meta stops sending phone numbers) before relying on them ([SOP](../sop/2026-10-27-whatsapp-jwt-followups.md))
-- [ ] (WhatsApp) Rotate the webhook verify token (`WHATSAPP_VERIFY_TOKEN`): the current one was printed once in a live access log before the redaction filter existed (owner, at the next Meta test)
+- [x] (Visit rules) Admin console (`apps/admin`): hide the Oakly-wallet refund destination and "Switch to wallet" while `REFUND_WALLET_CREDIT_ENABLED` is off, read the coded 409 (`detail.code`), show a held short-visit earning's reason — **✔ 12-03:** monorepo #30 (wallet destination hidden, `detail.code` read); held reasons on the Earnings page (monorepo #70), walked 2026-12-02 (#102 row 30)
+- [x] (Visit rules) Caregiver app: hide Accept/Decline when the notification `response` is not `null`; label a held earning "Under review" — **✔ 12-03:** monorepo #29; "Under review" and declined offers walked 2026-12-02 (#101 rows 29, 31; CG-AD #109)
+- [ ] (Visit rules) Decide whether a caregiver who declined may be re-offered the visit by a drop-out wave or an operator (today yes, as a new offer); a system hold leaves no `admin_audit_log` row (the column is NOT NULL); `start` is still not time-gated (owner: follow the backend) — **12-03:** owner; a decline is final since #89
+- [x] (Change password) Password reset by email (`/auth/reset-password`) should also bump `token_version` so a reset ends every session; today only change-password does — **✔ 12-03:** done 2026-11-07 with the reset code (#42), as the ticked line above says
+- [ ] ⛔ ~~(Change password) App-user `register` and `reset-password` have no server-side password policy (change-password enforces 8 characters, 72 bytes, 5 distinct); `register`'s 422 also still echoes the password in `input`~~ — **⛔ cut (12-03):** duplicate of the `register` line above; `reset-password` has the policy since #42
+- [ ] (Change password) App-user login and refresh have no lockout or rate limit (only admin login does); `/auth/login/mobile` can be guessed without a wait — **12-03:** still open
+- [ ] (Change password) App-user auth events are not audited (`admin_audit_log` is admin-only); a password change is logged by user id only. Add an app-user audit table, and an email or push notice "your password was changed" — **12-03:** still open
+- [ ] (Care plans, after v1) Family read-only view through W4; admin console screens for plans and templates, and template create/edit; medication reminders and a per-dose record (clinical sign-off); creating a `CareRecipient` for app bookings that have none (today they get no plan); merging the plan's allergies with the patient record's; per-recipient vitals (same subject problem); retention period for plans ([design](../plans/2026-10-27-caregiver-care-plans-design.md) section 15) — **12-03:** partly: an admin care-plans page exists (monorepo #81); family view is out of v1; medication reminders will NOT be built (owner 2026-11-25)
+- [ ] ⏸️ (WhatsApp) Business-scoped user ids (`contacts[].user_id`, `messages[].from_user_id`, `statuses[].recipient_user_id`, `NG.<digits>`) are accepted and ignored, not stored. Decide whether to store them (a stable id if Meta stops sending phone numbers) before relying on them ([SOP](../sop/2026-10-27-whatsapp-jwt-followups.md)) — **⏸️ deferred (12-03):** parked with the WhatsApp channel
+- [ ] ⏸️ (WhatsApp) Rotate the webhook verify token (`WHATSAPP_VERIFY_TOKEN`): the current one was printed once in a live access log before the redaction filter existed (owner, at the next Meta test) — **⏸️ deferred (12-03):** parked with the WhatsApp channel; rotate before the next Meta test
 - [x] (A0) `get_user_or_admin` decoded the token unverified to read `aud` (Semgrep): now verified admin-first, then app-user, 2026-10-27 ([SOP](../sop/2026-10-27-whatsapp-jwt-followups.md))
 - [x] (Admin auth tests) Per-IP limiter tests flaked when a burst crossed a minute boundary: fixed 2026-10-12 with the shared `pinned_ip_window` fixture on all seven 429 tests ([SOP](../sop/2026-10-06-admin-auth.md#test-fix-per-ip-limit-flake-at-a-minute-boundary-2026-10-12))
 - [x] (A3 payouts) Manual resolve for a transfer left in `otp` or one the reconcile job cannot settle: done as `POST /admin/payouts/{id}/resolve` (Paystack checked first)
@@ -823,8 +856,8 @@ Owner decision 2026-11-30: specialists become real platform providers; care pack
 - [ ] (A3 payouts) No admin route to make a batch by hand if the daily job missed a payout day (a developer can run `create_batch`); add one under `ledger.adjust`
 - [ ] (A3 payouts) A caregiver whose balance stays below `payout_min_naira` can never be paid or delete their account; add an admin sweep or a ledger adjustment (AD-FR-42)
 - [ ] (A3 payouts) The account-name lookup limiter and the bank-list cache are per process; move them to Redis if the API scales out
-- [ ] (A3 payouts) Compare the resolved account name with the caregiver's profile name (flag a mismatch for review)
-- [ ] (A3 payouts) Finance cannot approve payouts today (`ledger.adjust` is Super Admin only); decide whether Finance should get `payouts.execute` for approval
+- [x] (A3 payouts) Compare the resolved account name with the caregiver's profile name (flag a mismatch for review) — **✔ 12-03:** #50, then held for Finance review instead of refused (#83, monorepo #73/#74; owner 2026-11-25)
+- [x] (A3 payouts) Finance cannot approve payouts today (`ledger.adjust` is Super Admin only); decide whether Finance should get `payouts.execute` for approval — **✔ 12-03:** Finance approves and cancels on `payouts.execute` (#17, 2026-10-19)
 - [ ] (A3 payouts) Webhook and job settlements write no `admin_audit_log` row (the payout row is their record); add a system audit actor if auditors need one
 - [ ] (A3 payouts) The transfer webhook has no recipient check (the signature makes it low risk); compare the event's recipient with `recipient_code`
 - [ ] (A3 payouts) `resolve(failed, force)` does not re-check `initiated_at`; consider refusing it for a sent payout whose Paystack answer is not final
@@ -834,7 +867,7 @@ Owner decision 2026-11-30: specialists become real platform providers; care pack
 - [ ] (A3 refunds) **Owner to confirm:** owed is recovered from any release, including a `late_cancel_compensation`; ring-fence it?
 - [ ] (A3 refunds) **Owner to decide:** compare the resolved bank account holder's name with the patient's name on bank details (fuzzy match; not enforced today)
 - [ ] (A3 refunds) Confirm whether Paystack charges a fee on refunds (RF-D1 has Oakly absorb it either way)
-- [ ] (A3 refunds) App-patient refund notifications (no app delivery for refund events; app bookers see only `payment_status`)
+- [x] (A3 refunds) App-patient refund notifications (no app delivery for refund events; app bookers see only `payment_status`) — **✔ 12-03:** feed and push for refund started, completed and needs bank details (P8-BE, #40)
 - [ ] (A3 refunds) Show `owed_kobo` in the caregiver app (the wallet API shows nothing for it)
 - [ ] (A3 refunds) `POST /wallet/payment` with a `booking_id` debits the wallet but never marks the booking paid, so it cannot produce a refundable booking
 - [ ] (A3 refunds) Deposit refunds (the legacy routes are retired; a deposit refund is a follow-up if ever needed)
@@ -852,14 +885,14 @@ Owner decision 2026-11-30: specialists become real platform providers; care pack
 - [ ] Chat and notes routes in `endpoints/booking.py` don't let admins in; decide whether support staff should read them (an admin token is rejected there since A0, as an app token was before)
 - [ ] (A0) Admin invites are not emailed: the API returns the token and the console shows the link. Add an email, and an endpoint to re-issue an expired invite (today an expired invite blocks that email)
 - [ ] (A0) MFA recovery codes, and an optional IP allowlist for the console (AD-FR-87)
-- [ ] (A0) Admin access to the live-tracking WebSocket (admins used to reach it with an app token; the A2 booking detail does not show live tracking yet)
+- [ ] ⛔ ~~(A0) Admin access to the live-tracking WebSocket (admins used to reach it with an app token; the A2 booking detail does not show live tracking yet)~~ — **⛔ cut (12-03):** no WebSocket is mounted (tracking is polled)
 - [x] (A0) Per-IP limits and audit `ip` honour `TRUSTED_PROXIES`; set it to the reverse proxy's address when one is deployed
 - [ ] (A0) Admin `POST /prescription/create` is user-only now (an admin used to pass the patient-ownership check); prescription operations move to the console in v1.1
-- [ ] (Verification) Real Paystack has not been exercised; everything runs against fakes and local e2e. Real Meta was exercised on 2026-10-19 up to the send (pipeline proven live), but no message has been delivered yet: blocked by Meta business verification (started 2026-10-27)
-- [ ] (Verification) Xcode upgrade so a dev build of the caregiver app works; push and background location are untested on a device
-- [ ] (Owner) Content: the WhatsApp support number
-- [ ] (Owner) EAS project, plus APNs/FCM credentials, for real push
-- [ ] Upgrade Poetry to 2.5.x everywhere (local, Docker, CI)
+- [ ] (Verification) Real Paystack has not been exercised; everything runs against fakes and local e2e. Real Meta was exercised on 2026-10-19 up to the send (pipeline proven live), but no message has been delivered yet: blocked by Meta business verification (started 2026-10-27) — **12-03:** partly stale: the owner paid bookings on staging in Paystack test mode (card and transfer) and a real name lookup worked (handoff 2026-11-25/29); transfers, refunds and package payments never ran live; Meta is parked
+- [ ] 🔶 (Verification) Xcode upgrade so a dev build of the caregiver app works; push and background location are untested on a device — **🔶 built, unverified (12-03):** simulator dev builds work since 2026-11-07 (monorepo #18) and carried the 2026-12-02 passes; push and background location never tested on a real phone
+- [ ] (Owner) Content: the WhatsApp support number — **12-03:** owner; the support e-mail (SP-19) is also still with the owner
+- [ ] 🔶 (Owner) EAS project, plus APNs/FCM credentials, for real push — **🔶 built, unverified (12-03):** EAS projects and Firebase (FCM) config are in (monorepo #21, #24, #27, #28); APNs needs an Apple Developer account; no delivered push recorded
+- [ ] Upgrade Poetry to 2.5.x everywhere (local, Docker, CI) — **12-03:** still 2.2.1 in the Dockerfile
 - [x] Docker image size was 828 MB; now 520 MB after the `google-genai` swap and Python 3.13 (2026-10-06)
 - [ ] (C3) `GET /booking/caregiver/bookings?status=new_requests` and `/booking/caregiver/notifications` expose condition, instructions, address and patient contact to caregivers who have not accepted; trim them to the offer fields
 - [x] (C3) Typed the caregiver action response (2026-10-06, `CaregiverActionResponse`)
@@ -867,7 +900,21 @@ Owner decision 2026-11-30: specialists become real platform providers; care pack
 - [ ] (C3) Move the Expo push off the settlement request onto the ARQ worker if it ever slows the Paystack webhook; poll Expo receipts to prune late-failing tokens
 - [x] (A2) Tell the patient about an admin cancel and a reassignment; a partial refund's amount now has a real column (`refund_amount_kobo`). Closed by W3 on `feat/whatsapp-notifications`. See the [A2 SOP](../sop/2026-10-06-admin-bookings-ops.md)
 - [ ] (P4-BE patient cancel) Owner call: should a Super Admin still be able to refund a patient-app cancel to the wallet (RF-D4) while the app hides the wallet? The family's cancel reason is now kept on `bookings.cancel_note` for a free unpaid cancel too (migration `0024`; not shown to admins yet: follow-up); `dispatch_state` stays `dispatching` on a booking cancelled while dispatching; live Paystack refund run and the caregiver push delivery are untested for this flow ([SOP](../sop/2026-11-07-patient-cancel.md))
-- [ ] (Profile and vitals fixes) Verified email-change flow (code to the new address, `token_version` bump); remove the second `get_db` (`app.db.session` vs `app.api.deps`: two sessions per request in `auth.py`); normalise phone numbers to one form; unique partial index on active vitals grants (migration after `0022`); whole-number checks for blood pressure, heart rate and respiration once the patient app enforces them; patient and caregiver app screens for sharing vitals ([SOPs](../sop/2026-11-07-profile-update-persistence.md))
+- [ ] (Profile and vitals fixes) Verified email-change flow (code to the new address, `token_version` bump); remove the second `get_db` (`app.db.session` vs `app.api.deps`: two sessions per request in `auth.py`); normalise phone numbers to one form; unique partial index on active vitals grants (migration after `0022`); whole-number checks for blood pressure, heart rate and respiration once the patient app enforces them; patient and caregiver app screens for sharing vitals ([SOPs](../sop/2026-11-07-profile-update-persistence.md)) — **12-03:** partly: the patient vitals sharing screens exist (monorepo #33); the rest open
 - [x] (Live-in) Configurable 24-hour "Live-in" length (`LIVE_IN_MINUTES`, default 1440, 0 = off), accepted above the catalogue maximum, priced by the ordinary rule, `live_in_minutes` on `GET /booking/services`; no migration; branch `feature/live-in-duration` ([SOP](../sop/2026-11-29-live-in-duration.md), [FE guide](../fe-integration-guide-patient-live-in.md)); scratch-Postgres tests only, not run on staging
-- [ ] (Live-in) Owner's real answer (length, day or week price, payout, rest rules); console-editable length (column and migration); WhatsApp flow; look at the caregiver app with a 24-hour visit
+- [ ] (Live-in) Owner's real answer (length, day or week price, payout, rest rules); console-editable length (column and migration); WhatsApp flow; look at the caregiver app with a 24-hour visit — **12-03:** owner (24 h placeholder accepted 2026-11-29)
 
+
+## Unknown after the 2026-12-03 reconcile (for the lead to chase)
+Each is marked ❓ on its line. None could be settled from the merged PRs, the SOPs or the code.
+1. Section 1: which secrets in the old committed `.env` were rotated besides the Paystack test keys (#78): JWT, SMTP/Zoho, Gemini, Cloudinary, Supabase.
+2. Section 1: whether the old `patient` repo's committed release keystore was removed and the Play upload key reset.
+3. Section 8: whether a push ever reached the owner's Android phone from an APK.
+4. Section 8 (care plans): whether the owner confirmed assumptions A1-A11 and whether an admin marked the seeded templates reviewed on staging.
+5. Section 16: whether the restore test has passed on the VPS and the nightly backup cron runs there.
+6. Section 16: whether `scripts/staging_smoke.py` (the `staging-e2e` job) has passed every check against staging.
+7. Section 18: whether the 3-worker change cured the staging API stalls.
+8. Section 18 (WP6): whether the production Environment, its secrets and the branch rules are set (staging works).
+9. Section 18: which leaked keys (Zoho, Gemini, Cloudinary, Prembly) were rotated before the encrypted env files were committed (#63).
+10. Section 21b: whether the Opus review of recurring visits ran before #100 merged.
+11. Section 22: whether the Opus review of series reschedule finished before #104 merged.
