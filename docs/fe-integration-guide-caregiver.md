@@ -4034,6 +4034,7 @@ suspend a caregiver mid-job). The app should show the message and stop the visit
 10. **`channel`** is at the top level of the booking in the typed responses and inside `booking` in the action response; it was added later, so older captures of this guide do not show it. It is never null.
 11. **Identity verification: the state object is flat on `GET`, `client-event` and `defer`, and nested under `state` on `POST .../sessions`.** `verification_id` and `widget` exist only on the session response. `active_verification_id` and `failure_hint` are present with `null`, never absent. `detail` is an object `{code, message}` on every identity-verification error but a string on the `403`, `401` and `410`.
 12. **`defer` does not return the onboarding step.** Read `profile_completion_step` from `GET /caregiver/verification-status`.
+13. **`actual_start_time` (2026-12-03, sim pass 2 M-2):** on the caregiver's own booking views it is at the top level (always present, null before the start) and, for a series, also inside `visit_day` (that key is absent on the family's view and on an offer). For a series both are the CURRENT day's start and go back to null when a day completes. Live captures and rules: [`fe-integration-guide-sim-pass-2-caregiver.md`](fe-integration-guide-sim-pass-2-caregiver.md). The older captures in this guide predate the field.
 
 ## 13. State machines and polling
 

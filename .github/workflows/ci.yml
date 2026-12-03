@@ -151,6 +151,7 @@ jobs:
           poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-patient-care-package-cancel.md docs/fe-captures/patient-care-package-cancel --check
           poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-admin-sim-pass-leftovers.md docs/fe-captures/admin-sim-pass-leftovers --check
           poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-admin-care-package-catalogue.md docs/fe-captures/admin-care-package-catalogue --check
+          poetry run python -m scripts.render_fe_guide docs/fe-integration-guide-sim-pass-2-caregiver.md docs/fe-captures/sim-pass-2-caregiver --check
 
   test:
     name: Tests (shard ${{ matrix.group }}/4)

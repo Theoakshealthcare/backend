@@ -1,0 +1,29 @@
+{
+  "request": {
+    "method": "SQL",
+    "path": "SELECT bookings.actual_start_time, booking_visit_days.actual_start_time ... (slot 1)",
+    "auth": null,
+    "body": null
+  },
+  "response": {
+    "status_code": null,
+    "headers": {},
+    "body": [
+      {
+        "booking_status": "IN_PROGRESS",
+        "booking_actual_start_time": "2026-12-03T16:35:15.712593",
+        "day_index": 1,
+        "day_status": "in_progress",
+        "day_actual_start_time": "2026-12-03T16:35:15.712593"
+      },
+      {
+        "booking_status": "IN_PROGRESS",
+        "booking_actual_start_time": "2026-12-03T16:35:15.712593",
+        "day_index": 2,
+        "day_status": "scheduled",
+        "day_actual_start_time": null
+      }
+    ]
+  },
+  "note": "SQL, read only: the stored stamps. Day 1's `day_actual_start_time` is the value the API returned above (the hold for a series day reads the day row)."
+}

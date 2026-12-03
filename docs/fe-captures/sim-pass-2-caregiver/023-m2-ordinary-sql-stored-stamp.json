@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "SQL",
+    "path": "SELECT actual_start_time FROM bookings WHERE id = <the ordinary booking>",
+    "auth": null,
+    "body": null
+  },
+  "response": {
+    "status_code": null,
+    "headers": {},
+    "body": [
+      {
+        "booking_status": "IN_PROGRESS",
+        "booking_actual_start_time": "2026-12-03T16:35:16.021638",
+        "day_index": null,
+        "day_status": null,
+        "day_actual_start_time": null
+      }
+    ]
+  },
+  "note": "SQL, read only: the column the short-visit hold of an ordinary booking reads (`earnings.is_short_visit`)."
+}

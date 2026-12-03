@@ -1,0 +1,122 @@
+[
+  {
+    "file": "001-m1-carer-one-new-requests-before.json",
+    "label": "m1-carer-one-new-requests-before",
+    "status": 200
+  },
+  {
+    "file": "002-m1-carer-one-accepts-slot-1.json",
+    "label": "m1-carer-one-accepts-slot-1",
+    "status": 200
+  },
+  {
+    "file": "003-m1-carer-one-new-requests-after.json",
+    "label": "m1-carer-one-new-requests-after",
+    "status": 200
+  },
+  {
+    "file": "004-m1-carer-one-notifications-after.json",
+    "label": "m1-carer-one-notifications-after",
+    "status": 200
+  },
+  {
+    "file": "005-m1-carer-two-new-requests-after.json",
+    "label": "m1-carer-two-new-requests-after",
+    "status": 200
+  },
+  {
+    "file": "006-m1-carer-two-notifications-after.json",
+    "label": "m1-carer-two-notifications-after",
+    "status": 200
+  },
+  {
+    "file": "007-m1-carer-one-accepts-slot-2-refused.json",
+    "label": "m1-carer-one-accepts-slot-2-refused",
+    "status": 403
+  },
+  {
+    "file": "008-m2-series-sql-move-day-1.json",
+    "label": "m2-series-sql-move-day-1",
+    "status": null
+  },
+  {
+    "file": "009-m2-series-detail-before-start.json",
+    "label": "m2-series-detail-before-start",
+    "status": 200
+  },
+  {
+    "file": "010-m2-series-start-day-1.json",
+    "label": "m2-series-start-day-1",
+    "status": 200
+  },
+  {
+    "file": "011-m2-series-detail-after-reload.json",
+    "label": "m2-series-detail-after-reload",
+    "status": 200
+  },
+  {
+    "file": "012-m2-series-in-progress-list.json",
+    "label": "m2-series-in-progress-list",
+    "status": 200
+  },
+  {
+    "file": "013-m2-series-sql-stored-stamps.json",
+    "label": "m2-series-sql-stored-stamps",
+    "status": null
+  },
+  {
+    "file": "014-m2-series-patient-detail.json",
+    "label": "m2-series-patient-detail",
+    "status": 200
+  },
+  {
+    "file": "015-m2-series-complete-day-1.json",
+    "label": "m2-series-complete-day-1",
+    "status": 200
+  },
+  {
+    "file": "016-m2-series-detail-day-2.json",
+    "label": "m2-series-detail-day-2",
+    "status": 200
+  },
+  {
+    "file": "017-m2-series-sql-stamps-day-2.json",
+    "label": "m2-series-sql-stamps-day-2",
+    "status": null
+  },
+  {
+    "file": "018-m2-ordinary-accept.json",
+    "label": "m2-ordinary-accept",
+    "status": 200
+  },
+  {
+    "file": "019-m2-ordinary-start.json",
+    "label": "m2-ordinary-start",
+    "status": 200
+  },
+  {
+    "file": "020-m2-ordinary-detail-after-reload.json",
+    "label": "m2-ordinary-detail-after-reload",
+    "status": 200
+  },
+  {
+    "file": "021-m2-ordinary-in-progress-list.json",
+    "label": "m2-ordinary-in-progress-list",
+    "status": 200
+  },
+  {
+    "file": "022-m2-ordinary-notifications.json",
+    "label": "m2-ordinary-notifications",
+    "status": 200
+  },
+  {
+    "file": "023-m2-ordinary-sql-stored-stamp.json",
+    "label": "m2-ordinary-sql-stored-stamp",
+    "status": null
+  },
+  {
+    "file": "024-m2-ordinary-patient-detail.json",
+    "label": "m2-ordinary-patient-detail",
+    "status": 200
+  }
+]
